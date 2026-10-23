@@ -158,3 +158,17 @@ BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest ./run.sh
 The GPU host setup remains required; missing GGUF files are downloaded at startup. Run
 `python3 -B tests/test-image-push.py` to check engine selection, prompt and token
 parameter handling, Docker import, and failure behavior without publishing.
+
+## Image-generation capability in the regular container
+
+The standard build includes the optimized ternary image runtime, shared REST/LLM
+gateway and MCP adapter in the same image; no sidecar image is required. Image
+generation remains opt-in through `BONSAI_IMAGE_ENABLED=1`. Pinned model weights
+are downloaded into the mounted `/models` cache when needed, not embedded as
+weight blobs in container layers. Output persistence uses a separate `/outputs`
+mount. See the [image-generation guide](image-generation.md).
+
+The committed integration was built locally as `1.6.0`; that observation is not
+a claim that the GHCR tags were updated. Publishing the last built receipt
+still requires the explicit `./image_push.sh` workflow and its token input.
+Documentation-only commits do not rebuild or republish the existing image.

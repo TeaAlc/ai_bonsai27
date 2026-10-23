@@ -43,6 +43,87 @@ BONSAI_MODEL_DIR="$HOME/bonsai-models" ./tests/test-offline-start.sh
 
 Python entry points disable bytecode caching. Use `python3 -B` for extra commands;
 avoid `py_compile` and `compileall`. All local evidence remains excluded from Git.
+## Image generation and shared API validation
+
+Start an image-only or combined container as described in the
+[image generation guide](image-generation.md). The two public REST clients are:
+
+```bash
+./simple_image_request.sh --size 1024x1024 --prompt 'A red fox in snow'
+./simple_image_benchmark.sh --result results/image-rest-benchmark.json
+```
+
+The benchmark always runs two excluded warmups at each resolution, three timed
+images at 512 square, three at 1024 square, and four complex 512-square quality
+cases. Image files and raw requests/responses go under `./outputs`; the summary
+report goes under `results/`. Timings stop before local output-file writes.
+Reports include actual CUDA allocated/reserved peaks and image-process RSS;
+missing counters remain null. The four quality renders need a manual checklist
+review, rather than an automatic aesthetic score.
+
+For checksum-bound container identity, raw MCP evidence and GPU telemetry:
+
+```bash
+python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
+  bonsai-image outputs/image-identified
+python3 -B tests/audit-image.py --require-warm outputs/image-identified
+# After adding a checksum-bound manual review:
+python3 -B tests/audit-image.py --require-warm --require-quality outputs/image-identified
+```
+
+The destination must be new. The MCP path exercises the same REST runtime.
+Do not edit benchmark scripts or their imports while a run is active. An audit
+of saved files is not a new inference run. Comparing image hashes can establish
+that a previous visual review applies unchanged; it is not a new independent
+quality rating.
+
+`tests/test-image-api.py` covers validation, persistence, batching, concurrency,
+failure recovery, upstream errors, SSE, headers and compressed response bytes.
+It requires the bundled HTTP dependencies; run it with container Python:
+
+```bash
+podman run --rm --pull=never -v "$PWD:/project:ro" \
+  --entrypoint /opt/bonsai/image-env/bin/python \
+  "${BONSAI_IMAGE:-localhost/bonsai2-27b:latest}" \
+  -B /project/tests/test-image-api.py
+```
+
+The test uses a fake image runtime and needs no GPU. Offline regressions also
+include `tests/test-image-clients.py`, which exercises both public scripts over
+real local HTTP fixtures. `tests/test-image-residency.py` requires the bundled
+Torch and real CUDA access to test packed/plain tensors, shared storage, views,
+repeat transfers and activation rollback. Run it with the same GPU device and
+read-only driver mounts as the project's container on the selected host.
+Optional live SDK tests are `tests/test-image-live.py` and
+`tests/test-image-combined.py`; their `--help` lists endpoint/evidence arguments.
+They require OpenAI Python SDK 2.29.0 in a separate QA environment.
+
+To exercise LLM API, vision and coding through the shared gateway:
+
+```bash
+BONSAI_MODEL_DIR="$PWD/models" \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=1 \
+BONSAI_PORT=18086 BONSAI_IMAGE_MCP_PORT=18087 ./tests/run-qa.sh
+```
+
+This suite checks LLM behavior through the proxy, not image-generation capacity
+at those contexts. It still creates its own 16k and 8k containers.
+
+Recorded acceptance on October 23, 2026 passed nine HTTP contract tests, four
+real-CUDA residency tests, both script fixtures, automatic download of a missing
+pinned artifact, an identified 14-image warmed MCP run, and a separate 14-image
+REST run. Eighteen additional SDK/MCP images covered URLs, mixed concurrency and
+repeat reuse. All ten timing/quality comparison images matched the accepted
+reference byte-for-byte; the carried-forward manual score is 33/40.
+
+The shared gateway passed identified LLM/vision/coding QA at 16k/8k in
+`results/runs/20261023T093455Z-216706/`. Native image/LLM JSON and SSE generation,
+including a simultaneous LLM reply during a 1024 image, passed at 512 LLM context
+tokens and batch/ubatch 64. LLM-only startup separately retained 32,000 tokens
+and medium reasoning. These tests do not establish 32k combined image capacity.
+The final committed runtime's 1024-square smoke output also matched its baseline.
+See [measured evidence and memory scope](../RECHERCHE_IMAGE_PERFORMANCE.md).
+
 ## Historical WSL2 measurements
 
 These recorded runs are separate from the current Ada comparison in

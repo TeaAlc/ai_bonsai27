@@ -31,8 +31,9 @@ In **Environment variables**, use the shared configuration reference below. Conf
 ports, volumes, and GPU devices separately. If the creation dialog cannot
 express GPU access or the localhost binding, use the CLI command with the
 Desktop application's engine selected, then manage the resulting container in
-Desktop. These Desktop configurations have not been runtime-tested here;
-direct Podman has been tested inside WSL2 and on native Linux with NVIDIA CDI.
+Desktop. These Desktop configurations have not been runtime-tested here.
+Runtime validation used rootless Podman inside WSL2 with an RTX 5070 Ti Laptop
+GPU. Native Linux uses NVIDIA CDI but has not been runtime-tested here.
 
 ## Podman Desktop: configure the GPU entirely in the UI
 
@@ -319,3 +320,33 @@ After loading completes, check `http://localhost:8080/health` and send API
 requests to `http://localhost:8080/v1` using model ID `bonsai2-27b`. Stop and
 remove an existing container before creating another with the same name;
 keep its model volume/directory to reuse the downloads.
+
+## Optional ternary image generation
+
+Use an image built with the shared REST/MCP integration. Add
+`BONSAI_IMAGE_ENABLED=1` in the environment settings. Leave
+`BONSAI_IMAGE_LLM_ENABLED=1` for combined operation, or set it to `0` for images
+without LLM loading. Keep the existing GPU device/driver setup and default
+entrypoint; environment variables alone cannot grant CUDA access.
+
+Publish container port 8080 for the common REST API and port 8081 for MCP.
+`BONSAI_IMAGE_MCP_PORT` changes the MCP listener inside the container, so the
+container side of the port mapping must match it. Do not publish the internal
+loopback LLM port (`BONSAI_IMAGE_LLM_PORT`, default 8082).
+
+Keep the writable `/models` volume for model artifacts. For generated-file
+persistence, add a separate writable host `./outputs` directory or named volume
+mounted at `/outputs`. Set `BONSAI_IMAGE_SAVE_OUTPUTS=1` to save normal base64/MCP
+results; the default `0` leaves them only in responses. URL responses always
+save their generated files. With direct Desktop/engine startup, configure this
+output mount explicitly: `BONSAI_IMAGE_HOST_OUTPUT_DIR` is interpreted by the
+host `run.sh` helper, not by a container engine's environment settings.
+
+Missing image artifacts are downloaded automatically into `/models` after CUDA
+access is checked. Generated PNGs and metadata belong under `/outputs`, never
+in the model volume. The default image engine uses approximately 7.25 GB process
+RAM and measured 3.43 GB reserved CUDA peak including cold preparation; combined
+operation additionally needs the LLM's GPU and system-memory working set.
+Desktop/VM combinations remain subject to the GPU prerequisites above and have
+not all been runtime-tested. See the [image guide](image-generation.md) for REST,
+MCP, scripts, settings and exact measurement limitations.

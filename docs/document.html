@@ -35,7 +35,7 @@ Set <code>BONSAI_BIND_ADDRESS=127.0.0.1</code> for local-only access.</p>
 <li><a href="#model-cache">Model cache</a></li>
 <li><a href="#local-builds">Local builds</a></li>
 <li><a href="#api-examples">API examples</a></li>
-<li><a href="#ternary-image-generation-through-mcp">Ternary image generation through MCP</a></li>
+<li><a href="#ternary-image-generation-through-rest-and-mcp">Ternary image generation through REST and MCP</a></li>
 <li><a href="#text-conversation-benchmark">Text benchmark</a></li>
 <li><a href="#performance-and-validation">Performance and validation</a></li>
 <li><a href="document.html?doc=desktop.md">Desktop setup</a>, <a href="document.html?doc=releases.md">releases and publication</a>, <a href="document.html?doc=validation.md">validation details</a></li>
@@ -783,6 +783,37 @@ MCP adapter offers <code>image_status</code> and <code>generate_image</code> by 
 image service; it never loads another model or CUDA context. Image weights
 are downloaded only when enabled, after actual CUDA initialization, and verified
 against pinned revisions and SHA256 checksums. The default remains LLM-only.</p>
+<p>The <a href="document.html?doc=image-generation.md">image generation guide</a> covers startup modes,
+REST/MCP clients, output storage and both example scripts.</p>
+<p>Current image-only REST measurements on the RTX 5070 Ti Laptop GPU, using the
+selected native encoder and four steps:</p>
+<table>
+<thead>
+<tr>
+<th>Resolution</th>
+<th align="right">Warm median</th>
+<th align="right">Warm reserved VRAM peak</th>
+<th>Quality</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512 × 512</td>
+<td align="right">3.65 s</td>
+<td align="right">3.01 GB</td>
+<td>33/40; unchanged comparison images</td>
+</tr>
+<tr>
+<td>1024 × 1024</td>
+<td align="right">8.39 s</td>
+<td align="right">3.01 GB</td>
+<td>Byte-identical timing images</td>
+</tr>
+</tbody></table>
+<p>Each shape used two excluded warmups and three timed requests. Quality was
+reviewed on four complex 512-square prompts. Cold preparation/warmups reached
+3.43 GB reserved CUDA memory; image-process RAM was approximately 7.25 GB RSS.
+CUDA allocator counters exclude some driver/context allocations; these are not
+whole-device or combined LLM/image memory figures. GB means decimal GB.</p>
 <p>Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):</p>
 <table>
@@ -864,7 +895,9 @@ BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
 image transformer still runs on CUDA0. This encoder is experimental and can
 change fine details or style. Use <code>native</code> for the original conditioning.
 Staged execution moves image components off CUDA between encoding, denoising
-and decode; the optimized native engine reuses their prepared CPU weights. Full VAE decode is the default and preserves the baseline image bytes; it does not offload or change any language-model tensors.
+and decode; the optimized native engine reuses their prepared CPU weights.
+Full VAE decode is the default and preserves the baseline image bytes; it does
+not offload or change any language-model tensors.
 The default 3500 MB CUDA allocator cap leaves nominal headroom for driver/context
 memory within the 4 GB target; it is not a hardware partition or proof on a
 physical 4 GB GPU. The original encoder already meets the measured allocator
@@ -1060,7 +1093,7 @@ parameters can override width, height, steps and seed for each request.</p>
 <p>For a warmed series of three measured images per resolution and four complex
 512-square quality cases (two excluded warmups are always run per resolution):</p>
 <pre><code class="language-bash">python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
-  bonsai-image results/image-experiment
+  bonsai-image outputs/image-experiment
 </code></pre>
 <p>The destination must be new. Reports retain raw MCP requests/responses, images,
 container/image identity, runtime sources, package versions, checksums and
@@ -1070,7 +1103,9 @@ Reported request times stop before local evidence-file writes. See <a href="docu
 for the unoptimized baseline, optimization results, quality limitations and the
 strict distinction between allocated memory, reserved memory and whole-GPU use.</p>
 <p>Run all four variants in isolated, fresh image-only containers with:</p>
-<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; bash tests/run-image-benchmarks.sh
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
+BONSAI_IMAGE_BENCHMARK_DIR=&quot;$PWD/outputs/image-profile-comparison&quot; \
+bash tests/run-image-benchmarks.sh
 </code></pre>
 <p>The shared quality prompts test spatial/count relations, attribute binding,
 exact lettering and scoped food counts. Both real tokenizers verified their
@@ -1078,12 +1113,15 @@ exact lettering and scoped food counts. Both real tokenizers verified their
 small encoder. Visual reviews use forty predeclared criteria, with ambiguous
 features counted as unconfirmed, and retain per-image observations.</p>
 <p>Audit warmed evidence with
-<code>python3 -B tests/audit-image.py --require-warm results/image-experiment</code>.
+<code>python3 -B tests/audit-image.py --require-warm outputs/image-experiment</code>.
 After a bound visual review, add <code>--require-quality</code> to require it as well.
 This checks recorded identities and raw image responses; it does not run fresh
-inference or certify semantic quality. On this host the combined LLM/image
-smoke test used a 512-token LLM context and the small CPU encoder; the normal
-32,000-token LLM default is unchanged.</p>
+inference or certify semantic quality. The selected native engine passed
+combined LLM/image tests at 512 LLM context tokens and batch/ubatch 64, including
+a simultaneous LLM reply during 1024-square generation. Proxy QA separately
+passed at 16k/8k contexts. LLM-only startup retained 32,000 tokens and medium
+reasoning. Combined image generation at 32k was not validated on this host;
+the normal LLM default is unchanged. See <a href="document.html?doc=validation.md">validation details</a>.</p>
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
@@ -2558,8 +2596,9 @@ belongs to that engine and avoids host-path sharing issues.</p>
 ports, volumes, and GPU devices separately. If the creation dialog cannot
 express GPU access or the localhost binding, use the CLI command with the
 Desktop application&#39;s engine selected, then manage the resulting container in
-Desktop. These Desktop configurations have not been runtime-tested here;
-direct Podman has been tested inside WSL2 and on native Linux with NVIDIA CDI.</p>
+Desktop. These Desktop configurations have not been runtime-tested here.
+Runtime validation used rootless Podman inside WSL2 with an RTX 5070 Ti Laptop
+GPU. Native Linux uses NVIDIA CDI but has not been runtime-tested here.</p>
 <h2 id="podman-desktop-configure-the-gpu-entirely-in-the-ui">Podman Desktop: configure the GPU entirely in the UI</h2><p>The simplest GPU setup is a single CDI device selector in <strong>Advanced → Devices</strong>;
 NVIDIA Container Toolkit/CDI supplies the driver mounts automatically. The
 selected engine must support CDI selectors in its Docker-compatible API. This
@@ -2844,6 +2883,30 @@ as the persistent model cache:</p>
 requests to <code>http://localhost:8080/v1</code> using model ID <code>bonsai2-27b</code>. Stop and
 remove an existing container before creating another with the same name;
 keep its model volume/directory to reuse the downloads.</p>
+<h2 id="optional-ternary-image-generation">Optional ternary image generation</h2><p>Use an image built with the shared REST/MCP integration. Add
+<code>BONSAI_IMAGE_ENABLED=1</code> in the environment settings. Leave
+<code>BONSAI_IMAGE_LLM_ENABLED=1</code> for combined operation, or set it to <code>0</code> for images
+without LLM loading. Keep the existing GPU device/driver setup and default
+entrypoint; environment variables alone cannot grant CUDA access.</p>
+<p>Publish container port 8080 for the common REST API and port 8081 for MCP.
+<code>BONSAI_IMAGE_MCP_PORT</code> changes the MCP listener inside the container, so the
+container side of the port mapping must match it. Do not publish the internal
+loopback LLM port (<code>BONSAI_IMAGE_LLM_PORT</code>, default 8082).</p>
+<p>Keep the writable <code>/models</code> volume for model artifacts. For generated-file
+persistence, add a separate writable host <code>./outputs</code> directory or named volume
+mounted at <code>/outputs</code>. Set <code>BONSAI_IMAGE_SAVE_OUTPUTS=1</code> to save normal base64/MCP
+results; the default <code>0</code> leaves them only in responses. URL responses always
+save their generated files. With direct Desktop/engine startup, configure this
+output mount explicitly: <code>BONSAI_IMAGE_HOST_OUTPUT_DIR</code> is interpreted by the
+host <code>run.sh</code> helper, not by a container engine&#39;s environment settings.</p>
+<p>Missing image artifacts are downloaded automatically into <code>/models</code> after CUDA
+access is checked. Generated PNGs and metadata belong under <code>/outputs</code>, never
+in the model volume. The default image engine uses approximately 7.25 GB process
+RAM and measured 3.43 GB reserved CUDA peak including cold preparation; combined
+operation additionally needs the LLM&#39;s GPU and system-memory working set.
+Desktop/VM combinations remain subject to the GPU prerequisites above and have
+not all been runtime-tested. See the <a href="document.html?doc=image-generation.md">image guide</a> for REST,
+MCP, scripts, settings and exact measurement limitations.</p>
 </article>
 <article data-doc="game/ASSET_SOURCES.md" data-title="🎨 Asset Sources — DWARF BUSTER" hidden>
 <p class="source"><a href="game/ASSET_SOURCES.md">Markdown source</a></p>
@@ -4423,6 +4486,233 @@ MTP n_max=2, Flash Attention, q8_0 caches, and the 16k default throughout. A pla
 item is complete only when its regression checks and applicable runtime checks
 pass; unavailable hardware must remain an explicit limitation.</p>
 </article>
+<article data-doc="image-generation.md" data-title="Ternary image generation: REST and MCP" hidden>
+<p class="source"><a href="image-generation.md">Markdown source</a></p>
+<h1 id="ternary-image-generation-rest-and-mcp">Ternary image generation: REST and MCP</h1><p><a href="document.html?doc=..%2FREADME.md">Back to README</a> · <a href="document.html?doc=validation.md">Validation</a> ·
+<a href="document.html?doc=..%2FRECHERCHE_IMAGE_PERFORMANCE.md">Measured performance</a></p>
+<p>Run commands from the repository root. Use a container built with the image
+integration; the existence of a local build does not mean GHCR <code>latest</code> has
+already been updated. Build with <code>./image_build.sh</code> after preparing backends.
+The ordinary publication workflow is described in <a href="document.html?doc=releases.md">releases</a>.</p>
+<h2 id="start-the-required-services">Start the required services</h2><p>The default remains LLM-only. Enable the ternary image runtime explicitly:</p>
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
+BONSAI_IMAGE_ENABLED=1 \
+BONSAI_CONTAINER_NAME=bonsai-combined \
+BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+</code></pre>
+<p>For image-only development without loading or downloading LLM weights:</p>
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
+BONSAI_CONTAINER_NAME=bonsai-image \
+BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+</code></pre>
+<p>Choose an unused container name and free ports. These examples are alternatives,
+not commands to start both containers on the same ports. Use <code>BONSAI_PORT</code> for a
+nondefault public API port and <code>BONSAI_IMAGE_MCP_PORT</code> for a different MCP port.
+Follow startup with <code>podman logs -f &lt;container-name&gt;</code>; Ctrl+C only stops following
+the log. Stop the service with <code>podman stop &lt;container-name&gt;</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Settings</th>
+<th>Public endpoints</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>LLM-only</td>
+<td><code>BONSAI_IMAGE_ENABLED=0</code>, <code>BONSAI_IMAGE_LLM_ENABLED=1</code></td>
+<td>Direct llama-server on 8080</td>
+</tr>
+<tr>
+<td>Image-only</td>
+<td><code>BONSAI_IMAGE_ENABLED=1</code>, <code>BONSAI_IMAGE_LLM_ENABLED=0</code></td>
+<td>REST on 8080, MCP on 8081</td>
+</tr>
+<tr>
+<td>Combined</td>
+<td>Both flags <code>1</code></td>
+<td>Shared REST/LLM API on 8080, MCP on 8081</td>
+</tr>
+</tbody></table>
+<p>With images enabled, a gateway forwards LLM endpoints, including SSE, to the
+internal loopback llama-server port (<code>BONSAI_IMAGE_LLM_PORT=8082</code>). MCP calls the
+same image REST service; it does not load a second model. Image requests serialize
+across both interfaces. LLM weights, caches and recurrent state remain on CUDA0;
+the LLM&#39;s BF16 vision projector remains on CPU. Combined mode requires room for
+both working sets; the image-only memory figures below are not their total.</p>
+<h2 id="models-and-generated-files">Models and generated files</h2><p><code>run.sh</code> mounts <code>BONSAI_MODEL_DIR</code> at <code>/models</code>. The examples select <code>./models</code>;
+without that setting the script preserves its existing caller-directory cache
+default. Image model weights, tokenizers, configurations and licenses use unique
+flat <code>Bonsai-Image-4B-…</code> filenames directly in the model cache. Actual CUDA access
+is checked before downloads. Missing artifacts are downloaded from pinned
+revisions with resumable transfers, owned directory locks and SHA256 checks.
+Verified older nested image-model files are reused through hard links.</p>
+<p>Generated images and generation metadata belong in <code>/outputs</code>, mounted from
+<code>./outputs</code> in the caller&#39;s directory. They do not belong in <code>/models</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Default</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BONSAI_IMAGE_SAVE_OUTPUTS</code></td>
+<td><code>0</code></td>
+<td>Base64/MCP responses leave no generated files in the service; <code>1</code> persists PNGs and metadata</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_OUTPUT_DIR</code></td>
+<td><code>/outputs</code></td>
+<td>Container output path, outside the model cache</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_HOST_OUTPUT_DIR</code></td>
+<td>Caller&#39;s <code>./outputs</code></td>
+<td>Host mount source; also the example scripts&#39; output base</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_MODEL_DIR</code></td>
+<td><code>/models</code></td>
+<td>Image model cache inside the container</td>
+</tr>
+</tbody></table>
+<p>URL responses always save the PNG and metadata needed for retrieval. Files have
+no automatic expiration. The two example scripts explicitly save images received
+from the API, even when service-side persistence is disabled. Their raw request/
+response files accompany those images under their output run directory; benchmark
+summary reports default to <code>results/</code>.</p>
+<h2 id="generate-through-rest">Generate through REST</h2><pre><code class="language-bash">curl --fail http://127.0.0.1:8080/v1/images/generations \
+  -H &#39;Content-Type: application/json&#39; \
+  -d &#39;{&quot;model&quot;:&quot;bonsai-image-4b&quot;,&quot;prompt&quot;:&quot;A red fox in a snowy forest&quot;,&quot;size&quot;:&quot;1024x1024&quot;,&quot;n&quot;:1}&#39;
+</code></pre>
+<p>Responses contain <code>created</code>, <code>data[].b64_json</code> containing PNG bytes encoded as
+base64, and a <code>bonsai[]</code> extension with actual per-image timing, memory and
+checksum metadata. <code>GET /v1/models</code> lists <code>bonsai-image-4b</code>, alongside the LLM
+when enabled. No equivalent OpenAI token-usage values are fabricated.</p>
+<table>
+<thead>
+<tr>
+<th>Request field</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>prompt</code></td>
+<td>Required string, 1–8000 characters, not whitespace-only</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td>Accepts aliases such as <code>gpt-image-1</code>; always runs pinned ternary Bonsai</td>
+</tr>
+<tr>
+<td><code>size</code></td>
+<td><code>auto</code> or omitted uses env defaults; otherwise <code>WIDTHxHEIGHT</code>, multiples of 32 in 256–2048</td>
+</tr>
+<tr>
+<td><code>n</code></td>
+<td>1–10 images, generated sequentially; default 1</td>
+</tr>
+<tr>
+<td><code>response_format</code></td>
+<td><code>b64_json</code> default or <code>url</code></td>
+</tr>
+<tr>
+<td><code>steps</code></td>
+<td>Local extension, 1–8; default 4</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>Local extension, uint32; default 42; increments per batch image with wraparound</td>
+</tr>
+</tbody></table>
+<p>Unsupported controls such as <code>quality</code>, <code>style</code>, <code>background</code>, <code>output_format</code>,
+<code>output_compression</code>, <code>moderation</code>, <code>user</code>, and <code>stream</code> are ignored. Output is
+always PNG with configured conditioning and guidance 1.0. This endpoint returns
+final JSON; image edits, partial-image streaming and the Responses API image tool
+are not implemented. LLM API requests are forwarded to llama-server unchanged.
+Validation failures use an OpenAI-style JSON <code>error</code> object.</p>
+<p>For a URL response, set <code>&quot;response_format&quot;:&quot;url&quot;</code>. Retrieve the returned URL on
+the same public API origin: <code>/v1/images/&lt;id&gt;.png</code>. This works with custom host
+ports as well. OpenAI Python SDK 2.29.0 was tested against the local endpoint
+using a placeholder API key; no OpenAI-hosted model is contacted.</p>
+<h2 id="generate-through-mcp">Generate through MCP</h2><p>Configure Streamable HTTP at <code>http://127.0.0.1:8081/mcp</code>. The tools are
+<code>image_status</code> and <code>generate_image</code>:</p>
+<pre><code class="language-bash">curl --fail http://127.0.0.1:8081/mcp \
+  -H &#39;Content-Type: application/json&#39; \
+  -H &#39;Accept: application/json, text/event-stream&#39; \
+  -d &#39;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;generate_image&quot;,&quot;arguments&quot;:{&quot;prompt&quot;:&quot;A red fox in a snowy forest&quot;,&quot;width&quot;:512,&quot;height&quot;:512,&quot;steps&quot;:4,&quot;seed&quot;:42}}}&#39;
+</code></pre>
+<p>MCP returns a PNG image content block and JSON metadata. Its width, height,
+steps and seed arguments are translated into the shared REST request. REST and
+MCP with the same settings produce identical comparison images.</p>
+<h2 id="run-the-two-example-scripts">Run the two example scripts</h2><p>With the service already running:</p>
+<pre><code class="language-bash">./simple_image_request.sh --size 1024x1024 --prompt &#39;A red fox in snow&#39;
+./simple_image_benchmark.sh
+</code></pre>
+<p>Both accept <code>--base-url</code> and <code>--output-dir</code>:</p>
+<pre><code class="language-bash">BONSAI_BASE_URL=http://127.0.0.1:18080/v1 \
+./simple_image_request.sh --n 2 --output-dir ./outputs/manual
+
+./simple_image_benchmark.sh --base-url http://127.0.0.1:18080 \
+  --result results/image-benchmark.json
+</code></pre>
+<p>Use <code>--help</code> for the options. <code>BONSAI_IMAGE_SEED</code>, <code>BONSAI_IMAGE_STEPS</code>,
+<code>BONSAI_IMAGE_HOST_OUTPUT_DIR</code> and <code>BONSAI_IMAGE_REQUEST_TIMEOUT</code> configure the
+clients. <code>BONSAI_IMAGE_BENCHMARK_RESULT</code> overrides the benchmark report path.
+The benchmark uses fixed performance prompts at 512 and 1024 square: two
+excluded warmups per resolution, three timed requests per resolution, and four
+complex 512-square quality renders. It reports min/median/max request times,
+CUDA allocated/reserved peaks, process RSS and image checksums. Missing memory
+counters remain null. Quality renders require manual inspection; no automatic
+quality score is invented. This script is API-only; use the identified evidence
+workflow in <a href="document.html?doc=validation.md#image-generation-and-shared-api-validation">validation</a>
+when a container-bound acceptance report is required.</p>
+<h2 id="selected-defaults-and-measured-limits">Selected defaults and measured limits</h2><p>The default staged/native engine is <code>BONSAI_IMAGE_ENGINE=host-cache-hidden</code>:
+prepared weights stay in system RAM between CUDA stages, the original native
+encoder supplies hidden states without unused vocabulary logits, and the full
+BF16 VAE decodes the image. Defaults remain 512 square, four steps, guidance 1.0,
+seed 42 and 512 conditioning tokens. <code>reference-v1</code> preserves the frozen staged
+reference; the experimental small CPU encoder remains optional and has lower
+measured prompt compliance. The <a href="document.html?doc=..%2FREADME.md#ternary-image-generation-through-rest-and-mcp">README configuration table</a>
+lists all image settings.</p>
+<p>On the tested RTX 5070 Ti Laptop GPU under WSL2:</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th align="right">Warm REST median</th>
+<th>Allocated / reserved CUDA peak</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512 square</td>
+<td align="right">3.65 s</td>
+<td>2.98 / 3.01 GB</td>
+</tr>
+<tr>
+<td>1024 square</td>
+<td align="right">8.39 s</td>
+<td>2.98 / 3.01 GB</td>
+</tr>
+</tbody></table>
+<p>Cold preparation/warmups reached 3.43 GB reserved; process RAM reached about
+7.25 GB RSS, including 4.53 GB of reusable component storage. All ten timed/
+quality comparison PNGs were byte-identical to the accepted reference. The
+four complex 512-square scenes retain their earlier manual score of 33/40.</p>
+<p>GB means decimal GB. These are image-process allocator/RSS measurements, not
+whole-device or whole-container totals. Driver/context allocations are not
+fully captured by the CUDA allocator counters. Windows/desktop/other-app memory
+is separate from the application&#39;s budget; a sampled idle GPU total is not a
+measurement of the OS alone. No physical 4 GB card was available for testing.
+Combined native image/LLM inference was tested at 512 LLM context tokens and
+batch/ubatch 64; proxy LLM QA passed at 16k/8k and LLM-only startup at its normal
+32,000 tokens. Combined image generation at 32k has not been established on this
+host. Detailed identities and separate REST/MCP timing series are retained in
+<a href="document.html?doc=..%2FRECHERCHE_IMAGE_PERFORMANCE.md">the performance report</a>.</p>
+</article>
 <article data-doc="releases.md" data-title="Build versions, releases, and publication" hidden>
 <p class="source"><a href="releases.md">Markdown source</a></p>
 <h1 id="build-versions-releases-and-publication">Build versions, releases, and publication</h1><p><a href="document.html?doc=..%2FREADME.md">Back to README</a>. Run project commands from the repository root.</p>
@@ -4545,6 +4835,16 @@ BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest ./run.sh
 <p>The GPU host setup remains required; missing GGUF files are downloaded at startup. Run
 <code>python3 -B tests/test-image-push.py</code> to check engine selection, prompt and token
 parameter handling, Docker import, and failure behavior without publishing.</p>
+<h2 id="image-generation-capability-in-the-regular-container">Image-generation capability in the regular container</h2><p>The standard build includes the optimized ternary image runtime, shared REST/LLM
+gateway and MCP adapter in the same image; no sidecar image is required. Image
+generation remains opt-in through <code>BONSAI_IMAGE_ENABLED=1</code>. Pinned model weights
+are downloaded into the mounted <code>/models</code> cache when needed, not embedded as
+weight blobs in container layers. Output persistence uses a separate <code>/outputs</code>
+mount. See the <a href="document.html?doc=image-generation.md">image-generation guide</a>.</p>
+<p>The committed integration was built locally as <code>1.6.0</code>; that observation is not
+a claim that the GHCR tags were updated. Publishing the last built receipt
+still requires the explicit <code>./image_push.sh</code> workflow and its token input.
+Documentation-only commits do not rebuild or republish the existing image.</p>
 </article>
 <article data-doc="research/20260930-runtime-and-desktop.md" data-title="20260930 Runtime And Desktop" hidden>
 <p class="source"><a href="research/20260930-runtime-and-desktop.md">Markdown source</a></p>
@@ -6311,6 +6611,67 @@ BONSAI_MODEL_DIR=&quot;$HOME/bonsai-models&quot; ./tests/test-offline-start.sh
 </code></pre>
 <p>Python entry points disable bytecode caching. Use <code>python3 -B</code> for extra commands;
 avoid <code>py_compile</code> and <code>compileall</code>. All local evidence remains excluded from Git.</p>
+<h2 id="image-generation-and-shared-api-validation">Image generation and shared API validation</h2><p>Start an image-only or combined container as described in the
+<a href="document.html?doc=image-generation.md">image generation guide</a>. The two public REST clients are:</p>
+<pre><code class="language-bash">./simple_image_request.sh --size 1024x1024 --prompt &#39;A red fox in snow&#39;
+./simple_image_benchmark.sh --result results/image-rest-benchmark.json
+</code></pre>
+<p>The benchmark always runs two excluded warmups at each resolution, three timed
+images at 512 square, three at 1024 square, and four complex 512-square quality
+cases. Image files and raw requests/responses go under <code>./outputs</code>; the summary
+report goes under <code>results/</code>. Timings stop before local output-file writes.
+Reports include actual CUDA allocated/reserved peaks and image-process RSS;
+missing counters remain null. The four quality renders need a manual checklist
+review, rather than an automatic aesthetic score.</p>
+<p>For checksum-bound container identity, raw MCP evidence and GPU telemetry:</p>
+<pre><code class="language-bash">python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
+  bonsai-image outputs/image-identified
+python3 -B tests/audit-image.py --require-warm outputs/image-identified
+# After adding a checksum-bound manual review:
+python3 -B tests/audit-image.py --require-warm --require-quality outputs/image-identified
+</code></pre>
+<p>The destination must be new. The MCP path exercises the same REST runtime.
+Do not edit benchmark scripts or their imports while a run is active. An audit
+of saved files is not a new inference run. Comparing image hashes can establish
+that a previous visual review applies unchanged; it is not a new independent
+quality rating.</p>
+<p><code>tests/test-image-api.py</code> covers validation, persistence, batching, concurrency,
+failure recovery, upstream errors, SSE, headers and compressed response bytes.
+It requires the bundled HTTP dependencies; run it with container Python:</p>
+<pre><code class="language-bash">podman run --rm --pull=never -v &quot;$PWD:/project:ro&quot; \
+  --entrypoint /opt/bonsai/image-env/bin/python \
+  &quot;${BONSAI_IMAGE:-localhost/bonsai2-27b:latest}&quot; \
+  -B /project/tests/test-image-api.py
+</code></pre>
+<p>The test uses a fake image runtime and needs no GPU. Offline regressions also
+include <code>tests/test-image-clients.py</code>, which exercises both public scripts over
+real local HTTP fixtures. <code>tests/test-image-residency.py</code> requires the bundled
+Torch and real CUDA access to test packed/plain tensors, shared storage, views,
+repeat transfers and activation rollback. Run it with the same GPU device and
+read-only driver mounts as the project&#39;s container on the selected host.
+Optional live SDK tests are <code>tests/test-image-live.py</code> and
+<code>tests/test-image-combined.py</code>; their <code>--help</code> lists endpoint/evidence arguments.
+They require OpenAI Python SDK 2.29.0 in a separate QA environment.</p>
+<p>To exercise LLM API, vision and coding through the shared gateway:</p>
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=1 \
+BONSAI_PORT=18086 BONSAI_IMAGE_MCP_PORT=18087 ./tests/run-qa.sh
+</code></pre>
+<p>This suite checks LLM behavior through the proxy, not image-generation capacity
+at those contexts. It still creates its own 16k and 8k containers.</p>
+<p>Recorded acceptance on October 23, 2026 passed nine HTTP contract tests, four
+real-CUDA residency tests, both script fixtures, automatic download of a missing
+pinned artifact, an identified 14-image warmed MCP run, and a separate 14-image
+REST run. Eighteen additional SDK/MCP images covered URLs, mixed concurrency and
+repeat reuse. All ten timing/quality comparison images matched the accepted
+reference byte-for-byte; the carried-forward manual score is 33/40.</p>
+<p>The shared gateway passed identified LLM/vision/coding QA at 16k/8k in
+<code>results/runs/20261023T093455Z-216706/</code>. Native image/LLM JSON and SSE generation,
+including a simultaneous LLM reply during a 1024 image, passed at 512 LLM context
+tokens and batch/ubatch 64. LLM-only startup separately retained 32,000 tokens
+and medium reasoning. These tests do not establish 32k combined image capacity.
+The final committed runtime&#39;s 1024-square smoke output also matched its baseline.
+See <a href="document.html?doc=..%2FRECHERCHE_IMAGE_PERFORMANCE.md">measured evidence and memory scope</a>.</p>
 <h2 id="historical-wsl2-measurements">Historical WSL2 measurements</h2><p>These recorded runs are separate from the current Ada comparison in
 <a href="document.html?doc=..%2FRECHERCHE.md">RECHERCHE.md</a>. They are not fresh measurements of the current image.</p>
 <p>The following performance figures were recorded before the original hardening work:</p>

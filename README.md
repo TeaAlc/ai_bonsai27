@@ -21,7 +21,7 @@ Set `BONSAI_BIND_ADDRESS=127.0.0.1` for local-only access.
 - [Model cache](#model-cache)
 - [Local builds](#local-builds)
 - [API examples](#api-examples)
-- [Ternary image generation through MCP](#ternary-image-generation-through-mcp)
+- [Ternary image generation through REST and MCP](#ternary-image-generation-through-rest-and-mcp)
 - [Text benchmark](#text-conversation-benchmark)
 - [Performance and validation](#performance-and-validation)
 - [Desktop setup](docs/desktop.md), [releases and publication](docs/releases.md), [validation details](docs/validation.md)
@@ -748,6 +748,23 @@ image service; it never loads another model or CUDA context. Image weights
 are downloaded only when enabled, after actual CUDA initialization, and verified
 against pinned revisions and SHA256 checksums. The default remains LLM-only.
 
+The [image generation guide](docs/image-generation.md) covers startup modes,
+REST/MCP clients, output storage and both example scripts.
+
+Current image-only REST measurements on the RTX 5070 Ti Laptop GPU, using the
+selected native encoder and four steps:
+
+| Resolution | Warm median | Warm reserved VRAM peak | Quality |
+| --- | ---: | ---: | --- |
+| 512 × 512 | 3.65 s | 3.01 GB | 33/40; unchanged comparison images |
+| 1024 × 1024 | 8.39 s | 3.01 GB | Byte-identical timing images |
+
+Each shape used two excluded warmups and three timed requests. Quality was
+reviewed on four complex 512-square prompts. Cold preparation/warmups reached
+3.43 GB reserved CUDA memory; image-process RAM was approximately 7.25 GB RSS.
+CUDA allocator counters exclude some driver/context allocations; these are not
+whole-device or combined LLM/image memory figures. GB means decimal GB.
+
 Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):
 
@@ -801,7 +818,9 @@ BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
 image transformer still runs on CUDA0. This encoder is experimental and can
 change fine details or style. Use `native` for the original conditioning.
 Staged execution moves image components off CUDA between encoding, denoising
-and decode; the optimized native engine reuses their prepared CPU weights. Full VAE decode is the default and preserves the baseline image bytes; it does not offload or change any language-model tensors.
+and decode; the optimized native engine reuses their prepared CPU weights.
+Full VAE decode is the default and preserves the baseline image bytes; it does
+not offload or change any language-model tensors.
 The default 3500 MB CUDA allocator cap leaves nominal headroom for driver/context
 memory within the 4 GB target; it is not a hardware partition or proof on a
 physical 4 GB GPU. The original encoder already meets the measured allocator
@@ -917,7 +936,7 @@ For a warmed series of three measured images per resolution and four complex
 
 ```bash
 python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
-  bonsai-image results/image-experiment
+  bonsai-image outputs/image-experiment
 ```
 
 The destination must be new. Reports retain raw MCP requests/responses, images,
@@ -931,7 +950,9 @@ strict distinction between allocated memory, reserved memory and whole-GPU use.
 Run all four variants in isolated, fresh image-only containers with:
 
 ```bash
-BONSAI_MODEL_DIR="$PWD/models" bash tests/run-image-benchmarks.sh
+BONSAI_MODEL_DIR="$PWD/models" \
+BONSAI_IMAGE_BENCHMARK_DIR="$PWD/outputs/image-profile-comparison" \
+bash tests/run-image-benchmarks.sh
 ```
 
 The shared quality prompts test spatial/count relations, attribute binding,
@@ -941,9 +962,12 @@ small encoder. Visual reviews use forty predeclared criteria, with ambiguous
 features counted as unconfirmed, and retain per-image observations.
 
 Audit warmed evidence with
-`python3 -B tests/audit-image.py --require-warm results/image-experiment`.
+`python3 -B tests/audit-image.py --require-warm outputs/image-experiment`.
 After a bound visual review, add `--require-quality` to require it as well.
 This checks recorded identities and raw image responses; it does not run fresh
-inference or certify semantic quality. On this host the combined LLM/image
-smoke test used a 512-token LLM context and the small CPU encoder; the normal
-32,000-token LLM default is unchanged.
+inference or certify semantic quality. The selected native engine passed
+combined LLM/image tests at 512 LLM context tokens and batch/ubatch 64, including
+a simultaneous LLM reply during 1024-square generation. Proxy QA separately
+passed at 16k/8k contexts. LLM-only startup retained 32,000 tokens and medium
+reasoning. Combined image generation at 32k was not validated on this host;
+the normal LLM default is unchanged. See [validation details](docs/validation.md).
