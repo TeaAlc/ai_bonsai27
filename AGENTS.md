@@ -130,6 +130,11 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
 
 ## Configuration and readability
 
+Readability takes precedence over elegance. In startup commands, list supported
+environment variables explicitly with a defined empty or numeric fallback;
+avoid indirect argument-array assembly and automatic prefix-based forwarding.
+Container consumers must handle those empty/default values deliberately.
+
 Write documentation, code comments, prompts, and user-facing script messages in
 English. Keep shell scripts readable: consistent indentation, descriptive names,
 short functions, commented option groups, and Bash arrays for argument lists.

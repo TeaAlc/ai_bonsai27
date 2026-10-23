@@ -80,6 +80,7 @@ BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest \
 BONSAI_MODEL_DIR=&quot;$PWD/models&quot; ./run.sh
 podman logs -f bonsai2-27b
 </code></pre>
+<p><code>run.sh</code> explicitly logs <code>LLM: enabled/disabled</code> and <code>Image model: enabled/disabled</code> before container creation. These lines describe the selected configuration; follow the container logs to check model readiness.</p>
 <p>First startup automatically downloads missing <strong>model weights</strong> into
 <code>./models</code>, verifies new downloads against pinned SHA256 checksums, then loads
 models. Allow time and Internet access for this first run. Later starts reuse
@@ -144,7 +145,9 @@ in detail. Full examples and recommended resolutions are in the
 Base64/MCP responses do not persist generated files by default; the example
 scripts save the images they receive. Image-only memory figures do not describe
 the combined LLM/image working set.</p>
-<h2 id="important-startup-variables">Important startup variables</h2><p>Set these before <code>./run.sh</code>; the script forwards image-service variables.</p>
+<h2 id="important-startup-variables">Important startup variables</h2><p>Set these before <code>./run.sh</code>; its container command lists each supported setting
+explicitly with its fallback. Empty image settings use the container defaults;
+<code>0</code> remains an explicit value, for example to disable a service.</p>
 <table>
 <thead>
 <tr>
@@ -825,6 +828,13 @@ allocator peaks and sampled device-memory increments. The image target remains
 4 GB total application VRAM; allocator counters alone do not prove it. All ten
 performance/complex-quality comparison PNGs are byte-identical to the prior
 host-cache baseline.</p>
+<p>The host startup command now forwards a fixed, explicit list of supported image
+settings, with visible empty/numeric fallbacks instead of prefix discovery and
+argument arrays. Empty values select defaults inside <code>Settings.read()</code>; literal
+zero remains explicit. Profile-dependent engine, token limit and allocator
+defaults remain in the container. Internal supervisor variables are excluded
+from host forwarding. See <a href="document.html?doc=development.md#host-startup-script-structure">startup structure</a>
+and <a href="document.html?doc=configuration.md#image-service-variables">configuration semantics</a>.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -1266,7 +1276,12 @@ and enable GPU devices separately. Keep the image entrypoint. Missing files at
 custom container model paths receive the same pinned artifacts, not models
 selected by filename. CUDA device 0 is checked through the bundled driver probe,
 with <code>nvidia-smi</code> as a fallback; an explicit backend must match the actual GPU.</p>
-<h2 id="image-service-variables">Image-service variables</h2><table>
+<h2 id="image-service-variables">Image-service variables</h2><p><code>run.sh</code> lists forwarded settings explicitly. Empty image-service settings select
+the defaults below inside the container, just like unset settings. The literal
+value <code>0</code> is preserved: it disables flags or the CUDA allocator allowance where
+documented, and remains invalid for positive-only limits such as steps/timeouts.
+Internal supervisor variables are not forwarded from the host.</p>
+<table>
 <thead>
 <tr>
 <th>Variable</th>
@@ -1825,8 +1840,11 @@ Place current build/test procedures in their guides, dated observations under
 relocating historical reports.</p>
 <h2 id="host-startup-script-structure">Host startup script structure</h2><p><code>run.sh</code> keeps its startup sequence in <code>main</code>: prepare the caller-relative model
 cache, validate settings, select/confirm the image, configure GPU access,
-assemble service arguments and start the container. Environment, volume, GPU
-and port arguments use separate Bash arrays. Additional server arguments are
+prepare optional mounts and start the container. The <code>podman run</code> command lists
+each forwarded environment variable explicitly, including an empty or numeric
+fallback. There is no prefix-based discovery or argument-array assembly. Three
+optional Podman mount/port options use quoted conditional expansions; empty
+values omit the individual option. Additional server arguments are
 forwarded unchanged after the image reference. <code>tests/test-run-image.sh</code> checks
 selection/pull failures, service modes, bind addresses, argument boundaries,
 caller-relative paths and propagation of container-engine failures.</p>

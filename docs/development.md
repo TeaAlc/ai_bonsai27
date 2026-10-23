@@ -65,8 +65,11 @@ relocating historical reports.
 
 `run.sh` keeps its startup sequence in `main`: prepare the caller-relative model
 cache, validate settings, select/confirm the image, configure GPU access,
-assemble service arguments and start the container. Environment, volume, GPU
-and port arguments use separate Bash arrays. Additional server arguments are
+prepare optional mounts and start the container. The `podman run` command lists
+each forwarded environment variable explicitly, including an empty or numeric
+fallback. There is no prefix-based discovery or argument-array assembly. Three
+optional Podman mount/port options use quoted conditional expansions; empty
+values omit the individual option. Additional server arguments are
 forwarded unchanged after the image reference. `tests/test-run-image.sh` checks
 selection/pull failures, service modes, bind addresses, argument boundaries,
 caller-relative paths and propagation of container-engine failures.

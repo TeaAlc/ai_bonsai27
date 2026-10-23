@@ -7,14 +7,14 @@ from pathlib import Path
 
 
 def flag(name, default='0'):
-    value = os.environ.get('BONSAI_IMAGE_' + name, default)
+    value = os.environ.get('BONSAI_IMAGE_' + name) or default
     if value not in ('0', '1'):
         raise ValueError(f'BONSAI_IMAGE_{name} must be 0 or 1')
     return value == '1'
 
 
 def integer(name, default, minimum, maximum):
-    value = os.environ.get('BONSAI_IMAGE_' + name, str(default))
+    value = os.environ.get('BONSAI_IMAGE_' + name) or str(default)
     if not value.isascii() or not value.isdecimal() or len(value) > 10:
         raise ValueError(f'BONSAI_IMAGE_{name} must be an integer')
     result = int(value)
@@ -50,10 +50,10 @@ class Settings:
 
     @classmethod
     def read(cls):
-        profile = os.environ.get('BONSAI_IMAGE_PROFILE', 'staged')
-        encoder = os.environ.get('BONSAI_IMAGE_ENCODER', 'native')
+        profile = os.environ.get('BONSAI_IMAGE_PROFILE') or 'staged'
+        encoder = os.environ.get('BONSAI_IMAGE_ENCODER') or 'native'
         default_engine = 'host-cache-hidden' if profile == 'staged' and encoder == 'native' else 'reference-v1'
-        engine = os.environ.get('BONSAI_IMAGE_ENGINE', default_engine)
+        engine = os.environ.get('BONSAI_IMAGE_ENGINE') or default_engine
         if engine not in ('reference-v1', 'host-cache', 'host-cache-hidden'):
             raise ValueError('BONSAI_IMAGE_ENGINE must be reference-v1, host-cache or host-cache-hidden')
         if engine != 'reference-v1' and (profile != 'staged' or encoder != 'native'):
@@ -68,7 +68,7 @@ class Settings:
         height = integer('HEIGHT', 512, 256, 2048)
         if width % 32 or height % 32:
             raise ValueError('Image dimensions must be multiples of 32')
-        if os.environ.get('BONSAI_IMAGE_GUIDANCE', '1.0') not in ('1', '1.0'):
+        if (os.environ.get('BONSAI_IMAGE_GUIDANCE') or '1.0') not in ('1', '1.0'):
             raise ValueError('This distilled model requires BONSAI_IMAGE_GUIDANCE=1.0')
         tiled = flag('VAE_TILING')
         tile_size = integer('VAE_TILE_SIZE', 256, 128, 512)
@@ -83,8 +83,8 @@ class Settings:
         llm_port = integer('LLM_PORT', 8082, 1, 65535)
         if enabled and (port == 8080 or llm_port in (8080, port)):
             raise ValueError('Image MCP, internal LLM and public API ports must differ')
-        output_dir = Path(os.environ.get('BONSAI_IMAGE_OUTPUT_DIR', '/outputs'))
-        model_dir = Path(os.environ.get('BONSAI_IMAGE_MODEL_DIR', '/models'))
+        output_dir = Path(os.environ.get('BONSAI_IMAGE_OUTPUT_DIR') or '/outputs')
+        model_dir = Path(os.environ.get('BONSAI_IMAGE_MODEL_DIR') or '/models')
         output = output_dir.resolve()
         cache = model_dir.resolve()
         if (not output_dir.is_absolute() or output == Path('/')

@@ -73,6 +73,29 @@ class RawStream(httpx.AsyncByteStream):
         self.closed = True
 
 
+class ImageSettings(unittest.TestCase):
+    def test_empty_values_select_defaults_without_losing_zero(self):
+        with patch.dict(os.environ, {}, clear=True):
+            defaults = Settings.read()
+        names = ('ENABLED LLM_ENABLED ENGINE PROFILE ENCODER WIDTH HEIGHT STEPS SEED '
+                 'GUIDANCE MAX_SEQUENCE_LENGTH VAE_TILING VAE_TILE_SIZE CPU_THREADS '
+                 'CUDA_BUDGET_MB DOWNLOAD_WAIT_SECONDS DOWNLOAD_TIMEOUT MCP_PORT '
+                 'LLM_PORT REQUEST_TIMEOUT MODEL_DIR SAVE_OUTPUTS OUTPUT_DIR').split()
+        empty = {'BONSAI_IMAGE_' + name: '' for name in names}
+        with patch.dict(os.environ, empty, clear=True):
+            self.assertEqual(Settings.read(), defaults)
+            os.environ.update(BONSAI_IMAGE_ENABLED='1', BONSAI_IMAGE_LLM_ENABLED='0',
+                              BONSAI_IMAGE_CUDA_BUDGET_MB='0', BONSAI_IMAGE_SEED='0')
+            settings = Settings.read()
+            self.assertFalse(settings.llm_enabled)
+            self.assertEqual(settings.cuda_budget_mb, 0)
+            self.assertEqual(settings.seed, 0)
+            os.environ['BONSAI_IMAGE_PROFILE'] = 'baseline'
+            self.assertEqual(Settings.read().engine, 'reference-v1')
+            os.environ.update(BONSAI_IMAGE_PROFILE='staged', BONSAI_IMAGE_ENCODER='small-cpu')
+            self.assertEqual(Settings.read().max_sequence_length, 256)
+
+
 class ImageAPI(unittest.TestCase):
     def setUp(self):
         Path('/tmp/bonsai27').mkdir(parents=True, exist_ok=True)

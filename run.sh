@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Shared state is assembled by main in startup order. Arrays preserve each
-# engine argument, including environment values and paths containing spaces.
+# Startup settings are validated before the explicit container command below.
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 source "$project_dir/data/logging.sh"
 
-declare -a gpu_args=() image_environment_args=() image_storage_args=()
-declare -a port_args=() service_endpoints=()
+gpu_device=
+wsl_driver_mount=
+image_output_mount=
+image_mcp_binding=
 
 prepare_model_cache() {
     # The writable cache holds downloaded models across container restarts.
     # Resolve relative paths against the caller's directory before changing directories.
     caller_dir=$PWD
-    model_dir=${BONSAI_MODEL_DIR:-"$PWD"}
-    mkdir -p -- "$model_dir"
-    model_dir=$(cd -- "$model_dir" && pwd)
+    BONSAI_MODEL_DIR=${BONSAI_MODEL_DIR:-"$PWD"}
+    mkdir -p -- "$BONSAI_MODEL_DIR"
+    BONSAI_MODEL_DIR=$(cd -- "$BONSAI_MODEL_DIR" && pwd)
     cd -- "$project_dir"
 }
 
@@ -27,29 +28,29 @@ validate_startup_settings() {
     # default; medium gives shorter reasoning. low is accepted but may behave
     # much like xhigh. high is not accepted by this model.
     source data/config.sh
-    ctx_size=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
-    reasoning_effort=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}
+    BONSAI_CTX_SIZE=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
+    BONSAI_REASONING_EFFORT=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}
     # latest points to the last successful local build; use a versioned tag to pin it.
-    image=${BONSAI_IMAGE:-localhost/bonsai2-27b:latest}
+    BONSAI_IMAGE=${BONSAI_IMAGE:-localhost/bonsai2-27b:latest}
     source data/gpu/settings.sh
     validate_bonsai_settings
     python3 -B data/image/settings.py
     validate_decimal BONSAI_PORT "${BONSAI_PORT:-8080}" 1 65535
     # Publish on all IPv4 interfaces by default. Set 127.0.0.1 for local-only
     # access, or a specific host IPv4 address to select one network interface.
-    bind_address=${BONSAI_BIND_ADDRESS:-0.0.0.0}
-    if [[ ! "$bind_address" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+    BONSAI_BIND_ADDRESS=${BONSAI_BIND_ADDRESS:-0.0.0.0}
+    if [[ ! "$BONSAI_BIND_ADDRESS" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
         bonsai_log ERROR "BONSAI_BIND_ADDRESS must be an IPv4 address."
         exit 2
     fi
-    IFS=. read -r -a address_octets <<< "$bind_address"
+    IFS=. read -r -a address_octets <<< "$BONSAI_BIND_ADDRESS"
     for octet in "${address_octets[@]}"; do
         validate_decimal BONSAI_BIND_ADDRESS "$octet" 0 255
     done
-    ctx_size=$((10#$ctx_size))
-    port=$((10#${BONSAI_PORT:-8080}))
-    image_port=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
-    if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]] && (( port == image_port )); then
+    BONSAI_CTX_SIZE=$((10#$BONSAI_CTX_SIZE))
+    BONSAI_PORT=$((10#${BONSAI_PORT:-8080}))
+    BONSAI_IMAGE_MCP_PORT=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
+    if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]] && (( BONSAI_PORT == BONSAI_IMAGE_MCP_PORT )); then
         bonsai_log ERROR 'API and image MCP host ports must differ.'
         exit 2
     fi
@@ -58,29 +59,29 @@ validate_startup_settings() {
 select_container_image() {
     local image_status remote_image
     local remote_default=ghcr.io/teaalc/ai_bonsai27:latest
-    bonsai_step image-selection "Checking the local image: $image"
+    bonsai_step image-selection "Checking the local image: $BONSAI_IMAGE"
     # Ask before downloading; an empty answer accepts the public project image.
     # Exit on engine errors or closed stdin rather than silently downloading.
-    if podman image exists "$image"; then
-        bonsai_log INFO "Using the locally available image: $image"
+    if podman image exists "$BONSAI_IMAGE"; then
+        bonsai_log INFO "Using the locally available image: $BONSAI_IMAGE"
     else
         image_status=$?
         if [[ "$image_status" != 1 ]]; then
             bonsai_log ERROR "Cannot check local images (exit=$image_status). Check the Podman engine connection."
             exit "$image_status"
         fi
-        printf 'Local image %s is missing.\nRemote image to download [%s]: ' "$image" "$remote_default" >&2
+        printf 'Local image %s is missing.\nRemote image to download [%s]: ' "$BONSAI_IMAGE" "$remote_default" >&2
         if ! IFS= read -r remote_image; then
             bonsai_log ERROR "No download address confirmed. Enter an image reference or press Enter to accept the default."
             exit 2
         fi
-        image=${remote_image:-$remote_default}
-        if [[ "$image" == -* || "$image" == *[[:space:]]* ]]; then
+        BONSAI_IMAGE=${remote_image:-$remote_default}
+        if [[ "$BONSAI_IMAGE" == -* || "$BONSAI_IMAGE" == *[[:space:]]* ]]; then
             bonsai_log ERROR "The image reference must not start with '-' or contain whitespace."
             exit 2
         fi
-        bonsai_step image-download "Pulling the confirmed image: $image"
-        podman pull "$image"
+        bonsai_step image-download "Pulling the confirmed image: $BONSAI_IMAGE"
+        podman pull "$BONSAI_IMAGE"
     fi
 }
 
@@ -94,28 +95,18 @@ configure_gpu_access() {
             exit 2
         fi
         bonsai_log INFO "Using WSL /dev/dxg and read-only /usr/lib/wsl driver mount."
-        gpu_args=(--device /dev/dxg -v /usr/lib/wsl:/usr/lib/wsl:ro)
+        gpu_device=/dev/dxg
+        wsl_driver_mount=/usr/lib/wsl:/usr/lib/wsl:ro
     else
         bonsai_log INFO "Using NVIDIA CDI; the selected engine must already have a GPU specification."
-        gpu_args=(--device nvidia.com/gpu=all)
+        gpu_device=nvidia.com/gpu=all
     fi
 }
 
 configure_service_arguments() {
-    local image_variable output_dir container_output_dir
-    # Publish service endpoints and forward image settings as literal values.
+    local output_dir container_output_dir
+    # Empty optional mounts/bindings mean that Podman receives no such option.
     # Actual CUDA detection runs in the container before model downloads.
-    image_environment_args=()
-    image_storage_args=()
-    port_args=()
-    service_endpoints=()
-    if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 || ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
-        port_args+=(-p "$bind_address:$port:8080")
-        service_endpoints+=("API=http://$bind_address:$port")
-    fi
-    while IFS= read -r image_variable; do
-        image_environment_args+=(-e "$image_variable=${!image_variable}")
-    done < <(compgen -e BONSAI_IMAGE_ || true)
     if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
         validate_decimal BONSAI_IMAGE_MCP_PORT "${BONSAI_IMAGE_MCP_PORT:-8081}" 1 65535
         output_dir=${BONSAI_IMAGE_HOST_OUTPUT_DIR:-"$caller_dir/outputs"}
@@ -127,31 +118,67 @@ configure_service_arguments() {
             bonsai_log ERROR 'BONSAI_IMAGE_OUTPUT_DIR must be an absolute path outside /models.'
             exit 2
         fi
-        port_args+=(-p "$bind_address:$image_port:$image_port")
-        image_storage_args+=(-v "$output_dir:$container_output_dir:rw")
-        service_endpoints+=("MCP=http://$bind_address:$image_port/mcp")
+        image_mcp_binding="$BONSAI_BIND_ADDRESS:$BONSAI_IMAGE_MCP_PORT:$BONSAI_IMAGE_MCP_PORT"
+        image_output_mount="$output_dir:$container_output_dir:rw"
     fi
 }
 
 start_container() {
-    bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$image; cache=$model_dir; ${service_endpoints[*]}; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-0}; context=$ctx_size; reasoning=$reasoning_effort."
-    # Engine options precede the image; caller arguments follow it unchanged.
+    if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]]; then
+        bonsai_log INFO 'LLM: enabled.'
+    else
+        bonsai_log INFO 'LLM: disabled.'
+    fi
+    if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
+        bonsai_log INFO 'Image model: enabled.'
+    else
+        bonsai_log INFO 'Image model: disabled.'
+    fi
+    bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$BONSAI_IMAGE; cache=$BONSAI_MODEL_DIR; API=http://$BONSAI_BIND_ADDRESS:$BONSAI_PORT; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-0}; context=$BONSAI_CTX_SIZE; reasoning=$BONSAI_REASONING_EFFORT."
+    # Every forwarded setting is visible here. Empty optional image settings
+    # select the container defaults; flags use 0/1. Conditional expansions below
+    # each produce one complete option, or no argument when their value is empty.
+    # Caller arguments follow the image unchanged, including spaces.
     podman run \
         -d \
         --pull=never \
         --name "${BONSAI_CONTAINER_NAME:-bonsai2-27b}" \
-        "${gpu_args[@]}" \
-        "${image_environment_args[@]}" \
-        "${image_storage_args[@]}" \
-        "${port_args[@]}" \
-        -v "$model_dir:/models:rw" \
-        -e "BONSAI_CTX_SIZE=$ctx_size" \
+        --device "$gpu_device" \
+        ${wsl_driver_mount:+"--volume=$wsl_driver_mount"} \
+        ${image_output_mount:+"--volume=$image_output_mount"} \
+        ${image_mcp_binding:+"--publish=$image_mcp_binding"} \
+        --publish "$BONSAI_BIND_ADDRESS:$BONSAI_PORT:8080" \
+        -v "$BONSAI_MODEL_DIR:/models:rw" \
+        -e "BONSAI_CTX_SIZE=$BONSAI_CTX_SIZE" \
         -e "BONSAI_GPU_BACKEND=${BONSAI_GPU_BACKEND:-}" \
-        -e "BONSAI_REASONING_EFFORT=$reasoning_effort" \
+        -e "BONSAI_REASONING_EFFORT=$BONSAI_REASONING_EFFORT" \
         -e "BONSAI_DOWNLOAD_WAIT_SECONDS=${BONSAI_DOWNLOAD_WAIT_SECONDS:-600}" \
         -e "BONSAI_DOWNLOAD_TIMEOUT=${BONSAI_DOWNLOAD_TIMEOUT:-3600}" \
+        -e "BONSAI_IMAGE_ENABLED=${BONSAI_IMAGE_ENABLED:-0}" \
+        -e "BONSAI_IMAGE_LLM_ENABLED=${BONSAI_IMAGE_LLM_ENABLED:-1}" \
+        -e "BONSAI_IMAGE_ENGINE=${BONSAI_IMAGE_ENGINE:-}" \
+        -e "BONSAI_IMAGE_PROFILE=${BONSAI_IMAGE_PROFILE:-}" \
+        -e "BONSAI_IMAGE_ENCODER=${BONSAI_IMAGE_ENCODER:-}" \
+        -e "BONSAI_IMAGE_WIDTH=${BONSAI_IMAGE_WIDTH:-}" \
+        -e "BONSAI_IMAGE_HEIGHT=${BONSAI_IMAGE_HEIGHT:-}" \
+        -e "BONSAI_IMAGE_STEPS=${BONSAI_IMAGE_STEPS:-}" \
+        -e "BONSAI_IMAGE_SEED=${BONSAI_IMAGE_SEED:-}" \
+        -e "BONSAI_IMAGE_GUIDANCE=${BONSAI_IMAGE_GUIDANCE:-}" \
+        -e "BONSAI_IMAGE_MAX_SEQUENCE_LENGTH=${BONSAI_IMAGE_MAX_SEQUENCE_LENGTH:-}" \
+        -e "BONSAI_IMAGE_VAE_TILING=${BONSAI_IMAGE_VAE_TILING:-0}" \
+        -e "BONSAI_IMAGE_VAE_TILE_SIZE=${BONSAI_IMAGE_VAE_TILE_SIZE:-}" \
+        -e "BONSAI_IMAGE_CPU_THREADS=${BONSAI_IMAGE_CPU_THREADS:-}" \
+        -e "BONSAI_IMAGE_CUDA_BUDGET_MB=${BONSAI_IMAGE_CUDA_BUDGET_MB:-}" \
+        -e "BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS=${BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS:-}" \
+        -e "BONSAI_IMAGE_DOWNLOAD_TIMEOUT=${BONSAI_IMAGE_DOWNLOAD_TIMEOUT:-}" \
+        -e "BONSAI_IMAGE_MCP_PORT=${BONSAI_IMAGE_MCP_PORT:-8081}" \
+        -e "BONSAI_IMAGE_LLM_PORT=${BONSAI_IMAGE_LLM_PORT:-8082}" \
+        -e "BONSAI_IMAGE_REQUEST_TIMEOUT=${BONSAI_IMAGE_REQUEST_TIMEOUT:-}" \
+        -e "BONSAI_IMAGE_MODEL_DIR=${BONSAI_IMAGE_MODEL_DIR:-/models}" \
+        -e "BONSAI_IMAGE_SAVE_OUTPUTS=${BONSAI_IMAGE_SAVE_OUTPUTS:-0}" \
+        -e "BONSAI_IMAGE_OUTPUT_DIR=${BONSAI_IMAGE_OUTPUT_DIR:-/outputs}" \
         --security-opt label=disable \
-        "$image" \
+        "$BONSAI_IMAGE" \
         "$@"
 
     bonsai_log INFO "Container created. Follow startup with: podman logs -f ${BONSAI_CONTAINER_NAME:-bonsai2-27b}"

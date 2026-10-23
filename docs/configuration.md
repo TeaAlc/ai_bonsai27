@@ -48,6 +48,12 @@ with `nvidia-smi` as a fallback; an explicit backend must match the actual GPU.
 
 ## Image-service variables
 
+`run.sh` lists forwarded settings explicitly. Empty image-service settings select
+the defaults below inside the container, just like unset settings. The literal
+value `0` is preserved: it disables flags or the CUDA allocator allowance where
+documented, and remains invalid for positive-only limits such as steps/timeouts.
+Internal supervisor variables are not forwarded from the host.
+
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `BONSAI_IMAGE_ENABLED` | `0` | Load/serve the image service when `1` |

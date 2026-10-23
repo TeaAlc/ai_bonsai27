@@ -76,6 +76,8 @@ BONSAI_MODEL_DIR="$PWD/models" ./run.sh
 podman logs -f bonsai2-27b
 ```
 
+`run.sh` explicitly logs `LLM: enabled/disabled` and `Image model: enabled/disabled` before container creation. These lines describe the selected configuration; follow the container logs to check model readiness.
+
 First startup automatically downloads missing **model weights** into
 `./models`, verifies new downloads against pinned SHA256 checksums, then loads
 models. Allow time and Internet access for this first run. Later starts reuse
@@ -145,7 +147,9 @@ the combined LLM/image working set.
 
 ## Important startup variables
 
-Set these before `./run.sh`; the script forwards image-service variables.
+Set these before `./run.sh`; its container command lists each supported setting
+explicitly with its fallback. Empty image settings use the container defaults;
+`0` remains an explicit value, for example to disable a service.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |

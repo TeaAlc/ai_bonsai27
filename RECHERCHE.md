@@ -508,3 +508,11 @@ allocator peaks and sampled device-memory increments. The image target remains
 4 GB total application VRAM; allocator counters alone do not prove it. All ten
 performance/complex-quality comparison PNGs are byte-identical to the prior
 host-cache baseline.
+
+The host startup command now forwards a fixed, explicit list of supported image
+settings, with visible empty/numeric fallbacks instead of prefix discovery and
+argument arrays. Empty values select defaults inside `Settings.read()`; literal
+zero remains explicit. Profile-dependent engine, token limit and allocator
+defaults remain in the container. Internal supervisor variables are excluded
+from host forwarding. See [startup structure](docs/development.md#host-startup-script-structure)
+and [configuration semantics](docs/configuration.md#image-service-variables).

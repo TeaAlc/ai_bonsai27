@@ -34,6 +34,8 @@ run_case() {
 # Cached images start without prompting or pulling and preserve server arguments.
 export RUN_TEST_EXISTS=0
 run_case 0 ''
+rg -q 'LLM: enabled\.' "$work/err"
+rg -q 'Image model: disabled\.' "$work/err"
 ! rg -q '^pull$' "$RUN_TEST_TRACE"
 ! rg -q 'Remote image to download' "$work/err"
 rg -q '^--pull=never$' "$RUN_TEST_TRACE"
@@ -88,11 +90,17 @@ done
 export RUN_TEST_EXISTS=0 BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0
 export BONSAI_IMAGE_MCP_PORT=18081 BONSAI_IMAGE_OUTPUT_DIR='/outputs with spaces' BONSAI_IMAGE_HOST_OUTPUT_DIR="$work/output with spaces"
 run_case 0 ''
+rg -q 'LLM: disabled\.' "$work/err"
+rg -q 'Image model: enabled\.' "$work/err"
 rg -q '^BONSAI_IMAGE_OUTPUT_DIR=/outputs with spaces$' "$RUN_TEST_TRACE"
 rg -q -F -- "$work/output with spaces:/outputs with spaces:rw" "$RUN_TEST_TRACE"
-rg -q '^0\.0\.0\.0:18081:18081$' "$RUN_TEST_TRACE"
+rg -q '^--publish=0\.0\.0\.0:18081:18081$' "$RUN_TEST_TRACE"
 rg -q '^0\.0\.0\.0:8080:8080$' "$RUN_TEST_TRACE"
-export BONSAI_IMAGE_LLM_ENABLED=1 BONSAI_PORT=18081
+export BONSAI_IMAGE_LLM_ENABLED=1
+run_case 0 ''
+rg -q 'LLM: enabled\.' "$work/err"
+rg -q 'Image model: enabled\.' "$work/err"
+export BONSAI_PORT=18081
 run_case 2 ''
 ! rg -q '^run$' "$RUN_TEST_TRACE"
 unset BONSAI_PORT
@@ -103,6 +111,17 @@ export BONSAI_IMAGE_MCP_PORT=8081 BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLE
 run_case 2 ''
 ! rg -q '^run$' "$RUN_TEST_TRACE"
 unset BONSAI_IMAGE_ENABLED BONSAI_IMAGE_LLM_ENABLED BONSAI_IMAGE_MCP_PORT BONSAI_IMAGE_OUTPUT_DIR BONSAI_IMAGE_HOST_OUTPUT_DIR
+
+# Unset optional settings are explicitly empty; internal control variables must
+# never leak through an automatic environment-prefix forwarding mechanism.
+export BONSAI_IMAGE_SUPERVISED=1 BONSAI_IMAGE_STEPS='' BONSAI_IMAGE_CUDA_BUDGET_MB=0
+run_case 0 ''
+rg -q '^BONSAI_IMAGE_STEPS=$' "$RUN_TEST_TRACE"
+rg -q '^BONSAI_IMAGE_ENGINE=$' "$RUN_TEST_TRACE"
+rg -q '^BONSAI_IMAGE_CUDA_BUDGET_MB=0$' "$RUN_TEST_TRACE"
+rg -q '^BONSAI_IMAGE_ENABLED=0$' "$RUN_TEST_TRACE"
+! rg -q '^BONSAI_IMAGE_SUPERVISED=' "$RUN_TEST_TRACE"
+unset BONSAI_IMAGE_SUPERVISED BONSAI_IMAGE_STEPS BONSAI_IMAGE_CUDA_BUDGET_MB
 
 # Refactoring must preserve caller-relative mounts and argument boundaries.
 repository=$PWD
