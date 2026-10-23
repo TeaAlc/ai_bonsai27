@@ -15,7 +15,7 @@ def validate_reference_input(body):
     if count > MAX_REFERENCE_IMAGES:
         return fields[0], f'At most {MAX_REFERENCE_IMAGES} reference images are allowed in total'
     if count:
-        return fields[0], 'Reference-image input is not supported by this text-to-image endpoint. ' + REFERENCE_PROMPT_GUIDANCE
+        return fields[0], 'Use POST /v1/images/edits for reference-image input. ' + REFERENCE_PROMPT_GUIDANCE
     return None
 
 
@@ -28,9 +28,11 @@ RECOMMENDED_SIZES = (
 )
 
 
-def capabilities():
+def capabilities(reference_supported=True):
     """Return fresh JSON-compatible metadata, independent of CUDA/model loading."""
-    return dict(reference_images=dict(supported=False, max_images=MAX_REFERENCE_IMAGES,
+    return dict(reference_images=dict(supported=reference_supported, max_images=MAX_REFERENCE_IMAGES,
+                                      endpoint='/v1/images/edits', input_formats=['png', 'jpeg', 'webp'],
+                                      max_input_edge=512,
                                       prompt_guidance=REFERENCE_PROMPT_GUIDANCE),
                 output_formats=list(OUTPUT_TYPES), recommended_sizes=list(RECOMMENDED_SIZES),
                 default_output_format='png', response_formats=['b64_json', 'url'],

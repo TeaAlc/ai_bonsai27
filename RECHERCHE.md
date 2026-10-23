@@ -485,6 +485,15 @@ single cold qualitative sample is not a performance comparison.
 
 The public reference-image policy is now capped at two inputs. This is a product
 restriction based on local quality screening, not an architectural model limit.
-REST/MCP still do not enable reference editing; nonempty conditioning input
-is explicitly rejected rather than silently ignored. Detailed per-source role,
+REST/MCP now enable reference editing through `/v1/images/edits` with one or
+two inputs. The official VAE preparation and token conditioning path from the
+conformance-tested harness runs only in the REST CUDA owner. Multipart uploads
+and JSON base64 data URLs are supported; MCP forwards JSON to this endpoint. Detailed per-source role,
 identity and shared-scene instructions are required in reference prompts.
+
+The rebuilt public integration reproduced all four one/two-reference source
+PNG checksums from the corrected experimental medium cases exactly, including
+requests through MCP and REST. Text-only output before/after editing stayed
+byte-identical. These functional checks establish transport/conditioning
+consistency, not an improvement in identity preservation or a new performance
+benchmark. See [validation](docs/validation.md#public-reference-edit-integration-2026-10-23).

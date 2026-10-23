@@ -1,0 +1,76 @@
+{
+  "date": "2026-10-23",
+  "scope": "Real-CUDA functional integration; not a warmed benchmark",
+  "image_id": "sha256:d6977b7c3a7ceb524bdbd7f458081af871bb5aa9f16cda85bd90d0ced1236c01",
+  "max_reference_images": 2,
+  "checks": {
+    "rest_fixtures": 13,
+    "real_cuda_residency_tests": 4,
+    "public_client_fixture": "passed",
+    "rest_multipart_one_reference": "passed",
+    "rest_json_two_references": "passed",
+    "mcp_one_and_two_references": "passed",
+    "png_jpeg_webp": "passed",
+    "conditioned_png_checksums_match_experimental": 4,
+    "text_only_before_after_identical": true,
+    "rest_rejects_zero_three_four": true,
+    "mcp_schema_max_two_and_rejects_three": true,
+    "concurrent_llm_two_reference_edit": "passed",
+    "combined_llm_context_override": 512,
+    "final_image_two_reference_rest_edit": "passed, exact experimental source PNG checksum",
+    "final_image_mcp_schema_and_prompt_guidance": "passed"
+  },
+  "quality": "Visually inspected one/two-reference PNGs. Known feature transfer/blending remains; detailed prompts do not guarantee identity preservation.",
+  "artifacts": {
+    "data/image/api.py": "431a1bf989f3feba9c2976d075de8095aa405d313fa78a92966795a2ff760b9a",
+    "data/image/inputs.py": "7163430b353ce8be946b783f2ad4274a5aeaa2e1e79de6d7795942cae024a763",
+    "data/image/reference_runtime.py": "6bd0cd66663d23f15259a035b53a41e45e5346c76add3ed060a03f693a0f8bae",
+    "data/image/server.py": "82fb28f1379d7100f0eb475ce12fe0a8d9a9ed8ddb021fea755574801c673296",
+    "data/image/contract.py": "bea34f0a9f361f6be40a641f0500d053ab9fc8e8590ee72caaa097a954dfb175",
+    "data/image/reference/staged_v1.py": "63ad27bafbfdc2d57076a4b1b2c92cc3e98d4cf805d72723b7713c44feddfd30",
+    "tests/test-image-api.py": "5dda5c56fe762772a69ca801e05d330883433fafd77913e4dd678fab0226b60c",
+    "outputs/image-edit-integration-20261023/report.json": "059401fb4517255ecfee0d6abfd1313f613b7830b613ffa68b3063e632f446e7",
+    "results/test-image-edits-live.py": "bb6b9ca27a1f129f7eaa2c5aa6e66c01b66b5a3e4788517a948f0d0bba28fca3",
+    "results/check-combined-edits.py": "93a7b477301da48523b262d5894e441dc23603e039fd78aa79cdef05c2616a1a",
+    "results/image-edits-combined.json": "e5037ee9414c156a5603e74cf113a636cf2558100fe2b20bb0f164eb1bd94342"
+  },
+  "rendered_outputs": [
+    {
+      "name": "text-before",
+      "sha256": "c4a039dd62e0ef6fa35a5cec85833fa31c03ff651b0738983fac28f6158acf5f",
+      "source_png_sha256": "c4a039dd62e0ef6fa35a5cec85833fa31c03ff651b0738983fac28f6158acf5f"
+    },
+    {
+      "name": "rest-1",
+      "sha256": "de50acd1fffd49017c427c1a0a07d5d44b8fa17c3321dc9a955ffca034988097",
+      "source_png_sha256": "de50acd1fffd49017c427c1a0a07d5d44b8fa17c3321dc9a955ffca034988097"
+    },
+    {
+      "name": "rest-2",
+      "sha256": "53b7e5d19dc63a444709ad0b1ec48587eb88ae9032d58ddb3f68d92494be43bc",
+      "source_png_sha256": "52b815edd4b3eb87d535c78e52f3c729f4b7c14f7782a63fc1c99a28a420ab77"
+    },
+    {
+      "name": "mcp-1",
+      "sha256": "a004bdfac51a8b18ba410a8a7cc87333363a4550dfb1cb7c3246b08914fb9deb",
+      "source_png_sha256": "de50acd1fffd49017c427c1a0a07d5d44b8fa17c3321dc9a955ffca034988097"
+    },
+    {
+      "name": "mcp-2",
+      "sha256": "52b815edd4b3eb87d535c78e52f3c729f4b7c14f7782a63fc1c99a28a420ab77",
+      "source_png_sha256": "52b815edd4b3eb87d535c78e52f3c729f4b7c14f7782a63fc1c99a28a420ab77"
+    },
+    {
+      "name": "text-after",
+      "sha256": "c4a039dd62e0ef6fa35a5cec85833fa31c03ff651b0738983fac28f6158acf5f",
+      "source_png_sha256": "c4a039dd62e0ef6fa35a5cec85833fa31c03ff651b0738983fac28f6158acf5f"
+    }
+  ],
+  "final_image_id": "sha256:1452152601f31f372d4ed10599b8386bf4df48b2bab4212d4c5fe759bd3549ef",
+  "final_packaging_change": "Removed one trailing blank line from reference_runtime.py; no executable change. REST fixture suite passed again in the final image.",
+  "final_reference_runtime_sha256": "31762339794dbf1c5dac31a0487d06b6e6cbd850f22e0a8abe487b3509b2591a",
+  "final_live_evidence": {
+    "results/image-edits-final-live.json": "45af467a7ce1a69f38429a22be61f31eac1b514b19024016cbb356fb88d81fb3",
+    "results/check-final-edits.py": "759fa0c5e3e6fa307457aa6a953f1ac3a4eb18d59879d52fdf0e192f0f9729ad"
+  }
+}

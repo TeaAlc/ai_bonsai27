@@ -36,11 +36,12 @@ def image_status() -> dict:
 def generate_image(prompt: str, width: int | None = None, height: int | None = None,
                    steps: int | None = None, seed: int | None = None, output_format: Literal['png', 'jpeg', 'webp'] = 'png',
                    reference_images: Annotated[list[str] | None, Field(max_length=MAX_REFERENCE_IMAGES,
-                       description='At most two reference images; reference input is currently unsupported and rejected.')] = None) -> list[ImageContent | TextContent]:
+                       description='One or two PNG/JPEG/WebP base64 data URLs, in source image order; omit for text-to-image.')] = None) -> list[ImageContent | TextContent]:
     """Generate one PNG, JPEG or lossless WebP through POST /v1/images/generations.
 
-    Reference-image policy: at most two reference images. Reference input is
-    currently unsupported by this text-to-image tool and is rejected, not ignored.
+    Reference-image input: supply one or two base64 image data URLs in
+    reference_images. MCP sends them to POST /v1/images/edits. More than two
+    references are rejected. Inputs are resized to a longest edge <=512.
     For reference-image input, describe the desired result in very detailed terms:
     name each source image and its role, the objects and features to preserve,
     placement, and the shared scene, camera perspective and lighting. Detailed
@@ -64,9 +65,11 @@ def generate_image(prompt: str, width: int | None = None, height: int | None = N
                 size=f'{settings.width if width is None else width}x{settings.height if height is None else height}',
                 steps=settings.steps if steps is None else steps,
                 seed=settings.seed if seed is None else seed)
-    if reference_images is not None:
-        body['reference_images'] = reference_images
-    result = rest('POST', '/v1/images/generations', body)
+    path = '/v1/images/generations'
+    if reference_images:
+        body['images'] = [dict(image_url=image) for image in reference_images]
+        path = '/v1/images/edits'
+    result = rest('POST', path, body)
     return [Image(data=base64.b64decode(result['data'][0]['b64_json']), format=result['output_format']).to_image_content(),
             TextContent(type='text', text=json.dumps(result['bonsai'][0]))]
 

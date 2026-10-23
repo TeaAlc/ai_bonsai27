@@ -53,7 +53,9 @@ class FakeService:
             if save:
                 self.settings.output_dir.mkdir(parents=True, exist_ok=True)
                 (self.settings.output_dir / (identity + '.' + output_format)).write_bytes(encode_output(PNG, output_format))
-            return encode_output(PNG, output_format), dict(id=identity, success=True, **arguments)
+            return encode_output(PNG, output_format), dict(id=identity, success=True,
+                reference_count=len(arguments.get('references', [])),
+                **{key: value for key, value in arguments.items() if key != 'references'})
         finally:
             self.active -= 1
 
@@ -124,7 +126,7 @@ class ImageAPI(unittest.TestCase):
     def test_reference_policy_rejects_before_cuda(self):
         policy = self.client.get('/v1/images/status').json()['capabilities']['reference_images']
         self.assertEqual(policy['max_images'], 2)
-        self.assertFalse(policy['supported'])
+        self.assertTrue(policy['supported'])
         self.assertIn('very detailed', policy['prompt_guidance'])
         for field in ('image', 'images', 'reference_images'):
             for count in (1, 2, 3, 4):
@@ -132,11 +134,49 @@ class ImageAPI(unittest.TestCase):
                     reply = self.post(**{field: ['source'] * count})
                     self.assertEqual(reply.status_code, 400)
                     self.assertEqual(reply.json()['error']['param'], field)
-                    self.assertIn('At most 2' if count > 2 else 'not supported', reply.json()['error']['message'])
+                    self.assertIn('At most 2' if count > 2 else '/v1/images/edits', reply.json()['error']['message'])
         reply = self.post(image=['one', 'two'], reference_images=['three'])
         self.assertIn('At most 2', reply.json()['error']['message'])
         self.assertEqual(self.service.calls, [])
         self.assertEqual(self.post(reference_images=[]).status_code, 200)
+
+    def test_edit_json_multipart_formats_and_limits(self):
+        from io import BytesIO
+        from PIL import Image
+        encoded = {}
+        for fmt in ('PNG', 'JPEG', 'WEBP'):
+            stream = BytesIO()
+            Image.new('RGB', (768, 512), 'blue').save(stream, format=fmt)
+            encoded[fmt] = stream.getvalue()
+        for count in (1, 2):
+            for fmt, data in encoded.items():
+                with self.subTest(count=count, fmt=fmt):
+                    url = 'data:image/' + fmt.lower() + ';base64,' + base64.b64encode(data).decode()
+                    response = self.client.post('/v1/images/edits', json=dict(prompt='Retain the objects on a shared table',
+                        images=[dict(image_url=url)]*count, output_format='webp', n=2))
+                    self.assertEqual(response.status_code, 200, response.text)
+                    self.assertEqual(response.json()['bonsai'][0]['reference_count'], count)
+                    refs = self.service.calls[-1]['references']
+                    self.assertEqual(len(refs), count)
+                    self.assertTrue(all(image.size == (512, 336) and image.mode == 'RGB' for image in refs))
+                    response = self.client.post('/v1/images/edits', data=dict(prompt='Preserve both objects', seed='0'),
+                        files=[('image[]', ('source.'+fmt.lower(), data, 'image/'+fmt.lower()))]*count)
+                    self.assertEqual(response.status_code, 200, response.text)
+        before = len(self.service.calls)
+        bad = [[], [dict(image_url='invalid')], [dict(file_id='file-1')],
+               [dict(image_url='http://localhost/private')], [dict(image_url='bad')]*3,
+               [dict(image_url='data:image/png;base64,'+base64.b64encode(b'bad').decode())],
+               [dict(image_url='data:image/png;base64,'+base64.b64encode(PNG).decode())]]
+        for images in bad:
+            response = self.client.post('/v1/images/edits', json=dict(prompt='test', images=images))
+            self.assertEqual(response.status_code, 400, response.text)
+        response = self.client.post('/v1/images/edits', data={'prompt':'test'},
+            files=[('image[]', ('test.png', encoded['PNG'], 'image/png'))]*3)
+        self.assertEqual(response.status_code, 400)
+        response = self.client.post('/v1/images/edits', data={'prompt':'test'},
+            files=[('image', ('test.png', encoded['PNG'], 'image/png')), ('mask', ('mask.png', encoded['PNG'], 'image/png'))])
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(len(self.service.calls), before)
 
     def test_malformed_and_oversized_json(self):
         for body in (b'{', b'[]', b'null', b'1', b'"string"', b'\xff'):
@@ -179,7 +219,7 @@ class ImageAPI(unittest.TestCase):
         self.assertEqual(len(contract['recommended_sizes']), 16)
         self.assertEqual(self.client.get('/health').status_code, 200)
         self.assertEqual(self.client.post('/v1/chat/completions', json={}).status_code, 503)
-        self.assertEqual(self.client.post('/v1/images/edits', json={}).status_code, 404)
+        self.assertEqual(self.client.post('/v1/images/edits', json={}).status_code, 400)
 
     def test_image_service_persistence_is_explicit(self):
         from types import SimpleNamespace

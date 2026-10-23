@@ -317,3 +317,48 @@ denoising loop against Diffusers' complete Klein pipeline with identical
 precomputed embeddings/reference tokens and starting noise. It tests one and
 four references; it does not independently validate VAE quality or establish
 equivalence to the original unquantized model. See [reference research](image-references.md).
+
+
+Public reference-edit validation must exercise `/v1/images/edits` using one and
+two actual images through multipart and JSON data URLs, then repeat through
+MCP `generate_image`. Confirm counts above two and invalid inputs fail before
+CUDA execution, output codecs match their MIME types, text-only requests still
+work after editing, and per-request reference hooks/tokens cannot leak to later
+requests. `tests/test-image-api.py` includes CPU fixtures for decoding, resizing,
+counts, invalid sources, unsupported masks and multipart field conversion.
+The selected production reference path is `data/image/reference_runtime.py`;
+`data/image/reference/staged_v1.py` remains frozen.
+
+### Public reference-edit integration (2026-10-23)
+
+The rebuilt image `d6977b7c3a7c` passed 13 REST fixture tests, the public
+image-client fixture and four real-CUDA residency tests. Real image-only
+requests passed for REST multipart (one reference), REST JSON (two), MCP
+(one and two), and PNG/JPEG/lossless WebP outputs. All four conditioned source
+PNG checksums exactly match the corrected experimental medium-1/medium-2
+seed-42 samples. A text-only request before and after editing was byte-identical,
+confirming request conditioning did not leak. REST rejected zero/three/four
+references; MCP advertises maxItems=2 and rejected three references.
+
+Images were visually inspected: composition and the known feature-mixing
+limitations remain unchanged. This verifies integration, not better model
+quality. These are functional checks, not warmed performance benchmarks.
+Local evidence: `outputs/image-edit-integration-20261023/report.json`,
+`results/image-edits-live.log`, and retained request scripts in `results/`.
+
+Concurrent requests to the shared gateway also passed: a real
+`bonsai2-27b` chat completion and a two-reference edit completed successfully,
+with the same source PNG checksum as image-only operation. This resource-scoped
+functional check used an explicit 512-token LLM context; it does not establish
+concurrent capacity at the normal 32,000-token default. Evidence:
+`results/image-edits-combined.json` and the related container/server logs.
+
+Final local image: `1452152601f3` (`localhost/bonsai2-27b:1.6.0` and
+`latest`). It differs from the integration-tested runtime only by removal of
+one trailing blank line; the 13 REST fixtures passed again in that final image.
+The checksum-bound summary is retained in
+`data/research/image/reference-api-integration-20261023.json`.
+The final image also passed another real two-reference REST edit with the
+expected experimental source PNG checksum; its live MCP schema advertises
+maxItems=2 and detailed prompt guidance. Local final evidence:
+`results/image-edits-final-live.json`.

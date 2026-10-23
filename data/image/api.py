@@ -23,7 +23,8 @@ from starlette.routing import Route
 from starlette.exceptions import HTTPException
 from settings import Settings
 from model_cache import model_view
-from contract import OUTPUT_TYPES, capabilities, validate_reference_input
+from contract import OUTPUT_TYPES, MAX_REFERENCE_IMAGES, capabilities, validate_reference_input
+from inputs import MAX_EDIT_BODY_BYTES, MAX_IMAGE_BYTES, decode_image, json_references
 
 MODEL_ID = 'bonsai-image-4b'
 
@@ -104,7 +105,7 @@ class ImageService:
         if settings.engine == 'reference-v1':
             from reference.staged_v1 import Runtime
         else:
-            from runtime import Runtime
+            from reference_runtime import Runtime
         self.settings = settings
         self.view = model_view(settings.model_dir)
         self.runtime = Runtime(replace(settings, model_dir=Path(self.view.name)))
@@ -112,7 +113,7 @@ class ImageService:
 
     def status(self):
         s = self.settings
-        return dict(capabilities=capabilities(), model='prism-ml/bonsai-image-ternary-4B-gemlite-2bit',
+        return dict(capabilities=capabilities(s.engine != 'reference-v1'), model='prism-ml/bonsai-image-ternary-4B-gemlite-2bit',
             profile=s.profile, encoder=s.encoder, engine=s.engine, vae_tiling=s.tiled_vae,
             width=s.width, height=s.height, vae_tile_size=s.tile_size, cpu_threads=s.cpu_threads,
             cuda_budget_mb=s.cuda_budget_mb, steps=s.steps, guidance=1.0, seed=s.seed,
@@ -122,8 +123,11 @@ class ImageService:
 
     def generate(self, arguments, save=False, output_format='png'):
         identity = uuid.uuid4().hex
+        references = arguments.get('references', [])
+        public_arguments = {key: value for key, value in arguments.items() if key != 'references'}
         record = dict(id=identity, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
-                      **arguments, status=self.status())
+                      **public_arguments, reference_count=len(references),
+                      reference_sizes=[list(image.size) for image in references], status=self.status())
         path = self.settings.output_dir / (identity + '.' + output_format)
         try:
             png, metrics = self.runtime.generate(**arguments)
@@ -172,25 +176,15 @@ def create_app(settings, service_factory=ImageService, transport=None):
     async def status(request):
         return JSONResponse(request.app.state.service.status())
 
-    async def generations(request):
-        if request.headers.get('content-type', '').split(';')[0].strip().lower() != 'application/json':
-            return error('Content-Type must be application/json', 415)
-        try:
-            content = bytearray()
-            async for part in request.stream():
-                content.extend(part)
-                if len(content) > 65536:
-                    return error('Image request exceeds 65536 bytes', 413)
-            body = json.loads(content)
-            args = parse_generation(body, settings)
-        except (ValueError, UnicodeError) as exc:
-            return error(str(exc), param=getattr(exc, 'param', None))
+    async def respond_images(request, args, references=None):
         data, metadata = [], []
         # Never abandon a CUDA worker on client cancellation: the lock stays
         # held until the thread finishes, including cleanup after an OOM.
         async with request.app.state.image_lock:
             for index in range(args['n']):
                 arguments = {key: args[key] for key in ('prompt', 'width', 'height', 'steps', 'seed')}
+                if references:
+                    arguments['references'] = references
                 arguments['seed'] = (args['seed'] + index) % 2**32
                 try:
                     png, record = await anyio.to_thread.run_sync(
@@ -208,6 +202,68 @@ def create_app(settings, service_factory=ImageService, transport=None):
                 metadata.append(record)
         return JSONResponse(dict(created=int(time.time()), data=data,
             output_format=args['output_format'], size=f"{args['width']}x{args['height']}", bonsai=metadata))
+
+    async def generations(request):
+        if request.headers.get('content-type', '').split(';')[0].strip().lower() != 'application/json':
+            return error('Content-Type must be application/json', 415)
+        try:
+            content = bytearray()
+            async for part in request.stream():
+                content.extend(part)
+                if len(content) > 65536:
+                    return error('Image request exceeds 65536 bytes', 413)
+            body = json.loads(content)
+            args = parse_generation(body, settings)
+        except (ValueError, UnicodeError) as exc:
+            return error(str(exc), param=getattr(exc, 'param', None))
+        return await respond_images(request, args)
+
+    async def edits(request):
+        if settings.engine == 'reference-v1':
+            return error('Reference editing requires host-cache-hidden or host-cache engine', 400, 'image')
+        media_type = request.headers.get('content-type', '').split(';')[0].strip().lower()
+        if media_type not in ('application/json', 'multipart/form-data'):
+            return error('Use application/json or multipart/form-data for image edits', 415)
+        try:
+            content = bytearray()
+            async for part in request.stream():
+                content.extend(part)
+                if len(content) > MAX_EDIT_BODY_BYTES:
+                    return error('Image edit request exceeds 30 MiB', 413)
+            if media_type == 'application/json':
+                body = json.loads(content)
+                if not isinstance(body, dict):
+                    raise ValueError('Request body must be a JSON object')
+                uploads = json_references(body)
+                body = {key: value for key, value in body.items() if key not in ('images', 'image', 'reference_images')}
+            else:
+                # Starlette parses the already bounded cached body, not an unbounded stream.
+                request._body = bytes(content)
+                async with request.form(max_files=3, max_fields=32, max_part_size=MAX_IMAGE_BYTES) as form:
+                    if 'mask' in form:
+                        raise ValueError('Masks are not supported; use whole-image reference conditioning')
+                    files = [value for key, value in form.multi_items() if key in ('image', 'image[]')]
+                    if not 1 <= len(files) <= MAX_REFERENCE_IMAGES:
+                        raise ValueError('Provide one or two image/image[] uploads')
+                    if any(not hasattr(file, 'read') for file in files):
+                        raise ValueError('image/image[] must be uploaded files')
+                    uploads = [await file.read(MAX_IMAGE_BYTES + 1) for file in files]
+                    body = {key: value for key, value in form.multi_items() if isinstance(value, str) and key not in ('image', 'image[]')}
+                    for key in ('n', 'steps', 'seed'):
+                        if key in body:
+                            if not body[key].isascii() or not body[key].isdecimal() or len(body[key]) > 10:
+                                raise InvalidRequest(f'{key} must be a decimal integer', key)
+                            body[key] = int(body[key])
+            if body.get('mask') is not None:
+                raise ValueError('Masks are not supported; this endpoint uses whole-image reference conditioning')
+            # Decode all references on CPU before taking the shared CUDA lock.
+            references = await anyio.to_thread.run_sync(lambda: [decode_image(data) for data in uploads])
+            args = parse_generation(body, settings)
+        except (ValueError, UnicodeError) as exc:
+            return error(str(exc), param=getattr(exc, 'param', 'image'))
+        except HTTPException as exc:
+            return error(str(exc.detail), exc.status_code, 'image')
+        return await respond_images(request, args, references)
 
     async def image_file(request):
         identity = request.path_params['identity']
@@ -275,6 +331,7 @@ def create_app(settings, service_factory=ImageService, transport=None):
 
     return Starlette(lifespan=lifespan, exception_handlers={HTTPException: http_error}, routes=[
         Route('/v1/images/generations', generations, methods=['POST']),
+        Route('/v1/images/edits', edits, methods=['POST']),
         Route('/v1/images/status', status),
         Route('/v1/images/{identity}.{extension}', image_file, name='image_file'),
         Route('/v1/models', models),

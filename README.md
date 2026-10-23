@@ -1038,7 +1038,7 @@ encoding settings and ignored fields under `capabilities` in
 `tools/list` advertises the output format enum. See the
 [REST/MCP contract and response example](docs/image-generation.md#rest-capability-discovery-and-mcp-schema).
 
-Reference conditioning was tested separately from the text-to-image baseline: 65 successful calls, 1–4 references, three difficulty levels and three measured seeds after two warmups per configuration. One reference worked reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. An experimental preprocessing mismatch was fixed and verified bit-exact against Diffusers, without resolving those quality failures. See [reference capabilities and measured results](docs/image-references.md). REST and MCP currently expose text-to-image only; reference editing remains experimental.
+Reference conditioning was tested separately from the text-to-image baseline: 65 successful calls, 1–4 references, three difficulty levels and three measured seeds after two warmups per configuration. One reference worked reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. An experimental preprocessing mismatch was fixed and verified bit-exact against Diffusers, without resolving those quality failures. See [reference capabilities and measured results](docs/image-references.md). REST and MCP now accept up to two references through the shared REST editing endpoint; see the policy and usage below.
 
 ### Reference-image policy
 
@@ -1053,11 +1053,47 @@ relationship, and the shared scene, camera perspective and lighting. Detailed
 prompts improve the chance of a good result; they do not guarantee identity
 preservation or prevent objects from blending.
 
-Reference conditioning is currently experimental and **not enabled in public
-REST/MCP**. The status API exposes `capabilities.reference_images` with
-`supported: false`, `max_images: 2` and prompt guidance. Generation requests with
-nonempty `image`, `images` or `reference_images` fields fail with an OpenAI-style
-HTTP 400 before model execution; counts above two are explicitly rejected.
-MCP's optional `reference_images` guard has `maxItems: 2`; nonempty inputs go to
-REST and receive the same unsupported-input error. It does not enable editing.
-Empty/null reference lists preserve ordinary text-to-image operation.
+REST and MCP **accept one or two reference images** with the default
+`host-cache-hidden` engine (also supported by `host-cache`). The frozen
+`reference-v1` engine keeps its original text-only behavior. Status reports
+`capabilities.reference_images.supported`, `max_images: 2` and prompt guidance.
+
+Use `POST /v1/images/edits` with either:
+
+- `multipart/form-data`: upload one `image` file or repeated `image[]` files,
+  plus `prompt` and optional `size`, `output_format`, `n`, `steps`, `seed` and
+  `response_format` fields.
+- `application/json`: provide `images: [{"image_url": "data:image/png;base64,..."}]`
+  with one or two entries and the same generation controls.
+
+PNG, JPEG and WebP inputs are accepted, up to 10 MiB per image and 30 MiB per
+request. Each input must have edges >=16 and at most 16,777,216 pixels. REST
+applies EXIF orientation, composites transparency on white, and resizes inputs
+within 512×512 with dimensions divisible by 16. Source order defines image 1
+and image 2. Decoded references stay in request memory. Multipart uploads may
+use temporary parser files, cleaned up after parsing; no reference files are
+retained under models or outputs. Remote URLs, File API IDs and masks are
+unsupported and rejected.
+
+MCP `generate_image(reference_images=[...])` accepts one or two base64 image
+data URLs and sends them to REST `/v1/images/edits`. Omit the list or pass an
+empty list for text-to-image. More than two references are rejected before
+CUDA inference. Editing and text-to-image share one serialized runtime and
+the same PNG/JPEG/WebP output conversion, base64/URL responses and output policy.
+`/v1/images/generations` remains text-only; use `/edits` for reference inputs.
+
+Example (OpenAI-compatible multipart shape):
+
+```bash
+curl http://localhost:8080/v1/images/edits \
+  -F 'model=bonsai-image-4b' \
+  -F 'image[]=@reference-1.png' \
+  -F 'image[]=@reference-2.png' \
+  -F 'prompt=Place the robot from image 1 on the left and the teapot from image 2 on the right, separated on one wooden table. Preserve the robot blue eyes and cyan chest star exclusively on the robot, and the gold crescent exclusively on the turquoise teapot. Use one camera perspective, one continuous lake background and consistent sunset lighting.' \
+  -F 'size=512x512' -F 'output_format=png'
+```
+
+The transport follows the [OpenAI image-edit API](https://developers.openai.com/api/reference/resources/images/methods/edit),
+with the documented Bonsai limits and unsupported controls above. Quality
+remains limited for multiple distinct identities; detailed prompts do not
+eliminate feature transfer or blending.
