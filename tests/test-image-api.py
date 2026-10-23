@@ -9,6 +9,8 @@ import gzip
 import hashlib
 import json
 import os
+import socket
+import subprocess
 from pathlib import Path
 import tempfile
 import threading
@@ -393,6 +395,41 @@ class ImageAPI(unittest.TestCase):
             self.assertEqual([x['id'] for x in client.get('/v1/models').json()['data']],
                              ['bonsai2-27b','bonsai-image-4b'])
         self.assertTrue(all(x.closed for x in streams))
+
+
+class PublicListenerTests(unittest.TestCase):
+    @unittest.skipUnless(socket.has_dualstack_ipv6(), 'Dual-stack IPv6 unavailable')
+    def test_public_socket_serves_both_address_families(self):
+        with socket.socket(socket.AF_INET6) as reservation:
+            reservation.bind(('::1', 0))
+            port = reservation.getsockname()[1]
+        program = """
+from listen import serve
+async def app(scope, receive, send):
+    await send({'type': 'http.response.start', 'status': 200, 'headers': []})
+    await send({'type': 'http.response.body', 'body': b'dual-stack'})
+serve(app, PORT, lifespan='off', log_level='error')
+""".replace('PORT', str(port))
+        process = subprocess.Popen([sys.executable, '-B', '-c', program],
+            env=dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / 'data/image')))
+        try:
+            with httpx.Client(trust_env=False, timeout=2) as client:
+                deadline = time.monotonic() + 10
+                while True:
+                    try:
+                        first = client.get(f'http://127.0.0.1:{port}/')
+                        break
+                    except httpx.ConnectError:
+                        if process.poll() is not None or time.monotonic() > deadline:
+                            raise
+                        time.sleep(0.05)
+                self.assertEqual(first.text, 'dual-stack')
+                second = client.get(f'http://[::1]:{port}/')
+                self.assertEqual(second.status_code, 200)
+                self.assertEqual(second.text, 'dual-stack')
+        finally:
+            process.terminate()
+            process.wait(timeout=10)
 
 
 if __name__ == '__main__':

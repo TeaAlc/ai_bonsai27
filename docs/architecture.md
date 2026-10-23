@@ -23,6 +23,12 @@ explicitly save received images. Neither references nor generations belong in
 the model cache. Temporary model views supply upstream directory layouts
 without changing the flat persistent artifact names.
 
+Public REST and MCP use IPv4/IPv6 dual-stack sockets; direct LLM-only mode
+binds `::`. Host `run.sh` publishes both families without a host-IP restriction
+by default (`BONSAI_BIND_ADDRESS=all`). An explicit IPv4/IPv6 bind selects a
+host NIC/address. The supervised LLM stays on private loopback behind the
+public gateway. Network publication is identical for Linux CDI and WSL2 dxg.
+
 ## Startup and process ownership
 
 1. Host `run.sh` validates settings, resolves persistent paths relative to the

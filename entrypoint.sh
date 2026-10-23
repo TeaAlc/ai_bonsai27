@@ -145,7 +145,7 @@ model_args=(
 # loopback listener behind its public gateway; run.sh selects the host bind.
 # One slot gives a single request the configured context window.
 server_args=(
-    --host "${BONSAI_IMAGE_INTERNAL_LLM_HOST:-0.0.0.0}"
+    --host "${BONSAI_IMAGE_INTERNAL_LLM_HOST:-::}"
     --port "${BONSAI_IMAGE_INTERNAL_LLM_PORT:-8080}"
     --ctx-size "$ctx_size"
     --parallel 1

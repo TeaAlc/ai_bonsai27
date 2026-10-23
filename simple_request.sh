@@ -2,20 +2,24 @@
 set -euo pipefail
 
 # Send the project image to an OpenAI-compatible vision endpoint.
-# An explicit hostname[:port] overrides BONSAI_BASE_URL. Without either, use localhost:8080.
+# An explicit hostname[:port] or [IPv6][:port] overrides BONSAI_BASE_URL. Without either, use localhost:8080.
 if (( $# > 1 )); then
-    echo 'Usage: ./simple_request.sh [hostname[:port]]' >&2
+    echo 'Usage: ./simple_request.sh [hostname[:port] or [IPv6][:port]]' >&2
     exit 2
 fi
 
 if (( $# == 1 )); then
-    # Accept a hostname or IPv4 address, optionally followed by a TCP port.
-    if [[ ! "$1" =~ ^([[:alnum:]_.-]+)(:([0-9]+))?$ ]]; then
-        echo 'Error: expected hostname or hostname:port.' >&2
+    # IPv6 literals use brackets, just as they do in HTTP URLs.
+    if [[ "$1" =~ ^\[([[:xdigit:]:.]+)\](:([0-9]+))?$ ]]; then
+        hostname="[${BASH_REMATCH[1]}]"
+        port=${BASH_REMATCH[3]:-8080}
+    elif [[ "$1" =~ ^([[:alnum:]_.-]+)(:([0-9]+))?$ ]]; then
+        hostname=${BASH_REMATCH[1]}
+        port=${BASH_REMATCH[3]:-8080}
+    else
+        echo 'Error: expected hostname[:port] or [IPv6][:port].' >&2
         exit 2
     fi
-    hostname=${BASH_REMATCH[1]}
-    port=${BASH_REMATCH[3]:-8080}
     if (( ${#port} > 5 )) || (( 10#$port < 1 || 10#$port > 65535 )); then
         echo 'Error: port must be between 1 and 65535.' >&2
         exit 2

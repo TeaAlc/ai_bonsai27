@@ -14,8 +14,15 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
 - All GPU architectures default to MTP `draft-mtp` with `n_max=2`; Flash Attention is enabled; main and draft
   K/V cache types are `q8_0`.
 - Context defaults to exactly 32,000 tokens; validate 512–262144 before Bash arithmetic. The API model ID is `bonsai2-27b`, and the
-  host API is published on all IPv4 interfaces (0.0.0.0), port 8080 by default.
-  BONSAI_BIND_ADDRESS overrides the host IPv4 bind address; 127.0.0.1 is local-only.
+  host API is published on all IPv4 and IPv6 interfaces, port 8080 by default.
+  BONSAI_BIND_ADDRESS defaults to all; explicit IPv4/IPv6 addresses override it.
+- Linux and WSL2 are required runtime targets. With run.sh and no explicit
+  bind override, public container listeners and host ports must accept IPv4
+  and IPv6. Keep the supervised LLM loopback private behind the gateway.
+  Print reachable OpenAI-compatible and MCP URLs with their ports after
+  container creation, including bracketed IPv6 URLs. Validate localhost in
+  both families and a non-loopback host address. Clients prefer IPv4 for
+  hostnames and retain IPv6 fallback; explicit IPv6 must work directly.
 - Do not claim stock Podman Desktop Hyper-V supports NVIDIA CUDA. A separately
   GPU-provisioned Hyper-V Linux guest is conditional on working guest drivers,
   NVIDIA CDI, and actual CUDA checks; it has not been tested here.

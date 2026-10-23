@@ -50,13 +50,20 @@ rg -q 'Image model: disabled\.' "$work/err"
 unset BONSAI_IMAGE_ENABLED
 
 # Default LAN access, explicit local-only binding, and a selected interface.
-rg -q '^0\.0\.0\.0:8080:8080$' "$RUN_TEST_TRACE"
+rg -q '^8080:8080$' "$RUN_TEST_TRACE"
 export BONSAI_BIND_ADDRESS=127.0.0.1 BONSAI_PORT=18080
 run_case 0 ''
 rg -q '^127\.0\.0\.1:18080:8080$' "$RUN_TEST_TRACE"
 export BONSAI_BIND_ADDRESS=192.168.178.35
 run_case 0 ''
 rg -q '^192\.168\.178\.35:18080:8080$' "$RUN_TEST_TRACE"
+export BONSAI_BIND_ADDRESS=:: BONSAI_PORT=18080
+run_case 0 ''
+rg -q '^\[::\]:18080:8080$' "$RUN_TEST_TRACE"
+rg -q -F 'http://[::1]:18080/v1' "$work/out"
+export BONSAI_BIND_ADDRESS=2001:db8::1
+run_case 0 ''
+rg -q -F 'http://[2001:db8::1]:18080/v1' "$work/out"
 for invalid in 'host' '0.0.0.0:8080' '256.1.1.1' '1.2.3' '1.2.3.4 extra'; do
     export BONSAI_BIND_ADDRESS="$invalid"
     run_case 2 ''
@@ -102,8 +109,8 @@ rg -q 'LLM: disabled\.' "$work/err"
 rg -q 'Image model: enabled\.' "$work/err"
 rg -q '^BONSAI_IMAGE_OUTPUT_DIR=/outputs with spaces$' "$RUN_TEST_TRACE"
 rg -q -F -- "$work/output with spaces:/outputs with spaces:rw" "$RUN_TEST_TRACE"
-rg -q '^--publish=0\.0\.0\.0:18081:18081$' "$RUN_TEST_TRACE"
-rg -q '^0\.0\.0\.0:8080:8080$' "$RUN_TEST_TRACE"
+rg -q '^--publish=18081:18081$' "$RUN_TEST_TRACE"
+rg -q '^8080:8080$' "$RUN_TEST_TRACE"
 export BONSAI_IMAGE_LLM_ENABLED=1
 run_case 0 ''
 rg -q 'LLM: enabled\.' "$work/err"
@@ -158,6 +165,33 @@ rg -q -F -- "$work/models:/models:rw" "$RUN_TEST_TRACE"
 export RUN_TEST_RUN=23
 run_case 23 ''
 ! rg -q 'Container created' "$work/err"
+! rg -q 'Published endpoints' "$work/out"
 unset RUN_TEST_RUN
+
+# Exercise the native Linux and WSL device branches regardless of this host.
+# Only device filesystem probes are substituted; startup and publish arguments
+# remain the production code. Both branches must publish identical host ports.
+mkdir -p "$work/platform" "$work/wsl/lib"
+ln -s "$repository/data" "$work/platform/data"
+ln -s "$repository/tools" "$work/platform/tools"
+sed -e "s|/dev/dxg|$work/dxg|g" \
+    -e "s|/usr/lib/wsl|$work/wsl|g" "$repository/run.sh" > "$work/platform/run.sh"
+for platform in linux wsl; do
+    rm -f "$work/dxg"
+    [[ "$platform" != wsl ]] || touch "$work/dxg"
+    : > "$RUN_TEST_TRACE"
+    bash "$work/platform/run.sh" > "$work/out" 2> "$work/err"
+    rg -q '^8080:8080$' "$RUN_TEST_TRACE"
+    rg -q '^--publish=8081:8081$' "$RUN_TEST_TRACE"
+    rg -q -F 'http://[::1]:8080/v1' "$work/out"
+    rg -q -F 'http://[::1]:8081/mcp' "$work/out"
+    if [[ "$platform" == linux ]]; then
+        rg -q '^nvidia.com/gpu=all$' "$RUN_TEST_TRACE"
+        ! rg -q -F "$work/wsl:$work/wsl:ro" "$RUN_TEST_TRACE"
+    else
+        rg -q -F "$work/dxg" "$RUN_TEST_TRACE"
+        rg -q -F -- "--volume=$work/wsl:$work/wsl:ro" "$RUN_TEST_TRACE"
+    fi
+done
 
 echo 'Passed local/remote image selection, service modes, port validation, argument forwarding, and failure handling.'

@@ -21,8 +21,6 @@ prepare_model_cache() {
 }
 
 validate_startup_settings() {
-    local octet
-    local -a address_octets
     # Context size must be an integer >= 512. Reasoning values accepted by the
     # official Bonsai 2 chat template: low, medium, xhigh. xhigh is the model
     # default; medium gives shorter reasoning. low is accepted but may behave
@@ -36,17 +34,9 @@ validate_startup_settings() {
     validate_bonsai_settings
     python3 -B data/image/settings.py
     validate_decimal BONSAI_PORT "${BONSAI_PORT:-8080}" 1 65535
-    # Publish on all IPv4 interfaces by default. Set 127.0.0.1 for local-only
-    # access, or a specific host IPv4 address to select one network interface.
-    BONSAI_BIND_ADDRESS=${BONSAI_BIND_ADDRESS:-0.0.0.0}
-    if [[ ! "$BONSAI_BIND_ADDRESS" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
-        bonsai_log ERROR "BONSAI_BIND_ADDRESS must be an IPv4 address."
-        exit 2
-    fi
-    IFS=. read -r -a address_octets <<< "$BONSAI_BIND_ADDRESS"
-    for octet in "${address_octets[@]}"; do
-        validate_decimal BONSAI_BIND_ADDRESS "$octet" 0 255
-    done
+    # "all" publishes both address families. An explicit IP limits host access.
+    BONSAI_BIND_ADDRESS=${BONSAI_BIND_ADDRESS:-all}
+    host_publish_prefix=$(python3 -B tools/network.py binding "$BONSAI_BIND_ADDRESS") || exit 2
     BONSAI_CTX_SIZE=$((10#$BONSAI_CTX_SIZE))
     BONSAI_PORT=$((10#${BONSAI_PORT:-8080}))
     BONSAI_IMAGE_MCP_PORT=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
@@ -118,7 +108,7 @@ configure_service_arguments() {
             bonsai_log ERROR 'BONSAI_IMAGE_OUTPUT_DIR must be an absolute path outside /models.'
             exit 2
         fi
-        image_mcp_binding="$BONSAI_BIND_ADDRESS:$BONSAI_IMAGE_MCP_PORT:$BONSAI_IMAGE_MCP_PORT"
+        image_mcp_binding="$host_publish_prefix$BONSAI_IMAGE_MCP_PORT:$BONSAI_IMAGE_MCP_PORT"
         image_output_mount="$output_dir:$container_output_dir:rw"
     fi
 }
@@ -140,7 +130,7 @@ start_container() {
     else
         bonsai_log INFO "Image model: $disabled_status."
     fi
-    bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$BONSAI_IMAGE; cache=$BONSAI_MODEL_DIR; API=http://$BONSAI_BIND_ADDRESS:$BONSAI_PORT; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-1}; context=$BONSAI_CTX_SIZE; reasoning=$BONSAI_REASONING_EFFORT."
+    bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$BONSAI_IMAGE; cache=$BONSAI_MODEL_DIR; API bind=$BONSAI_BIND_ADDRESS; port=$BONSAI_PORT; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-1}; context=$BONSAI_CTX_SIZE; reasoning=$BONSAI_REASONING_EFFORT."
     # Every forwarded setting is visible here. Empty optional image settings
     # select the container defaults; flags use 0/1. Conditional expansions below
     # each produce one complete option, or no argument when their value is empty.
@@ -153,7 +143,7 @@ start_container() {
         ${wsl_driver_mount:+"--volume=$wsl_driver_mount"} \
         ${image_output_mount:+"--volume=$image_output_mount"} \
         ${image_mcp_binding:+"--publish=$image_mcp_binding"} \
-        --publish "$BONSAI_BIND_ADDRESS:$BONSAI_PORT:8080" \
+        --publish "$host_publish_prefix$BONSAI_PORT:8080" \
         -v "$BONSAI_MODEL_DIR:/models:rw" \
         -e "BONSAI_CTX_SIZE=$BONSAI_CTX_SIZE" \
         -e "BONSAI_GPU_BACKEND=${BONSAI_GPU_BACKEND:-}" \
@@ -187,6 +177,7 @@ start_container() {
         "$BONSAI_IMAGE" \
         "$@"
 
+    python3 -B tools/network.py urls "$BONSAI_BIND_ADDRESS" "$BONSAI_PORT" "${BONSAI_IMAGE_ENABLED:-1}" "$BONSAI_IMAGE_MCP_PORT"
     bonsai_log INFO "Container created. Follow startup with: podman logs -f ${BONSAI_CONTAINER_NAME:-bonsai2-27b}"
 }
 

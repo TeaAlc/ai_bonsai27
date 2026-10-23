@@ -351,5 +351,5 @@ def create_app(settings, service_factory=ImageService, transport=None):
 
 
 if __name__ == '__main__':
-    import uvicorn
-    uvicorn.run(create_app(Settings.read()), host='0.0.0.0', port=8080, proxy_headers=False)
+    from listen import serve
+    serve(create_app(Settings.read()), 8080, proxy_headers=False)

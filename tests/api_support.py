@@ -10,6 +10,7 @@ import time
 import uuid
 import urllib.request
 from pathlib import Path
+from api_http import urlopen
 
 BASE_URL = os.environ.get('BONSAI_BASE_URL', 'http://127.0.0.1:8080').rstrip('/')
 CONTAINER = os.environ.get('BONSAI_TEST_CONTAINER', 'bonsai2-27b')
@@ -24,7 +25,7 @@ def call(path, data=None, timeout=600):
     request = urllib.request.Request(BASE_URL + path,
                                      data=json.dumps(data).encode() if data is not None else None,
                                      headers={'Content-Type': 'application/json'})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
+    with urlopen(request, timeout=timeout) as response:
         return json.load(response)
 
 

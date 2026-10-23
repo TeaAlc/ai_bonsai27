@@ -8,12 +8,15 @@ import urllib.request
 
 
 def connect(address, timeout=socket._GLOBAL_DEFAULT_TIMEOUT, source_address=None):
-    # Try every resolved address, retaining failures instead of hiding an IPv4
-    # refusal behind the final IPv6 'network unreachable' error.
+    # Prefer IPv4 for hostnames even when localhost resolves
+    # to ::1 first: an unrelated IPv6 listener/port forward can accept TCP and
+    # then reset HTTP, too late for connection-level address fallback.
+    # Keep IPv6 fallback for endpoints that are reachable only over IPv6.
     host, port = address
     failures = []
-    for family, kind, protocol, _, endpoint in socket.getaddrinfo(
-            host, port, 0, socket.SOCK_STREAM):
+    endpoints = socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)
+    endpoints.sort(key=lambda endpoint: endpoint[0] != socket.AF_INET)
+    for family, kind, protocol, _, endpoint in endpoints:
         connection = socket.socket(family, kind, protocol)
         try:
             if timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:

@@ -16,6 +16,35 @@ CUDA peak warmed, 3.43 GB including cold preparation; about 7.25 GB process RAM.
 All ten comparison images match the accepted native reference byte-for-byte.
 The older tables below remain historical measurements.
 
+## Public IPv4/IPv6 listeners — October 23, 2026
+
+A reproduced WSL2 failure accepted localhost IPv6 TCP connections but reset
+HTTP because the public applications listened only on IPv4. Public REST and
+MCP now share an explicitly dual-stack socket (`IPV6_V6ONLY=0`), and direct
+llama-server uses `--host ::`. The supervised LLM remains on private IPv4
+loopback. `run.sh` defaults to `BONSAI_BIND_ADDRESS=all`, omitting the host IP
+in both port publications; explicit IPv4/IPv6 addresses select a host binding.
+This follows [Podman's port publication contract](https://docs.podman.io/en/latest/markdown/podman-run.1.html#publish-p-hostip-hostport-containerport-protocol).
+
+New measurements used image `41db916f19e8ee07b379343d4f8c833fd996086a10bf57b3427270bce66e1f1c`
+on the existing RTX 5070 Ti Laptop / WSL2 host with Podman 5.7.0. Real vision
+responses completed normally over IPv6 loopback, localhost and host IPv4;
+REST health/model discovery and MCP `image_status` passed through all three
+addresses. LLM-only completions also passed all three. Six fresh HTTP-only
+containers checked Pasta and Bridge with default dual-stack publication,
+a specific host IPv4 NIC, and IPv6 loopback binding: all 18 positive/negative
+HTTP reachability checks passed. These network checks use the image's public
+listener without loading a second CUDA runtime. Linux/WSL startup fixtures
+also verify CDI versus dxg selection with identical default public ports.
+The bundled API suite passed 16 tests, including actual IPv4/IPv6 socket use.
+
+Evidence is retained under `results/network-binding-20261023/`. The host has
+no globally routed IPv6 address, so remote routed IPv6 and a full native-Linux
+NVIDIA CDI GPU run were not measured. The offline regression runner still
+stops at the pre-existing image-service fixture expecting images to be disabled
+by default, contrary to the enabled runtime default. Targeted network, request,
+configuration, API client, benchmark and supervisor checks passed.
+
 ## Ternary image generation and 4 GB experiments — October 23, 2026
 
 See [image memory study](docs/research/image-memory.md) for the source review, pinned model

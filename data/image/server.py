@@ -88,4 +88,5 @@ if __name__ == '__main__':
             time.sleep(1)
     else:
         raise SystemExit('Shared image REST service did not become ready')
-    mcp.run(transport='streamable-http')
+    from listen import serve
+    serve(mcp.streamable_http_app(), settings.port, log_level=mcp.settings.log_level.lower())

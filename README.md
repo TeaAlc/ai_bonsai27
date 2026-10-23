@@ -115,8 +115,21 @@ select the image explicitly as above for unattended startup. Pull errors or
 closed stdin stop startup. The container name and published ports must be free.
 
 The API is available at `http://localhost:8080/v1`, with model ID `bonsai2-27b`.
-By default the host port binds to **all IPv4 interfaces**. Set
-`BONSAI_BIND_ADDRESS=127.0.0.1` when starting for local-only access.
+By default, `BONSAI_BIND_ADDRESS=all` publishes the API and MCP on **all IPv4
+and IPv6 interfaces**, on Linux and WSL2. Public container listeners accept both
+families; the supervised LLM behind the gateway remains on private loopback.
+Set `BONSAI_BIND_ADDRESS=127.0.0.1` for IPv4 local-only access, `::1` for IPv6
+local-only access, or a specific IPv4/IPv6 host address to select an interface.
+Explicit `0.0.0.0` selects all IPv4 interfaces; explicit `::` selects all IPv6 interfaces.
+After container creation, `run.sh` prints the OpenAI-compatible `/v1` and MCP
+`/mcp` URLs, their configured ports, and detected host addresses. Services may
+still be loading. Remote clients need a routable server address and an open
+host firewall; WSL2 also depends on Windows networking and forwarding settings.
+For example, use `./simple_request.sh <server-ipv4>:8080` or an IPv6 URL
+such as `./simple_request.sh '[2001:db8::10]:8080'`. Request clients prefer IPv4 for hostnames
+and retain IPv6 fallback; explicit IPv6 URLs exercise IPv6 directly.
+For diagnostics, test both `curl --noproxy '*' -4 http://localhost:8080/health`
+and `curl --noproxy '*' -6 http://localhost:8080/health`, then the server's LAN address.
 Both models are enabled by default. Other defaults are 32,000 context tokens,
 medium reasoning, MTP depth 2, Flash Attention and q8_0 main/draft KV caches.
 
@@ -175,7 +188,7 @@ explicitly with its fallback. Empty image settings use the container defaults;
 | `BONSAI_MODEL_DIR` | Caller's `./models` | Persistent host model cache |
 | `BONSAI_CONTAINER_NAME` | `bonsai2-27b` | Container name |
 | `BONSAI_PORT` | `8080` | Published REST/LLM API port |
-| `BONSAI_BIND_ADDRESS` | `0.0.0.0` | Host IPv4 bind address; `127.0.0.1` restricts access to this host |
+| `BONSAI_BIND_ADDRESS` | `all` | All IPv4/IPv6 interfaces; an explicit IPv4/IPv6 address restricts the host binding |
 | `BONSAI_CTX_SIZE` | `32000` | LLM context tokens, 512–262144; larger contexts need more VRAM |
 | `BONSAI_REASONING_EFFORT` | `medium` | `low`, `medium` or `xhigh`; `high` is invalid |
 | `BONSAI_IMAGE_ENABLED` | `1` | Image REST and MCP enabled; `0` selects LLM-only operation |

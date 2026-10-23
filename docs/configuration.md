@@ -15,7 +15,7 @@ variables are listed separately below and forwarded by the script.
 | `BONSAI_CTX_SIZE` | `32000` | Context window in tokens; integer 512–262144 (VRAM permitting) |
 | `BONSAI_REASONING_EFFORT` | `medium` | Reasoning effort: `low`, `medium`, or `xhigh` |
 | `BONSAI_PORT` | `8080` | Available host TCP port, 1–65535 |
-| `BONSAI_BIND_ADDRESS` | `0.0.0.0` | Host IPv4 bind address: all interfaces by default; `127.0.0.1` for local-only access, or a specific host IPv4 address |
+| `BONSAI_BIND_ADDRESS` | `all` | All IPv4/IPv6 interfaces; explicit IPv4/IPv6 address selects a host binding (`127.0.0.1` or `::1` for local-only access) |
 | `BONSAI_IMAGE` | `localhost/bonsai2-27b:latest` | Preferred local image; if missing, prompts for a remote reference (default `ghcr.io/teaalc/ai_bonsai27:latest`) |
 | `BONSAI_GPU_BACKEND` | Automatic | Empty, `blackwell` (12.0), or `ampere-ada` (8.6/8.9); override must match CUDA device 0 |
 | `BONSAI_CONTAINER_NAME` | `bonsai2-27b` | Container name; select a unique name for independent instances |
@@ -98,3 +98,13 @@ weight download. A temporary symlink view supplies upstream's directory layout.
 Image models are included as a runtime capability, not baked as weight blobs
 into the published image. Build and publication use the regular `image_build.sh`
 and `image_push.sh` workflows; a build never pushes to the registry.
+
+On Linux and WSL2, `run.sh` publishes REST and MCP on all IPv4 and IPv6
+interfaces by default. Public container sockets accept both families. The
+supervised LLM remains private on loopback port 8082. Explicit host bindings
+accept IPv4 or IPv6, without URL brackets. The script prints concrete `/v1`
+and `/mcp` URLs after creation, including IPv6 bracket notation, configured
+ports, loopback and detected routable interface addresses. Startup may still
+be in progress. Remote access requires host routing and firewall permission;
+WSL2 additionally depends on Windows networking. Request clients prefer IPv4
+for hostnames and fall back to IPv6; explicit IPv6 URLs connect directly.

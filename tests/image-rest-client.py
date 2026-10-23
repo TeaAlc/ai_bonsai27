@@ -14,6 +14,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from api_http import urlopen
 
 
 def call(base, path, body=None):
@@ -21,7 +22,7 @@ def call(base, path, body=None):
         data=None if body is None else json.dumps(body).encode(),
         headers={'Content-Type': 'application/json', 'Accept': 'application/json'})
     try:
-        with urllib.request.urlopen(request, timeout=int(os.environ.get('BONSAI_IMAGE_REQUEST_TIMEOUT', '600'))) as response:
+        with urlopen(request, timeout=int(os.environ.get('BONSAI_IMAGE_REQUEST_TIMEOUT', '600'))) as response:
             return json.loads(response.read())
     except urllib.error.HTTPError as exc:
         raise RuntimeError(f'HTTP {exc.code}: {exc.read().decode(errors="replace")}') from exc
