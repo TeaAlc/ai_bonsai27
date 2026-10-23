@@ -1,0 +1,69 @@
+{
+  "schema": 1,
+  "description": "Matched additional seeds to investigate the selected 512x1024 result; original seed replay plus five new seed sets on two 1:2 sizes and a wider 9:16 control.",
+  "sources": [
+    {
+      "url": "https://github.com/PrismML-Eng/Bonsai-Image-Demo#generatesh--one-shot-no-server",
+      "evidence": "Official preview dimensions 512x512, 576x384, 384x576, 704x352, 352x704; 1024x1024 quality target."
+    },
+    {
+      "url": "https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit#best-practices",
+      "evidence": "Native 1024x1024, 512x512 previews, multiples of 32 supported. General support is not per-format quality evidence."
+    }
+  ],
+  "settings": {
+    "engine": "host-cache-hidden",
+    "profile": "staged",
+    "encoder": "native",
+    "steps": 4,
+    "guidance": 1.0,
+    "vae_tiling": false,
+    "cuda_budget_mb": 3500
+  },
+  "protocol": {
+    "warmups_per_shape": 2,
+    "timed_per_shape": 3,
+    "quality_per_shape": 24,
+    "quality_rubric": "tests/image-cases.json",
+    "seed_policy": "Original 101..104 plus offsets 1000/2000/3000/4000/5000, matched across resolutions; timing 42/43/44",
+    "scope": "Original selected seed replay analyzed separately from five new matched seed sets; four fixed motifs do not establish universal resolution quality.",
+    "quality_seed_offsets": [
+      0,
+      1000,
+      2000,
+      3000,
+      4000,
+      5000
+    ]
+  },
+  "formats": [
+    {
+      "size": "448x896",
+      "width": 448,
+      "height": 896,
+      "aspect": "1:2",
+      "role": "control"
+    },
+    {
+      "size": "512x1024",
+      "width": 512,
+      "height": 1024,
+      "aspect": "1:2",
+      "role": "target"
+    },
+    {
+      "size": "576x1024",
+      "width": 576,
+      "height": 1024,
+      "aspect": "9:16",
+      "role": "control"
+    }
+  ],
+  "excluded": [],
+  "analysis_plan": {
+    "primary": "Compare new-seed average prompt compliance for 512x1024 against 448x896 and 576x1024 on matched case/seed images.",
+    "secondary": "Assess original selected 30/40 score separately; inspect recurrent artifact types and framing failures.",
+    "review": "Hide resolution labels on review sheets; unconfirmed criteria score zero; inspect coded originals for ambiguity.",
+    "uncertainty": "Describe per-seed spread and paired differences; inference remains conditional on these four motifs."
+  }
+}

@@ -36,10 +36,29 @@ def request(base, path, body=None):
         return response.read()
 
 
+def build_jobs(plan, cases):
+    offsets = plan['protocol'].get('quality_seed_offsets', [0])
+    if (not offsets or any(type(n) is not int or not 0 <= n < 2**32 for n in offsets)
+            or len(set(offsets)) != len(offsets)):
+        raise ValueError('Quality seed offsets must be distinct uint32 integers')
+    jobs = [('warmup', f'warmup-{n+1}', cases['performance_prompts'][0], 42) for n in range(2)]
+    jobs += [('measurement', f'timing-{n+1}', prompt, 42+n)
+             for n, prompt in enumerate(cases['performance_prompts'])]
+    for offset in offsets:
+        for case in cases['quality_cases']:
+            seed = (case['seed'] + offset) % 2**32
+            name = 'quality-' + case['id'] + (f'-seed-{seed}' if offset else '')
+            jobs.append(('quality', name, case['prompt'], seed))
+    if plan['protocol']['quality_per_shape'] != len(offsets) * len(cases['quality_cases']):
+        raise ValueError('Declared quality count does not match the seed schedule')
+    return jobs
+
+
 def run(args):
     plan_path = args.plan.resolve() if args.plan else PROJECT/'data/research/image/format-plan-20261023.json'
     cases_path = PROJECT/'tests/image-cases.json'
     plan, cases = json.loads(plan_path.read_text()), json.loads(cases_path.read_text())
+    jobs = build_jobs(plan, cases)
     root = args.output_dir.resolve()
     root.mkdir(parents=True, exist_ok=False)
     shutil.copy2(Path(__file__), root/'benchmark-image-formats.py')
@@ -86,9 +105,6 @@ def run(args):
         for item in plan['formats']:
             folder=root/item['size'];folder.mkdir()
             records=[]
-            jobs=[('warmup',f'warmup-{n+1}',cases['performance_prompts'][0],42) for n in range(2)]
-            jobs += [('measurement',f'timing-{n+1}',prompt,42+n) for n,prompt in enumerate(cases['performance_prompts'])]
-            jobs += [('quality','quality-'+case['id'],case['prompt'],case['seed']) for case in cases['quality_cases']]
             for phase,name,prompt,seed in jobs:
                 sequence+=1
                 body=dict(model='bonsai-image-4b',prompt=prompt,size=item['size'],steps=4,seed=seed)
@@ -130,7 +146,7 @@ def run(args):
                 if not record['success']:
                     break
             measured=[r for r in records if r['phase']=='measurement' and r['success']]
-            summary=dict(item,records=records,completed=len(records)==9 and all(r['success'] for r in records))
+            summary=dict(item,records=records,completed=len(records)==len(jobs) and all(r['success'] for r in records))
             if measured:
                 summary['summary']=dict(request_seconds_median=statistics.median(r['request_seconds'] for r in measured),
                     request_seconds_min=min(r['request_seconds'] for r in measured),
@@ -154,7 +170,7 @@ def run(args):
               if p.is_file() and p.name!='checksums.json'})
     if not report['success']:
         raise SystemExit('One or more formats failed; incomplete formats are not completed measurements')
-    print(f"Completed all {len(plan['formats'])} shapes / {len(plan['formats'])*9} images:",root,flush=True)
+    print(f"Completed all {len(plan['formats'])} shapes / {len(plan['formats'])*len(jobs)} images:",root,flush=True)
 
 
 if __name__=='__main__':

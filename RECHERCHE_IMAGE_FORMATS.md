@@ -258,3 +258,112 @@ python3 -B tests/audit-image-formats.py outputs/image-formats-small-new-run
 `--plan` accepts a separate fixed preset plan without editing the original one.
 Warmup, request order, memory, image-checksum and manual-review checks remain
 unchanged; expected image counts derive from the selected plan.
+
+## Follow-up: seed sensitivity at 512x1024
+
+The original 30/40 result used four prompts with one fixed seed each. It was
+selected for follow-up after observing the low score, so it must not be treated
+as an unbiased estimate of average quality at this resolution.
+
+The predeclared follow-up plan is
+`data/research/image/format-plan-seeds-20261023.json`. It compares 512×1024 with
+448×896 (same 1:2 ratio) and 576×1024 (wider 9:16 at the same height). Settings
+and prompts remain unchanged: native host-cache engine, four steps, full VAE,
+512 conditioning tokens, 3500 MB allocator ceiling and image-only operation.
+
+Each shape receives two excluded warmups, three timing requests and 24 quality
+images: the original seed set plus five additional sets (original per-case seeds
+101–104 plus offsets 1000, 2000, 3000, 4000 and 5000). Total: 87 generations,
+including 72 quality images. Original-seed PNG identity is checked against the
+previous dataset. Its existing visual verdicts are preserved separately from
+the 60 newly reviewed images; means for new seeds exclude the selected original.
+
+The new quality contact sheets hide the resolution labels and randomize the
+A/B/C assignments independently per seed set. Coded originals are available for
+ambiguities; the assignment map stays unopened until verdicts are recorded.
+This reduces label-driven expectation but is not full blinding: aspect ratios
+remain visible and original pixel dimensions can be inferred from source views.
+The same ten criteria per case apply; fail and unclear both score zero. Extra
+objects/cropping beyond those criteria remain explicit observations.
+
+Compare new-seed means and spreads, then paired score differences at matched
+case/seed settings. Any bootstrap interval is conditional on these four prompts:
+resample the five new seeds within each prompt, preserve resolution pairing and
+equal prompt weights. A shared numeric seed does not imply identical latent
+noise grids across resolutions. These experiments cannot prove universal image
+quality or performance on arbitrary prompts and should not be reduced to a
+single resolution ranking.
+
+All **87/87 generations succeeded**. The original 12 quality PNGs match the
+previous dataset byte-for-byte. All **60 additional quality images** were
+reviewed with resolution labels hidden on coded sheets and selected coded
+originals; the verdict file was written before opening the assignment map.
+Its SHA256 is
+`0202a114b15b406f727b5d6cad51a96c877a600d82f0e2a13b56dd5222a4adab`.
+
+| Size | Original selected set | +1000 | +2000 | +3000 | +4000 | +5000 | New-set mean | New-set range |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 448x896 | 32/40 | 30 | 28 | 30 | 30 | 27 | 29.0/40 | 27–30 |
+| 512x1024 | 30/40 | 32 | 31 | 31 | 31 | 34 | 31.8/40 | 31–34 |
+| 576x1024 | 35/40 | 29 | 32 | 35 | 28 | 34 | 31.6/40 | 28–35 |
+
+Each seed-set value is the total over four motifs, out of 40; the mean uses only
+the five **new** sets (20 images per resolution), excluding the selected original.
+The original 512×1024 result was 1.8 points below its new mean. This is a weaker
+selected seed set, **not evidence of a persistent 512×1024-specific quality
+problem**. It should not be described as a formally established statistical
+outlier from only five additional sets. The original 35/40 wider control was
+also favorable: its new mean is 31.6 rather than 35.
+
+The matched new-set mean difference (512×1024 minus control) is **+2.8 points**
+versus 448×896 and **+0.2** versus 576×1024. The exploratory paired, within-prompt
+bootstrap intervals are **[+1.0, +4.6]** and **[−2.0, +2.6]** points respectively
+(20,000 resamples, deterministic seed 20261023). Against the wider control there
+is no clear advantage/disadvantage established by these data. These intervals
+are conditional on four prompts, exclude the selected original, do not include
+observer uncertainty and are not multiple-comparison adjusted. They are not a
+universal quality ranking or a hardware/platform comparison.
+
+| Motif | 448×896 new mean /10 | 512×1024 new mean /10 | 576×1024 new mean /10 |
+| --- | ---: | ---: | ---: |
+| Object/spatial relations | 8.0 | 9.2 | 8.8 |
+| People/attribute binding | 8.4 | 9.0 | 8.8 |
+| Shop text/counts/basket | 6.8 | 6.8 | 6.4 |
+| Breakfast counts/placements | 5.8 | 6.8 | 7.6 |
+
+The observed errors are real and repeat at multiple sizes: malformed shop
+lettering, wrong star/food counts, cat/basket or dog/pose errors, and cutlery/
+napkin placement. The original 512×1024 breakfast was particularly weak, but
+similar composition failures occur in the controls; extra objects and cups
+replacing blue spheres also occur outside the target resolution. There were no
+technical failures or evidence that the REST/MCP interface changes image quality.
+The experiment does not justify removing 512×1024 from the preset list.
+
+Memory stayed inside the configured allocator budget; retained CUDA tensor
+allocation returned to **9,571,328 bytes after every request**. This used an
+already prepared image-only service and is not a new cold-start or physical-4GB
+hardware test. No inference setting or default was changed.
+
+Raw identified evidence and bound review:
+`outputs/image-format-seeds-20261023/`. Coded sheets/originals and assignment map:
+`outputs/image-seed-review-blind/`. Committed measurements, bootstrap settings
+and all baseline/new verdicts:
+`data/research/image/format-seed-study-20261023.json`.
+
+To reproduce, use a new output directory and keep all scripts/imports unchanged
+during the measured run:
+
+```bash
+python3 -B tests/benchmark-image-formats.py \
+  --plan data/research/image/format-plan-seeds-20261023.json \
+  --output-dir "$PWD/outputs/image-format-seeds-new-run"
+```
+
+The per-shape protocol remains two warmups and three timings; the plan extends
+quality renders to six matched seed sets. `tests/image-seed-review-sheets.py`
+creates coded review sheets using the bundled Pillow. Record verdicts before
+opening its map. `tests/analyze-image-seeds.py` binds those verdicts to raw image
+checksums and baseline replay, then performs the declared stratified paired
+resampling. Finally audit with `tests/audit-image-formats.py --require-quality`.
+The updated auditor also passed both previous 225-image and 18-image datasets;
+only focused warmup/seed-schedule/benchmark tests were rerun, not LLM/GPU suites.

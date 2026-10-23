@@ -780,6 +780,13 @@ passed 18/18 generations at 320×480 and 480×320. Both measured 3.12 s warmed,
 complex motifs scored 33/40 and 34/40 respectively. These are useful small
 previews, with no demonstrated VRAM reduction or reliable semantic superiority.
 
+A [matched-seed follow-up](RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
+found no persistent 512×1024-specific disadvantage: five new seed sets averaged
+31.8/40 there, versus 29.0 at 448×896 and 31.6 at 576×1024. The earlier 30/40
+was a weaker selected set; 87/87 generations passed and the old images replayed
+exactly. All new images were reviewed with resolution labels hidden. These
+four-motif results do not establish universal quality or a formal outlier.
+
 Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):
 

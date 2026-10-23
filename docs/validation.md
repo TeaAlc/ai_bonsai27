@@ -249,3 +249,14 @@ bound visual audit of 100 complex images. The scope was 22 new formats plus
 three refreshed controls; four explicitly documented rectangles were excluded.
 The [full report](../RECHERCHE_IMAGE_FORMATS.md) includes all timing ranges,
 VRAM/RAM values and visual observations, plus the limits of fixed-seed scores.
+
+
+For resolution/seed follow-ups, a fixed plan can set `quality_seed_offsets`.
+Offset zero preserves the original per-case seeds; additional offsets generate
+matched new sets. The seed-study plan uses six sets, 24 quality images per shape
+and 87 total requests across three shapes. Original selected results are excluded
+from new-seed means. The auditor derives expected request/review counts from the
+plan while retaining exact-shape warmup and raw-evidence checks. The
+[512×1024 follow-up](../RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
+records label-hidden review, original byte replay and the limits of conditional
+paired bootstrap intervals.

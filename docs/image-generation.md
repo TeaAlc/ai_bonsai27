@@ -225,3 +225,15 @@ excluded warmups per shape, 3.12 s warm medians, 3.007 GB reserved CUDA peak and
 uncertain basket check) and 34/40. Both are useful previews; small output size
 saves little VRAM because the native encoder determines the peak. The same
 fixed-seed and process-memory limitations apply.
+
+### Seed sensitivity of 512×1024
+
+The original 30/40 result did not establish a resolution defect. A
+[matched-seed follow-up](../RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
+replayed the original images exactly and tested five additional seed sets on
+512×1024, 448×896 and 576×1024: all 87 generations succeeded. New-set means were
+31.8/40, 29.0/40 and 31.6/40 respectively, using 20 new quality images per size.
+The original 30/40 was a weaker selected draw; the original wider-control 35/40
+was favorable. The data do not justify excluding 512×1024. Text/count/placement
+errors remain real across sizes. This is evidence about four fixed motifs,
+not a general quality guarantee or a formally established outlier.

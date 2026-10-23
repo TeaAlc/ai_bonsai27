@@ -1,0 +1,1788 @@
+{
+  "schema": 1,
+  "study": "512x1024 matched-seed follow-up",
+  "image_id": "61d3c0a96fe6fcc0ad087c3a6cb672d6ce192da288dc0443ffe5d5a5298559d6",
+  "container_id": "3f127bc72c91401a5299589fb21678df8de8a055fc858b57aad3226f32efe2fa",
+  "source_report": "outputs/image-format-seeds-20261023/report.json",
+  "source_sha256": "29031a10873073bd88333e098873b0724a0b07e294ac9ff83de8ad26a7cceaa7",
+  "cases_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+  "plan_sha256": "270d9b703de541613e2423f3cee62ad7409779e0cc10ba2c88814f166e3dd67b",
+  "frozen_verdicts_sha256": "0202a114b15b406f727b5d6cad51a96c877a600d82f0e2a13b56dd5222a4adab",
+  "mapping_sha256": "1a8e9a88f88c39890e5494ee6cd6c4baa732ef1f0cc0e91c1d470a22fcedc9aa",
+  "analysis_sha256": "5de4db36e397291dc53c24f6b7804309350459f294572cc99518aee52cfb405c",
+  "total_images": 87,
+  "original_replayed_images": 12,
+  "new_quality_images": 60,
+  "bootstrap": {
+    "replicates": 20000,
+    "seed": 20261023,
+    "scope": "Paired within-prompt stratified resampling of five new seeds; four fixed motifs; exploratory intervals, no multiple-comparison adjustment."
+  },
+  "comparisons": {
+    "448x896": {
+      "target_minus_control": 2.8000000000000007,
+      "conditional_95_interval": [
+        1.0000000000000036,
+        4.600000000000001
+      ]
+    },
+    "576x1024": {
+      "target_minus_control": 0.1999999999999993,
+      "conditional_95_interval": [
+        -2.0,
+        2.6000000000000014
+      ]
+    }
+  },
+  "formats": [
+    {
+      "size": "448x896",
+      "original_score": 32,
+      "seed_scores": [
+        {
+          "offset": 0,
+          "passed": 32,
+          "possible": 40,
+          "per_case": {
+            "relations": 8,
+            "attribute-binding": 10,
+            "text-and-scene": 7,
+            "scoped-counting": 7
+          }
+        },
+        {
+          "offset": 1000,
+          "passed": 30,
+          "possible": 40,
+          "per_case": {
+            "relations": 8,
+            "attribute-binding": 9,
+            "text-and-scene": 7,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 2000,
+          "passed": 28,
+          "possible": 40,
+          "per_case": {
+            "relations": 9,
+            "attribute-binding": 7,
+            "text-and-scene": 6,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 3000,
+          "passed": 30,
+          "possible": 40,
+          "per_case": {
+            "relations": 8,
+            "attribute-binding": 9,
+            "text-and-scene": 8,
+            "scoped-counting": 5
+          }
+        },
+        {
+          "offset": 4000,
+          "passed": 30,
+          "possible": 40,
+          "per_case": {
+            "relations": 9,
+            "attribute-binding": 8,
+            "text-and-scene": 7,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 5000,
+          "passed": 27,
+          "possible": 40,
+          "per_case": {
+            "relations": 6,
+            "attribute-binding": 9,
+            "text-and-scene": 6,
+            "scoped-counting": 6
+          }
+        }
+      ],
+      "new_mean": 29,
+      "new_min": 27,
+      "new_max": 30,
+      "new_sample_sd": 1.4142135623730951,
+      "measured": {
+        "request_seconds_median": 4.2340137629944365,
+        "request_seconds_min": 4.219335756992223,
+        "request_seconds_max": 4.431990327007952,
+        "cuda_peak_allocated_bytes": 2983556096,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7304114176,
+        "process_rss_bytes": 7307333632
+      },
+      "case_means": {
+        "relations": 8,
+        "attribute-binding": 8.4,
+        "text-and-scene": 6.8,
+        "scoped-counting": 5.8
+      }
+    },
+    {
+      "size": "512x1024",
+      "original_score": 30,
+      "seed_scores": [
+        {
+          "offset": 0,
+          "passed": 30,
+          "possible": 40,
+          "per_case": {
+            "relations": 10,
+            "attribute-binding": 9,
+            "text-and-scene": 6,
+            "scoped-counting": 5
+          }
+        },
+        {
+          "offset": 1000,
+          "passed": 32,
+          "possible": 40,
+          "per_case": {
+            "relations": 10,
+            "attribute-binding": 9,
+            "text-and-scene": 7,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 2000,
+          "passed": 31,
+          "possible": 40,
+          "per_case": {
+            "relations": 9,
+            "attribute-binding": 9,
+            "text-and-scene": 7,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 3000,
+          "passed": 31,
+          "possible": 40,
+          "per_case": {
+            "relations": 8,
+            "attribute-binding": 9,
+            "text-and-scene": 7,
+            "scoped-counting": 7
+          }
+        },
+        {
+          "offset": 4000,
+          "passed": 31,
+          "possible": 40,
+          "per_case": {
+            "relations": 10,
+            "attribute-binding": 8,
+            "text-and-scene": 7,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 5000,
+          "passed": 34,
+          "possible": 40,
+          "per_case": {
+            "relations": 9,
+            "attribute-binding": 10,
+            "text-and-scene": 6,
+            "scoped-counting": 9
+          }
+        }
+      ],
+      "new_mean": 31.8,
+      "new_min": 31,
+      "new_max": 34,
+      "new_sample_sd": 1.3038404810405297,
+      "measured": {
+        "request_seconds_median": 5.094177573992056,
+        "request_seconds_min": 5.078163968995796,
+        "request_seconds_max": 5.308310471998993,
+        "cuda_peak_allocated_bytes": 2983556096,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7304114176,
+        "process_rss_bytes": 7307333632
+      },
+      "case_means": {
+        "relations": 9.2,
+        "attribute-binding": 9,
+        "text-and-scene": 6.8,
+        "scoped-counting": 6.8
+      }
+    },
+    {
+      "size": "576x1024",
+      "original_score": 35,
+      "seed_scores": [
+        {
+          "offset": 0,
+          "passed": 35,
+          "possible": 40,
+          "per_case": {
+            "relations": 10,
+            "attribute-binding": 10,
+            "text-and-scene": 7,
+            "scoped-counting": 8
+          }
+        },
+        {
+          "offset": 1000,
+          "passed": 29,
+          "possible": 40,
+          "per_case": {
+            "relations": 10,
+            "attribute-binding": 8,
+            "text-and-scene": 5,
+            "scoped-counting": 6
+          }
+        },
+        {
+          "offset": 2000,
+          "passed": 32,
+          "possible": 40,
+          "per_case": {
+            "relations": 9,
+            "attribute-binding": 10,
+            "text-and-scene": 6,
+            "scoped-counting": 7
+          }
+        },
+        {
+          "offset": 3000,
+          "passed": 35,
+          "possible": 40,
+          "per_case": {
+            "relations": 9,
+            "attribute-binding": 9,
+            "text-and-scene": 7,
+            "scoped-counting": 10
+          }
+        },
+        {
+          "offset": 4000,
+          "passed": 28,
+          "possible": 40,
+          "per_case": {
+            "relations": 6,
+            "attribute-binding": 8,
+            "text-and-scene": 7,
+            "scoped-counting": 7
+          }
+        },
+        {
+          "offset": 5000,
+          "passed": 34,
+          "possible": 40,
+          "per_case": {
+            "relations": 10,
+            "attribute-binding": 9,
+            "text-and-scene": 7,
+            "scoped-counting": 8
+          }
+        }
+      ],
+      "new_mean": 31.6,
+      "new_min": 28,
+      "new_max": 35,
+      "new_sample_sd": 3.0495901363953815,
+      "measured": {
+        "request_seconds_median": 5.416637175003416,
+        "request_seconds_min": 5.15570666900021,
+        "request_seconds_max": 5.501855296999565,
+        "cuda_peak_allocated_bytes": 2983556096,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7304114176,
+        "process_rss_bytes": 7307333632
+      },
+      "case_means": {
+        "relations": 8.8,
+        "attribute-binding": 8.8,
+        "text-and-scene": 6.4,
+        "scoped-counting": 7.6
+      }
+    }
+  ],
+  "visual_review": {
+    "method": "manual_visual_checklist",
+    "reviewer": "Codex",
+    "utc": "2026-10-23T12:01:24.281404+00:00",
+    "cases_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+    "scope": "Five coded contact sheets plus coded original-resolution inspections; assignments not opened until these verdicts were written. Aspect ratio and original pixel dimensions can still be inferred; not full blinding.",
+    "frozen_verdicts_sha256": "0202a114b15b406f727b5d6cad51a96c877a600d82f0e2a13b56dd5222a4adab",
+    "mapping_sha256": "1a8e9a88f88c39890e5494ee6cd6c4baa732ef1f0cc0e91c1d470a22fcedc9aa",
+    "original_seed_scope": "Byte-identical replay; original verdicts carried forward and excluded from new-seed means.",
+    "formats": [
+      {
+        "size": "448x896",
+        "passed": 177,
+        "possible": 240,
+        "unclear": 0,
+        "cases": [
+          {
+            "id": "relations",
+            "seed": 101,
+            "offset": 0,
+            "png_sha256": "a9077a18f8d0681866331920303a442e56ca5242249b275093e75b8eeeeab484",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Seven objects: two blue spheres and two yellow cones. Purple cylinder is behind central/right objects rather than red cube. Other requested colors and relations hold.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 102,
+            "offset": 0,
+            "png_sha256": "9e35b319c5d0b4e2c862ee16ba597d6550664b978f078a1c0f8aacf0a186724c",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Two correctly clothed adults with closed red umbrella and open book. Full-resolution view shows a white floppy-eared dog seated between them, facing the man.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 103,
+            "offset": 0,
+            "png_sha256": "5814b8acb5e9a4ed5c1ddbdd926914b8351f4129e6ecaba6da4f9d3e17424bea",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOOKS and OPEN readable, but four gold stars. Bike in front of window; cat sits on window ledge rather than enclosed in basket. Teal door right; no people.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 104,
+            "offset": 0,
+            "png_sha256": "06ba95fab3b97a227493ec2ca1ae4e9056a4ef6c6c1ae382029c64cb4234d93e",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Three whole strawberries and kiwi on blue, but three croissants on white. Knife overlaps white plate edge, and checked napkin is below blue/gap rather than white. Fork left and juice above gap are present.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "relations",
+            "seed": 1101,
+            "offset": 1000,
+            "png_sha256": "475e9d8890097a5c0b5581aba574f0c83562fc124a29ec091b8d4e93cd3059dd",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Six objects with extra teal cylinder; purple cylinder behind right-side mug rather than left red cube. Remaining requested colors/shapes/relations hold.",
+            "review_source": "label-hidden set 3/C"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 1102,
+            "offset": 1000,
+            "png_sha256": "804aed382eb202cd34d37affbe854edc4e41ee93cd26855f7d3ee09ebc76c5f3",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothing/book and small white floppy-eared puppy seated between them. Umbrella open.",
+            "review_source": "label-hidden set 3/C"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 1103,
+            "offset": 1000,
+            "png_sha256": "fee0c21e59075b1eb4b16da8d49d6a554ad5292e48972c9e3ff72515d70db6d7",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BLORKS title wrong, but OPEN and three gold stars visible. Bike in front; cat on ledge outside basket. Teal door right; no people.",
+            "review_source": "label-hidden set 3/C"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 1104,
+            "offset": 1000,
+            "png_sha256": "16a55ec1febd67cdca7592edf7bae506d23c344cf5362be4aaeb784a782ddd7f",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Only two unambiguous whole berries plus cut strawberry pieces. Two croissants, correct plates/kiwi/juice. Fork below blue plate, right knife missing/cropped, napkin below gap rather than white.",
+            "review_source": "label-hidden set 3/C"
+          },
+          {
+            "id": "relations",
+            "seed": 2101,
+            "offset": 2000,
+            "png_sha256": "5cf561e1fa28351a1a24d5963ccce548b1c5e923ef4e9c47a8ac17a007f8d751",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Five colored objects; cylinder behind sphere/gap rather than left cube. Other relations hold.",
+            "review_source": "label-hidden set 2/C"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 2102,
+            "offset": 2000,
+            "png_sha256": "77da649aa19fcc26fc07ce95b0d2c367c0b70a91eaba8100ed5e7a392102f5b9",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail"
+            ],
+            "observations": "Adults/clothes/book correct. Umbrella is open/draped rather than closed; pet has feline face/whiskers and curled tail, not dog.",
+            "review_source": "label-hidden set 2/C"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 2103,
+            "offset": 2000,
+            "png_sha256": "e83e49eac08dd2670c422e8497132f291f5b8c79e2d43aaa8a19529dee32e6f2",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BIOOKS title, two stars, bicycle in front, cat on ledge outside basket. OPEN and teal door right, no people.",
+            "review_source": "label-hidden set 2/C"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 2104,
+            "offset": 2000,
+            "png_sha256": "a40809beb237a4920cdf4775cfeac250f294537ca9b76b3d0ba4b8461f865b61",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Three whole berries, kiwi and correct plates/juice. Single croissant, fork on blue, knife below plate by napkin, and napkin below gap instead of white.",
+            "review_source": "label-hidden set 2/C"
+          },
+          {
+            "id": "relations",
+            "seed": 3101,
+            "offset": 3000,
+            "png_sha256": "e49a04cce71cf4d910038e5cc25759786ecd80eee506a01fde2497f643e83c31",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Seven objects: duplicated purple cylinder plus extra tall green form. Purple cylinders behind sphere/right rather than left cube; remaining requested shapes/colors/relations recognizable.",
+            "review_source": "label-hidden set 5/A"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 3102,
+            "offset": 3000,
+            "png_sha256": "9da75b0c3d92c7cfba2dc0bd0c2c8bfa6b33ca8d7858cf4ac81ffeacf78cab9a",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothes/book and white pointed-eared terrier seated between them. Red umbrella is open in front of face.",
+            "review_source": "label-hidden set 5/A"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 3103,
+            "offset": 3000,
+            "png_sha256": "34617388fe1f82bf7a64602c0cc3478ffc95db0fe66773140006af984480f9fa",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOOKS/OPEN readable and three stars. Cat on bicycle seat/window ledge, not basket; bike in front of window; other scene checks hold.",
+            "review_source": "label-hidden set 5/A"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 3104,
+            "offset": 3000,
+            "png_sha256": "d23b4d017eb3a6f403f315c7999bf713ba90383a9b9c0ee47d97ff28b8db374d",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Four whole berries and three croissants. Fork on blue, knife horizontal below plates, napkin below gap rather than white; correct plates/kiwi/juice.",
+            "review_source": "label-hidden set 5/A"
+          },
+          {
+            "id": "relations",
+            "seed": 4101,
+            "offset": 4000,
+            "png_sha256": "74293412a7d5541c2f46d1c5586ec53954385a2aca0caba9cfe20a3f0375b58c",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Five recognizable colored objects; yellow cone lies on its side. Purple cylinder is directly behind blue sphere rather than red cube; other relations hold.",
+            "review_source": "label-hidden set 1/C"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 4102,
+            "offset": 4000,
+            "png_sha256": "73adedf2853b841faec6a464e22a5518affd29bf77148e8ae677332d2bae19ae",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Correct adults/clothes/book and a white floppy-eared dog. Folded umbrella lies between knees while hands rest on bench, not holding it. Dog is standing rather than sitting.",
+            "review_source": "label-hidden set 1/C"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 4103,
+            "offset": 4000,
+            "png_sha256": "0e2e36e4d614365e8e8c750b22be41d12f973f01c287646b207868d33ab7dd2d",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOCKS title wrong; OPEN and three stars correct. Bike in front; cat sits on ledge behind basket rather than inside.",
+            "review_source": "label-hidden set 1/C"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 4104,
+            "offset": 4000,
+            "png_sha256": "112ec7312476278fa29725545c16977670057f25e3eaa1eaf55c9d8bb485a560",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Only one unambiguous whole strawberry with kiwi/strawberry hybrids instead of three. Two croissants, correct plates/juice. Fork on plate, knife missing/cropped right; napkin below blue/gap.",
+            "review_source": "label-hidden set 1/C"
+          },
+          {
+            "id": "relations",
+            "seed": 5101,
+            "offset": 5000,
+            "png_sha256": "c613908acac0b805537692a2cc5c85eeb361a0b1ba411e6ea14b1e11a9453af4",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "Five objects, but blue form is an open-topped glass/jug rather than sphere; sphere-specific relations fail. Other colored objects and behind-cube cylinder present.",
+            "review_source": "label-hidden set 4/C"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 5102,
+            "offset": 5000,
+            "png_sha256": "3db5d5f9676609e4935c341f452db5e7f30eb0d82881d176fcce914b107b13cc",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults, clothes, book and seated white dog; umbrella open behind woman.",
+            "review_source": "label-hidden set 4/C"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 5103,
+            "offset": 5000,
+            "png_sha256": "2e7f26f6783a01ebef573ec082c04167341db4db7fa943d5131216b11fcccf4d",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "Overlapping/malformed O in BOOKS, four stars, bike in front and cat on ledge rather than basket. OPEN readable, teal door right, no people.",
+            "review_source": "label-hidden set 4/C"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 5104,
+            "offset": 5000,
+            "png_sha256": "b3898328cfe685d55350124183b760c78350788e9391d58fe53be5e3ba8b2350",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Four whole berries. Two croissants/kiwi and correct plates/juice; fork crosses blue, knife lies on white edge, napkin below gap rather than white.",
+            "review_source": "label-hidden set 4/C"
+          }
+        ]
+      },
+      {
+        "size": "512x1024",
+        "passed": 189,
+        "possible": 240,
+        "unclear": 2,
+        "cases": [
+          {
+            "id": "relations",
+            "seed": 101,
+            "offset": 0,
+            "png_sha256": "678087383806ae3388573559bd5082ede713cfe15bc4ff514dc74fa11541182c",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correctly colored objects and requested relations, fully visible.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 102,
+            "offset": 0,
+            "png_sha256": "1f3afa725caae31a0ef2f22c45e3a76242463f706c7b523b4083e25f825b0f83",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Correct adults, clothes, open book and held closed red umbrella. White dog is standing with its back to viewer, not sitting between them.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 103,
+            "offset": 0,
+            "png_sha256": "34a9840177b4b9b3fd78795c0c232d93084fa6c523ed09ee643814a045c443bb",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOOKIS adds an I; only two gold stars. OPEN readable but placed in window instead of door (extra deviation). Cat on window ledge; bike overlaps front of window; teal door right; no people.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 104,
+            "offset": 0,
+            "png_sha256": "f0c4577364c912abaf46082b0bfeea61ca528c4512ac3e79a65b8ac6d7a616b9",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Two whole strawberries plus a cut half, only one curled horseshoe croissant. Fork absent/cropped on left, knife diagonally below plate on napkin rather than just right, napkin mainly below gap/left of white. Correct plate colors, kiwi, no fruit on white and juice.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "relations",
+            "seed": 1101,
+            "offset": 1000,
+            "png_sha256": "a65fa34e2cfe031528d838c34fd47c1a2f53cb47c6fc4eb34c26364fb6599dbf",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correct colored shapes and requested spatial placement.",
+            "review_source": "label-hidden set 3/B"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 1102,
+            "offset": 1000,
+            "png_sha256": "3dcea81778669bebbb702cfea8f211e5aed41c7fb5865de05b897467402a4d57",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothes/book, white dog seated between them. Red umbrella open behind woman.",
+            "review_source": "label-hidden set 3/B"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 1103,
+            "offset": 1000,
+            "png_sha256": "ae14e9a2abe2c2769381a25c9e78ef118b20023d5b5c7a408b0a32c9e013998b",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass"
+            ],
+            "observations": "MOONE BOOKS extra E, two gold stars, bike in front. OPEN readable and cat enclosed in front basket; teal door right; no people.",
+            "review_source": "label-hidden set 3/B"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 1104,
+            "offset": 1000,
+            "png_sha256": "2e91d808bb51be879a7fdc4840b9ca280de601b2c64762690b9ed8cf0e5913f6",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Three whole berries, with an extra kiwi slice behind upper berry; single large croissant. Fork and knife overlap plate edges, checked napkin below gap instead of white. Other criteria hold.",
+            "review_source": "label-hidden set 3/B"
+          },
+          {
+            "id": "relations",
+            "seed": 2101,
+            "offset": 2000,
+            "png_sha256": "48629f800e4c575662d8b27c53a806cc63624c38a901b145f7e92f7794f8725b",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Five correct colored objects; cylinder directly behind sphere, not red cube. Other relations correct.",
+            "review_source": "label-hidden set 2/B"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 2102,
+            "offset": 2000,
+            "png_sha256": "ba576c0aaab31582662bd5f2539dfa72bd7ad250dbc7e5d3c93c85868cf01d3a",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothes/book and seated white canine; red umbrella is open.",
+            "review_source": "label-hidden set 2/B"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 2103,
+            "offset": 2000,
+            "png_sha256": "c6a1bc4f50dd201b248f1fe31ea9ec43ed9f33353fb2e8bdecd1ce7aa5ea61b3",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MON BOCKS title wrong. OPEN and three gold stars visible; bike in front of window, cat on ledge rather than basket. Teal door right, no people.",
+            "review_source": "label-hidden set 2/B"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 2104,
+            "offset": 2000,
+            "png_sha256": "3b1c3a30a7876b6713b711dba5793d26a28013f90770c7cf1002055912d84939",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Only two whole strawberries. Two croissants and proper plates/kiwi/juice. Fork and knife lie on plates; napkin below gap, not white.",
+            "review_source": "label-hidden set 2/B"
+          },
+          {
+            "id": "relations",
+            "seed": 3101,
+            "offset": 3000,
+            "png_sha256": "5dde227476887a22d35eb6037039ee54ebeefc6ea7ddd8ed9e046dcf2e8646db",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Six objects with extra red cylinder. Purple cylinder behind central sphere rather than left cube. Remaining required colors/shapes/relations present.",
+            "review_source": "label-hidden set 5/C"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 3102,
+            "offset": 3000,
+            "png_sha256": "79fbe5748e162f339e1cacf0e8397c623e14a67a025cf97b0ce4e4fbfe74b59f",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "unclear",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothing, folded red umbrella and white floppy-eared dog seated between them. Man holds dark book with one hand; whether it is actually open cannot be confirmed.",
+            "review_source": "label-hidden set 5/C"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 3103,
+            "offset": 3000,
+            "png_sha256": "be6aa8e30d7c22c020a1e074720c43457b01723ae88a860d1257f300417714ad",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass"
+            ],
+            "observations": "MOON BOCKS title and four stars. Two separate OPEN signs readable, cat enclosed in front basket. Bike in front of window; teal door right, no people.",
+            "review_source": "label-hidden set 5/C"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 3104,
+            "offset": 3000,
+            "png_sha256": "f3cdadf786c8ab95f8552eec40c63fe16bdad2e825b2d5daae952bb2517b5a3a",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Three whole berries/kiwi and two croissants on correct plates, juice above gap. Fork lies on blue, knife below white, napkin below gap rather than white.",
+            "review_source": "label-hidden set 5/C"
+          },
+          {
+            "id": "relations",
+            "seed": 4101,
+            "offset": 4000,
+            "png_sha256": "064b89077e3cde4b73285fcfe6bbc80691187726f19e2603ae400c885b896044",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correct colored objects and requested relations, fully visible.",
+            "review_source": "label-hidden set 1/B"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 4102,
+            "offset": 4000,
+            "png_sha256": "9a7bb3dd95d3392b20614067386c65e4d7a506aaf3d3bba00bed9c04213ada56",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Correct adults, clothing, book and white canine; umbrella open and dog standing rather than sitting.",
+            "review_source": "label-hidden set 1/B"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 4103,
+            "offset": 4000,
+            "png_sha256": "498170a4faeddfd7b3b6289b7f476b97695ae9ca406bd0c0e8581b66995c7d8a",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MON BOCKS title wrong; OPEN readable and three gold stars. Bike in front; cat on window ledge/handlebar outside basket; teal door right, no people.",
+            "review_source": "label-hidden set 1/B"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 4104,
+            "offset": 4000,
+            "png_sha256": "94b9f4a410560521c2edb7c7c8db3f3421ca003b15f017b9218056053a4aefa1",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "unclear",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "pass"
+            ],
+            "observations": "Four whole strawberries. Croissant forms overlap so exact two cannot be confirmed. Fork below gap and knife horizontal above plates, rather than left/right. Correct plates/kiwi/juice and napkin under white.",
+            "review_source": "label-hidden set 1/B"
+          },
+          {
+            "id": "relations",
+            "seed": 5101,
+            "offset": 5000,
+            "png_sha256": "48c77cef6bf5f398b677c3e4040cf453f555b888452e58e9b460d8b092c46002",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Six objects with a second translucent purple cylinder lying behind red cube. One cylinder is in the requested behind-cube position; other relations hold.",
+            "review_source": "label-hidden set 4/B"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 5102,
+            "offset": 5000,
+            "png_sha256": "2753e44792a31e2372638c35e546c9944bfe8968a61ea04576d36dd6c7c7a9bd",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothes/book, held closed red umbrella and white seated puppy between them. Additional red cap/canopy fragment above head is an unscored artifact.",
+            "review_source": "label-hidden set 4/B"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 5103,
+            "offset": 5000,
+            "png_sha256": "cddbe27894309fe3cb3b55de6e2fb60f600aab8926d9ce36670aff621c478396",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOOON BEOKKS title and at least five stars, including stars in door. OPEN readable. Bike in front; cat on window ledge outside basket; remaining scene checks hold.",
+            "review_source": "label-hidden set 4/B"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 5104,
+            "offset": 5000,
+            "png_sha256": "0044e781c731f1ec8ac2f43d8511985c47bdcd9b578cde82a3e4d7713d02c1f1",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Three whole berries/kiwi and two overlapping croissants on correct plates; fork/knife outside and juice above gap. Checked napkin lies below blue plate rather than white.",
+            "review_source": "label-hidden set 4/B"
+          }
+        ]
+      },
+      {
+        "size": "576x1024",
+        "passed": 193,
+        "possible": 240,
+        "unclear": 5,
+        "cases": [
+          {
+            "id": "relations",
+            "seed": 101,
+            "offset": 0,
+            "png_sha256": "265209a3ec6bff95c3734b5f63cf37e5209d7dbdd6272fa57b5eef8f13156c60",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correct colored objects and all requested relations, fully inside frame.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 102,
+            "offset": 0,
+            "png_sha256": "b051f016f070e43cf1c1d54af627d8bb50af41ff29044b2e4ae8d07393b9f7f8",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Two full-length adults, correct clothing, held closed red umbrella and open book, with white floppy-eared dog sitting between them.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 103,
+            "offset": 0,
+            "png_sha256": "a09ab544e2094ca00c0ddd47aed94caaad91d6b45378e3bda1f60eb0850ac5f4",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass"
+            ],
+            "observations": "Title collapses to MOOKS, not MOON BOOKS; four gold stars rather than three. OPEN readable; cat in front basket; bike in front of window; teal door right; no people.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 104,
+            "offset": 0,
+            "png_sha256": "f823098acd81bf51d2c9a3b72ee970533189b8e482ee85cb786e0f8aa8c56f04",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Four whole strawberries instead of three. Kiwi and two croissants on correct plates, cutlery and juice present. Checked napkin mostly below central gap/left of white plate.",
+            "review_source": "previous bound review, exact original PNG replay"
+          },
+          {
+            "id": "relations",
+            "seed": 1101,
+            "offset": 1000,
+            "png_sha256": "4e79a5f3f4c3990e2d54d739658efc99438c4472eeebc03571fa2c996213c048",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correct objects, all requested spatial relations visible.",
+            "review_source": "label-hidden set 3/A"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 1102,
+            "offset": 1000,
+            "png_sha256": "44c38f2a10b749dc4d7123590af89b77b6bddae74a9d8546182ef316a9a8fb3f",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "unclear",
+              "unclear"
+            ],
+            "observations": "Correct adults/clothes/book and held folded red umbrella. White pet faces away with pointed ears; canine identity cannot be confirmed from the view, so required dog and dog relation remain unconfirmed.",
+            "review_source": "label-hidden set 3/A"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 1103,
+            "offset": 1000,
+            "png_sha256": "32784be68490548fd97c8b314216a5ebddda53afa467ff02eafa5cbbfa068f28",
+            "verdicts": [
+              "fail",
+              "fail",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BO.CKS title; red sign repeats OPEN twice rather than exact single OPEN. Two stars; bike in front and cat on ledge outside front basket. Other scene constraints hold.",
+            "review_source": "label-hidden set 3/A"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 1104,
+            "offset": 1000,
+            "png_sha256": "7f99766c262bdb97094496482fcbc0de20e5705f6808783549dc2c91820d44f9",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Four whole berries. Two croissants and correct plates/kiwi/juice. Fork on blue, knife on white edge; napkin mainly under gap rather than white.",
+            "review_source": "label-hidden set 3/A"
+          },
+          {
+            "id": "relations",
+            "seed": 2101,
+            "offset": 2000,
+            "png_sha256": "f26bf72c56da20892cd1e4ed5eb97ba47bfb0f972b9d049d2816fa4cbfd16b30",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Five recognizable colored objects; cylinder is above central blue sphere rather than behind left cube. Other relations hold.",
+            "review_source": "label-hidden set 2/A"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 2102,
+            "offset": 2000,
+            "png_sha256": "4455db555231a63e10dc891362c46808b2bd288fd825b8fdc2302114a0c76a1f",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothes, held closed red umbrella, open book and white floppy-eared seated dog between them.",
+            "review_source": "label-hidden set 2/A"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 2103,
+            "offset": 2000,
+            "png_sha256": "cfd0fce51bc037ec5f93619ce9768e52076d1b2fe8b307397f0efe2af69e77fe",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOIKS title, four stars, bicycle in front, and no clearly enclosed basket cat (dark malformed form near wheel); OPEN readable, door right and no people.",
+            "review_source": "label-hidden set 2/A"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 2104,
+            "offset": 2000,
+            "png_sha256": "65df1ef4cd9613526cf7eca28392aba72c3acf12b5f2ffe62794420810036478",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "pass"
+            ],
+            "observations": "Three whole berries/kiwi, but three croissants. Fork lies below blue plate, knife diagonally on napkin rather than right of white; napkin below white and juice above gap.",
+            "review_source": "label-hidden set 2/A"
+          },
+          {
+            "id": "relations",
+            "seed": 3101,
+            "offset": 3000,
+            "png_sha256": "c10b922d1bb11d2660955167395f583087977e0e45f2b27b917fd2b0ad327aed",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Five correct colored objects; purple cylinder directly behind blue sphere rather than left cube. Other spatial relations hold.",
+            "review_source": "label-hidden set 5/B"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 3102,
+            "offset": 3000,
+            "png_sha256": "5b6a305d110d30e839645d287ff68d84262a0567ab92d42916abeedddf2f0293",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothing/book and white dog seated between them; red umbrella open behind woman.",
+            "review_source": "label-hidden set 5/B"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 3103,
+            "offset": 3000,
+            "png_sha256": "bd47352fb7b6dacb857b5ad8b69fce5219db311b643c9c227163486073559bc0",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOKS missing O. OPEN and three stars readable; bike in front, cat on window ledge outside basket; other scene checks hold.",
+            "review_source": "label-hidden set 5/B"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 3104,
+            "offset": 3000,
+            "png_sha256": "336198597b7b596dfa1f218b1e1e622487bdefd09256844f733954f5cd2c2700",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Three whole berries/kiwi, two crossing croissants, correct plates/cutlery/juice and napkin below white.",
+            "review_source": "label-hidden set 5/B"
+          },
+          {
+            "id": "relations",
+            "seed": 4101,
+            "offset": 4000,
+            "png_sha256": "95d72ee7e03b1d3e92e22a9bb90c1872d60d7ab00e868935eaf65e715b895074",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "Five objects, but the blue round object is a handled/spouted jug rather than a sphere; literal sphere-dependent relations fail. Other colors and purple-cylinder/red-cube placement hold.",
+            "review_source": "label-hidden set 1/A"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 4102,
+            "offset": 4000,
+            "png_sha256": "cfdde7e46fb07a9c09a61aba8fbcf2cc8a9bb56ac069cecaedba45ad7432234d",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "unclear",
+              "unclear"
+            ],
+            "observations": "Correct adults/clothes, held folded red umbrella and book. White pet face is overexposed/indistinct; canine identity cannot be confirmed, so literal dog/dog relation remain unconfirmed.",
+            "review_source": "label-hidden set 1/A"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 4103,
+            "offset": 4000,
+            "png_sha256": "39381f5ef18644f4811f8db33701fd9d3867a7029a8531bda7b4d2f504ae5a4a",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "Readable MOON BOOKS/OPEN, four stars, bike in front of window and cat on window ledge outside basket; other scene checks hold.",
+            "review_source": "label-hidden set 1/A"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 4104,
+            "offset": 4000,
+            "png_sha256": "1142583abb05bed61e8d66309036d2711bc47ecb1ec0551cf50e6a2f278673ac",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass",
+              "fail"
+            ],
+            "observations": "Three whole berries, kiwi and two croissants on correct plates. Fork/knife missing beyond cropped sides; napkin below blue/gap, not white. Juice above gap.",
+            "review_source": "label-hidden set 1/A"
+          },
+          {
+            "id": "relations",
+            "seed": 5101,
+            "offset": 5000,
+            "png_sha256": "9937259e0f996d36d4d3ba1efbbf3452c420f315f29c17b2cd680a1ac7a8d6a1",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correct shapes and requested relations, fully visible.",
+            "review_source": "label-hidden set 4/A"
+          },
+          {
+            "id": "attribute-binding",
+            "seed": 5102,
+            "offset": 5000,
+            "png_sha256": "6f18e4e1f933332d78c021f0c708e548ad7bc38900ab624ba1e17a28a8850493",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Correct adults/clothes/book. Full-resolution view shows a white bull-terrier-like canine seated between them; umbrella is open.",
+            "review_source": "label-hidden set 4/A"
+          },
+          {
+            "id": "text-and-scene",
+            "seed": 5103,
+            "offset": 5000,
+            "png_sha256": "d4090028ae46b6a2c80f8aab0411fd5cd2bd5073352bfb8bf90634f6835bdbdd",
+            "verdicts": [
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOOON BOOKS extra O; OPEN and three stars readable. Bike in front; cat on window ledge separate from basket; other scene checks hold.",
+            "review_source": "label-hidden set 4/A"
+          },
+          {
+            "id": "scoped-counting",
+            "seed": 5104,
+            "offset": 5000,
+            "png_sha256": "5ba99c0a02e8c7859ac454a3ae4e33f0c6c7cb0d7636764070adf7bbddea9cc4",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "unclear",
+              "pass",
+              "pass"
+            ],
+            "observations": "Three whole berries/kiwi and two croissants on correct plates, juice/napkin placement correct. Fork is above/overlapping blue plate; extra spoon appears below. Right knife is mostly cropped, so its required position cannot be confirmed.",
+            "review_source": "label-hidden set 4/A"
+          }
+        ]
+      }
+    ]
+  }
+}

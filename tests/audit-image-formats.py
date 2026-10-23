@@ -51,14 +51,26 @@ def audit(root,quality=False):
     require(container['Id']==report['container_id'],'Container mismatch')
     require([s['size'] for s in report['formats']]==[s['size'] for s in plan['formats']],'Shape coverage/order mismatch')
     sequence=[]
+    offsets=plan['protocol'].get('quality_seed_offsets',[0])
+    require(bool(offsets) and len(set(offsets))==len(offsets)
+            and all(type(n) is int and 0<=n<2**32 for n in offsets),'Invalid quality seed offsets')
+    require(plan['protocol']['quality_per_shape']==len(offsets)*len(cases['quality_cases']),
+            'Declared quality count mismatch')
+    quality_jobs=[]
+    for offset in offsets:
+        for case in cases['quality_cases']:
+            seed=(case['seed']+offset)%2**32
+            name='quality-'+case['id']+(f'-seed-{seed}' if offset else '')
+            quality_jobs.append((case,seed,name))
+    count=5+len(quality_jobs)
     for shape,expected in zip(report['formats'],plan['formats']):
         for key in ('width','height','role','aspect'):require(shape[key]==expected[key],'Shape definition mismatch')
-        require(shape['completed'] and len(shape['records'])==9,'Incomplete shape')
+        require(shape['completed'] and len(shape['records'])==count,'Incomplete shape')
         warm_shape(shape)
         records=shape['records']
         jobs=[('warmup',f'warmup-{n+1}',cases['performance_prompts'][0],42) for n in range(2)]
         jobs += [('measurement',f'timing-{n+1}',p,42+n) for n,p in enumerate(cases['performance_prompts'])]
-        jobs += [('quality','quality-'+c['id'],c['prompt'],c['seed']) for c in cases['quality_cases']]
+        jobs += [('quality',name,case['prompt'],seed) for case,seed,name in quality_jobs]
         for r,(phase,name,prompt,seed) in zip(records,jobs):
             require(r['success'] and r['phase']==phase and r['name']==name,'Wrong request phase/order')
             sequence.append(r['sequence'])
@@ -85,7 +97,7 @@ def audit(root,quality=False):
             require(abs(shape['summary'][key]-val)<1e-9,'Timing summary mismatch')
         for key in ('cuda_peak_allocated_bytes','cuda_peak_reserved_bytes','process_peak_rss_bytes','process_rss_bytes'):
             require(shape['summary'][key]==max(r['metadata'][key] for r in records),'Memory summary mismatch')
-    require(sequence==list(range(1,len(plan['formats'])*9+1)),'Incomplete global sequence')
+    require(sequence==list(range(1,len(plan['formats'])*count+1)),'Incomplete global sequence')
     if quality:
         require('quality-review.json' in checksums,'Unbound quality review')
         review=json.loads((root/'quality-review.json').read_text())
@@ -93,13 +105,15 @@ def audit(root,quality=False):
         require([s['size'] for s in review['formats']]==[s['size'] for s in plan['formats']],'Incomplete visual review')
         for shape,visual in zip(report['formats'],review['formats']):
             total=0
-            for case,check in zip(cases['quality_cases'],visual['cases']):
-                r=next(r for r in shape['records'] if r['name']=='quality-'+case['id'])
-                require(check['id']==case['id'] and check['png_sha256']==r['png_sha256'],'Quality image mismatch')
+            for (case,seed,name),check in zip(quality_jobs,visual['cases']):
+                r=next(r for r in shape['records'] if r['name']==name)
+                require(check['id']==case['id'] and check.get('seed',case['seed'])==seed
+                        and check['png_sha256']==r['png_sha256'],'Quality image mismatch')
                 require(len(check['verdicts'])==10 and all(v in ('pass','fail','unclear') for v in check['verdicts'])
                         and bool(check['observations']),'Incomplete visual observations')
                 total+=check['verdicts'].count('pass')
-            require(len(visual['cases'])==4 and visual['passed']==total and visual['possible']==40,'Quality score mismatch')
+            require(len(visual['cases'])==len(quality_jobs) and visual['passed']==total
+                    and visual['possible']==len(quality_jobs)*10,'Quality score mismatch')
     return dict(audit_pass=True,formats=len(plan['formats']),
                 new_formats=sum(s['role']=='new' for s in plan['formats']),images=len(sequence),
                 quality_reviewed=quality,image_id=report['image_id'])

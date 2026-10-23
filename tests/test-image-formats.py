@@ -30,4 +30,19 @@ class ShapeWarmups(unittest.TestCase):
             with self.subTest(issue=issue),self.assertRaises(ValueError):audit.warm_shape(s)
 
 
+class SeedSchedule(unittest.TestCase):
+    def test_extra_seed_sets_preserve_original_and_declared_counts(self):
+        import json
+        spec=importlib.util.spec_from_file_location('format_benchmark',p.with_name('benchmark-image-formats.py'))
+        module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+        cases=json.loads(p.with_name('image-cases.json').read_text())
+        jobs=module.build_jobs({'protocol':{'quality_seed_offsets':[0,1000], 'quality_per_shape':8}},cases)
+        self.assertEqual(len(jobs),13)
+        self.assertEqual(jobs[5][1:4],('quality-relations',cases['quality_cases'][0]['prompt'],101))
+        self.assertEqual(jobs[9][1:4],('quality-relations-seed-1101',cases['quality_cases'][0]['prompt'],1101))
+        for offsets,count in (([0,0],8),([-1],4),([True],4),([0,1000],4)):
+            with self.subTest(offsets=offsets),self.assertRaises(ValueError):
+                module.build_jobs({'protocol':{'quality_seed_offsets':offsets,'quality_per_shape':count}},cases)
+
+
 if __name__=='__main__':unittest.main()
