@@ -1200,7 +1200,7 @@ encoding settings and ignored fields under <code>capabilities</code> in
 <code>GET /v1/images/status</code>. MCP <code>image_status</code> returns the same information, and
 <code>tools/list</code> advertises the output format enum. See the
 <a href="document.html?doc=image-generation.md#rest-capability-discovery-and-mcp-schema">REST/MCP contract and response example</a>.</p>
-<p>Reference conditioning was tested experimentally with one to four 512×512 inputs, including 1024×1024 output. One input preserved identity; multiple inputs blended objects. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">the measurements and limitations</a>. REST and MCP currently expose text-to-image only.</p>
+<p>Reference conditioning was tested separately from the text-to-image baseline: 65 successful calls, 1–4 references, three difficulty levels and three measured seeds after two warmups per configuration. One reference worked reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. An experimental preprocessing mismatch was fixed and verified bit-exact against Diffusers, without resolving those quality failures. See <a href="document.html?doc=image-references.md">reference capabilities and measured results</a>. REST and MCP currently expose text-to-image only; reference editing remains experimental.</p>
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
@@ -1668,6 +1668,11 @@ records real 512/1024-square tests, byte/pixel identities, encoding overhead,
 MIME types and transparency fixture coverage. The recommended 16 resolution
 presets are documented in the <a href="document.html?doc=image-generation.md#recommended-output-resolutions">image guide</a>.</p>
 <p>The <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">reference-image experiment</a> records isolated ternary conditioning tests with one through four inputs, warmed timings, memory and manual image review.</p>
+<p>The expanded <a href="document.html?doc=image-references.md">reference capability research</a> covers
+the official multi-image token path, distilled settings, explicit role prompts
+and a three-seed, three-difficulty matrix. Its independent Klein comparison
+identified and corrected a BF16 VAE tensor-layout discrepancy in the isolated
+reference harness; the deployed text-to-image baseline remains unchanged.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -3389,7 +3394,11 @@ sizes and the new <code>output_format</code> parameter. The public request scrip
 valid WebP using <code>--output-format webp</code>. Focused validation passed 11 API/codec/
 proxy tests, the public-client fixture, six service-setting tests and shared
 configuration consistency checks; unrelated LLM inference suites were not rerun.</p>
-<h2 id="reference-image-experiment-2026-10-23">Reference-image experiment (2026-10-23)</h2><p>BFL documents up to four reference images for <a href="https://docs.bfl.ai/flux_2/flux2_overview">FLUX.2 Klein</a>. The <a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit">Prism ternary model card</a> and pinned CUDA wrapper expose text-to-image. This experiment adds the installed Diffusers Klein reference VAE normalization, packed tokens and separate T coordinates (10/20/30/40) through an isolated test harness; production inference is unchanged. The packing and prediction cropping were checked against the installed pipeline source.</p>
+<h2 id="reference-image-experiment-2026-10-23">Reference-image experiment (2026-10-23)</h2><p>Historical first screen, using the harness from commit <code>4e3b508</code> before the
+reference tensor-layout correction. Its single-seed results are superseded for
+capability conclusions by the <a href="document.html?doc=image-references.md">expanded research and corrected matrix</a>.
+The measurements below remain preserved as originally recorded.</p>
+<p>BFL documents up to four reference images for <a href="https://docs.bfl.ai/flux_2/flux2_overview">FLUX.2 Klein</a>. The <a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit">Prism ternary model card</a> and pinned CUDA wrapper expose text-to-image. This experiment adds the installed Diffusers Klein reference VAE normalization, packed tokens and separate T coordinates (10/20/30/40) through an isolated test harness; production inference is unchanged. The packing and prediction cropping were checked against the installed pipeline source.</p>
 <p><strong>Protocol:</strong> native encoder, staged host-cache-hidden, four steps, seed 42, four generated 512×512 source images (robot, teapot, boot, crane). Each configuration has two excluded warmups and three measured generations. Times are median model-call seconds including reference encoding and staging. Decimal GB; CUDA allocator peak reserved includes warmups; RAM is cumulative process peak RSS.</p>
 <table>
 <thead>
@@ -3462,6 +3471,16 @@ configuration consistency checks; unrelated LLM inference suites were not rerun.
 <p>All 35 experiment calls completed without OOM. Timing repeats are checksum-bound in the retained evidence. One reference successfully preserves the robot while moving it to a beach plinth; without the reference the same prompt produces a turtle. Two to four references strongly blend identities and lose requested placement. Four references at 1024×1024 fit the measured allocator budget (3.414 GB), but produce four robot hybrids rather than the requested distinct objects. Reversing reference order changes pixels but does not restore object separation.</p>
 <p>These are manual prompt-compliance checks against eight predeclared criteria per case, not aesthetic scores or a general model ranking. The three-reference hybrid receives no full criterion credit despite recognizable partial colors and shapes. The four-reference 512 case retains a bottom-left boot and rough top-left robot shape, but loses other identities. The reversed control adapts positional expectations to reversed inputs. A single seed and no BF16 comparison cannot establish whether the weakness comes from ternary quantization, prompting or this integration. Four 1024×1024 <strong>reference inputs</strong> were not tested.</p>
 <p>Evidence: <code>data/research/image/reference-plan-20261023.json</code>, <code>data/research/image/reference-screen-20261023.json</code>; local raw requests/metrics and PNGs in <code>outputs/image-references-20261023/</code>. Reproduction harness: <code>tests/experiment-image-references.py</code>, run in an isolated image-only container using the bundled Python and mounted model cache. This is an experiment, not a public editing API: <code>/v1/images/edits</code> remains unsupported; REST generation and MCP remain text-to-image.</p>
+<h3 id="expanded-corrected-reference-validation-2026-10-23">Expanded corrected reference validation (2026-10-23)</h3><p>The subsequent 65-call matrix used explicit object/role prompts, two excluded
+warmups and three measured seeds per configuration. It exposed and corrected
+an experimental VAE input-layout mismatch; official reference preparation and
+denoising now match bit-exactly. Multiple-object quality failures persist.
+The corrected four-reference 1024×1024 median is 16.47 seconds, with 3.414 GB
+warmed CUDA allocator reservation and 7.258 GB cumulative peak process RSS.
+These allocator measurements do not prove total application VRAM under 4 GB.
+See <a href="document.html?doc=image-references.md">complete corrected results</a> and the committed
+checksum-bound <code>data/research/image/reference-matrix-fixed-20261023.json</code>.
+The production text-to-image runtime and frozen baseline were not changed.</p>
 </article>
 <article data-doc="desktop.md" data-title="Desktop and direct-engine setup" hidden>
 <p class="source"><a href="desktop.md">Markdown source</a></p>
@@ -5809,7 +5828,247 @@ instead of <code>b64_json</code>, and <code>output</code> names its saved file i
 Malformed input returns HTTP 400 with <code>error.message</code>, <code>error.type</code>, <code>error.param</code>
 and <code>error.code</code>; inference/conversion failures return HTTP 500. Image requests
 are serialized across REST and MCP, including sequential <code>n</code> batches.</p>
-<h2 id="reference-image-scope">Reference-image scope</h2><p>The isolated ternary reference experiment accepts one to four 512×512 reference images; four references at 1024×1024 output completed at 3.414 GB peak reserved CUDA memory. One-reference editing worked well in the tested scene; multiple-reference composition mixed identities and is not ready to recommend. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">reference experiment</a> for warmed timings, manual inspection and limitations. This does not add an editing endpoint: <code>/v1/images/generations</code> and MCP remain text-to-image; <code>/v1/images/edits</code> is unsupported.</p>
+<h2 id="reference-image-scope">Reference-image scope</h2><p>The isolated ternary reference experiment completed 65 calls with one to four 512×512 reference inputs, three difficulty levels and three measured seeds after two warmups per configuration. One reference preserved identity reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. Four references at 1024×1024 output took 16.47 seconds median, 3.414 GB warmed CUDA allocator reservation and 7.258 GB cumulative peak process RSS; allocator memory does not establish total process VRAM. The experimental preprocessing path now matches official Diffusers reference tokens and denoising bit-exactly. See <a href="document.html?doc=image-references.md">full corrected measurements and limitations</a>. This does not add an editing endpoint: <code>/v1/images/generations</code> and MCP remain text-to-image; <code>/v1/images/edits</code> is unsupported.</p>
+</article>
+<article data-doc="image-references.md" data-title="Reference-image research and validation" hidden>
+<p class="source"><a href="image-references.md">Markdown source</a></p>
+<h1 id="reference-image-research-and-validation">Reference-image research and validation</h1><h2 id="intended-capabilities">Intended capabilities</h2><p>Bonsai Image 4B preserves the FLUX.2 Klein 4B architecture. The original Klein
+supports up to four reference images, including object identity, scene
+composition and style transfer. Prism&#39;s published Bonsai examples and reported
+quality evaluations establish text-to-image performance; they do not establish
+equivalent multi-reference quality after ternary compression.</p>
+<p>References are not averaged. Each image is separately VAE-encoded, patchified
+and normalized using the VAE batch-normalization statistics. Image tokens are
+concatenated with the generated-image tokens at every denoising step; reference
+coordinates use separate time indices 10, 20, 30 and 40. Only the generated
+tokens are updated by the scheduler. The scheduler shift uses the generated
+sequence length, excluding references.</p>
+<p>For this distilled checkpoint, keep <strong>four steps and guidance 1</strong>. Generic
+recommendations for 30–50 steps or high guidance concern other checkpoints.
+There is no reference-strength setting required by this conditioning method.
+Explicitly name each reference&#39;s role and important identity features in the
+prompt. Multiple views of one subject and distinct objects in one scene are
+different tasks; success on one does not establish the other.</p>
+<p>For example, a role-based prompt can request the subject from image 1, the
+background from image 2 and the illustration style from image 3. For distinct
+objects, explicitly name the object, source number, placement and identifying
+features. A reference is conditioning, not a guarantee of exact pixel copying.
+The <code>n</code> generation parameter counts output images, not references. Passing a
+filename or image number in a text-only prompt does not load image conditioning.
+The current public REST/MCP tools do not accept reference images.</p>
+<h2 id="primary-sources">Primary sources</h2><ul>
+<li><a href="https://docs.bfl.ai/flux_2/flux2_overview">BFL model overview</a>: Klein capabilities and limits.</li>
+<li><a href="https://github.com/black-forest-labs/flux2/blob/main/src/flux2/sampling.py">BFL sampling implementation</a>: reference coordinates, concatenation and scheduler.</li>
+<li><a href="https://github.com/black-forest-labs/flux2/blob/main/src/flux2/util.py">BFL model configuration</a>: distilled four-step settings.</li>
+<li><a href="https://github.com/black-forest-labs/skills/blob/master/skills/flux-image-best-practices/AGENTS.md">BFL prompting guide</a>: assign explicit roles to references.</li>
+<li><a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit">Prism checkpoint</a>: selected NVIDIA ternary model.</li>
+<li><a href="https://github.com/PrismML-Eng/Bonsai-Image-Demo">Prism demo</a>: published text-to-image integration.</li>
+<li><a href="https://github.com/PrismML-Eng/Bonsai-Image-Demo/blob/main/bonsai-image-4b-whitepaper.pdf">Prism whitepaper</a>: unchanged base architecture; reported DPG/HPS evaluations concern text-to-image.</li>
+</ul>
+<h2 id="expanded-local-protocol">Expanded local protocol</h2><p>The predeclared plan is <code>data/research/image/reference-matrix-plan-20261023.json</code>.
+It covers one through four references at three difficulty levels, each with
+two excluded warmups followed by seeds 42, 123 and 2026. Inputs are the same
+four checksum-identified, clearly recognizable 512×512 objects from the initial
+experiment. Easy cases request studio placement; medium cases transfer the
+objects to a sunset scene; hard cases add reflections, material preservation,
+spatial constraints and lettering. A final four-reference hard case tests
+1024×1024 output. Timing includes reference encoding and component staging.</p>
+<p>This is an isolated research harness, not an advertised REST/MCP editing
+capability. The public image API continues to support text-to-image generation.
+CUDA allocator peaks are reported separately from whole-process/device usage;
+they do not prove a four-GB total VRAM limit for editing.</p>
+<h2 id="reference-preprocessing-correction">Reference preprocessing correction</h2><p>The expanded audit found a reproducible numerical mismatch in the isolated
+reference harness. Its manual RGB conversion produced the same BF16 input
+pixels as Diffusers, but a different batch stride: <code>(3, 1, 1536, 3)</code> instead of
+<code>(786432, 1, 1536, 3)</code>. On this CUDA stack the two layouts select numerically
+different VAE computations. Repeating either layout was deterministic; matching
+the official stride restored exact reference-token agreement in the isolated
+layout test. The maximum normalized-token difference before correction was
+0.046875, with mean absolute difference about 0.0025.</p>
+<p>The harness now uses the official <code>Flux2ImageProcessor</code> for normalization and
+layout. This changes only experimental reference preparation, not the deployed
+text-to-image runtime or frozen baseline. Reference time coordinates and
+four-step denoising already matched the complete Klein pipeline bit-for-bit
+when given identical tokens. All four VAE-only reconstructions retained their
+objects, colors and distinctive markings. The correction must not be described
+as a demonstrated solution to multi-object identity blending; the complete
+warmed matrix was repeated after it.</p>
+<h2 id="corrected-results-2026-10-23">Corrected results (2026-10-23)</h2><p>All <strong>65/65 generations completed</strong>, including 26 excluded warmups. All 39
+measured outputs were visually reviewed. Each table time is the median of
+three warmed requests with different seeds, including reference processing and
+component staging. Quality describes prompt compliance, not an aesthetic score.</p>
+<table>
+<thead>
+<tr>
+<th align="right">References</th>
+<th>Difficulty</th>
+<th>Output</th>
+<th align="right">Median seconds</th>
+<th align="right">Warmed CUDA reserved GB</th>
+<th align="right">Process peak RSS GB</th>
+<th>Visual result across three seeds</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="right">1</td>
+<td>easy</td>
+<td>512×512</td>
+<td align="right">4.84</td>
+<td align="right">3.007</td>
+<td align="right">7.236</td>
+<td>Good: subject and defining markings preserved</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>medium</td>
+<td>512×512</td>
+<td align="right">4.99</td>
+<td align="right">3.007</td>
+<td align="right">7.236</td>
+<td>Good: subject and defining markings preserved</td>
+</tr>
+<tr>
+<td align="right">1</td>
+<td>hard</td>
+<td>512×512</td>
+<td align="right">4.90</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Limited: recognizable concepts, but identity/detail/composition defects</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>easy</td>
+<td>512×512</td>
+<td align="right">6.47</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Limited: recognizable concepts, but identity/detail/composition defects</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>medium</td>
+<td>512×512</td>
+<td align="right">6.37</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Limited: recognizable concepts, but identity/detail/composition defects</td>
+</tr>
+<tr>
+<td align="right">2</td>
+<td>hard</td>
+<td>512×512</td>
+<td align="right">6.46</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Limited: recognizable concepts, but identity/detail/composition defects</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>easy</td>
+<td>512×512</td>
+<td align="right">7.97</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Poor: repeated hybrids, missing identities or incorrect composition</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>medium</td>
+<td>512×512</td>
+<td align="right">8.15</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Poor: repeated hybrids, missing identities or incorrect composition</td>
+</tr>
+<tr>
+<td align="right">3</td>
+<td>hard</td>
+<td>512×512</td>
+<td align="right">7.98</td>
+<td align="right">3.007</td>
+<td align="right">7.238</td>
+<td>Poor: repeated hybrids, missing identities or incorrect composition</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>easy</td>
+<td>512×512</td>
+<td align="right">10.19</td>
+<td align="right">3.179</td>
+<td align="right">7.238</td>
+<td>Limited: recognizable concepts, but identity/detail/composition defects</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>medium</td>
+<td>512×512</td>
+<td align="right">10.05</td>
+<td align="right">3.179</td>
+<td align="right">7.238</td>
+<td>Poor: repeated hybrids, missing identities or incorrect composition</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>hard</td>
+<td>512×512</td>
+<td align="right">9.91</td>
+<td align="right">3.179</td>
+<td align="right">7.238</td>
+<td>Poor: repeated hybrids, missing identities or incorrect composition</td>
+</tr>
+<tr>
+<td align="right">4</td>
+<td>hard</td>
+<td>1024×1024</td>
+<td align="right">16.47</td>
+<td align="right">3.414</td>
+<td align="right">7.258</td>
+<td>Limited: recognizable concepts, but identity/detail/composition defects</td>
+</tr>
+</tbody></table>
+<p>One reference preserved the robot and its markings in the easy/medium scenes;
+the hard scene introduced anatomy, duplicate-object and lettering errors.
+Two references were recognizable but lost markings or occasionally merged.
+Three references repeatedly transferred legs, faces and markings between
+objects. Four references sometimes produced four recognizable concepts in the
+simple layout, but shared-scene prompts caused hybrids and duplicates. At
+1024×1024, the four concepts became more readable, but all three seeds produced
+a quadrant collage; two also attached teapot parts to the robot. This is not
+faithful multi-object composition.</p>
+<p>The preprocessing fix restores <strong>bit-exact reference tokens and denoising</strong>
+against the complete Diffusers Klein implementation for one and four references.
+It does not eliminate these repeated quality failures. No additional documented
+configuration switch resolves them. There is no unquantized original-model
+control, so these tests cannot attribute the failures specifically to ternary
+compression or the compressed text encoder. The original single-seed conclusion
+must not be generalized to all reference tasks.</p>
+<p>Memory values are decimal GB. CUDA figures are <strong>PyTorch allocator reservations</strong>,
+not complete process VRAM. The maximum across all calls, including warmups, was
+3.431 GB. RSS is the cumulative process high-water mark,
+not an independent RAM peak per configuration. Partial external device sampling
+reached 5287 MiB (5.54 GB), including OS and unrelated use; this WSL setup does not
+provide usable per-process driver memory attribution. Thus these editing tests
+<strong>do not establish compliance with a total application VRAM limit of 4 GB</strong>.</p>
+<p>These results concern four synthetic 512×512 object references, with three
+seeds per prompt. They do not establish face identity, style-only conditioning,
+multiple views of one subject or four 1024×1024 input images. Keep reference
+editing experimental; the deployed text-to-image baseline is unchanged and
+public REST/MCP still do not expose references or <code>/v1/images/edits</code>.</p>
+<h2 id="reproducible-evidence">Reproducible evidence</h2><ul>
+<li><code>tests/experiment-image-reference-matrix.py</code>: full warmed matrix.</li>
+<li><code>tests/experiment-image-reference-conformance.py</code>: independent official preprocessing/denoising comparison and four VAE reconstructions.</li>
+<li><code>data/research/image/reference-matrix-plan-20261023.json</code>: predeclared prompts, seeds and eight visual criteria.</li>
+<li><code>data/research/image/reference-matrix-fixed-20261023.json</code>: corrected measurements, all 39 checksum-bound visual observations, container/image/script/model identities and memory limitations.</li>
+<li><code>data/research/image/reference-layout-20261023.json</code>: numerical mismatch, correction, before/after conformance and reconstruction checksums.</li>
+<li><code>data/research/image/reference-matrix-20261023.json</code>: retained pre-correction matrix, not the final benchmark.</li>
+<li><code>data/research/image/reference-research-20261023.json</code>: primary-source provenance and findings.</li>
+</ul>
+<p>Raw reports and rendered images are retained locally in
+<code>outputs/image-reference-matrix-fixed-20261023/</code>; conformance evidence is in
+<code>outputs/image-reference-matrix-20261023/conformance-fixed.json</code> and
+<code>results/image-reference-conformance-fixed.log</code>. External telemetry and container
+identity are retained in <code>results/image-reference-matrix-fixed-*</code>.</p>
 </article>
 <article data-doc="releases.md" data-title="Build versions, releases, and publication" hidden>
 <p class="source"><a href="releases.md">Markdown source</a></p>
@@ -7911,6 +8170,17 @@ a reversed-order control and four-input 1024×1024 output. Do not edit the harne
 or its imports while running it. Review actual PNGs against the retained plan;
 the resulting scores are manual prompt-compliance observations, not automated
 quality measurements. See the <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">recorded results</a>.</p>
+<p>The expanded <code>tests/experiment-image-reference-matrix.py</code> protocol takes
+<code>--plan</code>, <code>--sources</code> and <code>--output-dir</code>. Use the retained
+<code>data/research/image/reference-matrix-plan-20261023.json</code> and the four initial
+source PNGs. It runs twelve 512-square configurations plus a four-reference
+1024-square check, with two excluded warmups and three <strong>different measured
+seeds</strong> per configuration. Review all 39 measured outputs. The companion
+<code>tests/experiment-image-reference-conformance.py</code> compares the staged reference
+denoising loop against Diffusers&#39; complete Klein pipeline with identical
+precomputed embeddings/reference tokens and starting noise. It tests one and
+four references; it does not independently validate VAE quality or establish
+equivalence to the original unquantized model. See <a href="document.html?doc=image-references.md">reference research</a>.</p>
 </article>
 </main>
 <footer>Project documentation · <a href="index.html">Back to home</a></footer>

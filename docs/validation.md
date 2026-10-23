@@ -305,3 +305,15 @@ a reversed-order control and four-input 1024×1024 output. Do not edit the harne
 or its imports while running it. Review actual PNGs against the retained plan;
 the resulting scores are manual prompt-compliance observations, not automated
 quality measurements. See the [recorded results](../RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23).
+
+The expanded `tests/experiment-image-reference-matrix.py` protocol takes
+`--plan`, `--sources` and `--output-dir`. Use the retained
+`data/research/image/reference-matrix-plan-20261023.json` and the four initial
+source PNGs. It runs twelve 512-square configurations plus a four-reference
+1024-square check, with two excluded warmups and three **different measured
+seeds** per configuration. Review all 39 measured outputs. The companion
+`tests/experiment-image-reference-conformance.py` compares the staged reference
+denoising loop against Diffusers' complete Klein pipeline with identical
+precomputed embeddings/reference tokens and starting noise. It tests one and
+four references; it does not independently validate VAE quality or establish
+equivalence to the original unquantized model. See [reference research](image-references.md).

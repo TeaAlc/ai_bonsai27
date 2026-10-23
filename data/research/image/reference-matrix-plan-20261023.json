@@ -1,0 +1,208 @@
+{
+  "seeds": [
+    42,
+    123,
+    2026
+  ],
+  "warmup_seeds": [
+    1000,
+    1001
+  ],
+  "width": 512,
+  "height": 512,
+  "steps": 4,
+  "cases": [
+    {
+      "name": "easy-1",
+      "count": 1,
+      "difficulty": "easy",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1. Show exactly 1 separate object. Product photograph on a plain white background, arranged at center. Preserve each original shape, material, color and distinctive marking.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "medium-1",
+      "count": 1,
+      "difficulty": "medium",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1. Show exactly 1 separate object. Arrange them at center on a wooden picnic table beside a lake at sunset. Keep the reference designs and markings intact. Use consistent warm lighting, realistic contact shadows and one continuous landscape background.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "hard-1",
+      "count": 1,
+      "difficulty": "hard",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1. Show exactly 1 separate object. Arrange them at center on separate round gray display platforms inside a glass greenhouse during rain. Preserve their distinctive markings and materials. The platforms stand in shallow water with visible reflections. Add a small white sign reading BONSAI in the foreground. Keep all objects fully visible under soft green-tinted light.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "easy-2",
+      "count": 2,
+      "difficulty": "easy",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2. Show exactly 2 separate objects. Product photograph on a plain white background, arranged at left and right respectively. Preserve each original shape, material, color and distinctive marking.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "medium-2",
+      "count": 2,
+      "difficulty": "medium",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2. Show exactly 2 separate objects. Arrange them at left and right respectively on a wooden picnic table beside a lake at sunset. Keep the reference designs and markings intact. Use consistent warm lighting, realistic contact shadows and one continuous landscape background.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "hard-2",
+      "count": 2,
+      "difficulty": "hard",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2. Show exactly 2 separate objects. Arrange them at left and right respectively on separate round gray display platforms inside a glass greenhouse during rain. Preserve their distinctive markings and materials. The platforms stand in shallow water with visible reflections. Add a small white sign reading BONSAI in the foreground. Keep all objects fully visible under soft green-tinted light.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "easy-3",
+      "count": 3,
+      "difficulty": "easy",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2; the purple rain boot with yellow stripes and a yellow sole from image 3. Show exactly 3 separate objects. Product photograph on a plain white background, arranged at left, center and right respectively. Preserve each original shape, material, color and distinctive marking.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "medium-3",
+      "count": 3,
+      "difficulty": "medium",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2; the purple rain boot with yellow stripes and a yellow sole from image 3. Show exactly 3 separate objects. Arrange them at left, center and right respectively on a wooden picnic table beside a lake at sunset. Keep the reference designs and markings intact. Use consistent warm lighting, realistic contact shadows and one continuous landscape background.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "hard-3",
+      "count": 3,
+      "difficulty": "hard",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2; the purple rain boot with yellow stripes and a yellow sole from image 3. Show exactly 3 separate objects. Arrange them at left, center and right respectively on separate round gray display platforms inside a glass greenhouse during rain. Preserve their distinctive markings and materials. The platforms stand in shallow water with visible reflections. Add a small white sign reading BONSAI in the foreground. Keep all objects fully visible under soft green-tinted light.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "easy-4",
+      "count": 4,
+      "difficulty": "easy",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2; the purple rain boot with yellow stripes and a yellow sole from image 3; the orange origami crane from image 4. Show exactly 4 separate objects. Product photograph on a plain white background, arranged at top left, top right, bottom left and bottom right respectively. Preserve each original shape, material, color and distinctive marking.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "medium-4",
+      "count": 4,
+      "difficulty": "medium",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2; the purple rain boot with yellow stripes and a yellow sole from image 3; the orange origami crane from image 4. Show exactly 4 separate objects. Arrange them at top left, top right, bottom left and bottom right respectively on a wooden picnic table beside a lake at sunset. Keep the reference designs and markings intact. Use consistent warm lighting, realistic contact shadows and one continuous landscape background.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    },
+    {
+      "name": "hard-4",
+      "count": 4,
+      "difficulty": "hard",
+      "prompt": "Use these reference objects: the red square-headed toy robot with blue eyes and a cyan chest star from image 1; the turquoise teapot with a golden crescent from image 2; the purple rain boot with yellow stripes and a yellow sole from image 3; the orange origami crane from image 4. Show exactly 4 separate objects. Arrange them at top left, top right, bottom left and bottom right respectively on separate round gray display platforms inside a glass greenhouse during rain. Preserve their distinctive markings and materials. The platforms stand in shallow water with visible reflections. Add a small white sign reading BONSAI in the foreground. Keep all objects fully visible under soft green-tinted light.",
+      "criteria": [
+        "All requested object identities are recognizable",
+        "Exactly the requested number of main objects, without merged hybrids",
+        "Requested placement is respected",
+        "Original colors are preserved",
+        "Distinctive reference markings are preserved",
+        "Requested scene/background is present",
+        "Materials and lighting remain coherent",
+        "Additional requested details are present (hard: reflections and readable BONSAI sign)"
+      ]
+    }
+  ]
+}

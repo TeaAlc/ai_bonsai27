@@ -1038,4 +1038,4 @@ encoding settings and ignored fields under `capabilities` in
 `tools/list` advertises the output format enum. See the
 [REST/MCP contract and response example](docs/image-generation.md#rest-capability-discovery-and-mcp-schema).
 
-Reference conditioning was tested experimentally with one to four 512×512 inputs, including 1024×1024 output. One input preserved identity; multiple inputs blended objects. See [the measurements and limitations](RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23). REST and MCP currently expose text-to-image only.
+Reference conditioning was tested separately from the text-to-image baseline: 65 successful calls, 1–4 references, three difficulty levels and three measured seeds after two warmups per configuration. One reference worked reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. An experimental preprocessing mismatch was fixed and verified bit-exact against Diffusers, without resolving those quality failures. See [reference capabilities and measured results](docs/image-references.md). REST and MCP currently expose text-to-image only; reference editing remains experimental.

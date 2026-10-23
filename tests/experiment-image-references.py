@@ -17,6 +17,7 @@ import numpy as np
 from PIL import Image
 import torch
 from diffusers import Flux2KleinPipeline, Flux2Pipeline
+from diffusers.pipelines.flux2.pipeline_flux2_klein import Flux2ImageProcessor
 from backend_gpu import pipeline_gpu as upstream
 from model_cache import model_view
 from runtime import Runtime
@@ -73,13 +74,17 @@ class ReferenceExperiment(Runtime):
         started = time.perf_counter()
         vae = self.activate('vae', lambda: upstream._load_vae(self.root / 'vae', device='cuda:0'))
         helper = SimpleNamespace(vae=vae, _patchify_latents=Flux2KleinPipeline._patchify_latents)
+        processor = Flux2ImageProcessor(vae_scale_factor=16)
         latents = []
         try:
             for path in self.references:
                 with Image.open(path) as source:
-                    array = np.asarray(source.convert('RGB'), dtype=np.float32).copy()
-                tensor = torch.from_numpy(array).permute(2, 0, 1).unsqueeze(0)
-                tensor = (tensor / 127.5 - 1).to('cuda:0', dtype=torch.bfloat16)
+                    # Match official normalization AND tensor strides. A manual
+                    # unsqueeze has batch stride 3; although pixels are equal,
+                    # CUDA selects a numerically different BF16 VAE path.
+                    tensor = processor.preprocess(source.convert('RGB'),
+                        height=source.height, width=source.width)
+                tensor = tensor.to('cuda:0', dtype=torch.bfloat16)
                 latent = Flux2KleinPipeline._encode_vae_image(helper, tensor, None)
                 latents.append(latent.cpu())
                 del tensor, latent

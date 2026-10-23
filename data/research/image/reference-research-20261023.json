@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-23",
+  "sources": [
+    {
+      "url": "https://raw.githubusercontent.com/black-forest-labs/flux2/main/src/flux2/sampling.py",
+      "sha256": "f1a1e89651d450c05ab87840ed65011a2d25b83d811c61853ec6ed38e938d640"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/black-forest-labs/flux2/main/src/flux2/util.py",
+      "sha256": "ab39e974b1f696f9d51cb64eef9d82086c683771ac63e7ef14b30cced4b089e0"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/black-forest-labs/flux2/main/scripts/cli.py",
+      "sha256": "d9953c082102e35187e19fb1f0604b036ee9849d95c369d1445a5ae20803d688"
+    },
+    {
+      "url": "https://docs.bfl.ml/flux_2/flux2_image_editing.md",
+      "sha256": "9bafde689706718ca77cdeabe3275829f2bdc4e43406fabdead853745d00f8ee"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/black-forest-labs/skills/master/skills/flux-image-best-practices/AGENTS.md",
+      "sha256": "6ad3167a100bda6a3e5baca0e607ee24bab6eb816d8127fcfd834c35d2085153"
+    }
+  ],
+  "findings": [
+    "Klein supports up to four references; generic pro/max limits do not apply.",
+    "Reference VAE argmax, patchification and batch normalization match installed Diffusers.",
+    "Reference tokens use time coordinates 10,20,30,40 and remain fixed during denoising.",
+    "Scheduler shift depends on generated sequence length, not combined reference length.",
+    "Distilled Klein 4B uses four steps, guidance one.",
+    "Bonsai public quantitative evidence is text-to-image; multi-reference equivalence is unestablished.",
+    "Unpacked Bonsai weights are still ternary, not an unquantized base-model control."
+  ]
+}

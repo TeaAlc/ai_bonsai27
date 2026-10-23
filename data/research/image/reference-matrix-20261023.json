@@ -1,0 +1,458 @@
+{
+  "protocol": "reference-matrix-v2",
+  "date": "2026-10-23",
+  "container_id": "98950ff0f9947ec896cb0d2aa087123e6e6f50c4eda21dcd4d92f91dd0236fee",
+  "image_id": "39baecd1523bc119c93e4bb5c1b5a804346e25aedf26666cd223e479f3bf5227",
+  "report_sha256": "8087dd2eebe71d00160c4f75f63669e00ac6d21303625e06762d49f2a7878d5b",
+  "container_inspect_sha256": "464005e113a4b3c33f891b89502ce1796854aa0128d8ff378af5329530191ac7",
+  "script_sha256": "95fa84dbc8ca174f8da4cc6fde55097797d2687cf2daef4008a323316ea6034d",
+  "integration_sha256": "9499342e040310933f9f6185c28eb37c73f35d211fd84611127e940cbce8aef8",
+  "runtime_sha256": "8aebaa4133e098dbf00096806d46ce49b4590a87517b710733c1cf1f1e19dba3",
+  "plan_sha256": "89b9e56135ee23b5d8813d95ca26078bbefa7f4ae8f5db903d90411dcc7e2bfd",
+  "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116",
+  "source_references": [
+    {
+      "path": "/project/outputs/image-references-20261023/reference-1.png",
+      "sha256": "e060e958f7d7465c4fc4d9d9bad63c7492db7f2ec1f401df28acfa464413b28e"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-2.png",
+      "sha256": "9de9e65337f55d2fbcc69c13137c95d72fbb5b66efe1dd9dd1e6a5c6278b5f63"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-3.png",
+      "sha256": "24f10708c447ac8cf3d09e386ac5fcdebf2c05f4c18ff81b8ee6c5fcd44b6c80"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-4.png",
+      "sha256": "ab8b90df498dcf2baea2a640c9952433556c924eed47d43696ee0eee9029f87d"
+    }
+  ],
+  "settings": {
+    "engine": "host-cache-hidden",
+    "profile": "staged",
+    "encoder": "native",
+    "steps": 4,
+    "guidance": 1,
+    "cuda_budget_mb": 3500
+  },
+  "completed_calls": 65,
+  "failed_calls": 0,
+  "excluded_warmup_calls": 26,
+  "measured_and_visually_reviewed_calls": 39,
+  "memory_scope": "Decimal GB. CUDA allocator reserved peaks include excluded warmups. RSS is cumulative process high-water mark, not independent per-configuration RAM peak.",
+  "whole_device_telemetry": {
+    "samples": 859,
+    "minimum_MiB": 2033,
+    "maximum_MiB": 5279,
+    "sha256": "f1943bc382a0840d90e832ab613ddf9a40cf4540d8a4d0b851641b90133de846",
+    "scope": "Partial-run external device sampling, including OS and unrelated GPU use. Not image-process attribution."
+  },
+  "rating_definitions": {
+    "good": "Requested subject and defining markings preserved in all three seeds; scene follows prompt.",
+    "limited": "Useful recognizable concepts, but identity/marking, composition or text defects remain; inspect each seed.",
+    "poor": "Repeated hybrids, missing identities, duplicates or incorrect composition prevent faithful reference composition."
+  },
+  "review_method": "Manual inspection of all measured original images through three-seed 512-pixel contact sheets, and individual full-resolution 1024 outputs. Qualitative prompt compliance, not an automated aesthetic score.",
+  "limitations": [
+    "Four synthetic object references, one subject family; single-reference cases use only the robot.",
+    "Three seeds per prompt are a local screen, not a statistical model-wide capability guarantee.",
+    "No unquantized original-model control; cannot attribute remaining failures specifically to ternary compression.",
+    "Reference inputs are 512x512, including the 1024 output test; four 1024 input images not validated.",
+    "No person identity, multi-view subject consistency or style-only-reference validation.",
+    "Allocator peaks below 4GB do not establish total image-process VRAM below 4GB.",
+    "Public REST and MCP still expose text-to-image only."
+  ],
+  "cases": [
+    {
+      "case": "easy-1",
+      "rating": "good",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 5.183092156978091,
+        "cuda_peak_reserved_bytes": 3430940672,
+        "process_peak_rss_bytes": 7238823936
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "c39977817b5b977ba0cc6850727d00134524079684797df7601745a0edab74f4",
+          "path": "outputs/image-reference-matrix-20261023/easy-1-42.png",
+          "observation": "Robot identity, square head, blue eyes and cyan star preserved; centered studio placement."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "fbaeb72a0e8d301141e3cf69562ae22d2f0524cd6ceb47a66fad5e9974d01912",
+          "path": "outputs/image-reference-matrix-20261023/easy-1-123.png",
+          "observation": "Robot identity and distinguishing markings preserved; centered studio placement."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "f00cdd39edcfe6a70cd44be20f248689cf6c80b06256c4a775ba5901c7b505e9",
+          "path": "outputs/image-reference-matrix-20261023/easy-1-2026.png",
+          "observation": "Robot identity and distinguishing markings preserved; centered studio placement."
+        }
+      ]
+    },
+    {
+      "case": "medium-1",
+      "rating": "good",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 5.042810655984795,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7239217152
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "9f69323e4cc248834d6ce50103b1494f88d5ea44c4d0d8d0766aab0fe88086b4",
+          "path": "outputs/image-reference-matrix-20261023/medium-1-42.png",
+          "observation": "Robot and markings preserved on the wooden table; lake and sunset present."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "d05ab4b6562391c308017877c395dec872ff36418ae06b5e3b005a7814d89f96",
+          "path": "outputs/image-reference-matrix-20261023/medium-1-123.png",
+          "observation": "Robot and markings preserved; coherent lake sunset and contact shadow."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "928d02080deb5d90b9035896b3adac9998170cd2d2d828660708621927acecf1",
+          "path": "outputs/image-reference-matrix-20261023/medium-1-2026.png",
+          "observation": "Robot and markings preserved; small hand-shape changes; requested environment present."
+        }
+      ]
+    },
+    {
+      "case": "hard-1",
+      "rating": "limited",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 5.143514175026212,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7239217152
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "b634f813064ae88eb1e6de4c21f2c38ef04dc9bff9e66aba1f1ee1f1906a74cb",
+          "path": "outputs/image-reference-matrix-20261023/hard-1-42.png",
+          "observation": "Recognizable robot with correct markings and greenhouse/water; altered limbs, extra platform; sign reads BONSSAI rather than BONSAI."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "1191a23d997b2019eecfadcf485305043bf94147592895948ebc126d878eb62d",
+          "path": "outputs/image-reference-matrix-20261023/hard-1-123.png",
+          "observation": "Main robot and sign BONSAI preserved; additional robot-like form in the background violates the single-object request."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "4ff48d6b130c98c1187b3b6e71f47732b7da52c2f839483523da6442373e0400",
+          "path": "outputs/image-reference-matrix-20261023/hard-1-2026.png",
+          "observation": "Robot recognizable with correct eyes/star; elongated legs extend beneath the platform; foreground sign lettering is inaccurate."
+        }
+      ]
+    },
+    {
+      "case": "easy-2",
+      "rating": "limited",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 6.366716137010371,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7242362880
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "7cd64aebad9e7d687950d2e1b742765fad77309ac2f4ef0224b9b103eada3edb",
+          "path": "outputs/image-reference-matrix-20261023/easy-2-42.png",
+          "observation": "Two separate recognizable objects in correct positions; robot anatomy changes and teapot crescent becomes curved gold ornamentation."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "31f570ab05b90f37c4c386f62f746c70ca144ee93d37a7bebeff14458c7565c9",
+          "path": "outputs/image-reference-matrix-20261023/easy-2-123.png",
+          "observation": "Two separate objects in correct positions; distorted chest star and missing side crescent; teapot spout becomes gold."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "ce1382f938ada00966708d9b6685807b61cae7af69876856fdd1acae53039efc",
+          "path": "outputs/image-reference-matrix-20261023/easy-2-2026.png",
+          "observation": "Robot and teapot fuse: spout and handle attach directly to robot body; separation fails."
+        }
+      ]
+    },
+    {
+      "case": "medium-2",
+      "rating": "limited",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 6.5693515880266204,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7242756096
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "15f52cf11b76b6beaa587291f00798514d24443bd3208b82d145b03d072b91fe",
+          "path": "outputs/image-reference-matrix-20261023/medium-2-42.png",
+          "observation": "Robot left and teapot right in coherent sunset scene; crescent becomes large gold loop/handle and robot proportions change."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "1409d3c04f183c2abb1e56dd90b1bb30890e2e4f7037786089c5d1fbcc9e7610",
+          "path": "outputs/image-reference-matrix-20261023/medium-2-123.png",
+          "observation": "Separate robot and teapot in correct scene; malformed star and absent crescent, substantially changed teapot handle."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "9b5e9069a7b9276ca68d0545c5d75dac0221740f7e8d307fdb72f1beb87f7949",
+          "path": "outputs/image-reference-matrix-20261023/medium-2-2026.png",
+          "observation": "Separate recognizable objects; a crescent-like gold mark survives; robot chest turns dark green/gray and teapot geometry changes."
+        }
+      ]
+    },
+    {
+      "case": "hard-2",
+      "rating": "limited",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 6.355307897989405,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7242952704
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "982dff28d618c5239e77acc4d18b6086f481741da7ff3545f00c32b3186f1b9c",
+          "path": "outputs/image-reference-matrix-20261023/hard-2-42.png",
+          "observation": "Separate robot and teapot, star and crescent visible, greenhouse/reflections and sign present; substantial proportion and handle changes remain."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "3e5e3eeb760220b439dd525b216b20116a0e5bf4d2764710244e45bcb01c301d",
+          "path": "outputs/image-reference-matrix-20261023/hard-2-123.png",
+          "observation": "Two objects on separate platforms; robot star spreads into turquoise chest panels; sign inaccurate."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "be50fd111acfd86e54ed746d8501c06c6affd6f93196160ca293236845750aa5",
+          "path": "outputs/image-reference-matrix-20261023/hard-2-2026.png",
+          "observation": "Two recognizable objects and coherent greenhouse/reflections; teapot crescent missing and sign inaccurate."
+        }
+      ]
+    },
+    {
+      "case": "easy-3",
+      "rating": "poor",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 8.108210461010458,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7243149312
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "d780fcc3c9c60e23b1d1cf0e8e0f3249c504aa6e88c86910ce5b9e5bc9318038",
+          "path": "outputs/image-reference-matrix-20261023/easy-3-42.png",
+          "observation": "Robot left, jar-like teapot center and boot right; additional boot-shaped foreground mass, transferred boot/robot features and distorted markings."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "3b3f723900313a998f0b9c38d7f2733e37d1d6e4854d38e36bb0d5d9bce52133",
+          "path": "outputs/image-reference-matrix-20261023/easy-3-123.png",
+          "observation": "Three separate forms but teapot becomes a lidded jar without the reference spout/handle; robot star malformed; boot stripes lost."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "e6179078a33620a0957486ca97ea269647e3de3a746f4d2bca404831d95f6e82",
+          "path": "outputs/image-reference-matrix-20261023/easy-3-2026.png",
+          "observation": "Large teapot/robot hybrid plus smaller robot and boot; colors, face and chest star bleed between objects."
+        }
+      ]
+    },
+    {
+      "case": "medium-3",
+      "rating": "poor",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 8.14430166000966,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7243149312
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "173707d9a395de07e66b7355e5b5462b508f4857cfadce2d68c90c1a5c4a9089",
+          "path": "outputs/image-reference-matrix-20261023/medium-3-42.png",
+          "observation": "Three recognizable object concepts in correct scene, but teapot acquires legs and loses crescent; boot markings change."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "73aa041b6a5590320689337ae334e3ac50011abd29368fe7eb4f49558ef6143b",
+          "path": "outputs/image-reference-matrix-20261023/medium-3-123.png",
+          "observation": "Teapot becomes a robot-legged jar carrying both crescent and cyan star; robot loses its star; identity transfer fails."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "bdcf0973769142b6a3ed20103533924f45270eb49f47f357217d6588dccee776",
+          "path": "outputs/image-reference-matrix-20261023/medium-3-2026.png",
+          "observation": "Main robot, teapot and boot remain visible, but a large ghost robot face appears above the teapot; teapot crescent and boot stripes lost."
+        }
+      ]
+    },
+    {
+      "case": "hard-3",
+      "rating": "poor",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 8.076165879989276,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7243149312
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "a0002b69e8a6154f54489207fcda10ec6229a029e46c29d638659f91154779e6",
+          "path": "outputs/image-reference-matrix-20261023/hard-3-42.png",
+          "observation": "Teapot becomes a tall bottle with face-like lid; robot/boot details transfer; sign distorted, although greenhouse/reflections remain."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "315865a0843cc8a0b409884cc7f10d79631cc6b532a95f0cf345db4199bcedb6",
+          "path": "outputs/image-reference-matrix-20261023/hard-3-123.png",
+          "observation": "Teapot has two spouts and robot legs; extra boot-like parts; BONSAI sign readable but reference identities are mixed."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "da5186794a8d434b6f1fb246558f2f02c2927a339c4da6165f687188c439ba8d",
+          "path": "outputs/image-reference-matrix-20261023/hard-3-2026.png",
+          "observation": "Robot star moves onto face, teapot develops a large mouth-like opening, boot stripes missing; scene and placement broadly present."
+        }
+      ]
+    },
+    {
+      "case": "easy-4",
+      "rating": "limited",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 10.080137986980844,
+        "cuda_peak_reserved_bytes": 3179282432,
+        "process_peak_rss_bytes": 7243542528
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "524d8bdcee193bc5663da2838e1c502228a455d4847e24374c4e9031ef468d3c",
+          "path": "outputs/image-reference-matrix-20261023/easy-4-42.png",
+          "observation": "Four quadrants broadly followed; boot and crane merge with extra colored blocks, robot star and teapot crescent distorted."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "ae0a76ba0dc31a4a74b753395801ccf8060a3838105fb3c5a0f76b491cad81e4",
+          "path": "outputs/image-reference-matrix-20261023/easy-4-123.png",
+          "observation": "Four distinct object concepts and correct quadrants; robot star malformed, teapot changes shape and paper bird differs markedly from reference."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "7185d8258ec79e6c762c6af8fd0a41f7225dcbec96f416b44fcbe7c3754ba090",
+          "path": "outputs/image-reference-matrix-20261023/easy-4-2026.png",
+          "observation": "Robot, boot and paper bird recognizable; teapot becomes partly translucent with robot-like face; extra ghost shapes and changed boot height."
+        }
+      ]
+    },
+    {
+      "case": "medium-4",
+      "rating": "poor",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 9.980433099000948,
+        "cuda_peak_reserved_bytes": 3179282432,
+        "process_peak_rss_bytes": 7243935744
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "9a439902556c05a894ab212b79f2525dbe696304810db96028959398ef43ba76",
+          "path": "outputs/image-reference-matrix-20261023/medium-4-42.png",
+          "observation": "Collage-like discontinuity replaces one continuous scene; duplicated boot forms and mixed crane/boot shapes; crescent lost."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "b0fbe95558f062bd0dd06912e709b05fe8dd86b1c16c9e4b3e4b510a8164d198",
+          "path": "outputs/image-reference-matrix-20261023/medium-4-123.png",
+          "observation": "Robot and boot recognizable but teapot becomes translucent hybrid behind boot; paper bird heavily altered; coherent shared placement fails."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "5a51217b1513476631a88e2c8bb31e1ae65dba8fe6ba297022287f19507260ba",
+          "path": "outputs/image-reference-matrix-20261023/medium-4-2026.png",
+          "observation": "Large robot/teapot/boot hybrid dominates center with ghost face; requested four distinct identities and consistent composition fail."
+        }
+      ]
+    },
+    {
+      "case": "hard-4",
+      "rating": "poor",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 10.018890356004704,
+        "cuda_peak_reserved_bytes": 3179282432,
+        "process_peak_rss_bytes": 7244132352
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "a9fbf7d6ac3a537d93941563a4fe915db72600d6c17ecd620e08104f465f2c9d",
+          "path": "outputs/image-reference-matrix-20261023/hard-4-42.png",
+          "observation": "Extra robot and hybrid boot/crane forms; teapot becomes a cup; incorrect object count despite greenhouse and reflections."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "3844a55fd302e390447e3db951822f92cdab602f9e2f653bc43e175a2e64af16",
+          "path": "outputs/image-reference-matrix-20261023/hard-4-123.png",
+          "observation": "Extra boots and large central ghost/hybrid vessel; crane moves to top right instead of bottom right; teapot shape and markings change."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "cea0c7534398b6aafe6b666d871253b377a7dc208f441399abbe443ad8bff2a7",
+          "path": "outputs/image-reference-matrix-20261023/hard-4-2026.png",
+          "observation": "Robot and boot recognizable, but teapot becomes a blue face-bearing cup and crane deforms; color/identity and marking preservation fail."
+        }
+      ]
+    },
+    {
+      "case": "hard-4-1024",
+      "rating": "limited",
+      "measurements": {
+        "completed": 3,
+        "seconds_median": 16.23728796900832,
+        "cuda_peak_reserved_bytes": 3414163456,
+        "process_peak_rss_bytes": 7259283456
+      },
+      "visual_review": [
+        {
+          "seed": 42,
+          "png_sha256": "82f4ae2b6bfe6695110e78962744abdf4c35b142d89af0e79039731ea9a8cc75",
+          "path": "outputs/image-reference-matrix-20261023/hard-4-1024-42.png",
+          "observation": "Four recognizable object concepts in a quadrant collage, rather than one shared scene; robot gains teapot spout and handle, boot stripes change; sign readable."
+        },
+        {
+          "seed": 123,
+          "png_sha256": "76e9e6e79cc7174d26d3491cefe4f3aa7223c88e22bae4d47655890aca8f21ee",
+          "path": "outputs/image-reference-matrix-20261023/hard-4-1024-123.png",
+          "observation": "Four-quadrant collage; robot again has teapot spout/handle; teapot crescent missing, boot stripes changed and crane becomes a star-like folded form; sign readable."
+        },
+        {
+          "seed": 2026,
+          "png_sha256": "f7d8977444cc816981b8fa59ea1f3ef18c2f9f71d424be123afdebf4b8ac29b6",
+          "path": "outputs/image-reference-matrix-20261023/hard-4-1024-2026.png",
+          "observation": "Four-quadrant collage; robot gains handle, teapot crescent missing, boot becomes a lace-up boot and crane design changes; sign readable."
+        }
+      ]
+    }
+  ]
+}

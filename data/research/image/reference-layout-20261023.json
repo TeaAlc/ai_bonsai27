@@ -1,0 +1,118 @@
+{
+  "date": "2026-10-23",
+  "initial_conformance": {
+    "script_sha256": "a53ac4f7663960338ed4f673fc4980a9bb925ff867ec9764836a77a13a38613a",
+    "scope": "Denoising conformance with identical precomputed reference tokens; not an independent VAE-quality test",
+    "results": [
+      {
+        "count": 1,
+        "reference_preparation_bit_identical": false,
+        "reference_preparation": {
+          "bit_identical": false,
+          "ids_identical": true,
+          "max_absolute_error": 0.046875,
+          "mean_absolute_error": 0.0025555980391800404,
+          "changed_values": 74577,
+          "total_values": 131072
+        },
+        "bit_identical": true,
+        "max_absolute_error": 0.0,
+        "mean_absolute_error": 0.0
+      },
+      {
+        "count": 4,
+        "reference_preparation_bit_identical": false,
+        "reference_preparation": {
+          "bit_identical": false,
+          "ids_identical": true,
+          "max_absolute_error": 0.046875,
+          "mean_absolute_error": 0.002503993222489953,
+          "changed_values": 297193,
+          "total_values": 524288
+        },
+        "bit_identical": true,
+        "max_absolute_error": 0.0,
+        "mean_absolute_error": 0.0
+      }
+    ]
+  },
+  "initial_harness_commit": "4e3b5089e5bfa55c654b037b1cc918b5936e4cc7",
+  "layout_log_sha256": "2767530027b6f1113343a73f6402e69612ef05e588c52eeb615b0fd44dc03a79",
+  "input_pixels_bit_identical": true,
+  "manual_input_stride": [
+    3,
+    1,
+    1536,
+    3
+  ],
+  "official_input_stride": [
+    786432,
+    1,
+    1536,
+    3
+  ],
+  "repeated_same_layout_bit_identical": true,
+  "canonical_stride_matches_official_tokens": true,
+  "fix": "Use installed Flux2ImageProcessor rather than manual unsqueeze for experimental reference inputs.",
+  "scope": "Numerical conformance correction, independently passed for one/four reference preparation and denoising. No production text-to-image runtime change.",
+  "corrected_conformance": {
+    "script_sha256": "a53ac4f7663960338ed4f673fc4980a9bb925ff867ec9764836a77a13a38613a",
+    "scope": "Denoising conformance with identical precomputed reference tokens; not an independent VAE-quality test",
+    "results": [
+      {
+        "count": 1,
+        "reference_preparation_bit_identical": true,
+        "reference_preparation": {
+          "bit_identical": true,
+          "ids_identical": true,
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "changed_values": 0,
+          "total_values": 131072
+        },
+        "bit_identical": true,
+        "max_absolute_error": 0.0,
+        "mean_absolute_error": 0.0
+      },
+      {
+        "count": 4,
+        "reference_preparation_bit_identical": true,
+        "reference_preparation": {
+          "bit_identical": true,
+          "ids_identical": true,
+          "max_absolute_error": 0.0,
+          "mean_absolute_error": 0.0,
+          "changed_values": 0,
+          "total_values": 524288
+        },
+        "bit_identical": true,
+        "max_absolute_error": 0.0,
+        "mean_absolute_error": 0.0
+      }
+    ]
+  },
+  "corrected_conformance_sha256": "1954ed327f5f687e0d4eb21f9e8ffc9fe873d12cdf6befd869ced58d37195524",
+  "corrected_harness_sha256": "f6ec0f12f0c34e7b1e89c65d7b42a28b1958e5ea7da7b3e7a4d7ab8d5b41436d",
+  "vae_roundtrip_review": [
+    {
+      "reference": 1,
+      "png_sha256": "52f98081d23fb1af0f5d8b537788fad6d37f6c8e4050cd08cb70eb4d93caa720",
+      "observation": "Red robot, blue eyes and cyan chest star preserved."
+    },
+    {
+      "reference": 2,
+      "png_sha256": "5f97c3016ce46e4fcf98c0a1ef047167f4bb58131ccd948c07a8f70946f87dd9",
+      "observation": "Turquoise teapot, curved handle/spout and gold crescent preserved."
+    },
+    {
+      "reference": 3,
+      "png_sha256": "bacdc67c1847caf463a79723bb98bceb8e8f4a7cce899f15583f4d45b9856bae",
+      "observation": "Purple rain boot, two yellow stripes and thick yellow sole preserved."
+    },
+    {
+      "reference": 4,
+      "png_sha256": "bec6b8abe062dd4283ce8c25ccf71e2bd1ce6988927ea22cb45ee47460e88f49",
+      "observation": "Orange folded paper crane with wings and pointed beak preserved."
+    }
+  ]
+}
