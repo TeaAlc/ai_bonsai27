@@ -554,3 +554,48 @@ blue pot; this functional smoke test does not replace the earlier complex-prompt
 quality comparison. Local evidence: `results/small-cpu-container-20261023/`.
 REST and MCP reject more than two references. The experimental reference-v1
 path rejects any reference input with an explicit REST error propagated by MCP.
+
+### Image library deduplication (2026-10-23)
+
+A separate Containerfile packing stage now groups backend shared libraries by
+size, permissions and SHA256. Identical files are stored once under
+`/opt/bonsai/shared-libs/<sha256>/`; relative links preserve each backend's
+library search path. Different library versions remain separate. Original
+published/source runtime bundles, manifests and license files are unchanged.
+Only the packed backend tree enters the final image; removing duplicates after
+copying them into final-image layers would not reduce the distributed bytes.
+The packing helper is checksum-recorded in the build receipt.
+
+Local Podman image metadata reports 12,148,944,780 bytes before optimization
+(image `97e52cb94c00`) and 10,027,225,293 bytes afterward (`917bbdac57db`):
+2,121,719,487 bytes saved, or 17.46% of the uncompressed image size. The packing
+step itself removed 2,121,714,592 duplicate bytes, primarily three identical
+cuBLAS/cuBLASLt copies and two identical NCCL copies. Registry transfer sizes
+were not measured. All four backends remain packaged: Ampere/Ada published,
+Blackwell published, specialized SM89 Ada and specialized SM120 Blackwell.
+
+All original SHA256 inventories pass inside the packed image. Full dependency
+checks pass with the actual WSL CUDA driver for all four backends, including
+the missing-driver-before-download negative checks. Real inference was tested
+on the RTX 5070 Ti Laptop (SM120); no new physical RTX 30xx/40xx measurements
+were made. The identified 16k/8k QA suite passed text, long context, BF16 CPU
+vision, MTP and three sandboxed coding tasks. The bundled Python passed all 15
+image API contract tests and all six real-CUDA image residency tests.
+Evidence: `results/image-size-20261023/` and
+`results/runs/20261023T184427Z-634284/`.
+
+The broader offline fixture run retains two unrelated failures:
+`test-image-service.py` expects image generation disabled by default, although
+current shared defaults enable it; `test-backend-prepare.py` omits the image
+model-cache helper from its temporary repository. Socket-dependent fixtures
+passed when rerun outside the restricted sandbox. These failures do not affect
+the successful runtime checks above. Multi-stage Podman layer spooling exceeded
+the host's RAM-backed `/tmp`; the successful build used the supported `TMPDIR`
+override with a disk-backed directory under ignored `results/`.
+
+The default staged/native image engine also passed live 256x256, four-step REST
+and MCP generation. Both returned the identical PNG with SHA256
+`9e80c99e5029b47265eea0894538cfed8b5ef9d527c0876a710ca0e47fd17e0a`.
+Visual inspection confirmed a red fox, bonsai in a blue pot, and snowy trees in
+a watercolor style. This was a functional smoke test, not a timing or quality
+benchmark. The original running service was restored afterward.

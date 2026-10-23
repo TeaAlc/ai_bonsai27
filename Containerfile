@@ -4,7 +4,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev &
 COPY data/gpu/compute-capability.c /src/compute-capability.c
 RUN gcc -O2 -Wall -Wextra -Werror /src/compute-capability.c -ldl -o /cuda-compute-capability
 
-FROM docker.io/library/ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
+FROM docker.io/library/ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3 AS image-runtime-base
 # HTTPS downloads are needed only when a mounted model file is missing.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     bash coreutils curl ca-certificates util-linux libc-bin libstdc++6 libgcc-s1 python3 python3-venv gcc python3-dev \
@@ -14,10 +14,18 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 COPY data/image/requirements.txt /opt/bonsai/image/requirements.txt
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/bonsai/image/upstream:/opt/bonsai/image
 RUN python3 -m venv /opt/bonsai/image-env && /opt/bonsai/image-env/bin/pip install --no-compile --no-cache-dir -r /opt/bonsai/image/requirements.txt
-COPY data/backends/blackwell/runtime/ /opt/bonsai/blackwell/
-COPY data/backends/ampere-ada/runtime/ /opt/bonsai/ampere-ada/
-COPY data/backends/ada-source/runtime/ /opt/bonsai/ada-source/
-COPY data/backends/blackwell-source/runtime/ /opt/bonsai/blackwell-source/
+# Pack backends in a separate stage: deleting duplicates in a later runtime
+# layer would leave their original bytes in the distributed image.
+FROM image-runtime-base AS backend-pack
+COPY tools/deduplicate-runtime.py /tmp/deduplicate-runtime.py
+COPY data/backends/blackwell/runtime/ /packed/opt/bonsai/blackwell/
+COPY data/backends/ampere-ada/runtime/ /packed/opt/bonsai/ampere-ada/
+COPY data/backends/ada-source/runtime/ /packed/opt/bonsai/ada-source/
+COPY data/backends/blackwell-source/runtime/ /packed/opt/bonsai/blackwell-source/
+RUN python3 -B /tmp/deduplicate-runtime.py /packed/opt/bonsai
+
+FROM image-runtime-base
+COPY --from=backend-pack /packed/opt/bonsai/ /opt/bonsai/
 COPY data/config.sh /opt/bonsai/config.sh
 COPY data/logging.sh /opt/bonsai/logging.sh
 COPY entrypoint.sh /usr/local/bin/bonsai-server

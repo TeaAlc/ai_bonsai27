@@ -278,6 +278,12 @@ access. Host drivers supply actual CUDA driver libraries; a backend override
 cannot fix missing GPU access. See [host diagnostics](docs/host-setup.md) and
 [Desktop setup](docs/desktop.md) for deeper checks.
 
+Image builds retain the Ampere, Ada and Blackwell backends, including prepared
+specialized Ada/Blackwell runtimes. A separate packing stage stores byte-identical
+backend libraries once and preserves each backend path with relative symlinks.
+Different library versions, upstream checksums and license files are preserved;
+verified host bundles are unchanged. See [building](docs/building.md).
+
 ## Further documentation
 
 - [Image generation, REST, MCP and references](docs/image-generation.md)

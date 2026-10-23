@@ -57,7 +57,7 @@ record = {'schema': 1, 'image_id': 'sha256:' + image['Id'].removeprefix('sha256:
           'runtime_inputs': {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
               for name in ('entrypoint.sh', 'data/config.sh', 'data/logging.sh', 'data/models/download.sh',
                            'data/gpu/settings.sh', 'data/gpu/detect.sh', 'data/gpu/check-runtime.sh',
-                           'data/gpu/compute-capability.c') if (root / name).is_file()}}
+                           'data/gpu/compute-capability.c', 'tools/deduplicate-runtime.py') if (root / name).is_file()}}
 path = Path(destination)
 temporary = path.with_suffix('.tmp')
 temporary.write_text(json.dumps(record, indent=2) + '\n')

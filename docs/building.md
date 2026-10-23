@@ -26,6 +26,15 @@ The build entry point is now `image_build.sh` (formerly `build.sh`). Local
 repository copies under `other_repo/` are excluded from Git and build snapshots.
 Preparation, build, release, tag, and push share a checkout lock. Temporary build
 files use `/tmp/bonsai27/`, or the standard `TMPDIR` override.
+Podman may spool complete multi-stage image layers there. On hosts with a small
+RAM-backed `/tmp`, select a disk-backed directory, for example
+`mkdir -p results/build-tmp && TMPDIR="$PWD/results/build-tmp" ./image_build.sh`.
+
+A separate packing stage replaces SHA256-identical backend libraries with
+relative links to a shared copy before copying runtimes into the final image.
+All selected backends, distinct library versions, licenses and original checksum
+manifests remain available. Verified host bundles are never rewritten. The
+packing tool identity is included in the build receipt.
 
 ### Optional PQ2_0 MTP image
 
