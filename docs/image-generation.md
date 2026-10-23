@@ -217,3 +217,11 @@ The screen's maximum allocated/reserved CUDA values were approximately
 prepared-weight service and does not replace the earlier cold 3.43 GB reserved
 measurement. Retained CUDA tensor allocation returned to exactly 9,571,328 bytes
 after every request. Driver/context/background memory remain separate.
+
+A [small 2:3/3:2 follow-up](../RECHERCHE_IMAGE_FORMATS.md#supplement-320x480-and-480x320)
+also verified **320×480** and **480×320**: all 18 images succeeded with two
+excluded warmups per shape, 3.12 s warm medians, 3.007 GB reserved CUDA peak and
+7.307 GB process RSS. The eight complex images were inspected: 33/40 (one
+uncertain basket check) and 34/40. Both are useful previews; small output size
+saves little VRAM because the native encoder determines the peak. The same
+fixed-seed and process-memory limitations apply.

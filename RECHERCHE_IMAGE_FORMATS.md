@@ -205,3 +205,56 @@ After a new manual review is bound to the new image checksums, use
 `tests/test-image-formats.py` rejects missing, failed, late, duplicate and
 wrong-height warmups, including shapes with the same width but different heights.
 
+## Supplement: 320x480 and 480x320
+
+A separate follow-up used the same image-only native engine, prompts, seeds,
+four steps and independent two-warmup/three-timing/four-quality protocol.
+All **18/18 images** succeeded; all eight complex images were inspected. The
+original 225-image dataset was preserved rather than pooled with this run.
+
+| Shape | Aspect | Warm median s (min–max) | Allocated / reserved CUDA GB | Max sampled RSS GB | Prompt checks |
+| --- | --- | --- | --- | --- | --- |
+| 320×480 | 2:3 | 3.12 (3.08–3.16) | 2.984 / 3.007 | 7.307 | 33/40; one unclear |
+| 480×320 | 3:2 | 3.12 (3.10–3.18) | 2.984 / 3.007 | 7.307 | 34/40 |
+
+The model was already prepared; these are not cold-start timings or whole-device
+memory figures. All 18 requests returned to 9,571,328 retained CUDA tensor bytes.
+The small image sizes did not lower the encoder-dominated reserved CUDA peak.
+
+**320×480:** The five-object arrangement and readable MOON BOOKS/OPEN signs
+worked. The white pet reads as a cat, and the breakfast has two whole berries
+and one croissant instead of three/two. Bike overlaps the window front; cat/
+basket enclosure is ambiguous and counts as unconfirmed. An extra red canopy/
+fabric fragment appears beside the seated woman. The napkin is below the gap.
+
+**480×320:** Five shapes, readable title/sign and the breakfast work; breakfast
+satisfies all ten criteria. Purple cylinder is behind the wrong object; umbrella
+is detached from the woman's hand, dog stands instead of sitting, and four stars
+replace three. Cat sits outside the basket; bicycle overlaps the window front.
+The red sign is in the window rather than door, an additional unscored deviation.
+
+Both are usable small preview presets. The one-point difference is not evidence
+of a general landscape advantage. Counts, animal identity, placement and fine
+semantic requirements remain unreliable; larger renders may offer more detail
+but were not uniformly more compliant in the preceding screen. Their roughly
+3.12-second latency is only modestly below the 3.29–3.33 seconds previously
+measured for the differently proportioned 384×512 / 512×384 previews; these
+separate sequences are not a controlled speed ranking.
+
+Evidence: `outputs/image-formats-small-20261023/`, including copied runtime and
+client, raw requests/responses, PNGs, telemetry and bound manual review. The
+labeled review sheet is `outputs/image-formats-small-review-sheets/sheet-01.png`.
+Retained measurements/verdicts: `data/research/image/format-screen-small-20261023.json`.
+The fixed follow-up plan is `data/research/image/format-plan-small-20261023.json`.
+Both the original and follow-up saved datasets passed the updated audit.
+
+```bash
+python3 -B tests/benchmark-image-formats.py \
+  --plan data/research/image/format-plan-small-20261023.json \
+  --output-dir "$PWD/outputs/image-formats-small-new-run"
+python3 -B tests/audit-image-formats.py outputs/image-formats-small-new-run
+```
+
+`--plan` accepts a separate fixed preset plan without editing the original one.
+Warmup, request order, memory, image-checksum and manual-review checks remain
+unchanged; expected image counts derive from the selected plan.

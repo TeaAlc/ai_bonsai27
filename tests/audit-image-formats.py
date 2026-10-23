@@ -85,7 +85,7 @@ def audit(root,quality=False):
             require(abs(shape['summary'][key]-val)<1e-9,'Timing summary mismatch')
         for key in ('cuda_peak_allocated_bytes','cuda_peak_reserved_bytes','process_peak_rss_bytes','process_rss_bytes'):
             require(shape['summary'][key]==max(r['metadata'][key] for r in records),'Memory summary mismatch')
-    require(sequence==list(range(1,226)),'Incomplete global sequence')
+    require(sequence==list(range(1,len(plan['formats'])*9+1)),'Incomplete global sequence')
     if quality:
         require('quality-review.json' in checksums,'Unbound quality review')
         review=json.loads((root/'quality-review.json').read_text())
@@ -100,7 +100,9 @@ def audit(root,quality=False):
                         and bool(check['observations']),'Incomplete visual observations')
                 total+=check['verdicts'].count('pass')
             require(len(visual['cases'])==4 and visual['passed']==total and visual['possible']==40,'Quality score mismatch')
-    return dict(audit_pass=True,formats=25,new_formats=22,images=225,quality_reviewed=quality,image_id=report['image_id'])
+    return dict(audit_pass=True,formats=len(plan['formats']),
+                new_formats=sum(s['role']=='new' for s in plan['formats']),images=len(sequence),
+                quality_reviewed=quality,image_id=report['image_id'])
 
 
 if __name__=='__main__':

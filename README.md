@@ -774,6 +774,12 @@ compact portraits, and 1024×512 for wide scenes. These fixed-seed checklist
 results are not a general quality ranking; larger sizes did not consistently
 follow prompts better. The existing service default is unchanged.
 
+A [separate small-format follow-up](RECHERCHE_IMAGE_FORMATS.md#supplement-320x480-and-480x320)
+passed 18/18 generations at 320×480 and 480×320. Both measured 3.12 s warmed,
+3.007 GB reserved CUDA peak and approximately 7.307 GB process RSS; the four
+complex motifs scored 33/40 and 34/40 respectively. These are useful small
+previews, with no demonstrated VRAM reduction or reliable semantic superiority.
+
 Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):
 

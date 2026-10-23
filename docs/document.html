@@ -822,6 +822,11 @@ were 384 square for small previews, 768 square for detail/time, 384×512 for
 compact portraits, and 1024×512 for wide scenes. These fixed-seed checklist
 results are not a general quality ranking; larger sizes did not consistently
 follow prompts better. The existing service default is unchanged.</p>
+<p>A <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#supplement-320x480-and-480x320">separate small-format follow-up</a>
+passed 18/18 generations at 320×480 and 480×320. Both measured 3.12 s warmed,
+3.007 GB reserved CUDA peak and approximately 7.307 GB process RSS; the four
+complex motifs scored 33/40 and 34/40 respectively. These are useful small
+previews, with no demonstrated VRAM reduction or reliable semantic superiority.</p>
 <p>Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):</p>
 <table>
@@ -3003,6 +3008,72 @@ After a new manual review is bound to the new image checksums, use
 <code>--require-quality</code>. A saved-evidence audit does not generate new images.
 <code>tests/test-image-formats.py</code> rejects missing, failed, late, duplicate and
 wrong-height warmups, including shapes with the same width but different heights.</p>
+<h2 id="supplement-320x480-and-480x320">Supplement: 320x480 and 480x320</h2><p>A separate follow-up used the same image-only native engine, prompts, seeds,
+four steps and independent two-warmup/three-timing/four-quality protocol.
+All <strong>18/18 images</strong> succeeded; all eight complex images were inspected. The
+original 225-image dataset was preserved rather than pooled with this run.</p>
+<table>
+<thead>
+<tr>
+<th>Shape</th>
+<th>Aspect</th>
+<th>Warm median s (min–max)</th>
+<th>Allocated / reserved CUDA GB</th>
+<th>Max sampled RSS GB</th>
+<th>Prompt checks</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>320×480</td>
+<td>2:3</td>
+<td>3.12 (3.08–3.16)</td>
+<td>2.984 / 3.007</td>
+<td>7.307</td>
+<td>33/40; one unclear</td>
+</tr>
+<tr>
+<td>480×320</td>
+<td>3:2</td>
+<td>3.12 (3.10–3.18)</td>
+<td>2.984 / 3.007</td>
+<td>7.307</td>
+<td>34/40</td>
+</tr>
+</tbody></table>
+<p>The model was already prepared; these are not cold-start timings or whole-device
+memory figures. All 18 requests returned to 9,571,328 retained CUDA tensor bytes.
+The small image sizes did not lower the encoder-dominated reserved CUDA peak.</p>
+<p><strong>320×480:</strong> The five-object arrangement and readable MOON BOOKS/OPEN signs
+worked. The white pet reads as a cat, and the breakfast has two whole berries
+and one croissant instead of three/two. Bike overlaps the window front; cat/
+basket enclosure is ambiguous and counts as unconfirmed. An extra red canopy/
+fabric fragment appears beside the seated woman. The napkin is below the gap.</p>
+<p><strong>480×320:</strong> Five shapes, readable title/sign and the breakfast work; breakfast
+satisfies all ten criteria. Purple cylinder is behind the wrong object; umbrella
+is detached from the woman&#39;s hand, dog stands instead of sitting, and four stars
+replace three. Cat sits outside the basket; bicycle overlaps the window front.
+The red sign is in the window rather than door, an additional unscored deviation.</p>
+<p>Both are usable small preview presets. The one-point difference is not evidence
+of a general landscape advantage. Counts, animal identity, placement and fine
+semantic requirements remain unreliable; larger renders may offer more detail
+but were not uniformly more compliant in the preceding screen. Their roughly
+3.12-second latency is only modestly below the 3.29–3.33 seconds previously
+measured for the differently proportioned 384×512 / 512×384 previews; these
+separate sequences are not a controlled speed ranking.</p>
+<p>Evidence: <code>outputs/image-formats-small-20261023/</code>, including copied runtime and
+client, raw requests/responses, PNGs, telemetry and bound manual review. The
+labeled review sheet is <code>outputs/image-formats-small-review-sheets/sheet-01.png</code>.
+Retained measurements/verdicts: <code>data/research/image/format-screen-small-20261023.json</code>.
+The fixed follow-up plan is <code>data/research/image/format-plan-small-20261023.json</code>.
+Both the original and follow-up saved datasets passed the updated audit.</p>
+<pre><code class="language-bash">python3 -B tests/benchmark-image-formats.py \
+  --plan data/research/image/format-plan-small-20261023.json \
+  --output-dir &quot;$PWD/outputs/image-formats-small-new-run&quot;
+python3 -B tests/audit-image-formats.py outputs/image-formats-small-new-run
+</code></pre>
+<p><code>--plan</code> accepts a separate fixed preset plan without editing the original one.
+Warmup, request order, memory, image-checksum and manual-review checks remain
+unchanged; expected image counts derive from the selected plan.</p>
 </article>
 <article data-doc="desktop.md" data-title="Desktop and direct-engine setup" hidden>
 <p class="source"><a href="desktop.md">Markdown source</a></p>
@@ -5234,6 +5305,13 @@ scene. Do not change the service default based only on this small seed set.</p>
 prepared-weight service and does not replace the earlier cold 3.43 GB reserved
 measurement. Retained CUDA tensor allocation returned to exactly 9,571,328 bytes
 after every request. Driver/context/background memory remain separate.</p>
+<p>A <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#supplement-320x480-and-480x320">small 2:3/3:2 follow-up</a>
+also verified <strong>320×480</strong> and <strong>480×320</strong>: all 18 images succeeded with two
+excluded warmups per shape, 3.12 s warm medians, 3.007 GB reserved CUDA peak and
+7.307 GB process RSS. The eight complex images were inspected: 33/40 (one
+uncertain basket check) and 34/40. Both are useful previews; small output size
+saves little VRAM because the native encoder determines the peak. The same
+fixed-seed and process-memory limitations apply.</p>
 </article>
 <article data-doc="releases.md" data-title="Build versions, releases, and publication" hidden>
 <p class="source"><a href="releases.md">Markdown source</a></p>

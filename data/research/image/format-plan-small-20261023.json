@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "description": "Targeted small 2:3 and 3:2 follow-up with the same native engine, prompts, seeds and warmup protocol.",
+  "sources": [
+    {
+      "url": "https://github.com/PrismML-Eng/Bonsai-Image-Demo#generatesh--one-shot-no-server",
+      "evidence": "Official preview dimensions 512x512, 576x384, 384x576, 704x352, 352x704; 1024x1024 quality target."
+    },
+    {
+      "url": "https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit#best-practices",
+      "evidence": "Native 1024x1024, 512x512 previews, multiples of 32 supported. General support is not per-format quality evidence."
+    }
+  ],
+  "settings": {
+    "engine": "host-cache-hidden",
+    "profile": "staged",
+    "encoder": "native",
+    "steps": 4,
+    "guidance": 1.0,
+    "vae_tiling": false,
+    "cuda_budget_mb": 3500
+  },
+  "protocol": {
+    "warmups_per_shape": 2,
+    "timed_per_shape": 3,
+    "quality_per_shape": 4,
+    "quality_rubric": "tests/image-cases.json",
+    "seed_policy": "Timing 42/43/44; quality 101/102/103/104; unchanged prompts across all shapes",
+    "scope": "Finite fixed-seed technical and visual screening; no statistical ranking; controls rerun under same conditions"
+  },
+  "formats": [
+    {
+      "size": "320x480",
+      "width": 320,
+      "height": 480,
+      "aspect": "2:3",
+      "role": "new"
+    },
+    {
+      "size": "480x320",
+      "width": 480,
+      "height": 320,
+      "aspect": "3:2",
+      "role": "new"
+    }
+  ],
+  "excluded": []
+}

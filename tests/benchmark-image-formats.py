@@ -37,7 +37,7 @@ def request(base, path, body=None):
 
 
 def run(args):
-    plan_path = PROJECT/'data/research/image/format-plan-20261023.json'
+    plan_path = args.plan.resolve() if args.plan else PROJECT/'data/research/image/format-plan-20261023.json'
     cases_path = PROJECT/'tests/image-cases.json'
     plan, cases = json.loads(plan_path.read_text()), json.loads(cases_path.read_text())
     root = args.output_dir.resolve()
@@ -144,7 +144,7 @@ def run(args):
             current=json.loads(subprocess.check_output(['podman','inspect',args.container]))[0]
             if current['Id']!=image['Id'] or current['Image']!=image['Image']:
                 raise ValueError('Container identity changed during screening')
-        report['success']=len(report['formats'])==25 and all(r['completed'] for r in report['formats'])
+        report['success']=len(report['formats'])==len(plan['formats']) and all(r['completed'] for r in report['formats'])
     finally:
         stop.set();thread.join(timeout=12)
         (root/'server.log').write_bytes(subprocess.check_output(['podman','logs',args.container],stderr=subprocess.STDOUT))
@@ -154,11 +154,12 @@ def run(args):
               if p.is_file() and p.name!='checksums.json'})
     if not report['success']:
         raise SystemExit('One or more formats failed; incomplete formats are not completed measurements')
-    print('Completed all 25 shapes / 225 images:',root,flush=True)
+    print(f"Completed all {len(plan['formats'])} shapes / {len(plan['formats'])*9} images:",root,flush=True)
 
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan',type=Path,help='Optional fixed format plan; defaults to the original 25-shape screen')
     parser.add_argument('--base-url',default='http://127.0.0.1:8080')
     parser.add_argument('--container',default='bonsai-image-ready-20261023')
     parser.add_argument('--output-dir',type=Path,required=True)

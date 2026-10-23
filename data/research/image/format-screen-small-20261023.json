@@ -1,0 +1,232 @@
+{
+  "schema": 1,
+  "experiment": "small-format-followup",
+  "image_id": "61d3c0a96fe6fcc0ad087c3a6cb672d6ce192da288dc0443ffe5d5a5298559d6",
+  "container_id": "3f127bc72c91401a5299589fb21678df8de8a055fc858b57aad3226f32efe2fa",
+  "started_utc": "2026-10-23T11:15:12.845623+00:00",
+  "ended_utc": "2026-10-23T11:16:11.947319+00:00",
+  "settings": {
+    "model": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+    "profile": "staged",
+    "encoder": "native",
+    "engine": "host-cache-hidden",
+    "vae_tiling": false,
+    "width": 512,
+    "height": 512,
+    "vae_tile_size": 256,
+    "cpu_threads": 4,
+    "cuda_budget_mb": 3500,
+    "steps": 4,
+    "guidance": 1.0,
+    "seed": 42,
+    "max_sequence_length": 512,
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "startup": {
+      "cuda_peak_allocated_bytes": 3072,
+      "cuda_peak_reserved_bytes": 2097152,
+      "cuda_allocated_bytes": 3072,
+      "cuda_reserved_bytes": 2097152,
+      "process_peak_rss_bytes": 905445376,
+      "process_rss_bytes": 906645504,
+      "host_component_bytes": 0,
+      "cached_components": 0,
+      "seconds": 0.0005627840000670403
+    },
+    "torch": "2.11.0+cu128",
+    "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116"
+  },
+  "source_report": "outputs/image-formats-small-20261023/report.json",
+  "source_sha256": "9e34688b2c3a42999ec6050e867d5b7585278b501df4988c96fff6653a13981a",
+  "plan_sha256": "f1f3668676ced0d2fa511276fd835ab5643c5d4cc22fd79e590971d4a3982a5c",
+  "cases_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+  "client_sha256": "9e0ad8bb91982ed27f5e6b1c082948e12b9351600f49bb0657fdc69714dc610e",
+  "success": true,
+  "total_images": 18,
+  "quality_images": 8,
+  "review_scope": "Two shapes, four fixed complex prompts with one seed each. All eight quality images inspected via aspect-preserving contact sheet and full-resolution originals. Prompt compliance only; fail/unclear count zero. No general aesthetic/statistical ranking.",
+  "retained_cuda_tensor_bytes": [
+    9571328
+  ],
+  "formats": [
+    {
+      "size": "320x480",
+      "aspect": "2:3",
+      "summary": {
+        "request_seconds_median": 3.117274289004854,
+        "request_seconds_min": 3.0783149269991554,
+        "request_seconds_max": 3.155520713000442,
+        "cuda_peak_allocated_bytes": 2983556096,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7304114176,
+        "process_rss_bytes": 7307333632
+      },
+      "quality": {
+        "size": "320x480",
+        "notes": "Usable small portrait: five-object scene and two signs work. Wrong pet, uncertain cat/basket enclosure and breakfast counts/napkin placement remain. Additional red canopy/fabric appears beside the woman.",
+        "cases": [
+          {
+            "id": "relations",
+            "png_sha256": "9048971774281eb6d5b942582303e5ca3ff541f32938569efc08e121fef240f7",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Five correct colored objects and all specified spatial relations, fully visible."
+          },
+          {
+            "id": "attribute-binding",
+            "png_sha256": "550bd149e8db4cd513348faba066d5feb6e2bbd110dca3d5739231bc08da80b4",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail"
+            ],
+            "observations": "Correct two adults, clothing, open book and held folded red umbrella. The small white animal has pointed ears, feline face/whiskers and cat posture rather than a dog; extra red canopy/fabric appears beside the leg."
+          },
+          {
+            "id": "text-and-scene",
+            "png_sha256": "78afca38a782b094b2c1fe2edb00c33c774d1eba126b853b3806c53d3f0244b4",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "unclear",
+              "pass"
+            ],
+            "observations": "MOON BOOKS and OPEN readable; exactly three gold stars, teal door right, no people. Bike is in front of window. Black cat overlaps the ledge and basket; cannot confidently confirm its body is inside the front basket."
+          },
+          {
+            "id": "scoped-counting",
+            "png_sha256": "f418a9af0ec16c5f99947a1c0c6911621ba0e02c9a41f90b7a88224822b01def",
+            "verdicts": [
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Only two whole strawberries and one large curled croissant instead of three whole berries and two croissants. Kiwi, plates, outside cutlery and juice match; checked napkin is mainly below gap rather than white plate."
+          }
+        ],
+        "passed": 33,
+        "possible": 40,
+        "unclear": 1
+      }
+    },
+    {
+      "size": "480x320",
+      "aspect": "3:2",
+      "summary": {
+        "request_seconds_median": 3.122065763003775,
+        "request_seconds_min": 3.09714793600142,
+        "request_seconds_max": 3.175449362999643,
+        "cuda_peak_allocated_bytes": 2983556096,
+        "cuda_peak_reserved_bytes": 3007315968,
+        "process_peak_rss_bytes": 7304114176,
+        "process_rss_bytes": 7307333632
+      },
+      "quality": {
+        "size": "480x320",
+        "notes": "Usable small landscape: clear five-object forms, readable shop title and correct breakfast in this seed. Cylinder placement, detached umbrella, standing dog, star count and cat/basket binding fail.",
+        "cases": [
+          {
+            "id": "relations",
+            "png_sha256": "bfe3c5e3c12616c5fe4a57d4c122379a81a96faa888a0dadcdbfc3c74aaa55b7",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Five correct colored shapes, with cone behind sphere and mug right. Purple cylinder is behind mug/right of sphere rather than behind left red cube."
+          },
+          {
+            "id": "attribute-binding",
+            "png_sha256": "728b0ef83e8e7777f8e54ef4bba84d54438eded9729ff9016621c5dd5b66e45e",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "fail"
+            ],
+            "observations": "Correct two adults, clothes, open book and small white dog. Folded red umbrella is detached behind left bench rather than held; dog stands rather than sits between the people."
+          },
+          {
+            "id": "text-and-scene",
+            "png_sha256": "21fdc828b8912b610800d70bba2be78fc0c25c8bc72473edd84afbd969637fea",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "pass",
+              "pass",
+              "pass",
+              "fail",
+              "fail",
+              "pass"
+            ],
+            "observations": "MOON BOOKS and the small OPEN sign are readable, but four gold stars instead of three. Bike in front of window and cat on ledge/bicycle seat outside front basket. Teal door right and no people. OPEN sign is in window instead of door, an additional deviation beyond the literal checklist."
+          },
+          {
+            "id": "scoped-counting",
+            "png_sha256": "aa3d3b2abaa7f1b631c552d0b1c8ee19275e9ab6582089b53e452d9cd172b9e3",
+            "verdicts": [
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass",
+              "pass"
+            ],
+            "observations": "Three whole strawberries with kiwi slices, two separate croissants on correct plates, outside fork/knife, juice above gap and checked napkin below white."
+          }
+        ],
+        "passed": 34,
+        "possible": 40,
+        "unclear": 0
+      }
+    }
+  ]
+}
