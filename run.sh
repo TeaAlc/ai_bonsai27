@@ -5,6 +5,7 @@ bonsai_init_logging run
 bonsai_step configuration "Reading options and validating prerequisites."
 # The writable cache holds downloaded models across container restarts.
 # Resolve relative paths against the caller's directory before changing directories.
+caller_dir=$PWD
 model_dir=${BONSAI_MODEL_DIR:-"$PWD"}
 mkdir -p -- "$model_dir"
 model_dir=$(cd -- "$model_dir" && pwd)
@@ -37,8 +38,8 @@ done
 ctx_size=$((10#$ctx_size))
 port=$((10#${BONSAI_PORT:-8080}))
 image_port=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
-if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 && ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]] && (( port == image_port )); then
-    bonsai_log ERROR 'LLM and image MCP host ports must differ.'
+if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]] && (( port == image_port )); then
+    bonsai_log ERROR 'API and image MCP host ports must differ.'
     exit 2
 fi
 
@@ -87,16 +88,25 @@ fi
 image_args=()
 port_args=()
 service_endpoints=()
-if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]]; then
+if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 || ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
     port_args+=(-p "$bind_address:$port:8080")
-    service_endpoints+=("LLM=http://$bind_address:$port")
+    service_endpoints+=("API=http://$bind_address:$port")
 fi
 while IFS= read -r image_variable; do
     image_args+=(-e "$image_variable=${!image_variable}")
 done < <(compgen -e BONSAI_IMAGE_ || true)
 if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
     validate_decimal BONSAI_IMAGE_MCP_PORT "${BONSAI_IMAGE_MCP_PORT:-8081}" 1 65535
-    image_args+=(-p "$bind_address:$image_port:$image_port")
+    output_dir=${BONSAI_IMAGE_HOST_OUTPUT_DIR:-"$caller_dir/outputs"}
+    [[ "$output_dir" == /* ]] || output_dir="$caller_dir/$output_dir"
+    mkdir -p -- "$output_dir"
+    output_dir=$(cd -- "$output_dir" && pwd)
+    container_output_dir=${BONSAI_IMAGE_OUTPUT_DIR:-/outputs}
+    if [[ "$container_output_dir" != /* || "$container_output_dir" == / || "$container_output_dir" == /models || "$container_output_dir" == /models/* ]]; then
+        bonsai_log ERROR 'BONSAI_IMAGE_OUTPUT_DIR must be an absolute path outside /models.'
+        exit 2
+    fi
+    image_args+=(-p "$bind_address:$image_port:$image_port" -v "$output_dir:$container_output_dir:rw")
     service_endpoints+=("MCP=http://$bind_address:$image_port/mcp")
 fi
 bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$image; cache=$model_dir; ${service_endpoints[*]}; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-0}; context=$ctx_size; reasoning=$reasoning_effort."

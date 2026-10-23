@@ -226,3 +226,23 @@ End the complete commit message with the exact attribution `(by Codex)`;
 if a body is included, put the attribution at the end of that body.
 Inspect staged changes before committing and exclude downloaded binaries,
 models, bytecode caches, credentials, and local test outputs.
+
+## Image REST/MCP contract
+
+- The selected image engine is `host-cache-hidden` for staged/native. Keep the
+  frozen `data/image/reference/staged_v1.py` and its checksum-bound baseline.
+- The image REST process is the only CUDA image owner. MCP calls the loopback
+  REST API; never load another image runtime in the MCP process.
+- With image generation enabled, public port 8080 is the shared gateway and
+  llama-server uses an internal loopback port (BONSAI_IMAGE_LLM_PORT, 8082).
+  LLM-only operation preserves its direct llama-server path and defaults.
+- Model artifacts use unique flat filenames in `/models`. Outputs and generation
+  metadata belong in `/outputs`, mounted from the caller's `./outputs`. Base64
+  responses do not save files by default. Never write image outputs to models.
+- `simple_image_request.sh` and `simple_image_benchmark.sh` exercise REST. Every
+  measured shape needs two excluded warmups before its three timed requests.
+  Keep complex 512 quality renders separate from timings and do not fabricate
+  automated quality scores. Missing memory counters remain null.
+- Run tests/test-image-api.py using the bundled container Python, plus the real
+  REST/MCP and LLM API checks. Include tests/test-image-clients.py in offline
+  fixtures and run tests/test-image-residency.py with real CUDA access.

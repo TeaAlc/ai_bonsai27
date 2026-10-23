@@ -1,5 +1,12 @@
 # Ternary Bonsai Image 4B: CUDA integration and memory experiments
 
+The selected native host-cache engine and shared OpenAI-compatible REST/MCP
+service are documented in [RECHERCHE_IMAGE_PERFORMANCE.md](RECHERCHE_IMAGE_PERFORMANCE.md).
+Warmed medians: 3.69 s at 512 square, 8.60 s at 1024 square; 3.01 GB reserved
+CUDA peak warmed, 3.43 GB including cold preparation; about 7.25 GB process RAM.
+All ten comparison images match the accepted native reference byte-for-byte.
+The older tables below remain historical measurements.
+
 Research started 2026-10-23, before implementation and model downloads.
 This document separates upstream claims, implementation findings, hypotheses,
 and measurements from this host. GB means 10^9 bytes; GiB means 2^30 bytes.

@@ -47,7 +47,7 @@ class ImageDownloads(unittest.TestCase):
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(dir='/tmp/bonsai27',prefix='image-download-test.')
         self.root = Path(self.temporary.name)
-        for name in ('download.py','settings.py'):
+        for name in ('download.py','settings.py','model_cache.py'):
             shutil.copy2(PROJECT/'data/image'/name,self.root/name)
         pins=[{'group':'native','path':'native/model.bin','url':'https://fixture.invalid/model',
                'size':5,'sha256':hashlib.sha256(b'model').hexdigest()}]
@@ -61,7 +61,7 @@ class ImageDownloads(unittest.TestCase):
                       BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS='1',
                       BONSAI_IMAGE_DOWNLOAD_TIMEOUT='2',FIXTURE_PID=str(self.root/'worker.pid'))
         self.command=[sys.executable,'-B','-c',DRIVER,str(self.root)]
-        self.target=self.root/'cache/native/model.bin'
+        self.target=self.root/'cache/Bonsai-Image-4B-native--model.bin'
         self.lock=self.target.with_name(self.target.name+'.lock.d')
 
     def tearDown(self):
@@ -80,6 +80,21 @@ class ImageDownloads(unittest.TestCase):
         self.assertEqual(self.run_download().returncode,0)
         self.assertEqual(self.target.read_bytes(),b'model')
         self.assertFalse(self.lock.exists())
+
+    def test_flat_cache_reuses_verified_legacy_and_builds_view(self):
+        legacy = self.root/'cache/image/native/model.bin'
+        legacy.parent.mkdir(parents=True)
+        legacy.write_bytes(b'model')
+        self.assertEqual(self.run_download().returncode, 0)
+        self.assertFalse((self.root/'worker.pid').exists())
+        self.assertEqual(self.target.stat().st_ino, legacy.stat().st_ino)
+        code = ('from model_cache import model_view; from pathlib import Path; '
+                'v=model_view(Path(' + repr(str(self.root/'cache')) + ')); '
+                'assert (Path(v.name)/"native/model.bin").read_bytes()==b"model"; '
+                'v.cleanup()')
+        result = subprocess.run([sys.executable, '-B', '-c', code], cwd=self.root,
+                                env=self.env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_driver_failure_precedes_network(self):
         result=self.run_download(FIXTURE_DRIVER_ERROR='100')

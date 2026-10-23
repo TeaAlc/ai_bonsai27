@@ -25,7 +25,7 @@ def start(args, **kwargs):
     counter+=1
     if counter==1:
         code='pass'
-    elif counter==3 and mode=='fail':
+    elif counter==4 and mode=='fail':
         code='import time; time.sleep(0.5); raise SystemExit(42)'
     else:
         code='import time; time.sleep(120)'
@@ -45,7 +45,7 @@ for mode in ('fail','stop'):
                 deadline=time.monotonic()+10
                 while time.monotonic()<deadline:
                     file=Path(directory)/'pids'
-                    if file.exists() and len(file.read_text().splitlines())==3:
+                    if file.exists() and len(file.read_text().splitlines())==4:
                         break
                     time.sleep(.05)
                 else:

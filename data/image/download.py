@@ -10,6 +10,7 @@ import signal
 import subprocess
 import time
 from settings import Settings
+from model_cache import filename
 
 worker = None
 
@@ -42,7 +43,7 @@ def prepare(settings):
             continue
         if settings.encoder == 'small-cpu' and item['path'].startswith('native/text_encoder-hqq-4bit/'):
             continue
-        target = settings.model_dir / item['path']
+        target = settings.model_dir / filename(item)
         target.parent.mkdir(parents=True, exist_ok=True)
         lock = target.with_name(target.name + '.lock.d')
         deadline = time.monotonic() + settings.download_wait_seconds
@@ -61,6 +62,22 @@ def prepare(settings):
                     if time.monotonic() > deadline:
                         raise TimeoutError(f'Image download lock timeout: {lock}; check the owning downloader')
                     time.sleep(1)
+            if target.is_file() and target.stat().st_size == item['size'] and digest(target) == item['sha256']:
+                continue
+            # Reuse the previous nested cache without redownloading weights.
+            # Hard-link only verified files on this persistent filesystem.
+            for legacy in (settings.model_dir / 'image' / item['path'],
+                           settings.model_dir / item['path']):
+                if legacy.is_file() and legacy.stat().st_size == item['size'] and digest(legacy) == item['sha256']:
+                    try:
+                        temporary = target.with_name(target.name + '.reuse')
+                        temporary.unlink(missing_ok=True)
+                        os.link(legacy, temporary)
+                        os.replace(temporary, target)
+                    except OSError:
+                        # A cross-filesystem legacy mount can still use curl.
+                        temporary.unlink(missing_ok=True)
+                    break
             if target.is_file() and target.stat().st_size == item['size'] and digest(target) == item['sha256']:
                 continue
             partial = target.with_name(target.name + '.part')

@@ -736,16 +736,19 @@ use English Conventional Commits ending with `(by Codex)`.
 Local PTQ1 optimization experiments are archived under `experimental/`. This
 ignored directory is excluded from Git and regular image builds.
 
-## Ternary image generation through MCP
+## Ternary image generation through REST and MCP
 
 The container also includes a separate CUDA runtime for **Ternary Bonsai Image
 4B**, using the pinned GemLite INT2 pack, HQQ text encoder and BF16 VAE.
-`llama-server` serves the language model; image generation uses a Streamable
-HTTP MCP service with `image_status` and `generate_image` tools. Image weights
+`llama-server` serves the language model. With image generation enabled, a
+small gateway serves the common OpenAI-compatible API on port 8080 and forwards
+LLM requests to a loopback-only llama-server on port 8082. The Streamable HTTP
+MCP adapter offers `image_status` and `generate_image` by calling the same REST
+image service; it never loads another model or CUDA context. Image weights
 are downloaded only when enabled, after actual CUDA initialization, and verified
 against pinned revisions and SHA256 checksums. The default remains LLM-only.
 
-Current warmed measurements on the RTX 5070 Ti Laptop GPU (three timed
+Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):
 
 | Variant | 512 time s | 512 allocated GB | 1024 time s | 1024 allocated GB | Complex 512 quality |
@@ -763,12 +766,22 @@ The 3.12 GB native allocated peaks are the same at both warmed resolutions;
 its warmed reserved peak is about 3.17 GB. Startup/warmup peaks are separate.
 See [the full protocol, ranges and visual observations](RECHERCHE_IMAGE.md).
 
-Build through `./image_build.sh`. For an isolated image baseline:
+The selected default is now `host-cache-hidden`: native encoder, prepared
+weights retained in system RAM, hidden-state-only encoding and full VAE decode.
+Paired warmed medians are **3.69 s / 512 square** and **8.60 s / 1024 square**,
+with 2.984 GB allocated / 3.007 GB reserved GPU peak at both resolutions.
+The maximum reserved peak including cold preparation/warmups was 3.431 GB;
+process RAM reached 7.25 GB, including 4.53 GB of cached weights. All ten
+comparison PNGs were byte-identical to the selected reference (33/40 checks).
+See [performance evidence and limitations](RECHERCHE_IMAGE_PERFORMANCE.md).
+`BONSAI_IMAGE_ENGINE=reference-v1` retains the frozen staged reference.
+
+Build through `./image_build.sh`. For isolated image generation:
 
 ```bash
 BONSAI_MODEL_DIR="$PWD/models" \
 BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
-BONSAI_IMAGE_PROFILE=baseline \
+BONSAI_IMAGE_PROFILE=staged \
 BONSAI_CONTAINER_NAME=bonsai-image \
 BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
 ```
@@ -787,8 +800,8 @@ BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
 `small-cpu` runs Qwen3-0.6B and its 220M adapter in system RAM. The ternary
 image transformer still runs on CUDA0. This encoder is experimental and can
 change fine details or style. Use `native` for the original conditioning.
-Staged execution releases image components between encoding, denoising and
-decode. Full VAE decode is the default and preserves the baseline image bytes; it does not offload or change any language-model tensors.
+Staged execution moves image components off CUDA between encoding, denoising
+and decode; the optimized native engine reuses their prepared CPU weights. Full VAE decode is the default and preserves the baseline image bytes; it does not offload or change any language-model tensors.
 The default 3500 MB CUDA allocator cap leaves nominal headroom for driver/context
 memory within the 4 GB target; it is not a hardware partition or proof on a
 physical 4 GB GPU. The original encoder already meets the measured allocator
@@ -800,6 +813,7 @@ CUDA0 and require enough VRAM for their combined working sets.
 | --- | --- | --- |
 | `BONSAI_IMAGE_ENABLED` | `0` | Load/serve the image service when `1` |
 | `BONSAI_IMAGE_LLM_ENABLED` | `1` | Run the existing LLM when `1`; `0` enables image-only development |
+| `BONSAI_IMAGE_ENGINE` | `host-cache-hidden` for staged/native; otherwise `reference-v1` | Selected optimization; `host-cache` retains unused encoder logits for comparison |
 | `BONSAI_IMAGE_PROFILE` | `staged` | `baseline`: all resident, full decode; `staged`: separated residency |
 | `BONSAI_IMAGE_ENCODER` | `native` | Native HQQ Qwen3-4B, or `small-cpu` with Qwen3-0.6B + adapter |
 | `BONSAI_IMAGE_WIDTH`, `BONSAI_IMAGE_HEIGHT` | `512` | Output dimensions, multiples of 32 in 256–2048 |
@@ -811,17 +825,77 @@ CUDA0 and require enough VRAM for their combined working sets.
 | `BONSAI_IMAGE_VAE_TILE_SIZE` | `256` | Tile edge in pixels, multiples of 32 in 128–512 |
 | `BONSAI_IMAGE_CPU_THREADS` | `4` | PyTorch CPU threads, 1–128 |
 | `BONSAI_IMAGE_CUDA_BUDGET_MB` | `3500` staged / `0` baseline | CUDA allocator cap in decimal MB; 0 disables the cap |
-| `BONSAI_IMAGE_MCP_PORT` | `8081` | MCP host/container port; must differ from active LLM ports |
+| `BONSAI_IMAGE_MCP_PORT` | `8081` | MCP host/container port; must differ from public API and internal LLM ports |
+| `BONSAI_IMAGE_LLM_PORT` | `8082` | Internal loopback llama-server port when the gateway is enabled; not published |
+| `BONSAI_IMAGE_REQUEST_TIMEOUT` | `600` | MCP/LLM upstream HTTP timeout in seconds, 1–86400 |
 | `BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS` | `600` | Owned directory-lock wait limit, 1–86400 seconds |
 | `BONSAI_IMAGE_DOWNLOAD_TIMEOUT` | `3600` | Per-artifact transfer deadline, 1–86400 seconds |
-| `BONSAI_IMAGE_MODEL_DIR` | `/models/image` | Persistent pinned image-model cache inside the container |
-| `BONSAI_IMAGE_OUTPUT_DIR` | `/models/image-output` | Saved PNGs and per-image JSON measurements inside the container |
+| `BONSAI_IMAGE_MODEL_DIR` | `/models` | Flat persistent cache for pinned image model artifacts |
+| `BONSAI_IMAGE_OUTPUT_DIR` | `/outputs` | Container directory for explicitly saved PNGs/metadata; must be outside the model cache |
+| `BONSAI_IMAGE_HOST_OUTPUT_DIR` | `./outputs` in the caller directory | Host output directory mounted by run.sh; also used by the two example scripts |
+| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Save generated PNGs and metadata when 1; URL responses always save their files |
 
-Boolean values are `0` or `1`. Disabling both services is rejected. Model/output
-paths are container paths; the examples place both on the existing `/models`
-volume. Image-only mode does not publish the LLM port or prepare LLM weights.
+Boolean values are `0` or `1`. Disabling both services is rejected.
+Model/output paths are container paths; `BONSAI_IMAGE_HOST_OUTPUT_DIR` is a host
+path. `/models` contains model artifacts only; `/outputs` contains saved images
+and generation metadata. Image-only mode publishes REST and MCP but does not
+prepare LLM weights. By default base64 responses and MCP calls leave no output
+files in the service. The example scripts explicitly save received images.
 Stop the container with `podman stop bonsai-image`; the supervisor forwards stop
 signals to its own processes and shuts down the sibling if either service fails.
+
+Image weights, tokenizer files, configurations and licenses use unique
+`Bonsai-Image-4B-…` filenames directly in `/models`. The downloader checks actual
+CUDA access first, reuses verified files, resumes missing downloads and checks
+pinned SHA256 values under owned directory locks. Existing verified nested
+`/models/image/native/…` files are reused through hard links without another
+weight download. A temporary symlink view supplies upstream's directory layout.
+Image models are included as a runtime capability, not baked as weight blobs
+into the published image. Build and publication use the regular `image_build.sh`
+and `image_push.sh` workflows; a build never pushes to the registry.
+
+### OpenAI-compatible image REST API
+
+```bash
+curl --fail http://127.0.0.1:8080/v1/images/generations \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"bonsai-image-4b","prompt":"A red fox in a snowy forest","size":"1024x1024","n":1}'
+```
+
+The response contains `created` and `data[].b64_json` (PNG), plus a `bonsai`
+metadata extension with actual per-image memory/timing counters. `model` aliases
+such as `gpt-image-1` are accepted but always select the pinned Bonsai model.
+Supported controls: `prompt`, `size` (`auto` or 256–2048 in multiples of 32),
+`n` (1–10, generated sequentially), `response_format` (`b64_json` or `url`), and
+local extensions `steps` (1–8) and `seed` (uint32). Batch seeds increment with
+uint32 wraparound. PNG output, guidance 1.0 and the configured encoder are fixed;
+unsupported fields such as `quality`, `style`, `background`, `output_format`,
+`output_compression`, `moderation`, `user` and `stream` are ignored. This endpoint
+returns final JSON, without image editing, partial-image streaming or a Responses
+API image-generation tool. LLM Responses requests are forwarded unchanged.
+No fictitious token usage is added. Errors use an OpenAI-style `error` object.
+`/v1/models` lists the image model alongside the LLM when enabled.
+
+For URL responses, retrieve `/v1/images/<id>.png` on the same public API origin.
+Files remain until the user removes them; no expiration is claimed. The internal
+LLM port is bound to loopback and is never published. LLM JSON, SSE, errors,
+headers and compressed bytes pass through the proxy without response buffering.
+
+```bash
+./simple_image_request.sh --prompt 'A red fox in a snowy forest' --size 1024x1024
+./simple_image_benchmark.sh
+BONSAI_BASE_URL=http://127.0.0.1:18080/v1 ./simple_image_request.sh --n 2
+```
+
+Both scripts accept `--base-url` and `--output-dir`, save received PNGs and raw
+requests/responses under `./outputs`, and leave `/models` untouched. The benchmark
+uses two excluded warmups at each shape, three measured requests per shape and
+four complex 512-square quality prompts. It writes measured time ranges, medians,
+VRAM/RAM counters and output hashes to `results/` (override through `--result` or
+`BONSAI_IMAGE_BENCHMARK_RESULT`). Quality renders require manual inspection;
+the script does not invent a quality score. `--help` lists options. These are
+API-only measurements; identified container evidence uses
+`tests/benchmark-image.py` and `tests/audit-image.py`.
 
 Configure an MCP client with Streamable HTTP URL `http://127.0.0.1:8081/mcp`.
 For a direct tool call:

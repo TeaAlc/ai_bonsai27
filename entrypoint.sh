@@ -141,11 +141,12 @@ model_args=(
     --no-mmproj-offload
 )
 
-# The container listens on port 8080; run.sh uses the configured host IPv4 bind.
+# LLM-only listens publicly on 8080. The image supervisor supplies a private
+# loopback listener behind its public gateway; run.sh selects the host bind.
 # One slot gives a single request the configured context window.
 server_args=(
-    --host 0.0.0.0
-    --port 8080
+    --host "${BONSAI_IMAGE_INTERNAL_LLM_HOST:-0.0.0.0}"
+    --port "${BONSAI_IMAGE_INTERNAL_LLM_PORT:-8080}"
     --ctx-size "$ctx_size"
     --parallel 1
 )

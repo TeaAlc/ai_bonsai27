@@ -49,9 +49,12 @@ def main():
             if status or stopping:
                 return stopping or (status if status > 0 else 128 - status)
             children.remove(child)
+            spawn([sys.executable, '-B', '/opt/bonsai/image/api.py'])
             spawn([sys.executable, '-B', '/opt/bonsai/image/server.py'])
         if settings.llm_enabled and not stopping:
-            environment = dict(os.environ, BONSAI_IMAGE_SUPERVISED='1')
+            environment = dict(os.environ, BONSAI_IMAGE_SUPERVISED='1',
+                               BONSAI_IMAGE_INTERNAL_LLM_PORT=str(settings.llm_port),
+                               BONSAI_IMAGE_INTERNAL_LLM_HOST='127.0.0.1')
             spawn(['/usr/local/bin/bonsai-server', *sys.argv[1:]], env=environment)
         while children:
             for child in children:

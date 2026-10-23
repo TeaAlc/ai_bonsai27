@@ -1,0 +1,58 @@
+{
+  "id": "native-staged-v1",
+  "accepted_by_user": "2026-10-23",
+  "description": "Native HQQ Qwen3-4B encoder, staged CUDA0 execution, full BF16 VAE, four steps; performance reference, not the legacy all-resident profile.",
+  "image_id": "35b5fb7f07dbc317692b1fcfc4f9d04da23b059c19a44dfff7f17e151e96126e",
+  "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116",
+  "runtime_sha256": "63ad27bafbfdc2d57076a4b1b2c92cc3e98d4cf805d72723b7713c44feddfd30",
+  "settings": {
+    "profile": "staged",
+    "encoder": "native",
+    "vae_tiling": false,
+    "steps": 4,
+    "guidance": 1.0,
+    "max_sequence_length": 512,
+    "cpu_threads": 4,
+    "cuda_budget_mb": 3500
+  },
+  "warmup_count_per_resolution": 2,
+  "summary": {
+    "512": {
+      "completed": 3,
+      "request_seconds_median": 8.257231454990688,
+      "request_seconds_min": 8.211805901999469,
+      "request_seconds_max": 8.348110563994851,
+      "cuda_peak_allocated_bytes": 3121046528,
+      "cuda_peak_reserved_bytes": 3172990976,
+      "sampled_device_peak_mib": 5047.0
+    },
+    "1024": {
+      "completed": 3,
+      "request_seconds_median": 12.938536093002767,
+      "request_seconds_min": 12.719053847002215,
+      "request_seconds_max": 13.412874980000197,
+      "cuda_peak_allocated_bytes": 3121046528,
+      "cuda_peak_reserved_bytes": 3172990976,
+      "sampled_device_peak_mib": 5048.0
+    }
+  },
+  "quality": {
+    "path": "quality-review.json",
+    "sha256": "8461b26b319ee06190ca2710bff3ecde44d79682f890bdc44c64e77b0727d58d",
+    "passed": 33,
+    "possible": 40,
+    "unclear": 0
+  },
+  "png_sha256": {
+    "512-1": "19c26f543e3f32370fce2bcde0fdd1f17169e4e76a3c86e61b56b5c23415b57b",
+    "512-2": "d83be275ed492a93be79c205fc88a53f093985d88d35f2ddf7e818a8c16709e1",
+    "512-3": "26e524c304102ee8ee6e1e8628b96e710ab5b731bb5b565bc147de0353ec61b1",
+    "1024-1": "ec27e8662354b52ccaadcb27350f381d05d54ffe3852c10ef7e1bfc58f0ef84e",
+    "1024-2": "0dc981b5d6eaea78f6f762bb9ab727746ccd704a0e970ae2fd97e807c10c8fd8",
+    "1024-3": "4c5d0b6112d301fde6edd6857e9465cf5e7e8e39c7d499296b31f6990ad1b76a",
+    "quality-relations": "b9ce99b067d77694b1ca20da2b1cc732809514ab1c9303891a22b42e4c64205e",
+    "quality-attribute-binding": "1de8a1502b9b5b482e89afdf0092747e396f56f80229324b21a0ea79ae374bc3",
+    "quality-text-and-scene": "52778eb819058d79680c553faa4b58aece2a19f7f7bad5e0ed77b99106d1cd19",
+    "quality-scoped-counting": "38cf4d666c293d116afe4ccc6531304f1defa09f4daaeac46316dab02997eb0a"
+  }
+}

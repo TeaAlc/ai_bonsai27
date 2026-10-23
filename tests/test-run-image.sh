@@ -84,13 +84,14 @@ for invalid in '--all-tags' 'registry.example.org/image extra'; do
     ! rg -q '^pull$|^run$' "$RUN_TEST_TRACE"
 done
 
-# Image-only mode forwards values as one argument and publishes only MCP.
+# Image-only mode forwards values as one argument and publishes REST and MCP.
 export RUN_TEST_EXISTS=0 BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0
-export BONSAI_IMAGE_MCP_PORT=18081 BONSAI_IMAGE_OUTPUT_DIR='/models/output with spaces'
+export BONSAI_IMAGE_MCP_PORT=18081 BONSAI_IMAGE_OUTPUT_DIR='/outputs with spaces' BONSAI_IMAGE_HOST_OUTPUT_DIR="$work/output with spaces"
 run_case 0 ''
-rg -q '^BONSAI_IMAGE_OUTPUT_DIR=/models/output with spaces$' "$RUN_TEST_TRACE"
+rg -q '^BONSAI_IMAGE_OUTPUT_DIR=/outputs with spaces$' "$RUN_TEST_TRACE"
+rg -q -F -- "$work/output with spaces:/outputs with spaces:rw" "$RUN_TEST_TRACE"
 rg -q '^0\.0\.0\.0:18081:18081$' "$RUN_TEST_TRACE"
-! rg -q '^0\.0\.0\.0:8080:8080$' "$RUN_TEST_TRACE"
+rg -q '^0\.0\.0\.0:8080:8080$' "$RUN_TEST_TRACE"
 export BONSAI_IMAGE_LLM_ENABLED=1 BONSAI_PORT=18081
 run_case 2 ''
 ! rg -q '^run$' "$RUN_TEST_TRACE"
@@ -101,6 +102,6 @@ run_case 2 ''
 export BONSAI_IMAGE_MCP_PORT=8081 BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLED=0
 run_case 2 ''
 ! rg -q '^run$' "$RUN_TEST_TRACE"
-unset BONSAI_IMAGE_ENABLED BONSAI_IMAGE_LLM_ENABLED BONSAI_IMAGE_MCP_PORT BONSAI_IMAGE_OUTPUT_DIR
+unset BONSAI_IMAGE_ENABLED BONSAI_IMAGE_LLM_ENABLED BONSAI_IMAGE_MCP_PORT BONSAI_IMAGE_OUTPUT_DIR BONSAI_IMAGE_HOST_OUTPUT_DIR
 
 echo 'Passed local/remote image selection, service modes, port validation, argument forwarding, and failure handling.'

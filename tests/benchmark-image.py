@@ -93,6 +93,7 @@ def main():
     shutil.copy2(__file__,root / 'sources/tests/benchmark-image.py')
     shutil.copy2(CASES_PATH,root / 'sources/tests/image-cases.json')
     shutil.copy2(Path(__file__).with_name('run-image-benchmarks.sh'),root / 'sources/tests/run-image-benchmarks.sh')
+    shutil.copy2(Path(__file__).with_name('run-image-optimizations.sh'),root / 'sources/tests/run-image-optimizations.sh')
     subprocess.run(['podman','cp',container+':/opt/bonsai/image',str(root / 'container-runtime')],check=True)
     _, status_raw, status = rpc(url, 'tools/call', {'name':'image_status','arguments':{}}, 'status')
     (root / 'status.json').write_bytes(status_raw)

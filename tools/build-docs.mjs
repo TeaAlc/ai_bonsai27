@@ -21,7 +21,7 @@ async function collect(directory) {
   return files.sort();
 }
 
-const paths = [resolve(root, 'README.md'), resolve(root, 'RECHERCHE.md'), resolve(root, 'RECHERCHE_IMAGE.md'), ...await collect(docs)];
+const paths = [resolve(root, 'README.md'), resolve(root, 'RECHERCHE.md'), resolve(root, 'RECHERCHE_IMAGE.md'), resolve(root, 'RECHERCHE_IMAGE_PERFORMANCE.md'), ...await collect(docs)];
 const sections = [];
 for (const path of paths) {
   const source = await readFile(path, 'utf8');

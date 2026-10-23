@@ -27,6 +27,7 @@ def integer(name, default, minimum, maximum):
 class Settings:
     enabled: bool
     llm_enabled: bool
+    engine: str
     profile: str
     encoder: str
     width: int
@@ -41,13 +42,22 @@ class Settings:
     download_wait_seconds: int
     download_timeout: int
     port: int
+    llm_port: int
+    request_timeout: int
     model_dir: Path
+    save_outputs: bool
     output_dir: Path
 
     @classmethod
     def read(cls):
         profile = os.environ.get('BONSAI_IMAGE_PROFILE', 'staged')
         encoder = os.environ.get('BONSAI_IMAGE_ENCODER', 'native')
+        default_engine = 'host-cache-hidden' if profile == 'staged' and encoder == 'native' else 'reference-v1'
+        engine = os.environ.get('BONSAI_IMAGE_ENGINE', default_engine)
+        if engine not in ('reference-v1', 'host-cache', 'host-cache-hidden'):
+            raise ValueError('BONSAI_IMAGE_ENGINE must be reference-v1, host-cache or host-cache-hidden')
+        if engine != 'reference-v1' and (profile != 'staged' or encoder != 'native'):
+            raise ValueError('Host caching requires the staged profile and native encoder')
         if profile not in ('baseline', 'staged'):
             raise ValueError('BONSAI_IMAGE_PROFILE must be baseline or staged')
         if encoder not in ('native', 'small-cpu'):
@@ -70,10 +80,19 @@ class Settings:
         if not enabled and not llm:
             raise ValueError('Enable at least one of image generation or LLM')
         port = integer('MCP_PORT', 8081, 1, 65535)
-        if enabled and llm and port == 8080:
-            raise ValueError('BONSAI_IMAGE_MCP_PORT conflicts with the LLM container port 8080')
+        llm_port = integer('LLM_PORT', 8082, 1, 65535)
+        if enabled and (port == 8080 or llm_port in (8080, port)):
+            raise ValueError('Image MCP, internal LLM and public API ports must differ')
+        output_dir = Path(os.environ.get('BONSAI_IMAGE_OUTPUT_DIR', '/outputs'))
+        model_dir = Path(os.environ.get('BONSAI_IMAGE_MODEL_DIR', '/models'))
+        output = output_dir.resolve()
+        cache = model_dir.resolve()
+        if (not output_dir.is_absolute() or output == Path('/')
+                or output.is_relative_to(Path('/models')) or output.is_relative_to(cache)
+                or cache.is_relative_to(output)):
+            raise ValueError('Image outputs must use an absolute path outside the model cache')
         return cls(
-            enabled=enabled, llm_enabled=llm, profile=profile, encoder=encoder,
+            enabled=enabled, llm_enabled=llm, engine=engine, profile=profile, encoder=encoder,
             width=width, height=height, steps=integer('STEPS', 4, 1, 8),
             seed=integer('SEED', 42, 0, 2**32 - 1),
             max_sequence_length=integer('MAX_SEQUENCE_LENGTH', 256 if encoder == 'small-cpu' else 512,
@@ -82,8 +101,10 @@ class Settings:
             cuda_budget_mb=integer('CUDA_BUDGET_MB', 3500 if profile == 'staged' else 0, 0, 65536),
             download_wait_seconds=integer('DOWNLOAD_WAIT_SECONDS', 600, 1, 86400),
             download_timeout=integer('DOWNLOAD_TIMEOUT', 3600, 1, 86400), port=port,
-            model_dir=Path(os.environ.get('BONSAI_IMAGE_MODEL_DIR', '/models/image')),
-            output_dir=Path(os.environ.get('BONSAI_IMAGE_OUTPUT_DIR', '/models/image-output')),
+            llm_port=llm_port, request_timeout=integer('REQUEST_TIMEOUT', 600, 1, 86400),
+            model_dir=model_dir,
+            save_outputs=flag('SAVE_OUTPUTS'),
+            output_dir=output_dir,
         )
 
 

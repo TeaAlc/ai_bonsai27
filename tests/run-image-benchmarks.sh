@@ -45,12 +45,14 @@ for variant in baseline native native-tiled small-cpu; do
     export BONSAI_IMAGE="$image_id" BONSAI_MODEL_DIR="$model_dir"
     export BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0
     export BONSAI_IMAGE_PROFILE="$profile" BONSAI_IMAGE_ENCODER="$encoder"
+    export BONSAI_IMAGE_ENGINE=reference-v1
     export BONSAI_IMAGE_VAE_TILING="$tiling" BONSAI_IMAGE_CUDA_BUDGET_MB="$budget"
     export BONSAI_IMAGE_CPU_THREADS=4 BONSAI_IMAGE_MAX_SEQUENCE_LENGTH="$sequence_length"
     export BONSAI_IMAGE_VAE_TILE_SIZE=256 BONSAI_IMAGE_WIDTH=512 BONSAI_IMAGE_HEIGHT=512
     export BONSAI_IMAGE_STEPS=4 BONSAI_IMAGE_SEED=42 BONSAI_IMAGE_GUIDANCE=1.0
     export BONSAI_CONTAINER_NAME="$container" BONSAI_BIND_ADDRESS=127.0.0.1
     export BONSAI_IMAGE_MCP_PORT=${BONSAI_IMAGE_MCP_PORT:-18081}
+    export BONSAI_PORT=${BONSAI_PORT:-18080}
     ./run.sh > "$result_dir/$variant-startup.log" 2>&1
     run_worker timeout --signal=TERM --kill-after=20s 120 python3 -B - "$BONSAI_IMAGE_MCP_PORT" <<'PY'
 import json,sys,time,urllib.request

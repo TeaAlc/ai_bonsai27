@@ -1,5 +1,7 @@
 # Downloaded models and CUDA backends
 /models/
+/outputs/
+/Bonsai-Image-4B-*
 # Image caches/outputs when BONSAI_MODEL_DIR uses the repository root.
 /image/
 /image-output/
