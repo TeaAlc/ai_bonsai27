@@ -272,3 +272,81 @@ reasoning and a normally completed correct answer. Offline regressions and the
 real-driver dependency/pre-download failure checks passed for the final runtime.
 The shared gateway still requires enough GPU/RAM for both working sets;
 image-only memory results must not be read as the combined LLM-plus-image total.
+
+## Persistent VAE and next-request encoder (2026-10-23)
+
+The default native host-cache runtime now keeps the complete BF16 VAE on CUDA0
+once first used for decoding. Encoder and transformer remain mutually exclusive.
+After denoising, the transformer returns to its prepared host weights; after VAE
+decode, temporary tensors are released and the encoder is loaded again before
+returning the response. Idle residency is VAE plus encoder. This changes residency,
+not weights, prompts, steps or image arithmetic. Reference encoding reuses the same
+resident VAE. Errors release active large components before the next request.
+
+An initial attempt loaded the VAE before first encoder autotuning and exceeded
+the existing 3500 MB allocator limit. Loading it first at decode avoids that
+cold-start failure. The corrected final image completed all benchmark requests.
+The application target remains **4 GB total VRAM**; 3500 MB is an internal
+allocator allowance, not a replacement for that requirement.
+
+Warmed, image-only REST measurements on the same RTX 5070 Ti Laptop / WSL2 host,
+four steps, identical prompts/seeds, two excluded warmups per configuration
+followed by three measured requests. The requested performance focus is now
+1024 × 1024; previously collected 512 timings remain only in the raw archive:
+
+| Resolution | Previous REST median (range) | Resident VAE REST median (range) | Previous / new CUDA reserved peak | Previous / new process RSS maximum |
+| --- | --- | --- | --- | --- |
+| 1024 × 1024 | 8.24 s (8.03–8.36) | 8.39 s (7.97–8.59) | 3.01 / 3.19 GB | 7.22 / 7.03 GB |
+
+These single-request medians do **not** establish a speed improvement. Encoder
+prefetch is included in the previous request's measured time, not hidden outside
+the benchmark. Moving the encoder transfer alone does not reduce queue work;
+removing VAE transfers can reduce it. The ranges overlap.
+
+The new allocated peak is 3.16 GB; excluded cold preparation reached 3.43 GB
+reserved. At idle, allocated/reserved CUDA storage is 3.03/3.05 GB, compared with
+0.010/0.025 GB previously. Prepared host storage drops from 4.53 to 4.36 GB,
+because the resident VAE no longer needs a host snapshot.
+
+Whole-device sampling observed a maximum of 5833 MiB, against 2360 MiB idle
+both before and after the image-only run: an estimated application increment of
+3.64 GB including allocations outside PyTorch. This is sampled device-level
+subtraction, not a process counter or proof on a physical 4 GB card. The WSL
+NVML process query returned no usable process memory counters. Initial preparation
+was not continuously sampled. Later combined LLM checks are separate and do not
+belong to this image-only memory series.
+
+All six measured PNGs and all four separate complex 512 quality PNGs match the
+previous variant byte for byte. Actual quality scenes were inspected: object
+relations and clothing remain consistent; existing lettering and scoped-counting
+errors remain. The existing 33/40 baseline is unchanged; no automated score is
+invented. Checksums bind the observations to the actual rendered files.
+
+Evidence: `results/resident-before.json`, `results/resident-after.json`, their
+container/server records, raw requests/responses/PNGs under
+`outputs/resident-before/` and `outputs/resident-after-final/`, and the retained
+summary `data/research/image/resident-vae-prefetch-20261023.json`.
+
+### Queued 1024 × 1024 requests
+
+A separate matched queue experiment used two excluded warmups per variant,
+then three batches of three simultaneously submitted REST requests. The existing
+single-worker lock serialized image computation. Prompt, seed and four-step
+settings matched; total queue time includes encoder prefetch, PNG encoding and
+responses. Both queue variants ran without additional GPU telemetry polling.
+
+| 1024 × 1024 measurement | Previous fully staged | Persistent VAE + prefetched encoder |
+| --- | ---: | ---: |
+| Three-image queue median | 25.71 s | 24.90 s |
+| Queue range, three repetitions | 25.53–25.79 s | 24.84–25.34 s |
+| Throughput from median queue | 7.00 images/min | 7.23 images/min |
+
+Observed queue time decreased 3.15%; throughput increased 3.25%. This modest
+advantage is specific to this host and sample, not a guarantee for other
+workloads. All nine 1024 outputs per variant matched their counterpart exactly.
+Quality checks remain separate 512-square renders; no further 512 timing runs
+were performed after the user's resolution-focus change.
+
+Queue evidence: `results/resident-queue-{before,after}.json`, frozen
+`results/resident-queue-benchmark.py`, runtime inventories, container logs and raw
+request/response/PNG files under `outputs/resident-queue-{before,after}/`.

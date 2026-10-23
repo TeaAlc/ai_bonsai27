@@ -381,3 +381,31 @@ research reports are indexed under [research](research/README.md). Full
 environment tables belong in [configuration](configuration.md). Historical
 LLM measurements formerly in build/test guides are retained in
 [the dated archive](history/llm-measurements-20261003.md).
+
+## Persistent VAE and encoder prefetch (2026-10-23)
+
+Rebuilt local image `a76e9801a225` keeps the complete VAE on CUDA0 after first
+decoding and preloads the text encoder after output decoding, before returning
+REST/MCP results. Real-CUDA residency tests passed all six cases, including
+mutual exclusion, component reuse, tied/plain tensors and recovery from a failed
+forward. The bundled Python passed all 13 REST fixtures; public-client and
+configuration fixtures passed as well.
+
+The real public integration passed multipart one-reference PNG, JSON
+two-reference WebP, MCP one-reference JPEG and two-reference PNG. All four source
+PNGs matched the accepted experimental reference checksums; text-only output
+before and after reference editing was identical. Excess references were
+rejected. A simultaneous LLM chat and two-reference edit also passed through the
+shared gateway. That combined check explicitly used a 512-token LLM context and
+batch/ubatch 64; it is not evidence for combined capacity at 32,000 tokens.
+
+Warmed image-only before/after series used two excluded warmups per shape,
+three measured requests each at 512 and 1024 square and four separate complex
+512 quality images. All ten comparison PNGs were byte-identical. See the
+[residency measurements](research/image-performance.md#persistent-vae-and-next-request-encoder-2026-10-23)
+for request latency, memory scope and the failed initial cold-start experiment.
+
+Evidence: `results/resident-{before,after}.json`,
+`results/resident-residency-tests-final.log`, `results/resident-api-tests.log`,
+`outputs/image-resident-integration-20261023/report.json`,
+`results/resident-combined-live.json` and the identified combined container/logs.

@@ -156,15 +156,27 @@ when a container-bound acceptance report is required.
 ## Selected defaults and measured limits
 
 The default staged/native engine is `BONSAI_IMAGE_ENGINE=host-cache-hidden`:
-prepared weights stay in system RAM between CUDA stages, the original native
-encoder supplies hidden states without unused vocabulary logits, and the full
-BF16 VAE decodes the image. Defaults remain 512 square, four steps, guidance 1.0,
+the full BF16 VAE remains on CUDA0, while the native text encoder and ternary
+transformer alternate between CUDA0 and their prepared system-RAM weights.
+After decoding, temporary tensors are released and the text encoder is loaded
+again before the response is returned. The next request reuses that GPU-resident
+encoder without another weight transfer. Idle GPU memory is consequently higher
+than in the earlier fully staged implementation. The encoder supplies hidden
+states without unused vocabulary logits. Defaults remain 512 square, four steps, guidance 1.0,
 seed 42 and 512 conditioning tokens. `reference-v1` preserves the frozen staged
 reference; the experimental small CPU encoder remains optional and has lower
 measured prompt compliance. The [configuration reference](configuration.md#image-service-variables)
 lists all image settings.
 
-On the tested RTX 5070 Ti Laptop GPU under WSL2:
+The [current residency comparison](research/image-performance.md#persistent-vae-and-next-request-encoder-2026-10-23)
+measured an 8.39 s warm REST median at 1024 square, a 3.19 GB
+reserved CUDA peak and about 3.05 GB reserved while idle. All ten comparison
+PNGs were byte-identical. Encoder prefetch is included in response latency.
+For queued 1024-square work, three images took 24.90 s instead of 25.71 s
+(median of three queues after two excluded warmups), about 3.3% higher throughput.
+
+Earlier fully staged measurements on the tested RTX 5070 Ti Laptop GPU under
+WSL2 (before persistent VAE/encoder prefetch):
 
 | Shape | Warm REST median | Allocated / reserved CUDA peak |
 | --- | ---: | --- |

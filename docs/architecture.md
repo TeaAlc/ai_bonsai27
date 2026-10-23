@@ -76,8 +76,13 @@ CUDA0. Its separate BF16 vision encoder/projector stays on CPU through
 
 The REST process is the **only image CUDA owner**. MCP is an HTTP client and
 never instantiates image models. The default `host-cache-hidden` image runtime
-retains prepared weights in system RAM and stages text encoding, denoising and
-VAE decoding on CUDA0 in separate phases. This staging does not move LLM tensors.
+keeps the full BF16 VAE on CUDA0 after its first use. Text encoder and transformer
+alternate on CUDA0, using prepared system-RAM weights between phases; they never
+overlap each other. After decoding and releasing its temporary tensors, the
+runtime reloads the text encoder before returning the response. Idle residency
+therefore consists of VAE plus text encoder. Request timing includes this reload.
+Failed requests offload the large components so the next request can recover.
+This staging does not move LLM tensors.
 A shared REST lock serializes image calls, including sequential `n` requests,
 and remains held until a cancelled request's worker has finished cleanup.
 

@@ -54,6 +54,9 @@ cd ai_bonsai27
   inside WSL2.
 
 The LLM and context must fit in GPU memory; there is no automatic CPU offload.
+With images enabled, the image service keeps its VAE and next-request text
+encoder in VRAM between requests; the transformer temporarily replaces the
+text encoder during image generation. See [image memory behavior](docs/architecture.md#gpu-memory-and-serialization).
 The default 32,000-token setup was runtime-tested on an RTX 5070 Ti Laptop GPU
 with 12 GB VRAM. Combined LLM/image operation needs additional headroom for both
 models. The LLM's vision encoder runs on CPU and uses system RAM.

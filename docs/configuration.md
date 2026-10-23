@@ -53,7 +53,7 @@ with `nvidia-smi` as a fallback; an explicit backend must match the actual GPU.
 | `BONSAI_IMAGE_ENABLED` | `0` | Load/serve the image service when `1` |
 | `BONSAI_IMAGE_LLM_ENABLED` | `1` | Run the existing LLM when `1`; `0` enables image-only development |
 | `BONSAI_IMAGE_ENGINE` | `host-cache-hidden` for staged/native; otherwise `reference-v1` | Selected optimization; `host-cache` retains unused encoder logits for comparison |
-| `BONSAI_IMAGE_PROFILE` | `staged` | `baseline`: all resident, full decode; `staged`: separated residency |
+| `BONSAI_IMAGE_PROFILE` | `staged` | `baseline`: all resident, full decode; default staged/native: persistent VAE, alternating encoder/transformer, encoder prefetched after decode; `reference-v1` preserves fully separated residency |
 | `BONSAI_IMAGE_ENCODER` | `native` | Native HQQ Qwen3-4B, or `small-cpu` with Qwen3-0.6B + adapter |
 | `BONSAI_IMAGE_WIDTH`, `BONSAI_IMAGE_HEIGHT` | `512` | Output dimensions, multiples of 32 in 256–2048 |
 | `BONSAI_IMAGE_STEPS` | `4` | Diffusion steps, 1–8; four is the model's trained default |

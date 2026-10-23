@@ -501,3 +501,10 @@ requests through MCP and REST. Text-only output before/after editing stayed
 byte-identical. These functional checks establish transport/conditioning
 consistency, not an improvement in identity preservation or a new performance
 benchmark. See [validation](docs/validation.md#public-reference-edit-integration-2026-10-23).
+
+The [persistent-VAE and encoder-prefetch comparison](docs/research/image-performance.md#persistent-vae-and-next-request-encoder-2026-10-23)
+records the new idle GPU residency, warmed before/after request latency, RAM,
+allocator peaks and sampled device-memory increments. The image target remains
+4 GB total application VRAM; allocator counters alone do not prove it. All ten
+performance/complex-quality comparison PNGs are byte-identical to the prior
+host-cache baseline.

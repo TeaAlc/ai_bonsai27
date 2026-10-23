@@ -20,17 +20,26 @@ class Runtime(ReferenceRuntime):
     def metrics(self):
         return dict(ReferenceRuntime.metrics(),
                     host_component_bytes=sum(component.host_bytes for component in self.components.values()),
-                    cached_components=len(self.components))
+                    cached_components=len(self.components),
+                    cuda_resident_components=[name for name, component in self.components.items() if component.active])
 
     def activate(self, name, loader):
-        if any(component.active for component in self.components.values()):
-            raise RuntimeError('Cannot overlap image components on CUDA')
+        if name in self.components and self.components[name].active:
+            return self.components[name].module
+        # The small VAE remains resident. Only the two large components are
+        # mutually exclusive, including during next-request encoder prefetch.
+        if name != 'vae' and any(component.active for key, component in self.components.items()
+                                 if key not in ('vae', name)):
+            raise RuntimeError('Cannot overlap text encoder and transformer on CUDA')
         if name not in self.components:
             self.components[name] = HostComponent(loader(), GemLiteLinearTriton)
             return self.components[name].module
         return self.components[name].onload()
 
     def deactivate(self, name):
+        if name == 'vae':
+            # Both reference encoding and output decoding reuse this VAE.
+            return
         self.components[name].offload()
         release()
 
@@ -38,12 +47,14 @@ class Runtime(ReferenceRuntime):
     def generate(self, prompt, width, height, steps, seed):
         try:
             return super().generate(prompt, width, height, steps, seed)
-        finally:
-            # Return owned components even when a failed forward interrupts a
-            # stage. The next request must not overlap stale CUDA residents.
+        except BaseException:
+            # A failed request must not strand a large component on CUDA. The
+            # next request can reuse the VAE and reload its text encoder.
             for name, component in self.components.items():
-                if component.active:
+                if component.active and name != 'vae':
                     self.deactivate(name)
+            release()
+            raise
 
     @torch.inference_mode()
     def encode(self, prompt):
@@ -129,4 +140,13 @@ class Runtime(ReferenceRuntime):
         start_load = time.perf_counter()
         self.deactivate('vae')
         stages['vae_offload_seconds'] = time.perf_counter() - start_load
+        # Decoding temporaries are gone before loading the encoder. Include
+        # prefetch in request latency and peak-memory accounting, rather than
+        # moving that work outside the measured request.
+        release()
+        start_load = time.perf_counter()
+        self.activate('encoder', lambda: upstream._load_text_encoder(
+            self.root / 'text_encoder-hqq-4bit', device='cuda:0'))
+        stages['encoder_prefetch_seconds'] = time.perf_counter() - start_load
+        stages['ready_memory'] = self.metrics()
         return result, stages

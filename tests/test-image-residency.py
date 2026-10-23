@@ -90,5 +90,49 @@ class HostResidency(unittest.TestCase):
         component.offload()
         with self.assertRaises(RuntimeError):component.offload()
 
+    def test_runtime_keeps_vae_and_reuses_prefetched_encoder(self):
+        from runtime import Runtime
+        runtime = Runtime.__new__(Runtime)
+        runtime.components = {}
+        def loader():
+            model, _ = self.model()
+            return model
+        vae = runtime.activate('vae', loader)
+        encoder = runtime.activate('encoder', loader)
+        runtime.deactivate('vae')
+        self.assertIs(runtime.activate('encoder', lambda: self.fail('Unexpected encoder reload')), encoder)
+        self.assertIs(runtime.activate('vae', lambda: self.fail('Unexpected VAE reload')), vae)
+        with self.assertRaises(RuntimeError):runtime.activate('transformer', loader)
+        runtime.deactivate('encoder')
+        runtime.activate('transformer', loader)
+        with self.assertRaises(RuntimeError):runtime.activate('encoder', loader)
+        runtime.deactivate('transformer')
+        runtime.activate('encoder', loader)
+        self.assertEqual(runtime.metrics()['cuda_resident_components'], ['vae', 'encoder'])
+        self.assertEqual(vae.left.weight.device.type, 'cuda')
+        for component in runtime.components.values():
+            if component.active:component.offload()
+
+    def test_runtime_failure_releases_large_component_and_recovers(self):
+        from runtime import Runtime, ReferenceRuntime
+        runtime = Runtime.__new__(Runtime)
+        runtime.components = {}
+        def loader():
+            model, _ = self.model()
+            return model
+        runtime.activate('vae', loader)
+        runtime.activate('transformer', loader)
+        with patch.object(ReferenceRuntime, 'generate', side_effect=RuntimeError('interrupted forward')):
+            with self.assertRaisesRegex(RuntimeError, 'interrupted forward'):
+                runtime.generate('test', 512, 512, 4, 42)
+        self.assertTrue(runtime.components['vae'].active)
+        self.assertFalse(runtime.components['transformer'].active)
+        runtime.activate('encoder', loader)
+        with patch.object(ReferenceRuntime, 'generate', return_value=('image', {})):
+            self.assertEqual(runtime.generate('test', 512, 512, 4, 42), ('image', {}))
+        self.assertTrue(runtime.components['encoder'].active)
+        for component in runtime.components.values():
+            if component.active:component.offload()
+
 
 if __name__=='__main__':unittest.main()

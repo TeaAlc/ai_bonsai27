@@ -64,6 +64,9 @@ inside WSL2.</p>
 </li>
 </ul>
 <p>The LLM and context must fit in GPU memory; there is no automatic CPU offload.
+With images enabled, the image service keeps its VAE and next-request text
+encoder in VRAM between requests; the transformer temporarily replaces the
+text encoder during image generation. See <a href="document.html?doc=architecture.md#gpu-memory-and-serialization">image memory behavior</a>.
 The default 32,000-token setup was runtime-tested on an RTX 5070 Ti Laptop GPU
 with 12 GB VRAM. Combined LLM/image operation needs additional headroom for both
 models. The LLM&#39;s vision encoder runs on CPU and uses system RAM.
@@ -816,6 +819,12 @@ requests through MCP and REST. Text-only output before/after editing stayed
 byte-identical. These functional checks establish transport/conditioning
 consistency, not an improvement in identity preservation or a new performance
 benchmark. See <a href="document.html?doc=validation.md#public-reference-edit-integration-2026-10-23">validation</a>.</p>
+<p>The <a href="document.html?doc=research%2Fimage-performance.md#persistent-vae-and-next-request-encoder-2026-10-23">persistent-VAE and encoder-prefetch comparison</a>
+records the new idle GPU residency, warmed before/after request latency, RAM,
+allocator peaks and sampled device-memory increments. The image target remains
+4 GB total application VRAM; allocator counters alone do not prove it. All ten
+performance/complex-quality comparison PNGs are byte-identical to the prior
+host-cache baseline.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -1003,8 +1012,13 @@ CUDA0. Its separate BF16 vision encoder/projector stays on CPU through
 <code>--no-mmproj-offload</code>. There is no automatic LLM CPU offload.</p>
 <p>The REST process is the <strong>only image CUDA owner</strong>. MCP is an HTTP client and
 never instantiates image models. The default <code>host-cache-hidden</code> image runtime
-retains prepared weights in system RAM and stages text encoding, denoising and
-VAE decoding on CUDA0 in separate phases. This staging does not move LLM tensors.
+keeps the full BF16 VAE on CUDA0 after its first use. Text encoder and transformer
+alternate on CUDA0, using prepared system-RAM weights between phases; they never
+overlap each other. After decoding and releasing its temporary tensors, the
+runtime reloads the text encoder before returning the response. Idle residency
+therefore consists of VAE plus text encoder. Request timing includes this reload.
+Failed requests offload the large components so the next request can recover.
+This staging does not move LLM tensors.
 A shared REST lock serializes image calls, including sequential <code>n</code> requests,
 and remains held until a cancelled request&#39;s worker has finished cleanup.</p>
 <p>The image lock does not serialize LLM inference against image inference. Combined
@@ -1278,7 +1292,7 @@ with <code>nvidia-smi</code> as a fallback; an explicit backend must match the a
 <tr>
 <td><code>BONSAI_IMAGE_PROFILE</code></td>
 <td><code>staged</code></td>
-<td><code>baseline</code>: all resident, full decode; <code>staged</code>: separated residency</td>
+<td><code>baseline</code>: all resident, full decode; default staged/native: persistent VAE, alternating encoder/transformer, encoder prefetched after decode; <code>reference-v1</code> preserves fully separated residency</td>
 </tr>
 <tr>
 <td><code>BONSAI_IMAGE_ENCODER</code></td>
@@ -3974,14 +3988,25 @@ quality score is invented. This script is API-only; use the identified evidence
 workflow in <a href="document.html?doc=validation.md#image-generation-and-shared-api-validation">validation</a>
 when a container-bound acceptance report is required.</p>
 <h2 id="selected-defaults-and-measured-limits">Selected defaults and measured limits</h2><p>The default staged/native engine is <code>BONSAI_IMAGE_ENGINE=host-cache-hidden</code>:
-prepared weights stay in system RAM between CUDA stages, the original native
-encoder supplies hidden states without unused vocabulary logits, and the full
-BF16 VAE decodes the image. Defaults remain 512 square, four steps, guidance 1.0,
+the full BF16 VAE remains on CUDA0, while the native text encoder and ternary
+transformer alternate between CUDA0 and their prepared system-RAM weights.
+After decoding, temporary tensors are released and the text encoder is loaded
+again before the response is returned. The next request reuses that GPU-resident
+encoder without another weight transfer. Idle GPU memory is consequently higher
+than in the earlier fully staged implementation. The encoder supplies hidden
+states without unused vocabulary logits. Defaults remain 512 square, four steps, guidance 1.0,
 seed 42 and 512 conditioning tokens. <code>reference-v1</code> preserves the frozen staged
 reference; the experimental small CPU encoder remains optional and has lower
 measured prompt compliance. The <a href="document.html?doc=configuration.md#image-service-variables">configuration reference</a>
 lists all image settings.</p>
-<p>On the tested RTX 5070 Ti Laptop GPU under WSL2:</p>
+<p>The <a href="document.html?doc=research%2Fimage-performance.md#persistent-vae-and-next-request-encoder-2026-10-23">current residency comparison</a>
+measured an 8.39 s warm REST median at 1024 square, a 3.19 GB
+reserved CUDA peak and about 3.05 GB reserved while idle. All ten comparison
+PNGs were byte-identical. Encoder prefetch is included in response latency.
+For queued 1024-square work, three images took 24.90 s instead of 25.71 s
+(median of three queues after two excluded warmups), about 3.3% higher throughput.</p>
+<p>Earlier fully staged measurements on the tested RTX 5070 Ti Laptop GPU under
+WSL2 (before persistent VAE/encoder prefetch):</p>
 <table>
 <thead>
 <tr>
@@ -8196,6 +8221,101 @@ reasoning and a normally completed correct answer. Offline regressions and the
 real-driver dependency/pre-download failure checks passed for the final runtime.
 The shared gateway still requires enough GPU/RAM for both working sets;
 image-only memory results must not be read as the combined LLM-plus-image total.</p>
+<h2 id="persistent-vae-and-next-request-encoder-2026-10-23">Persistent VAE and next-request encoder (2026-10-23)</h2><p>The default native host-cache runtime now keeps the complete BF16 VAE on CUDA0
+once first used for decoding. Encoder and transformer remain mutually exclusive.
+After denoising, the transformer returns to its prepared host weights; after VAE
+decode, temporary tensors are released and the encoder is loaded again before
+returning the response. Idle residency is VAE plus encoder. This changes residency,
+not weights, prompts, steps or image arithmetic. Reference encoding reuses the same
+resident VAE. Errors release active large components before the next request.</p>
+<p>An initial attempt loaded the VAE before first encoder autotuning and exceeded
+the existing 3500 MB allocator limit. Loading it first at decode avoids that
+cold-start failure. The corrected final image completed all benchmark requests.
+The application target remains <strong>4 GB total VRAM</strong>; 3500 MB is an internal
+allocator allowance, not a replacement for that requirement.</p>
+<p>Warmed, image-only REST measurements on the same RTX 5070 Ti Laptop / WSL2 host,
+four steps, identical prompts/seeds, two excluded warmups per configuration
+followed by three measured requests. The requested performance focus is now
+1024 × 1024; previously collected 512 timings remain only in the raw archive:</p>
+<table>
+<thead>
+<tr>
+<th>Resolution</th>
+<th>Previous REST median (range)</th>
+<th>Resident VAE REST median (range)</th>
+<th>Previous / new CUDA reserved peak</th>
+<th>Previous / new process RSS maximum</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1024 × 1024</td>
+<td>8.24 s (8.03–8.36)</td>
+<td>8.39 s (7.97–8.59)</td>
+<td>3.01 / 3.19 GB</td>
+<td>7.22 / 7.03 GB</td>
+</tr>
+</tbody></table>
+<p>These single-request medians do <strong>not</strong> establish a speed improvement. Encoder
+prefetch is included in the previous request&#39;s measured time, not hidden outside
+the benchmark. Moving the encoder transfer alone does not reduce queue work;
+removing VAE transfers can reduce it. The ranges overlap.</p>
+<p>The new allocated peak is 3.16 GB; excluded cold preparation reached 3.43 GB
+reserved. At idle, allocated/reserved CUDA storage is 3.03/3.05 GB, compared with
+0.010/0.025 GB previously. Prepared host storage drops from 4.53 to 4.36 GB,
+because the resident VAE no longer needs a host snapshot.</p>
+<p>Whole-device sampling observed a maximum of 5833 MiB, against 2360 MiB idle
+both before and after the image-only run: an estimated application increment of
+3.64 GB including allocations outside PyTorch. This is sampled device-level
+subtraction, not a process counter or proof on a physical 4 GB card. The WSL
+NVML process query returned no usable process memory counters. Initial preparation
+was not continuously sampled. Later combined LLM checks are separate and do not
+belong to this image-only memory series.</p>
+<p>All six measured PNGs and all four separate complex 512 quality PNGs match the
+previous variant byte for byte. Actual quality scenes were inspected: object
+relations and clothing remain consistent; existing lettering and scoped-counting
+errors remain. The existing 33/40 baseline is unchanged; no automated score is
+invented. Checksums bind the observations to the actual rendered files.</p>
+<p>Evidence: <code>results/resident-before.json</code>, <code>results/resident-after.json</code>, their
+container/server records, raw requests/responses/PNGs under
+<code>outputs/resident-before/</code> and <code>outputs/resident-after-final/</code>, and the retained
+summary <code>data/research/image/resident-vae-prefetch-20261023.json</code>.</p>
+<h3 id="queued-1024--1024-requests">Queued 1024 × 1024 requests</h3><p>A separate matched queue experiment used two excluded warmups per variant,
+then three batches of three simultaneously submitted REST requests. The existing
+single-worker lock serialized image computation. Prompt, seed and four-step
+settings matched; total queue time includes encoder prefetch, PNG encoding and
+responses. Both queue variants ran without additional GPU telemetry polling.</p>
+<table>
+<thead>
+<tr>
+<th>1024 × 1024 measurement</th>
+<th align="right">Previous fully staged</th>
+<th align="right">Persistent VAE + prefetched encoder</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Three-image queue median</td>
+<td align="right">25.71 s</td>
+<td align="right">24.90 s</td>
+</tr>
+<tr>
+<td>Queue range, three repetitions</td>
+<td align="right">25.53–25.79 s</td>
+<td align="right">24.84–25.34 s</td>
+</tr>
+<tr>
+<td>Throughput from median queue</td>
+<td align="right">7.00 images/min</td>
+<td align="right">7.23 images/min</td>
+</tr>
+</tbody></table>
+<p>Observed queue time decreased 3.15%; throughput increased 3.25%. This modest
+advantage is specific to this host and sample, not a guarantee for other
+workloads. All nine 1024 outputs per variant matched their counterpart exactly.
+Quality checks remain separate 512-square renders; no further 512 timing runs
+were performed after the user&#39;s resolution-focus change.</p>
+<p>Queue evidence: <code>results/resident-queue-{before,after}.json</code>, frozen
+<code>results/resident-queue-benchmark.py</code>, runtime inventories, container logs and raw
+request/response/PNG files under <code>outputs/resident-queue-{before,after}/</code>.</p>
 </article>
 <article data-doc="research/model-and-runtime.md" data-title="Model And Runtime" hidden>
 <p class="source"><a href="research/model-and-runtime.md">Markdown source</a></p>
@@ -8731,6 +8851,28 @@ research reports are indexed under <a href="document.html?doc=research%2FREADME.
 environment tables belong in <a href="document.html?doc=configuration.md">configuration</a>. Historical
 LLM measurements formerly in build/test guides are retained in
 <a href="document.html?doc=history%2Fllm-measurements-20261003.md">the dated archive</a>.</p>
+<h2 id="persistent-vae-and-encoder-prefetch-2026-10-23">Persistent VAE and encoder prefetch (2026-10-23)</h2><p>Rebuilt local image <code>a76e9801a225</code> keeps the complete VAE on CUDA0 after first
+decoding and preloads the text encoder after output decoding, before returning
+REST/MCP results. Real-CUDA residency tests passed all six cases, including
+mutual exclusion, component reuse, tied/plain tensors and recovery from a failed
+forward. The bundled Python passed all 13 REST fixtures; public-client and
+configuration fixtures passed as well.</p>
+<p>The real public integration passed multipart one-reference PNG, JSON
+two-reference WebP, MCP one-reference JPEG and two-reference PNG. All four source
+PNGs matched the accepted experimental reference checksums; text-only output
+before and after reference editing was identical. Excess references were
+rejected. A simultaneous LLM chat and two-reference edit also passed through the
+shared gateway. That combined check explicitly used a 512-token LLM context and
+batch/ubatch 64; it is not evidence for combined capacity at 32,000 tokens.</p>
+<p>Warmed image-only before/after series used two excluded warmups per shape,
+three measured requests each at 512 and 1024 square and four separate complex
+512 quality images. All ten comparison PNGs were byte-identical. See the
+<a href="document.html?doc=research%2Fimage-performance.md#persistent-vae-and-next-request-encoder-2026-10-23">residency measurements</a>
+for request latency, memory scope and the failed initial cold-start experiment.</p>
+<p>Evidence: <code>results/resident-{before,after}.json</code>,
+<code>results/resident-residency-tests-final.log</code>, <code>results/resident-api-tests.log</code>,
+<code>outputs/image-resident-integration-20261023/report.json</code>,
+<code>results/resident-combined-live.json</code> and the identified combined container/logs.</p>
 </article>
 </main>
 <footer>Project documentation · <a href="index.html">Back to home</a></footer>
