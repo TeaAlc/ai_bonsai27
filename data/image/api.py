@@ -23,7 +23,7 @@ from starlette.routing import Route
 from starlette.exceptions import HTTPException
 from settings import Settings
 from model_cache import model_view
-from contract import OUTPUT_TYPES, capabilities
+from contract import OUTPUT_TYPES, capabilities, validate_reference_input
 
 MODEL_ID = 'bonsai-image-4b'
 
@@ -62,6 +62,9 @@ def error(message, status=400, param=None, code=None):
 def parse_generation(body, settings):
     if not isinstance(body, dict):
         raise InvalidRequest('Request body must be a JSON object')
+    reference_error = validate_reference_input(body)
+    if reference_error:
+        raise InvalidRequest(reference_error[1], reference_error[0])
     prompt = body.get('prompt')
     if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 8000:
         raise InvalidRequest('Prompt must contain 1..8000 characters', 'prompt')

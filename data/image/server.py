@@ -4,7 +4,9 @@ sys.dont_write_bytecode = True
 import base64
 import json
 import time
-from typing import Literal
+from typing import Annotated, Literal
+from pydantic import Field
+from contract import MAX_REFERENCE_IMAGES
 import httpx
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ImageContent, TextContent
@@ -32,8 +34,17 @@ def image_status() -> dict:
 
 @mcp.tool()
 def generate_image(prompt: str, width: int | None = None, height: int | None = None,
-                   steps: int | None = None, seed: int | None = None, output_format: Literal['png', 'jpeg', 'webp'] = 'png') -> list[ImageContent | TextContent]:
+                   steps: int | None = None, seed: int | None = None, output_format: Literal['png', 'jpeg', 'webp'] = 'png',
+                   reference_images: Annotated[list[str] | None, Field(max_length=MAX_REFERENCE_IMAGES,
+                       description='At most two reference images; reference input is currently unsupported and rejected.')] = None) -> list[ImageContent | TextContent]:
     """Generate one PNG, JPEG or lossless WebP through POST /v1/images/generations.
+
+    Reference-image policy: at most two reference images. Reference input is
+    currently unsupported by this text-to-image tool and is rejected, not ignored.
+    For reference-image input, describe the desired result in very detailed terms:
+    name each source image and its role, the objects and features to preserve,
+    placement, and the shared scene, camera perspective and lighting. Detailed
+    prompts improve the chance of a good result; identity preservation is not guaranteed.
 
     Recommended sizes: 384x384, 512x512, 768x768, 1024x1024;
     384x512, 512x384; 512x768, 768x512; 512x1024, 1024x512;
@@ -53,6 +64,8 @@ def generate_image(prompt: str, width: int | None = None, height: int | None = N
                 size=f'{settings.width if width is None else width}x{settings.height if height is None else height}',
                 steps=settings.steps if steps is None else steps,
                 seed=settings.seed if seed is None else seed)
+    if reference_images is not None:
+        body['reference_images'] = reference_images
     result = rest('POST', '/v1/images/generations', body)
     return [Image(data=base64.b64decode(result['data'][0]['b64_json']), format=result['output_format']).to_image_content(),
             TextContent(type='text', text=json.dumps(result['bonsai'][0]))]

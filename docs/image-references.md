@@ -170,3 +170,25 @@ metadata are retained in
 `data/research/image/reference-single-20261023.json`. The image is
 `outputs/image-reference-single-20261023/result.png`; raw report and script are
 retained beside it. Runtime timing is cold and is not a warmed benchmark.
+
+### Reference-image policy
+
+The product limit is **at most two reference images**, even though the underlying
+Klein architecture can condition on four. Three/four-reference research runs are
+historical experiments, not supported product configurations.
+
+**Reference-image prompts must describe the desired result in very detailed
+terms to obtain a good result.** Explicitly identify image 1/image 2 and each
+image's role, the objects, colors and markings to retain, their placement and
+relationship, and the shared scene, camera perspective and lighting. Detailed
+prompts improve the chance of a good result; they do not guarantee identity
+preservation or prevent objects from blending.
+
+Reference conditioning is currently experimental and **not enabled in public
+REST/MCP**. The status API exposes `capabilities.reference_images` with
+`supported: false`, `max_images: 2` and prompt guidance. Generation requests with
+nonempty `image`, `images` or `reference_images` fields fail with an OpenAI-style
+HTTP 400 before model execution; counts above two are explicitly rejected.
+MCP's optional `reference_images` guard has `maxItems: 2`; nonempty inputs go to
+REST and receive the same unsupported-input error. It does not enable editing.
+Empty/null reference lists preserve ordinary text-to-image operation.

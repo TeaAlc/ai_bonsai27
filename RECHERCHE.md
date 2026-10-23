@@ -482,3 +482,9 @@ A [single improved-prompt follow-up](docs/image-references.md#single-improved-pr
 removed quadrant positioning and explicitly required one shared scene. The
 output followed that composition but still mixed object identities; this
 single cold qualitative sample is not a performance comparison.
+
+The public reference-image policy is now capped at two inputs. This is a product
+restriction based on local quality screening, not an architectural model limit.
+REST/MCP still do not enable reference editing; nonempty conditioning input
+is explicitly rejected rather than silently ignored. Detailed per-source role,
+identity and shared-scene instructions are required in reference prompts.

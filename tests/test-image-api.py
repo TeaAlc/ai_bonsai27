@@ -121,6 +121,23 @@ class ImageAPI(unittest.TestCase):
                 self.assertEqual(r.json()['error']['param'], key)
         self.assertEqual(self.service.calls, [])
 
+    def test_reference_policy_rejects_before_cuda(self):
+        policy = self.client.get('/v1/images/status').json()['capabilities']['reference_images']
+        self.assertEqual(policy['max_images'], 2)
+        self.assertFalse(policy['supported'])
+        self.assertIn('very detailed', policy['prompt_guidance'])
+        for field in ('image', 'images', 'reference_images'):
+            for count in (1, 2, 3, 4):
+                with self.subTest(field=field, count=count):
+                    reply = self.post(**{field: ['source'] * count})
+                    self.assertEqual(reply.status_code, 400)
+                    self.assertEqual(reply.json()['error']['param'], field)
+                    self.assertIn('At most 2' if count > 2 else 'not supported', reply.json()['error']['message'])
+        reply = self.post(image=['one', 'two'], reference_images=['three'])
+        self.assertIn('At most 2', reply.json()['error']['message'])
+        self.assertEqual(self.service.calls, [])
+        self.assertEqual(self.post(reference_images=[]).status_code, 200)
+
     def test_malformed_and_oversized_json(self):
         for body in (b'{', b'[]', b'null', b'1', b'"string"', b'\xff'):
             r = self.client.post('/v1/images/generations', content=body, headers={'Content-Type': 'application/json'})

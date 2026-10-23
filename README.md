@@ -1039,3 +1039,25 @@ encoding settings and ignored fields under `capabilities` in
 [REST/MCP contract and response example](docs/image-generation.md#rest-capability-discovery-and-mcp-schema).
 
 Reference conditioning was tested separately from the text-to-image baseline: 65 successful calls, 1–4 references, three difficulty levels and three measured seeds after two warmups per configuration. One reference worked reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. An experimental preprocessing mismatch was fixed and verified bit-exact against Diffusers, without resolving those quality failures. See [reference capabilities and measured results](docs/image-references.md). REST and MCP currently expose text-to-image only; reference editing remains experimental.
+
+### Reference-image policy
+
+The product limit is **at most two reference images**, even though the underlying
+Klein architecture can condition on four. Three/four-reference research runs are
+historical experiments, not supported product configurations.
+
+**Reference-image prompts must describe the desired result in very detailed
+terms to obtain a good result.** Explicitly identify image 1/image 2 and each
+image's role, the objects, colors and markings to retain, their placement and
+relationship, and the shared scene, camera perspective and lighting. Detailed
+prompts improve the chance of a good result; they do not guarantee identity
+preservation or prevent objects from blending.
+
+Reference conditioning is currently experimental and **not enabled in public
+REST/MCP**. The status API exposes `capabilities.reference_images` with
+`supported: false`, `max_images: 2` and prompt guidance. Generation requests with
+nonempty `image`, `images` or `reference_images` fields fail with an OpenAI-style
+HTTP 400 before model execution; counts above two are explicitly rejected.
+MCP's optional `reference_images` guard has `maxItems: 2`; nonempty inputs go to
+REST and receive the same unsupported-input error. It does not enable editing.
+Empty/null reference lists preserve ordinary text-to-image operation.

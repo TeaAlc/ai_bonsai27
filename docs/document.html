@@ -1201,6 +1201,23 @@ encoding settings and ignored fields under <code>capabilities</code> in
 <code>tools/list</code> advertises the output format enum. See the
 <a href="document.html?doc=image-generation.md#rest-capability-discovery-and-mcp-schema">REST/MCP contract and response example</a>.</p>
 <p>Reference conditioning was tested separately from the text-to-image baseline: 65 successful calls, 1–4 references, three difficulty levels and three measured seeds after two warmups per configuration. One reference worked reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. An experimental preprocessing mismatch was fixed and verified bit-exact against Diffusers, without resolving those quality failures. See <a href="document.html?doc=image-references.md">reference capabilities and measured results</a>. REST and MCP currently expose text-to-image only; reference editing remains experimental.</p>
+<h3 id="reference-image-policy">Reference-image policy</h3><p>The product limit is <strong>at most two reference images</strong>, even though the underlying
+Klein architecture can condition on four. Three/four-reference research runs are
+historical experiments, not supported product configurations.</p>
+<p><strong>Reference-image prompts must describe the desired result in very detailed
+terms to obtain a good result.</strong> Explicitly identify image 1/image 2 and each
+image&#39;s role, the objects, colors and markings to retain, their placement and
+relationship, and the shared scene, camera perspective and lighting. Detailed
+prompts improve the chance of a good result; they do not guarantee identity
+preservation or prevent objects from blending.</p>
+<p>Reference conditioning is currently experimental and <strong>not enabled in public
+REST/MCP</strong>. The status API exposes <code>capabilities.reference_images</code> with
+<code>supported: false</code>, <code>max_images: 2</code> and prompt guidance. Generation requests with
+nonempty <code>image</code>, <code>images</code> or <code>reference_images</code> fields fail with an OpenAI-style
+HTTP 400 before model execution; counts above two are explicitly rejected.
+MCP&#39;s optional <code>reference_images</code> guard has <code>maxItems: 2</code>; nonempty inputs go to
+REST and receive the same unsupported-input error. It does not enable editing.
+Empty/null reference lists preserve ordinary text-to-image operation.</p>
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
@@ -1677,6 +1694,11 @@ reference harness; the deployed text-to-image baseline remains unchanged.</p>
 removed quadrant positioning and explicitly required one shared scene. The
 output followed that composition but still mixed object identities; this
 single cold qualitative sample is not a performance comparison.</p>
+<p>The public reference-image policy is now capped at two inputs. This is a product
+restriction based on local quality screening, not an architectural model limit.
+REST/MCP still do not enable reference editing; nonempty conditioning input
+is explicitly rejected rather than silently ignored. Detailed per-source role,
+identity and shared-scene instructions are required in reference prompts.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -5833,6 +5855,23 @@ Malformed input returns HTTP 400 with <code>error.message</code>, <code>error.ty
 and <code>error.code</code>; inference/conversion failures return HTTP 500. Image requests
 are serialized across REST and MCP, including sequential <code>n</code> batches.</p>
 <h2 id="reference-image-scope">Reference-image scope</h2><p>The isolated ternary reference experiment completed 65 calls with one to four 512×512 reference inputs, three difficulty levels and three measured seeds after two warmups per configuration. One reference preserved identity reliably in easy/medium scenes; multiple distinct objects repeatedly lost markings or merged. Four references at 1024×1024 output took 16.47 seconds median, 3.414 GB warmed CUDA allocator reservation and 7.258 GB cumulative peak process RSS; allocator memory does not establish total process VRAM. The experimental preprocessing path now matches official Diffusers reference tokens and denoising bit-exactly. See <a href="document.html?doc=image-references.md">full corrected measurements and limitations</a>. This does not add an editing endpoint: <code>/v1/images/generations</code> and MCP remain text-to-image; <code>/v1/images/edits</code> is unsupported.</p>
+<h3 id="reference-image-policy">Reference-image policy</h3><p>The product limit is <strong>at most two reference images</strong>, even though the underlying
+Klein architecture can condition on four. Three/four-reference research runs are
+historical experiments, not supported product configurations.</p>
+<p><strong>Reference-image prompts must describe the desired result in very detailed
+terms to obtain a good result.</strong> Explicitly identify image 1/image 2 and each
+image&#39;s role, the objects, colors and markings to retain, their placement and
+relationship, and the shared scene, camera perspective and lighting. Detailed
+prompts improve the chance of a good result; they do not guarantee identity
+preservation or prevent objects from blending.</p>
+<p>Reference conditioning is currently experimental and <strong>not enabled in public
+REST/MCP</strong>. The status API exposes <code>capabilities.reference_images</code> with
+<code>supported: false</code>, <code>max_images: 2</code> and prompt guidance. Generation requests with
+nonempty <code>image</code>, <code>images</code> or <code>reference_images</code> fields fail with an OpenAI-style
+HTTP 400 before model execution; counts above two are explicitly rejected.
+MCP&#39;s optional <code>reference_images</code> guard has <code>maxItems: 2</code>; nonempty inputs go to
+REST and receive the same unsupported-input error. It does not enable editing.
+Empty/null reference lists preserve ordinary text-to-image operation.</p>
 </article>
 <article data-doc="image-references.md" data-title="Reference-image research and validation" hidden>
 <p class="source"><a href="image-references.md">Markdown source</a></p>
@@ -6092,6 +6131,23 @@ metadata are retained in
 <code>data/research/image/reference-single-20261023.json</code>. The image is
 <code>outputs/image-reference-single-20261023/result.png</code>; raw report and script are
 retained beside it. Runtime timing is cold and is not a warmed benchmark.</p>
+<h3 id="reference-image-policy">Reference-image policy</h3><p>The product limit is <strong>at most two reference images</strong>, even though the underlying
+Klein architecture can condition on four. Three/four-reference research runs are
+historical experiments, not supported product configurations.</p>
+<p><strong>Reference-image prompts must describe the desired result in very detailed
+terms to obtain a good result.</strong> Explicitly identify image 1/image 2 and each
+image&#39;s role, the objects, colors and markings to retain, their placement and
+relationship, and the shared scene, camera perspective and lighting. Detailed
+prompts improve the chance of a good result; they do not guarantee identity
+preservation or prevent objects from blending.</p>
+<p>Reference conditioning is currently experimental and <strong>not enabled in public
+REST/MCP</strong>. The status API exposes <code>capabilities.reference_images</code> with
+<code>supported: false</code>, <code>max_images: 2</code> and prompt guidance. Generation requests with
+nonempty <code>image</code>, <code>images</code> or <code>reference_images</code> fields fail with an OpenAI-style
+HTTP 400 before model execution; counts above two are explicitly rejected.
+MCP&#39;s optional <code>reference_images</code> guard has <code>maxItems: 2</code>; nonempty inputs go to
+REST and receive the same unsupported-input error. It does not enable editing.
+Empty/null reference lists preserve ordinary text-to-image operation.</p>
 </article>
 <article data-doc="releases.md" data-title="Build versions, releases, and publication" hidden>
 <p class="source"><a href="releases.md">Markdown source</a></p>
