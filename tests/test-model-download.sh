@@ -91,9 +91,12 @@ mkdir "$work_dir/existing"
 printf cached > "$work_dir/existing/$MODEL_FILE"
 printf cached > "$work_dir/existing/$VISION_FILE"
 printf cached > "$work_dir/existing/Bonsai-2-27B-PQ2_0-MTP.gguf"
-(cd "$work_dir/existing" && "$repo_dir/download_models.sh")
+(cd "$work_dir/existing" && BONSAI_MODEL_DIR=. "$repo_dir/download_models.sh")
 (cd "$work_dir" && BONSAI_MODEL_DIR=existing "$repo_dir/download_models.sh")
 (cd "$work_dir" && BONSAI_MODEL_VARIANT=pq2_0 BONSAI_MODEL_DIR=existing "$repo_dir/download_models.sh")
+mkdir "$work_dir/models"
+cp "$work_dir/existing/$MODEL_FILE" "$work_dir/existing/$VISION_FILE" "$work_dir/models/"
+(cd "$work_dir" && unset BONSAI_MODEL_DIR && "$repo_dir/download_models.sh")
 [[ $(wc -l < "$fixture_calls") == 4 ]]
 echo 'Passed model download, reuse, integrity, concurrency, and directory checks.'
 

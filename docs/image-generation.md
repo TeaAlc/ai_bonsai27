@@ -50,8 +50,7 @@ both working sets; the image-only memory figures below are not their total.
 ## Models and generated files
 
 `run.sh` mounts `BONSAI_MODEL_DIR` at `/models`. The examples select `./models`;
-without that setting the script preserves its existing caller-directory cache
-default. Image model weights, tokenizers, configurations and licenses use unique
+this is also the default when the setting is omitted. Image model weights, tokenizers, configurations and licenses use unique
 flat `Bonsai-Image-4B-…` filenames directly in the model cache. Actual CUDA access
 is checked before downloads. Missing artifacts are downloaded from pinned
 revisions with resumable transfers, owned directory locks and SHA256 checks.

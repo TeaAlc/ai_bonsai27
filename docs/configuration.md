@@ -11,7 +11,7 @@ variables are listed separately below and forwarded by the script.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `BONSAI_MODEL_DIR` | Caller’s current directory | Host directory mounted read/write at `/models`; created if missing |
+| `BONSAI_MODEL_DIR` | Caller’s `./models` | Host directory mounted read/write at `/models`; created if missing |
 | `BONSAI_CTX_SIZE` | `32000` | Context window in tokens; integer 512–262144 (VRAM permitting) |
 | `BONSAI_REASONING_EFFORT` | `medium` | Reasoning effort: `low`, `medium`, or `xhigh` |
 | `BONSAI_PORT` | `8080` | Available host TCP port, 1–65535 |

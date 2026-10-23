@@ -14,7 +14,7 @@ prepare_model_cache() {
     # The writable cache holds downloaded models across container restarts.
     # Resolve relative paths against the caller's directory before changing directories.
     caller_dir=$PWD
-    BONSAI_MODEL_DIR=${BONSAI_MODEL_DIR:-"$PWD"}
+    BONSAI_MODEL_DIR=${BONSAI_MODEL_DIR:-"$PWD/models"}
     mkdir -p -- "$BONSAI_MODEL_DIR"
     BONSAI_MODEL_DIR=$(cd -- "$BONSAI_MODEL_DIR" && pwd)
     cd -- "$project_dir"

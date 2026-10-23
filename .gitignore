@@ -40,3 +40,6 @@ data/backends/*/*.lock.d/
 
 # Local PTQ1 optimization archive
 /experimental/
+
+# Preserved local agent installation, unrelated to the container runtime
+/tools/local-agent/

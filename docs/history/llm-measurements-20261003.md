@@ -7,7 +7,7 @@ protocols and limitations when comparing them.
 
 ## Long-context batch comparison
 
-`longcontext.msg` contains exactly 30,000 tokens according to the tested
+`tests/fixtures/longcontext.msg` contains exactly 30,000 tokens according to the tested
 backend's `/tokenize` endpoint (`add_special=false`, `parse_special=false`),
 not 30,000 characters. It is 135,577 characters; the medium-thinking chat
 template produces 30,009 API prompt tokens. Each fresh measurement container
@@ -34,7 +34,7 @@ memory; short peaks may be missed. Baseline runs preceded candidate runs,
 so this is a scoped single-prompt comparison, not a general performance claim.
 The [earlier 30,000-character measurement](../../data/research/longcontext-batch-20261003.json)
 is retained as historical evidence; its prompt snapshot is in the earlier
-raw-results directory, rather than the current `longcontext.msg`.
+raw-results directory, rather than the current `tests/fixtures/longcontext.msg`.
 
 ## PQ2 image validation
 

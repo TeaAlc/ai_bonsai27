@@ -47,6 +47,6 @@ retained metadata under `data/research/` binds evidence to checksums and identit
 
 Update current instructions in the user/build/configuration guides. Append or
 correct dated evidence in the relevant research report, preserving provenance
-and clearly identifying corrections. Keep only short compatibility links at the
-former root `RECHERCHE_IMAGE*.md` paths. Regenerate the documentation reader with
+and clearly identifying corrections. Keep research reports here rather than adding root compatibility files.
+Regenerate the documentation reader with
 `node tools/build-docs.mjs` after changes.

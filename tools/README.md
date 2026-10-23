@@ -99,3 +99,9 @@ profile-specific entry points stay supported. Compiler helpers and profiles
 are copied before source download and included by hash in new build.json
 provenance. Blackwell retains failed objects and supports `--resume`; Ada
 cleans its temporary work on failure. Neither operation builds the server image.
+
+## Local-only utilities
+
+`tools/local-agent/` is an ignored local Node agent installation moved out of
+the repository root. It is not a project dependency or part of container builds.
+Its package manifests and installed modules stay together.

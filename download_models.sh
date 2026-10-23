@@ -12,13 +12,14 @@ case "${1:-}" in
     --help|-h)
         echo 'Usage: BONSAI_MODEL_DIR=/path/to/models ./download_models.sh [--verify|--repair]'
         echo 'BONSAI_MODEL_VARIANT=ptq1_0 (default) or pq2_0 selects the pinned model.'
+        echo 'Default cache: ./models in the caller directory.'
         echo 'Default: reuse readable nonempty files; --verify hashes without downloading.'
         echo '--repair replaces damaged pinned files only after a verified download.'
         exit 0 ;;
     *) echo 'Error: unknown option. Use --help.' >&2; exit 2 ;;
 esac
 (( $# == 0 )) || { echo 'Error: unexpected arguments.' >&2; exit 2; }
-model_dir=${BONSAI_MODEL_DIR:-"$PWD"}
+model_dir=${BONSAI_MODEL_DIR:-"$PWD/models"}
 mkdir -p -- "$model_dir"
 model_dir=$(cd -- "$model_dir" && pwd)
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)

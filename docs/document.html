@@ -16,6 +16,7 @@
 <div id="document-error" hidden><h1>Document not found</h1><p>Choose a document from the <a href="index.html#documents">documentation index</a>.</p></div>
 <article data-doc="../README.md" data-title="Bonsai 2 27B: run locally with Podman" hidden>
 <p class="source"><a href="../README.md">Markdown source</a></p>
+<p><img src="../assets/fairyland-unicorns-1080p.png" alt="Unicorns in a fairyland landscape" loading="lazy"></p>
 <h1 id="bonsai-2-27b-run-locally-with-podman">Bonsai 2 27B: run locally with Podman</h1><p>The container provides local NVIDIA GPU inference with:</p>
 <ul>
 <li><strong>Text chat and reasoning:</strong> Bonsai 2 27B through an OpenAI-compatible API,
@@ -148,6 +149,7 @@ images</strong>; describe each reference&#39;s role, features and the desired sh
 in detail. Full examples and recommended resolutions are in the
 <a href="document.html?doc=image-generation.md#reference-image-policy">image guide</a>.</p>
 <p>Models belong in <code>./models</code>. Saved images and metadata belong in <code>./outputs</code>.
+Local test reports stay in <code>./results</code>; development history lives in <code>docs/history/</code>.
 Base64/MCP responses do not persist generated files by default; the example
 scripts save the images they receive. Image-only memory figures do not describe
 the combined LLM/image working set.</p>
@@ -169,8 +171,8 @@ explicitly with its fallback. Empty image settings use the container defaults;
 </tr>
 <tr>
 <td><code>BONSAI_MODEL_DIR</code></td>
-<td>Caller&#39;s current directory</td>
-<td>Persistent host model cache; <code>./models</code> is recommended</td>
+<td>Caller&#39;s <code>./models</code></td>
+<td>Persistent host model cache</td>
 </tr>
 <tr>
 <td><code>BONSAI_CONTAINER_NAME</code></td>
@@ -643,7 +645,7 @@ headroom. For agent workloads, the next useful experiment is an identified
 multi-turn tool conversation measuring cached versus processed tokens and
 end-to-end latency, followed by interleaved packing runs. No format-specific
 advantage in long-context accuracy, agent reliability or expression is established.</p>
-<h2 id="corrected-30000-token-batch-comparison--october-3-2026">Corrected 30,000-token batch comparison — October 3, 2026</h2><p><code>longcontext.msg</code> now contains exactly 30,000 tokens verified with the actual
+<h2 id="corrected-30000-token-batch-comparison--october-3-2026">Corrected 30,000-token batch comparison — October 3, 2026</h2><p><code>tests/fixtures/longcontext.msg</code> now contains exactly 30,000 tokens verified with the actual
 backend <code>/tokenize</code> endpoint, using <code>add_special=false</code> and <code>parse_special=false</code>.
 The 135,577-character ledger was calibrated through tokenization/detokenization;
 its medium-thinking chat template yields 30,009 API prompt tokens. These counts
@@ -697,7 +699,7 @@ generation code and frozen benchmark driver are stored locally under
 measurement below remains historical; runtime defaults are unchanged.</p>
 <h2 id="earlier-30000-character-batch-comparison--october-3-2026">Earlier 30,000-character batch comparison — October 3, 2026</h2><p>The earlier prompt snapshot contained exactly 30,000 characters and produced
 6,547 API prompt tokens. That snapshot remains in the raw evidence directory;
-<code>longcontext.msg</code> has since been corrected to 30,000 tokenizer tokens. Six fresh
+<code>tests/fixtures/longcontext.msg</code> has since been corrected to 30,000 tokenizer tokens. Six fresh
 containers used the same image 1.5.0,
 native Blackwell executable, model hashes and request payload, with 32,000
 context, MTP=2, medium thinking, 4096 completion tokens maximum, CPU BF16
@@ -745,7 +747,7 @@ does not replace the general functional QA suite. Runtime defaults are unchanged
 <p>Current runtime policy: GPU-only language model/MTP/cache, CPU BF16 vision,
 Flash Attention, q8_0 main/draft caches, MTP depth 2, exactly 32,000 context
 tokens, and medium reasoning for benchmarks. See <a href="document.html?doc=..%2FREADME.md">README.md</a> for
-current operation and <a href="../TODO_PLAN.md">TODO_PLAN.md</a> for cleanup acceptance.
+current operation and <a href="document.html?doc=history%2Foptimization-plan-20261002.md">completed optimization plan</a> for cleanup acceptance.
 Historical settings and measurements below retain their original scope; they
 are not new measurements or proof of untested platforms. Source citations,
 artifact hashes and caveats remain in the dated pages and data/research/.</p>
@@ -851,24 +853,11 @@ and <code>data/research/image/combined-32k-vram-20261023.json</code>.</p>
 <p>Both services now default to enabled (<code>BONSAI_IMAGE_ENABLED=1</code>,
 <code>BONSAI_IMAGE_LLM_ENABLED=1</code>) in the host script, container environment and
 runtime settings. Set <code>BONSAI_IMAGE_ENABLED=0</code> for the direct LLM-only path.</p>
-</article>
-<article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
-<p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
-<h1 id="ternary-bonsai-image-4b-cuda-integration-and-memory-experiments">Ternary Bonsai Image 4B: CUDA integration and memory experiments</h1><p>This document has moved to <a href="document.html?doc=research%2Fimage-memory.md">image memory</a>.
-See the <a href="document.html?doc=research%2FREADME.md">research index</a> for current decisions and historical evidence.</p>
-<p>This file remains as a compatibility link; update the canonical document.</p>
-</article>
-<article data-doc="../RECHERCHE_IMAGE_PERFORMANCE.md" data-title="Native staged image baseline and performance optimization" hidden>
-<p class="source"><a href="../RECHERCHE_IMAGE_PERFORMANCE.md">Markdown source</a></p>
-<h1 id="native-staged-image-baseline-and-performance-optimization">Native staged image baseline and performance optimization</h1><p>This document has moved to <a href="document.html?doc=research%2Fimage-performance.md">image performance</a>.
-See the <a href="document.html?doc=research%2FREADME.md">research index</a> for current decisions and historical evidence.</p>
-<p>This file remains as a compatibility link; update the canonical document.</p>
-</article>
-<article data-doc="../RECHERCHE_IMAGE_FORMATS.md" data-title="Bonsai Image resolution and aspect-ratio screening" hidden>
-<p class="source"><a href="../RECHERCHE_IMAGE_FORMATS.md">Markdown source</a></p>
-<h1 id="bonsai-image-resolution-and-aspect-ratio-screening">Bonsai Image resolution and aspect-ratio screening</h1><p>This document has moved to <a href="document.html?doc=research%2Fimage-formats.md">image formats</a>.
-See the <a href="document.html?doc=research%2FREADME.md">research index</a> for current decisions and historical evidence.</p>
-<p>This file remains as a compatibility link; update the canonical document.</p>
+<p>Repository cleanup moved the completed plan to
+<a href="document.html?doc=history%2Foptimization-plan-20261002.md">development history</a>, the 30k-token
+input to <code>tests/fixtures/longcontext.msg</code>, and removed redundant root research
+redirects. Host startup, preparation and downloads now default to the caller’s
+<code>./models</code> cache, keeping downloaded weights out of the project root.</p>
 </article>
 <article data-doc="api-examples.md" data-title="Text and vision API examples" hidden>
 <p class="source"><a href="api-examples.md">Markdown source</a></p>
@@ -1190,7 +1179,7 @@ variables are listed separately below and forwarded by the script.</p>
 </thead>
 <tbody><tr>
 <td><code>BONSAI_MODEL_DIR</code></td>
-<td>Caller’s current directory</td>
+<td>Caller’s <code>./models</code></td>
 <td>Host directory mounted read/write at <code>/models</code>; created if missing</td>
 </tr>
 <tr>
@@ -1837,7 +1826,7 @@ auditable but not promised to be bit-for-bit reproducible. Refresh pins
 intentionally, retain licenses, rebuild, inspect the inventory, and rerun live
 checks. Never alter verified upstream bundles to make a check pass. Driver
 compatibility notes and upstream references are in <a href="document.html?doc=..%2FRECHERCHE.md">RECHERCHE.md</a>.</p>
-<p>See <a href="../AGENTS.md">AGENTS.md</a> for project rules and <a href="../TODO_PLAN.md">TODO_PLAN.md</a> for
+<p>See <a href="../AGENTS.md">AGENTS.md</a> for project rules and <a href="document.html?doc=history%2Foptimization-plan-20261002.md">completed optimization plan</a> for
 the detailed optimization plan and acceptance checklist. The original
 <a href="document.html?doc=history%2Frepository-audit-20260930.md">September 30 audit</a> is archived.
 Documentation and script messages are English;
@@ -3044,7 +3033,7 @@ See <a href="document.html?doc=research%2Fimage-performance.md">performance evid
 <h1 id="recorded-llm-measurements--october-2026">Recorded LLM measurements — October 2026</h1><p><a href="document.html?doc=research%2FREADME.md">Research index</a> · <a href="document.html?doc=testing.md">Testing guide</a></p>
 <p>These are retained measurements, not new runs. Preserve the dates, hardware,
 protocols and limitations when comparing them.</p>
-<h2 id="long-context-batch-comparison">Long-context batch comparison</h2><p><code>longcontext.msg</code> contains exactly 30,000 tokens according to the tested
+<h2 id="long-context-batch-comparison">Long-context batch comparison</h2><p><code>tests/fixtures/longcontext.msg</code> contains exactly 30,000 tokens according to the tested
 backend&#39;s <code>/tokenize</code> endpoint (<code>add_special=false</code>, <code>parse_special=false</code>),
 not 30,000 characters. It is 135,577 characters; the medium-thinking chat
 template produces 30,009 API prompt tokens. Each fresh measurement container
@@ -3069,7 +3058,7 @@ memory; short peaks may be missed. Baseline runs preceded candidate runs,
 so this is a scoped single-prompt comparison, not a general performance claim.
 The <a href="../data/research/longcontext-batch-20261003.json">earlier 30,000-character measurement</a>
 is retained as historical evidence; its prompt snapshot is in the earlier
-raw-results directory, rather than the current <code>longcontext.msg</code>.</p>
+raw-results directory, rather than the current <code>tests/fixtures/longcontext.msg</code>.</p>
 <h2 id="pq2-image-validation">PQ2 image validation</h2><p>The local <code>1.5.1</code> PQ2 test image passed fresh API/vision/coding QA (18 audit
 checks). Three uncached 30,000-token runs averaged 57.499 s prefill, compared
 with the earlier PTQ baseline of 55.209 s; PQ2 took 4.15% longer here. Global
@@ -3084,6 +3073,469 @@ See <a href="document.html?doc=..%2FRECHERCHE.md">packing research and measured 
 <h2 id="earlier-integration-validation">Earlier integration validation</h2><p>The imported changes passed fresh GPU/API QA on this WSL2 notebook: 18/18
 checks, vision, coding, and 16k/8k context verification. See the
 <a href="document.html?doc=validation.md#local-integration-verification--2026-10-02">dated integration validation</a>.</p>
+</article>
+<article data-doc="history/optimization-plan-20261002.md" data-title="Repository optimization and acceptance plan" hidden>
+<p class="source"><a href="history/optimization-plan-20261002.md">Markdown source</a></p>
+<h1 id="repository-optimization-and-acceptance-plan">Repository optimization and acceptance plan</h1><p>Status: <strong>completed on the available WSL2 Blackwell host; unavailable environments remain pending</strong>. Date: 2026-10-02.
+Reviewed baseline: <code>33013d2818ddff8cf197d397666b63154ca2490d</code>.
+The earlier audit remains available as
+<a href="document.html?doc=history%2Frepository-audit-20260930.md">the September 30 audit</a>.
+This plan covers the October 2 cleanup findings and their combined acceptance;
+it does not mark earlier hardware/publication checks as completed.</p>
+<h2 id="objective-and-boundaries">Objective and boundaries</h2><p>Reduce duplicated maintenance, make benchmark evidence reliable and portable,
+and separate current operation from historical research. Preserve the current
+inference configuration and the existing user-facing commands. Implement the
+work in small, independently reviewable steps, followed by one integrated
+acceptance against a newly built image.</p>
+<p>The current clean local image is
+<code>sha256:12a4ea5443376e64d67eb576b9cf9c97ea1c467d21d827a7cd978e962fae8cc7</code>.
+The recorded 32,000-token single run measured 62.77 decode tokens/s, 9,516 MiB
+peak total GPU memory, and 12,800 retokenized thinking tokens. This is historical
+baseline evidence, <strong>not a performance threshold or a fresh acceptance run</strong>.</p>
+<h3 id="requirements-that-must-remain-true">Requirements that must remain true</h3><ul>
+<li>MTP <code>draft-mtp</code>, maximum depth 2, on Ampere, Ada, and Blackwell by default.</li>
+<li>Exact default context: 32,000 tokens; configurable through BONSAI_CTX_SIZE,
+with bounds 512–262144 checked before Bash arithmetic. Preserve normalization
+of leading zeros and rejection of oversized values.</li>
+<li>Main weights, embeddings, MTP weights, KV caches and recurrent state stay on
+CUDA0. Flash Attention and main/draft q8_0 K/V remain enabled. No CPU fallback.</li>
+<li>BF16 vision remains on CPU/RAM through <code>--no-mmproj-offload</code>.</li>
+<li>Actual CUDA access is checked before downloads even with a backend override.
+Native Linux/CDI and WSL2 driver injection retain their existing behavior.</li>
+<li>Native SM89 and SM120 backends remain in the standard image alongside the
+original Ampere/Ada and Blackwell bundles. Selection rules remain unchanged.</li>
+<li>Performance benchmarks use explicit thinking and reasoning effort <code>medium</code>.
+Keep ten exchanges / twenty messages and distinguish cumulative usage from
+unique context, decode speed from wall throughput, and estimated thinking
+tokens from actual API counters. Functional QA keeps its task-specific settings.</li>
+<li>Missing measurements remain null. Thinking tokens are already part of API
+completion usage; never add them to completion tokens again.</li>
+<li>Preserve source/compiler/model pins, licenses, published bundle bytes,
+checksum verification, directory-based model locks, and immutable snapshots.</li>
+<li>Keep semrel, existing release/publication policy, atomic build receipts and
+the shared project lock. Do not move Git tags or implicitly publish images.</li>
+<li>Preserve existing root commands, environment names, caller-relative model
+paths, forwarded argument boundaries, and localhost API publication.</li>
+<li>Do not remove retained research, model caches, user containers, or imported
+repository copies. Retention/deletion is outside this cleanup.</li>
+<li>English documentation/messages; no Python bytecode caches; temporary work
+under /tmp/bonsai27/ with existing TMPDIR support; no global installs or sudo.</li>
+</ul>
+<h2 id="work-order-and-dependencies">Work order and dependencies</h2><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Work package</th>
+<th>Dependencies</th>
+<th>Completion gate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>Capture baseline and protect interfaces</td>
+<td>None</td>
+<td>Baseline manifest and interface checklist saved</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Robust, timezone-aware GPU telemetry</td>
+<td>Step 0</td>
+<td>Malformed/unknown/timezone fixtures pass</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Shared runtime defaults</td>
+<td>Step 0</td>
+<td>Host, image and direct-start defaults agree</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Extract the benchmark client</td>
+<td>Steps 1–2</td>
+<td>Existing CLI and report compatibility preserved</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Unified benchmark evidence and audit</td>
+<td>Steps 1–3</td>
+<td>Success, failure and tamper cases audited</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Shared native-backend build tooling</td>
+<td>Step 0; Step 2 if defaults are consumed</td>
+<td>Existing bundles and fresh compiler path verified</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Documentation and active-plan consolidation</td>
+<td>Steps 1–5 contracts settled</td>
+<td>Current commands and historical links checked</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Integrated offline and live acceptance</td>
+<td>Steps 1–6</td>
+<td>Acceptance matrix and final clean image pass</td>
+</tr>
+</tbody></table>
+<p>Steps 1 and 2 can be developed independently. Step 5 must not be mixed into
+benchmark behavior changes. Freeze scripts and their imported helpers before
+starting any long build or measurement; use owned immutable copies where
+concurrent editing could otherwise change a running Bash script.</p>
+<h2 id="step-0--capture-the-baseline">Step 0 — Capture the baseline</h2><ul>
+<li>Record Git revision/cleanliness, image ID, build receipt, backend manifest
+identities and build.json records. Save them under an identified ignored
+results/optimization/<suite-id>/ directory.</li>
+<li>Retain immutable copies of baseline benchmark scripts/helpers as well as the
+image. Preserve actual request options so the future comparison does not
+silently use the candidate client for both sides.</li>
+<li>Inventory public CLI entry points and relevant configuration defaults.
+In particular retain image_build.sh, create_realease.sh, run.sh,
+simple_text_benchmark.sh and the current backend build wrappers.</li>
+<li>Record available GPU, driver, platform and model cache. Do not stop unrelated
+user containers or install host drivers.</li>
+<li>Before replacing a local latest image, retain the baseline by immutable image
+ID and protect it with a temporary local reference if required. Do not move
+versioned Git refs, publish registry tags, or prune images during acceptance.</li>
+<li>Verify the baseline is actually runnable; record unavailable hardware rather
+than inventing results. Use the same physical GPU and driver for comparisons.</li>
+</ul>
+<p>Acceptance: the baseline can be selected independently of mutable latest and
+all subsequent evidence states which immutable image it used.</p>
+<h2 id="step-1--gpu-memory-parsing-and-portable-timestamps">Step 1 — GPU memory parsing and portable timestamps</h2><p>Affected code: tests/summarize-gpu-memory.py, tests/benchmark-backends.sh and
+memory-summary fixtures. A separate small telemetry helper may live in tests/.</p>
+<ul>
+<li>Fix the reproduced AttributeError when a CSV row lacks memory.used. Validate
+field presence and type before parsing; handle empty rows, truncated rows,
+repeated headers, N/A, malformed numbers and unsupported counters.</li>
+<li>Record sampling start/end and an explicit timezone/UTC offset at acquisition.
+Prefer UTC-normalized sample timestamps. Never interpret copied telemetry
+according to the analysis machine&#39;s current local timezone.</li>
+<li>Preserve raw CSV bytes. For older timezone-less evidence require explicit
+recorded timezone information or a clearly identified legacy input option;
+ambiguous times must be reported, not silently guessed.</li>
+<li>Associate samples with the benchmark&#39;s explicit interval. Do not mix startup,
+quality probes, or shutdown into inference averages. Save startup peaks
+separately if useful and label their scope.</li>
+<li>Save GPU identity, total capacity, sample interval, usable/skipped samples,
+mean/minimum/peak global memory and before-start idle usage when available.
+Idle subtraction remains an approximation, not process-level accounting.</li>
+<li>No valid samples means null metrics and a diagnostic status. Real zero is
+distinct from missing data. Monitoring failure must not turn a valid inference
+into a claimed zero-VRAM result.</li>
+</ul>
+<p>Acceptance fixtures: missing column; short row; empty/N/A/invalid field; repeated
+header; zero usage; absent samples; samples outside the interval; copied data
+with a different host timezone; explicit offset/DST handling. Verify the current
+retained 32k telemetry still yields 9,516 MiB when its timezone is supplied.</p>
+<h2 id="step-2--one-shell-default-source-checked-image-defaults">Step 2 — One shell-default source, checked image defaults</h2><p>Proposed source: data/config.sh; integrate with data/gpu/settings.sh, run.sh,
+entrypoint.sh and tests/benchmark-backends.sh.</p>
+<ul>
+<li>Put shared runtime fallback values and bounded validation policy in a small
+sourceable module. Resolve it relative to the script, not the caller&#39;s CWD.</li>
+<li>Preserve the current unset/empty-variable semantics, valid overrides, and
+separate reasoning policy: startup accepts low/medium/xhigh, while performance
+benchmarks explicitly use medium even if an endpoint has another default.</li>
+<li>Preserve caller-relative BONSAI_MODEL_DIR resolution before changing directory.</li>
+<li>Copy the configuration module into the image and its immutable build snapshot.
+Keep dependency loading explicit so direct Desktop starts work without host files.</li>
+<li>Keep Containerfile ENV visible and explicit for Desktop inspection. Validate
+its overlapping defaults against the common module through regression tests;
+do not add a fragile generated Containerfile or a second configuration parser.</li>
+<li>Keep MTP=2 common to all backend selections. Do not introduce a user-facing
+speculative-depth override or automatically choose a depth from benchmark results.</li>
+<li>Keep explicit 16k/8k QA contexts; those are test scenarios, not stale defaults.</li>
+</ul>
+<p>Acceptance: no override gives 32000 in run.sh, image ENV, actual /props and
+actual process arguments; valid overrides remain effective; invalid values fail
+before GPU/download operations; common configuration is copied into snapshots
+and present in direct-start images. Backend selection and CPU-vision fixtures
+remain unchanged.</p>
+<h2 id="step-3--a-readable-benchmark-wrapper-and-python-client">Step 3 — A readable benchmark wrapper and Python client</h2><p>Keep simple_text_benchmark.sh as the public command. Move its Python body into
+one focused implementation under tests/, for example tests/text_benchmark.py.
+Share only helpers with real reuse; do not create a general application framework.</p>
+<ul>
+<li>The Bash wrapper retains hostname/hostname:port validation, localhost:8080,
+BONSAI_BASE_URL precedence, BONSAI_BENCHMARK_RESULT, English messages, and
+python3 -B. Locate the module through an absolute project-relative path.</li>
+<li>Separate named Python functions for HTTP transport, template/token budgeting,
+response validation, cache/thinking metrics, and final report persistence.</li>
+<li>Keep thinking enabled at medium effort in template and chat requests, 4096
+completion cap, full visible-answer history and normal-stop requirements.</li>
+<li>Keep approximate 16k cumulative usage as a target, not a hard reasoning budget.
+Preserve explicit within_5_percent=false warnings for complete conversations
+outside the target. No automatic truncation to make accounting pass.</li>
+<li>Prefer real API thinking-token counters; otherwise use the server tokenizer
+and mark boundary uncertainty as an estimate. Unknown remains null, including
+incomplete aggregates. Preserve source and estimate fields per exchange.</li>
+<li>Preserve current flat JSON metrics and full-response file layout. Add schema
+metadata without breaking callers reading existing keys. Never overwrite
+another run&#39;s responses when a result filename is reused unintentionally.</li>
+<li>Persist reports atomically, including partial evidence on HTTP errors,
+missing reasoning, truncation and cancellation. Distinguish completed,
+failed, cancelled and timed-out states; do not infer success from file existence.</li>
+<li>Use bounded request/readiness timeouts and retain the conversation deadline.
+Follow normal KeyboardInterrupt/SIGTERM shutdown without swallowing errors.</li>
+</ul>
+<p>Acceptance: current hostname/cache/token fixtures still pass; add tests for
+missing/truncated reasoning, API counter preference, tokenizer failure, true
+zero versus unknown, interruption after successful exchanges, atomic result
+replacement and duplicate-output protection. Inspect emitted requests to verify
+medium reasoning rather than trusting report labels.</p>
+<h2 id="step-4--an-identified-benchmark-evidence-index">Step 4 — An identified benchmark evidence index</h2><p>Keep this separate from tests/qa.py&#39;s existing 16k/8k functional QA envelope.
+Reuse identity/transport primitives only where their semantics match. Do not
+rewrite the QA evidence format as part of a benchmark refactor.</p>
+<p>Proposed artifacts:</p>
+<ul>
+<li>benchmark-index.json: versioned schema, suite ID, run IDs, ordered repetitions,
+statuses and paths relative to the evidence directory.</li>
+<li>identity.json per run: actual image ID, image labels/source state, container ID,
+actual executable and argv, API /props/context, GPU capability/driver, effective
+settings and verified model/draft/projector identities where obtainable.</li>
+<li>Existing benchmark reports, raw responses, telemetry, memory summaries,
+untouched logs and quality reports, referenced by path and SHA256.</li>
+<li>A small benchmark audit command under tests/ which verifies the index and
+measurements without relying on mutable latest or the current working tree.</li>
+</ul>
+<p>Implementation requirements:</p>
+<ul>
+<li>Capture setup identity before inference and finalized log/response checksums
+after completion. Publish final index updates atomically; retain a readable
+running/partial status if interrupted before finalization.</li>
+<li>Each repetition gets its own evidence directory. Containers and run identifiers
+must not be reused across repetitions or unrelated suites.</li>
+<li>Finalize evidence in cleanup on success and failure. Record primary failure,
+exit status and stage without allowing a cleanup error to replace the original
+failure. Stop only the monitor and container owned by this run.</li>
+<li>Failed/time-out/cancelled runs remain inspectable and are excluded from success
+averages. Unknown timing/cache/thinking/VRAM metrics stay null.</li>
+<li>Separate benchmark from subsequent quality status: valid timings do not imply
+the quality suite passed. A complete acceptance run requires both to pass.</li>
+<li>Require matching image/container/suite identity and explicit relationships for
+related quality results. Do not mix reports solely because paths look similar.</li>
+<li>Keep reports portable: relative paths, timezone metadata, schema version, and
+content hashes. Reject path traversal and references outside the evidence root.</li>
+<li>Legacy results remain intact. Add a documented legacy read/import path only
+if needed, mark it as legacy, and never fabricate missing provenance.</li>
+<li>Plain API-only simple_text_benchmark.sh runs can lack local engine/model
+inspection. Mark them as API-only; they cannot claim local image identity or
+satisfy the fully identified container acceptance gate.</li>
+</ul>
+<p>Acceptance: reject altered response/log/telemetry, wrong image/container IDs,
+stale timestamps, mixed suites, duplicate repetitions and escaped paths.
+Reject incomplete evidence as acceptance while retaining its diagnostic value.
+Recompute token-weighted cache hits, thinking totals, timing throughput and GPU
+interval statistics; confirm they agree with recorded totals and known nulls.</p>
+<h2 id="step-5--shared-native-backend-tooling-separate-pinned-profiles">Step 5 — Shared native-backend tooling, separate pinned profiles</h2><p>Proposed files: tools/backend-profiles.json plus common build, compile, package
+and verify helpers. Keep tools/build-ada-backend.sh and
+tools/build-blackwell-backend.sh as compatible thin entry points.</p>
+<ul>
+<li>Profiles hold each existing source revision/SHA256, compiler image digest,
+native architecture, required compiler flags and licenses. Preserve Ada
+88c4bc6... / 89-real and Blackwell f132654... / 120-real exactly.</li>
+<li>Move duplicated compilation/package/verification operations into common
+helpers. Pass a validated profile name; never interpolate arbitrary build
+commands from an environment variable or relax checksum checks.</li>
+<li>Preserve Blackwell --resume semantics, source re-verification, re-extraction,
+retained failed objects, immutable compiler-helper copies and logging. Preserve
+current Ada failure/cleanup behavior unless explicitly covered as a separate change.</li>
+<li>Snapshot the profile and every consumed helper before a long compile. Include
+them in build provenance/receipts where they become build inputs.</li>
+<li>Keep build.json and SHA256SUMS compatible with existing recorded runtimes.
+Verify shared compiler options for both profiles, including actual CMake
+architecture, CUDA, Flash Attention and CUDA Graphs. Ada currently has weaker
+checks than Blackwell; tighten it without modifying verified runtime bytes.</li>
+<li>First verify both existing inventories against the stricter profile contract.
+Missing historical metadata is a documented incompatibility to resolve;
+do not rewrite a build.json or manifest to make verification pass.</li>
+<li>Preserve CUDA preflight, WSL/CDI injection, project lock, staged installation,
+rollback/recovery and licenses. Source compilation remains separate from image creation.</li>
+<li>Preserve auto-inclusion and all image_build.sh flags and receipt fields used
+by image_push.sh. A refactor must not omit either specialized backend or
+confuse their architecture/source identities.</li>
+<li>Fresh compilation is not promised to produce identical bytes: apt versions
+are inventoried, not frozen. Compare pins, flags, required files, licenses and
+runtime behavior; never claim bit-for-bit reproducibility without proof.</li>
+</ul>
+<p>Acceptance: both existing runtime inventories pass unmodified; negative tests
+reject swapped profiles, altered source/compiler pins, incorrect CMake flags,
+missing licenses and changed files. Snapshot tests cover profile/helper edits
+mid-build. Run the common compiler path for a fresh Blackwell build when available;
+Ada profile/packaging fixtures and inventory checks do not substitute for Ada
+GPU inference. Record actual Ada/Linux/other-platform tests as pending if absent.</p>
+<h2 id="step-6--documentation-and-plan-structure">Step 6 — Documentation and plan structure</h2><ul>
+<li>README: current defaults, supported prerequisites, quick start, mandatory and
+optional parameters, API/benchmark commands, current measurements, and links.</li>
+<li>docs/desktop.md, docs/releases.md, docs/validation.md: focused workflows;
+move long historical performance tables into a dedicated linked page.</li>
+<li>RECHERCHE.md becomes a current research summary and index. Move chronological
+sections into dated research pages under docs/research/, retaining original
+source citations, measurements, caveats and related data/research/ JSON.</li>
+<li>Add redirects/link maps for relocated headings referenced by existing documents.
+Do not silently replace historical measurements with current policy descriptions.</li>
+<li>Keep current cleanup TODOs separate from the archived September 30 audit and
+outstanding environment/publication checks. Update AGENTS.md and data/tools
+README files for actual new paths and the agreed evidence/configuration contracts.</li>
+<li>Check every local Markdown target and heading. Verify command examples refer
+to existing entry points and accepted environment values. Label hardware and
+benchmarks as measured, historical, fixture-only or unavailable.</li>
+</ul>
+<p>Acceptance: README leads to a working Linux/WSL/direct-Desktop setup, a current
+medium-reasoning 32000 benchmark, clear thinking-token estimation rules and VRAM
+scope; historical citations/data and the old QA workflow remain reachable.</p>
+<h2 id="step-7--integrated-acceptance">Step 7 — Integrated acceptance</h2><h3 id="offline-gate">Offline gate</h3><p>Run syntax checks without bytecode creation, then the complete updated
+<code>./tests/run-regressions.sh</code>. Add only tests which cover meaningful boundaries
+and changed behavior; do not add tests that merely mirror implementation names.
+All existing version/release/push/model-download/GPU/build-snapshot/QA fixtures
+must remain green, together with the new configuration, benchmark-index,
+telemetry/timezone and benchmark-client tests. Verify no credentials, downloaded
+binaries/models, raw results or bytecode caches are staged.</p>
+<h3 id="build-and-available-host-runtime-gate">Build and available-host runtime gate</h3><ol>
+<li>Verify all four retained runtime inventories and their profile/pin identities.</li>
+<li>Build through <code>./image_build.sh</code> with both native source backends included.
+Check the receipt and actual image ENV/defaults, not just source text.</li>
+<li>Run <code>./tests/test-runtime.sh</code> for dependency checks and missing-CUDA-before-
+download behavior. Retain override validation, no-driver and no-CPU-fallback
+fixtures.</li>
+<li>Start an owned container using default settings with no context override.
+Prove /props and argv show 32000, draft-mtp depth 2, medium, q8_0, Flash
+Attention and CUDA0. Also test an explicit alternate context setting.</li>
+<li>Run the actual default ten-exchange reasoning benchmark and its new evidence
+audit. Confirm all thinking/usage/cache/VRAM metrics and response checksums.</li>
+<li>Run <code>tests/run-qa.sh</code> on owned 16k/8k containers and audit the fresh suite.
+Require the existing identified API/long-context checks, CPU vision fixtures
+and unicorn example, three restricted coding tasks/23 assertions, and GPU
+placement checks. A successful saved-evidence audit alone is not a live test.</li>
+<li>Exercise failed/cancelled benchmark cleanup on a disposable owned container.
+Verify a partial index, correct status, released resources and untouched user
+containers. Use local HTTP fixtures for injected HTTP/tokenizer failures.</li>
+<li>Commit reviewed code/docs in Conventional Commit format ending <code>(by Codex)</code>.
+Rebuild the final clean image and verify its receipt points to that commit.
+Test its default-context API and bind equivalence to previously tested runtime
+inputs; rerun affected live checks if runtime content changed.</li>
+</ol>
+<h3 id="performance-and-vram-comparison-gate">Performance and VRAM comparison gate</h3><ul>
+<li>Run each side with its immutable client/helper snapshot. Verify the effective
+template/chat options match and report any request/history differences.</li>
+<li>Compare the protected baseline and candidate with identical 32000 context,
+MTP=2, thinking medium, completion cap, questions, GPU and monitoring protocol.</li>
+<li>Run three fresh containers per image in alternating order, without concurrent
+GPU workloads. Record temperature, idle load and global VRAM, not only speed.</li>
+<li>Report per-run values and arithmetic means/sample spread for decode speed and
+wall time; cache totals remain token-weighted. Include thinking counts and
+response identity/output-length differences, if any.</li>
+<li>A mean decode decrease greater than 10% or unexplained peak-memory increase
+greater than 256 MiB triggers investigation and blocks acceptance until
+explained or corrected. These are practical review triggers, not statistical
+confidence claims. Repeated heavy competing load invalidates comparison.</li>
+<li>For unchanged runtime/configuration, expect semantic equality in deterministic
+functional cases. Different greedy text in batched verification is explicitly
+documented, not automatically treated as broad quality equivalence.</li>
+<li>Preserve low-load and single-run limitations; do not extrapolate to filled
+32k performance or another architecture. A full-window capacity/recall test is
+separate from this cleanup&#39;s performance acceptance.</li>
+</ul>
+<h3 id="acceptance-matrix">Acceptance matrix</h3><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Required evidence</th>
+<th>Pass condition</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Interfaces/configuration</td>
+<td>CLI fixtures, image ENV, actual /props/argv</td>
+<td>Defaults/overrides compatible; exactly 32000 default</td>
+</tr>
+<tr>
+<td>Inference placement</td>
+<td>Fresh logs, real CUDA checks, QA</td>
+<td>GPU-only LLM/MTP/cache; CPU BF16 vision; FA/q8_0 preserved</td>
+</tr>
+<tr>
+<td>Thinking/accounting</td>
+<td>Actual requests/responses and fixtures</td>
+<td>Medium enabled; valid thinking counts/sources; no double counting</td>
+</tr>
+<tr>
+<td>VRAM</td>
+<td>Raw timezone-bound samples and recomputed summary</td>
+<td>Malformed input safe; mean/peak interval correct; unknown stays null</td>
+</tr>
+<tr>
+<td>Evidence</td>
+<td>Index audit and negative fixtures</td>
+<td>No stale/mixed/tampered data accepted; partial runs identifiable</td>
+</tr>
+<tr>
+<td>Backend tooling</td>
+<td>Pins, inventories, compiler flags, build/snapshot fixtures</td>
+<td>Both native profiles retained; licenses/checks intact</td>
+</tr>
+<tr>
+<td>Functional QA</td>
+<td>Fresh identified 16k/8k API/vision/coding suite</td>
+<td>All existing mandatory QA checks and 23 coding assertions pass</td>
+</tr>
+<tr>
+<td>Performance</td>
+<td>Three baseline plus three candidate runs</td>
+<td>No unexplained regression beyond review triggers</td>
+</tr>
+<tr>
+<td>Build/release/push</td>
+<td>Existing fixture suites, receipt and final image</td>
+<td>Semrel/publishable-image behavior preserved; no implicit publication</td>
+</tr>
+<tr>
+<td>Documentation</td>
+<td>Local link/example checks and status table</td>
+<td>Current workflow clear; historical evidence preserved</td>
+</tr>
+</tbody></table>
+<h3 id="hardware-and-publication-limits">Hardware and publication limits</h3><p>Live acceptance is possible here on WSL2 with the RTX 5070 Ti Laptop GPU.
+Native Linux/CDI, actual Ampere/Ada inference, Docker Desktop, and a separately
+GPU-provisioned Hyper-V guest require those environments. Mark unavailable
+rows <strong>pending</strong>, not passed. Stock Podman Desktop Hyper-V CUDA support is
+not claimed. Registry logic is tested with fixtures; real publication and
+anonymous pull remain separate explicitly authorized actions.</p>
+<h3 id="completion-and-recovery">Completion and recovery</h3><p>Acceptance output is an identified results/optimization/<suite-id>/acceptance.json
+listing each gate as passed, failed or pending with evidence references, image
+IDs and observed limitations. Add a concise committed summary without raw data.
+Update this plan&#39;s checklist and current documentation only after each gate
+actually passes. If a gate fails, retain evidence, fix the isolated change and
+repeat affected checks. The protected baseline image and existing verified
+backends remain available for recovery; no rollback moves a published Git tag.</p>
+<h2 id="execution-checklist">Execution checklist</h2><ul>
+<li><input checked="" disabled="" type="checkbox"> Baseline/interface capture complete.</li>
+<li><input checked="" disabled="" type="checkbox"> Telemetry parser and explicit timezone contract implemented and tested.</li>
+<li><input checked="" disabled="" type="checkbox"> Shared defaults and image consistency checks implemented and tested.</li>
+<li><input checked="" disabled="" type="checkbox"> Benchmark Python module extracted with compatible public wrapper.</li>
+<li><input checked="" disabled="" type="checkbox"> Identified success/failure evidence index and audit implemented and tested.</li>
+<li><input checked="" disabled="" type="checkbox"> Shared native backend tooling and stricter Ada verification completed.</li>
+<li><input checked="" disabled="" type="checkbox"> Documentation split with historical links preserved.</li>
+<li><input checked="" disabled="" type="checkbox"> Complete offline regression suite passed.</li>
+<li><input checked="" disabled="" type="checkbox"> Actual 32000 reasoning benchmark and fresh 16k/8k functional QA passed.</li>
+<li><input checked="" disabled="" type="checkbox"> Alternating baseline/candidate performance and VRAM comparison completed.</li>
+<li><input checked="" disabled="" type="checkbox"> Final clean image, acceptance summary and Conventional Commit completed.</li>
+<li><input checked="" disabled="" type="checkbox"> Unavailable hardware/publication rows explicitly recorded as pending.</li>
+</ul>
+<h2 id="execution-record">Execution record</h2><p>Fresh evidence is under results/optimization/20261002-cleanup/acceptance.json;
+the compact measurement is committed under
+<a href="../data/research/repository-optimization-20261002/acceptance.json">data/research</a>.
+All offline fixtures, native Blackwell compilation, four runtime inventories,
+missing-CUDA checks, six alternating comparisons, 18 functional QA checks,
+23 coding assertions, corrected cancellation, and the final full benchmark
+harness passed. Baseline/candidate means were 61.91/61.73 tokens/s and the
+highest global memory was 9,562/9,583 MiB. The initial image-ID normalization
+probe and failed cancellation attempt are retained as diagnostics, excluded
+from performance averages. Unavailable environments remain explicitly pending.
+The clean image from implementation commit 378e52a passed actual default
+32000/medium/MTP=2 API and unicorn-vision checks. Its runtime files, backend
+inventories and system package versions match the measured candidate. The
+final documentation commit is rebuilt with the same runtime and a fresh receipt.</p>
 </article>
 <article data-doc="history/performance-20261002.md" data-title="Historical performance comparisons" hidden>
 <p class="source"><a href="history/performance-20261002.md">Markdown source</a></p>
@@ -3915,8 +4367,7 @@ across both interfaces. LLM weights, caches and recurrent state remain on CUDA0;
 the LLM&#39;s BF16 vision projector remains on CPU. Combined mode requires room for
 both working sets; the image-only memory figures below are not their total.</p>
 <h2 id="models-and-generated-files">Models and generated files</h2><p><code>run.sh</code> mounts <code>BONSAI_MODEL_DIR</code> at <code>/models</code>. The examples select <code>./models</code>;
-without that setting the script preserves its existing caller-directory cache
-default. Image model weights, tokenizers, configurations and licenses use unique
+this is also the default when the setting is omitted. Image model weights, tokenizers, configurations and licenses use unique
 flat <code>Bonsai-Image-4B-…</code> filenames directly in the model cache. Actual CUDA access
 is checked before downloads. Missing artifacts are downloaded from pinned
 revisions with resumable transfers, owned directory locks and SHA256 checks.
@@ -4601,7 +5052,7 @@ eliminate feature transfer or blending.</p>
 <p class="source"><a href="model-cache.md">Markdown source</a></p>
 <h1 id="persistent-model-cache">Persistent model cache</h1><p><a href="document.html?doc=..%2FREADME.md">Back to README</a>. Run commands from the repository root.</p>
 <h2 id="model-cache">Model cache</h2><p><code>BONSAI_MODEL_DIR</code> is a writable persistent host directory, defaulting to the
-caller&#39;s current directory and mounted at <code>/models</code>. Relative paths resolve
+caller&#39;s <code>./models</code> directory and mounted at <code>/models</code>. Relative paths resolve
 against the invoking directory. Reuse the same directory for downloads and runs:</p>
 <pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$HOME/bonsai-models&quot; ./download_models.sh
 BONSAI_MODEL_DIR=&quot;$HOME/bonsai-models&quot; ./download_models.sh --verify
@@ -6435,8 +6886,8 @@ retained metadata under <code>data/research/</code> binds evidence to checksums 
 </ul>
 <h2 id="maintaining-this-documentation">Maintaining this documentation</h2><p>Update current instructions in the user/build/configuration guides. Append or
 correct dated evidence in the relevant research report, preserving provenance
-and clearly identifying corrections. Keep only short compatibility links at the
-former root <code>RECHERCHE_IMAGE*.md</code> paths. Regenerate the documentation reader with
+and clearly identifying corrections. Keep research reports here rather than adding root compatibility files.
+Regenerate the documentation reader with
 <code>node tools/build-docs.mjs</code> after changes.</p>
 </article>
 <article data-doc="research/image-formats.md" data-title="Bonsai Image resolution and aspect-ratio screening" hidden>
@@ -8507,7 +8958,7 @@ PNGs in <code>outputs/combined-32k-20261023/</code>.</p>
 <td><code>e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7</code></td>
 </tr>
 </tbody></table>
-<p><code>prepare.sh</code> downloads and verifies these files. CUDA archives and extracted libraries reside under <code>data/backends/blackwell/</code> and <code>data/backends/ampere-ada/</code>; retained source/metadata are under <code>data/research/</code>. <code>image_build.sh</code> rechecks internal backend checksums and creates the image. GGUF files stay in <code>BONSAI_MODEL_DIR</code> on the host (default: the caller’s current directory) and are mounted read/write at <code>/models</code> by <code>run.sh</code>. The container downloads missing files using the shared pins in <code>data/models/download.sh</code>; <code>download_models.sh</code> provides the same download on the host. Downloads are locked, resumable, and SHA256-verified before atomic publication; existing nonempty readable files are reused without re-verification. License files for the prebuilt backends are copied into the image under <code>/opt/bonsai/&lt;backend&gt;/LICENSES/</code>.</p>
+<p><code>prepare.sh</code> downloads and verifies these files. CUDA archives and extracted libraries reside under <code>data/backends/blackwell/</code> and <code>data/backends/ampere-ada/</code>; retained source/metadata are under <code>data/research/</code>. <code>image_build.sh</code> rechecks internal backend checksums and creates the image. GGUF files stay in <code>BONSAI_MODEL_DIR</code> on the host (default: <code>./models</code> in the caller’s current directory) and are mounted read/write at <code>/models</code> by <code>run.sh</code>. The container downloads missing files using the shared pins in <code>data/models/download.sh</code>; <code>download_models.sh</code> provides the same download on the host. Downloads are locked, resumable, and SHA256-verified before atomic publication; existing nonempty readable files are reused without re-verification. License files for the prebuilt backends are copied into the image under <code>/opt/bonsai/&lt;backend&gt;/LICENSES/</code>.</p>
 <h2 id="gpu-placement-and-platform-behavior">GPU placement and platform behavior</h2><p>Validation host: Ubuntu 26.04 in WSL2, rootless Podman 5.7.0, 16 GB RAM, NVIDIA RTX 5070 Ti Laptop GPU with 12,227 MiB VRAM. The Windows driver was 617.14. Under WSL2, <code>/dev/dxg</code> and <code>/usr/lib/wsl</code> expose the Windows driver to the container, consistent with <a href="https://docs.nvidia.com/cuda/wsl-user-guide/index.html">NVIDIA&#39;s WSL guide</a>. Native Linux uses a preconfigured NVIDIA CDI device. Native Linux and the sm86/sm89 bundle are packaged but not runtime-tested here.</p>
 <p><code>--override-tensor .*=CUDA0</code> forces all language-model tensors, including input embeddings, onto CUDA0. <code>--n-gpu-layers all</code>, <code>--fit off</code>, and <code>--cache-ram 0</code> prevent silent model or prompt-cache fallback. Before the override, approximately 265 MiB of embeddings remained in a CPU mapping. Afterward, the log reported <strong>66/66 GPU layers</strong>, a CUDA0 model buffer of <strong>5,995.31 MiB</strong>, and CUDA0 main/MTP KV buffers of approximately <strong>544/34 MiB</strong>. The recurrent state also resides on CUDA. CPU control and output buffers are not offloaded model weights.</p>
 <p>Vision uses the official <strong>BF16</strong> mmproj (931,145,856 bytes) with <code>--no-mmproj-offload</code>. The log reports <code>CLIP using CPU backend</code> and a roughly 248 MiB CPU compute buffer. This saves VRAM versus GPU-side vision but costs CPU time and RAM; the resulting image embeddings still enter the CUDA language model. Vision does not imply zero additional GPU work or memory.</p>

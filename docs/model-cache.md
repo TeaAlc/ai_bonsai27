@@ -5,7 +5,7 @@
 ## Model cache
 
 `BONSAI_MODEL_DIR` is a writable persistent host directory, defaulting to the
-caller's current directory and mounted at `/models`. Relative paths resolve
+caller's `./models` directory and mounted at `/models`. Relative paths resolve
 against the invoking directory. Reuse the same directory for downloads and runs:
 
 ```bash

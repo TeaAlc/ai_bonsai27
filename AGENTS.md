@@ -67,7 +67,7 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
   and assemble readable, commented
   argument groups before replacing itself with llama-server using `exec`.
 - `download_models.sh`: download missing models on the host with the shared helper.
-- `BONSAI_MODEL_DIR`: writable persistent model cache, defaulting to the caller’s
+- `BONSAI_MODEL_DIR`: writable persistent model cache, defaulting to `./models` in the caller’s
   current directory; resolve relative paths before changing directories. GGUF,
   partial-download, and model lock files are excluded from Git.
 - `data/backends/<backend>/`: downloaded archives and runtime binaries/libraries.

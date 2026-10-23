@@ -3,7 +3,7 @@
 Status: **completed on the available WSL2 Blackwell host; unavailable environments remain pending**. Date: 2026-10-02.
 Reviewed baseline: `33013d2818ddff8cf197d397666b63154ca2490d`.
 The earlier audit remains available as
-[the September 30 audit](docs/history/repository-audit-20260930.md).
+[the September 30 audit](repository-audit-20260930.md).
 This plan covers the October 2 cleanup findings and their combined acceptance;
 it does not mark earlier hardware/publication checks as completed.
 
@@ -402,7 +402,7 @@ backends remain available for recovery; no rollback moves a published Git tag.
 
 Fresh evidence is under results/optimization/20261002-cleanup/acceptance.json;
 the compact measurement is committed under
-[data/research](data/research/repository-optimization-20261002/acceptance.json).
+[data/research](../../data/research/repository-optimization-20261002/acceptance.json).
 All offline fixtures, native Blackwell compilation, four runtime inventories,
 missing-CUDA checks, six alternating comparisons, 18 functional QA checks,
 23 coding assertions, corrected cancellation, and the final full benchmark

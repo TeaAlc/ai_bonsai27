@@ -145,6 +145,15 @@ rg -q -F -- "$work/relative outputs:/outputs:rw" "$RUN_TEST_TRACE"
 rg -q '^model name with spaces$' "$RUN_TEST_TRACE"
 [[ -d "$work/relative models" && -d "$work/relative outputs" ]]
 
+# With no override, the default cache is models/ in the caller directory.
+: > "$RUN_TEST_TRACE"
+(
+    cd -- "$work"
+    unset BONSAI_MODEL_DIR
+    bash "$repository/run.sh" > "$work/out" 2> "$work/err"
+)
+rg -q -F -- "$work/models:/models:rw" "$RUN_TEST_TRACE"
+
 # A failed container creation preserves the engine status and cannot log success.
 export RUN_TEST_RUN=23
 run_case 23 ''

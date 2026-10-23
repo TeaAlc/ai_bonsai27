@@ -1,3 +1,5 @@
+![Unicorns in a fairyland landscape](assets/fairyland-unicorns-1080p.png)
+
 # Bonsai 2 27B: run locally with Podman
 
 The container provides local NVIDIA GPU inference with:
@@ -147,6 +149,7 @@ in detail. Full examples and recommended resolutions are in the
 [image guide](docs/image-generation.md#reference-image-policy).
 
 Models belong in `./models`. Saved images and metadata belong in `./outputs`.
+Local test reports stay in `./results`; development history lives in `docs/history/`.
 Base64/MCP responses do not persist generated files by default; the example
 scripts save the images they receive. Image-only memory figures do not describe
 the combined LLM/image working set.
@@ -160,7 +163,7 @@ explicitly with its fallback. Empty image settings use the container defaults;
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BONSAI_IMAGE` | `localhost/bonsai2-27b:latest` | Container image; select the pulled GHCR image explicitly |
-| `BONSAI_MODEL_DIR` | Caller's current directory | Persistent host model cache; `./models` is recommended |
+| `BONSAI_MODEL_DIR` | Caller's `./models` | Persistent host model cache |
 | `BONSAI_CONTAINER_NAME` | `bonsai2-27b` | Container name |
 | `BONSAI_PORT` | `8080` | Published REST/LLM API port |
 | `BONSAI_BIND_ADDRESS` | `0.0.0.0` | Host IPv4 bind address; `127.0.0.1` restricts access to this host |

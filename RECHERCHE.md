@@ -242,7 +242,7 @@ advantage in long-context accuracy, agent reliability or expression is establish
 
 ## Corrected 30,000-token batch comparison — October 3, 2026
 
-`longcontext.msg` now contains exactly 30,000 tokens verified with the actual
+`tests/fixtures/longcontext.msg` now contains exactly 30,000 tokens verified with the actual
 backend `/tokenize` endpoint, using `add_special=false` and `parse_special=false`.
 The 135,577-character ledger was calibrated through tokenization/detokenization;
 its medium-thinking chat template yields 30,009 API prompt tokens. These counts
@@ -283,7 +283,7 @@ measurement below remains historical; runtime defaults are unchanged.
 
 The earlier prompt snapshot contained exactly 30,000 characters and produced
 6,547 API prompt tokens. That snapshot remains in the raw evidence directory;
-`longcontext.msg` has since been corrected to 30,000 tokenizer tokens. Six fresh
+`tests/fixtures/longcontext.msg` has since been corrected to 30,000 tokenizer tokens. Six fresh
 containers used the same image 1.5.0,
 native Blackwell executable, model hashes and request payload, with 32,000
 context, MTP=2, medium thinking, 4096 completion tokens maximum, CPU BF16
@@ -314,7 +314,7 @@ does not replace the general functional QA suite. Runtime defaults are unchanged
 Current runtime policy: GPU-only language model/MTP/cache, CPU BF16 vision,
 Flash Attention, q8_0 main/draft caches, MTP depth 2, exactly 32,000 context
 tokens, and medium reasoning for benchmarks. See [README.md](README.md) for
-current operation and [TODO_PLAN.md](TODO_PLAN.md) for cleanup acceptance.
+current operation and [completed optimization plan](docs/history/optimization-plan-20261002.md) for cleanup acceptance.
 Historical settings and measurements below retain their original scope; they
 are not new measurements or proof of untested platforms. Source citations,
 artifact hashes and caveats remain in the dated pages and data/research/.
@@ -528,3 +528,9 @@ and `data/research/image/combined-32k-vram-20261023.json`.
 Both services now default to enabled (`BONSAI_IMAGE_ENABLED=1`,
 `BONSAI_IMAGE_LLM_ENABLED=1`) in the host script, container environment and
 runtime settings. Set `BONSAI_IMAGE_ENABLED=0` for the direct LLM-only path.
+
+Repository cleanup moved the completed plan to
+[development history](docs/history/optimization-plan-20261002.md), the 30k-token
+input to `tests/fixtures/longcontext.msg`, and removed redundant root research
+redirects. Host startup, preparation and downloads now default to the caller’s
+`./models` cache, keeping downloaded weights out of the project root.

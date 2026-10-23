@@ -39,7 +39,7 @@ intentionally, retain licenses, rebuild, inspect the inventory, and rerun live
 checks. Never alter verified upstream bundles to make a check pass. Driver
 compatibility notes and upstream references are in [RECHERCHE.md](../RECHERCHE.md).
 
-See [AGENTS.md](../AGENTS.md) for project rules and [TODO_PLAN.md](../TODO_PLAN.md) for
+See [AGENTS.md](../AGENTS.md) for project rules and [completed optimization plan](history/optimization-plan-20261002.md) for
 the detailed optimization plan and acceptance checklist. The original
 [September 30 audit](history/repository-audit-20260930.md) is archived.
 Documentation and script messages are English;

@@ -4,7 +4,7 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/data/logging.sh"
 bonsai_init_logging prepare
 bonsai_step configuration "Reading options and validating prerequisites."
 # Resolve the model cache before switching to project-relative backend paths.
-export BONSAI_MODEL_DIR=${BONSAI_MODEL_DIR:-"$PWD"}
+export BONSAI_MODEL_DIR=${BONSAI_MODEL_DIR:-"$PWD/models"}
 mkdir -p -- "$BONSAI_MODEL_DIR"
 BONSAI_MODEL_DIR=$(cd -- "$BONSAI_MODEL_DIR" && pwd)
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
