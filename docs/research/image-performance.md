@@ -350,3 +350,46 @@ were performed after the user's resolution-focus change.
 Queue evidence: `results/resident-queue-{before,after}.json`, frozen
 `results/resident-queue-benchmark.py`, runtime inventories, container logs and raw
 request/response/PNG files under `outputs/resident-queue-{before,after}/`.
+
+## Concurrent LLM/image VRAM measurement, 2026-10-23
+
+The current image was tested with both services enabled, a 32,000-token LLM
+context, default CUDA0 weights/MTP and q8 K/V caches, CPU vision projection,
+and the native staged image engine with persistent VAE/encoder prefetch.
+A full ten-turn text conversation and two 1024-square image warmups were excluded.
+The measured ten-turn text benchmark then overlapped three sequential 1024-square
+image requests (four steps, seed 42). Device telemetry was sampled approximately
+every 0.14 s; raw UTC timestamps are retained.
+
+| Measurement | Result |
+| --- | ---: |
+| Device-wide peak during actual image computation | 11,798 MiB / 11.52 GiB / 12.37 GB |
+| Device-wide peak across the complete measured conversation | 11,821 MiB / 11.54 GiB / 12.40 GB |
+| Background/device usage before / after the test container | 1,581 / 710 MiB |
+| Estimated additional application peak using those baselines | 10.00–10.85 GiB / 10.74–11.65 GB |
+| Image REST times, three warmed requests | 22.23 / 28.33 / 29.66 s |
+| Image CUDA allocator reserved peak | 3,185,573,888 bytes / 3.19 GB |
+| Text benchmark | 10/10 exchanges, 372.67 s, 20,352 cumulative API tokens |
+| Successful images / CUDA OOM errors | 3/3 / 0 |
+
+All three PNG checksums equal the existing fixed-prompt reference. The text
+benchmark completed with medium thinking and normally completed answers.
+Cumulative API usage exceeded the approximate 16k target; actual usage is
+retained. The configured context was 32,000 tokens, but the largest individual
+prompt was 1,254 tokens: this is not a full-32k-prompt stress test.
+
+These are host-device readings on the tested RTX 5070 Ti Laptop under WSL2,
+including background/driver/display usage. Per-process GPU memory was `N/A`.
+The changing background baseline prevents an exact attribution to this container
+or the OS. No shared-GPU-memory counter was captured, so successful execution
+does not establish that all allocations remained in dedicated VRAM; driver
+paging cannot be excluded. Only about 0.12–0.14 GiB of the reported usable capacity
+remained near peak. This is evidence of successful operation on this host, not
+a recommendation that a 12 GB device has comfortable headroom.
+
+The previous image-only container was stopped during the experiment and restored
+afterward. Retained summary and checksum inventory:
+`data/research/image/combined-32k-vram-20261023.json`. Local evidence:
+`results/combined-32k-20261023/` (identified image/container, arguments, model
+hashes, raw API requests/responses, telemetry, logs and frozen runner), with
+PNGs in `outputs/combined-32k-20261023/`.

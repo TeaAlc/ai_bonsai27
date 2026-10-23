@@ -516,3 +516,11 @@ zero remains explicit. Profile-dependent engine, token limit and allocator
 defaults remain in the container. Internal supervisor variables are excluded
 from host forwarding. See [startup structure](docs/development.md#host-startup-script-structure)
 and [configuration semantics](docs/configuration.md#image-service-variables).
+
+A warmed concurrent 32,000-context LLM + 1024-square image test completed ten
+text exchanges and three images without OOM. Device-wide peak was 11.52 GiB
+while an image was computing, 11.54 GiB over the full conversation. Application
+attribution is only an estimate (10.00–10.85 GiB), because WSL exposes no process
+VRAM counter and background usage changed. This was a configured 32k context,
+not a filled-32k prompt. See [concurrent VRAM evidence](docs/research/image-performance.md#concurrent-llmimage-vram-measurement-2026-10-23)
+and `data/research/image/combined-32k-vram-20261023.json`.

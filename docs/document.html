@@ -835,6 +835,13 @@ zero remains explicit. Profile-dependent engine, token limit and allocator
 defaults remain in the container. Internal supervisor variables are excluded
 from host forwarding. See <a href="document.html?doc=development.md#host-startup-script-structure">startup structure</a>
 and <a href="document.html?doc=configuration.md#image-service-variables">configuration semantics</a>.</p>
+<p>A warmed concurrent 32,000-context LLM + 1024-square image test completed ten
+text exchanges and three images without OOM. Device-wide peak was 11.52 GiB
+while an image was computing, 11.54 GiB over the full conversation. Application
+attribution is only an estimate (10.00–10.85 GiB), because WSL exposes no process
+VRAM counter and background usage changed. This was a configured 32k context,
+not a filled-32k prompt. See <a href="document.html?doc=research%2Fimage-performance.md#concurrent-llmimage-vram-measurement-2026-10-23">concurrent VRAM evidence</a>
+and <code>data/research/image/combined-32k-vram-20261023.json</code>.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -8334,6 +8341,72 @@ were performed after the user&#39;s resolution-focus change.</p>
 <p>Queue evidence: <code>results/resident-queue-{before,after}.json</code>, frozen
 <code>results/resident-queue-benchmark.py</code>, runtime inventories, container logs and raw
 request/response/PNG files under <code>outputs/resident-queue-{before,after}/</code>.</p>
+<h2 id="concurrent-llmimage-vram-measurement-2026-10-23">Concurrent LLM/image VRAM measurement, 2026-10-23</h2><p>The current image was tested with both services enabled, a 32,000-token LLM
+context, default CUDA0 weights/MTP and q8 K/V caches, CPU vision projection,
+and the native staged image engine with persistent VAE/encoder prefetch.
+A full ten-turn text conversation and two 1024-square image warmups were excluded.
+The measured ten-turn text benchmark then overlapped three sequential 1024-square
+image requests (four steps, seed 42). Device telemetry was sampled approximately
+every 0.14 s; raw UTC timestamps are retained.</p>
+<table>
+<thead>
+<tr>
+<th>Measurement</th>
+<th align="right">Result</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Device-wide peak during actual image computation</td>
+<td align="right">11,798 MiB / 11.52 GiB / 12.37 GB</td>
+</tr>
+<tr>
+<td>Device-wide peak across the complete measured conversation</td>
+<td align="right">11,821 MiB / 11.54 GiB / 12.40 GB</td>
+</tr>
+<tr>
+<td>Background/device usage before / after the test container</td>
+<td align="right">1,581 / 710 MiB</td>
+</tr>
+<tr>
+<td>Estimated additional application peak using those baselines</td>
+<td align="right">10.00–10.85 GiB / 10.74–11.65 GB</td>
+</tr>
+<tr>
+<td>Image REST times, three warmed requests</td>
+<td align="right">22.23 / 28.33 / 29.66 s</td>
+</tr>
+<tr>
+<td>Image CUDA allocator reserved peak</td>
+<td align="right">3,185,573,888 bytes / 3.19 GB</td>
+</tr>
+<tr>
+<td>Text benchmark</td>
+<td align="right">10/10 exchanges, 372.67 s, 20,352 cumulative API tokens</td>
+</tr>
+<tr>
+<td>Successful images / CUDA OOM errors</td>
+<td align="right">3/3 / 0</td>
+</tr>
+</tbody></table>
+<p>All three PNG checksums equal the existing fixed-prompt reference. The text
+benchmark completed with medium thinking and normally completed answers.
+Cumulative API usage exceeded the approximate 16k target; actual usage is
+retained. The configured context was 32,000 tokens, but the largest individual
+prompt was 1,254 tokens: this is not a full-32k-prompt stress test.</p>
+<p>These are host-device readings on the tested RTX 5070 Ti Laptop under WSL2,
+including background/driver/display usage. Per-process GPU memory was <code>N/A</code>.
+The changing background baseline prevents an exact attribution to this container
+or the OS. No shared-GPU-memory counter was captured, so successful execution
+does not establish that all allocations remained in dedicated VRAM; driver
+paging cannot be excluded. Only about 0.12–0.14 GiB of the reported usable capacity
+remained near peak. This is evidence of successful operation on this host, not
+a recommendation that a 12 GB device has comfortable headroom.</p>
+<p>The previous image-only container was stopped during the experiment and restored
+afterward. Retained summary and checksum inventory:
+<code>data/research/image/combined-32k-vram-20261023.json</code>. Local evidence:
+<code>results/combined-32k-20261023/</code> (identified image/container, arguments, model
+hashes, raw API requests/responses, telemetry, logs and frozen runner), with
+PNGs in <code>outputs/combined-32k-20261023/</code>.</p>
 </article>
 <article data-doc="research/model-and-runtime.md" data-title="Model And Runtime" hidden>
 <p class="source"><a href="research/model-and-runtime.md">Markdown source</a></p>
