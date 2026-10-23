@@ -1031,3 +1031,11 @@ MCP returns the matching image MIME type and delegates all conversion to REST.
 ```
 
 The field names follow the [official OpenAI image output format documentation](https://developers.openai.com/api/docs/guides/image-generation#output-format).
+
+REST clients can discover the supported image formats, all 16 recommended sizes,
+encoding settings and ignored fields under `capabilities` in
+`GET /v1/images/status`. MCP `image_status` returns the same information, and
+`tools/list` advertises the output format enum. See the
+[REST/MCP contract and response example](docs/image-generation.md#rest-capability-discovery-and-mcp-schema).
+
+Reference conditioning was tested experimentally with one to four 512×512 inputs, including 1024×1024 output. One input preserved identity; multiple inputs blended objects. See [the measurements and limitations](RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23). REST and MCP currently expose text-to-image only.

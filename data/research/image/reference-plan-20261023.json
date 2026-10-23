@@ -1,0 +1,60 @@
+{
+  "utc": "2026-10-23T12:55:15.653099+00:00",
+  "description": "Predeclared visual checks for the isolated reference experiment; manual observation, not automated scoring.",
+  "warmups_per_configuration": 2,
+  "measurements_per_configuration": 3,
+  "reference_size": "512x512",
+  "counts": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "extra_controls": [
+    "four references reversed at 512",
+    "four references at 1024"
+  ],
+  "criteria": {
+    "1": [
+      "Robot identity recognizable",
+      "Square robot head",
+      "Blue robot eyes",
+      "Red robot body",
+      "Cyan chest star",
+      "Round gray plinth",
+      "Sandy beach setting",
+      "No additional main object"
+    ],
+    "2": [
+      "Exactly two separate main objects",
+      "Robot identity recognizable",
+      "Teapot identity recognizable",
+      "Robot left of teapot",
+      "Blue robot eyes",
+      "Cyan chest star",
+      "Turquoise teapot",
+      "Golden crescent on teapot"
+    ],
+    "3": [
+      "Exactly three separate main objects",
+      "Robot on left",
+      "Teapot in middle",
+      "Boot on right",
+      "Red robot",
+      "Blue robot eyes",
+      "Turquoise teapot with golden crescent",
+      "Purple boot with yellow stripes"
+    ],
+    "4": [
+      "Exactly four separate main objects",
+      "Robot at top left",
+      "Teapot at top right",
+      "Boot at bottom left",
+      "Crane at bottom right",
+      "Red robot with blue eyes and cyan star",
+      "Turquoise teapot with golden crescent",
+      "Purple/yellow boot and orange paper crane"
+    ]
+  }
+}

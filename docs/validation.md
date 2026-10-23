@@ -286,3 +286,22 @@ The JSON report records source/output checksums, encoding time, memory counters,
 file sizes and JPEG PSNR. PNG remains the default for existing benchmarks;
 conversion does not change inference settings. The public request and benchmark
 scripts also accept `--output-format png|jpeg|webp`.
+
+### Image capability and reference checks (2026-10-23)
+
+The bundled-Python image API suite checks REST capability discovery and the MCP
+`output_format` enum alongside conversion and delegation. Live checks covered
+PNG/JPEG/WebP with the official OpenAI Python SDK, shared LLM JSON/streaming and
+image requests, plus real-CUDA image residency. Generation request/response
+fields remain compatible with the existing OpenAI image-generation contract;
+capability discovery is an additive project endpoint.
+
+`tests/experiment-image-references.py --output-dir /outputs/<run>` is an isolated
+GPU experiment, not a service test. Run it with the bundled container Python,
+flat model cache mounted at `/models`, image-only settings and no concurrent
+owned model service. It generates four 512×512 reference inputs, then runs two
+excluded warmups and three measurements for each of zero through four inputs,
+a reversed-order control and four-input 1024×1024 output. Do not edit the harness
+or its imports while running it. Review actual PNGs against the retained plan;
+the resulting scores are manual prompt-compliance observations, not automated
+quality measurements. See the [recorded results](../RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23).

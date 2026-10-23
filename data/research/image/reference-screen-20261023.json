@@ -1,0 +1,235 @@
+{
+  "protocol": "isolated-reference-experiment-v1",
+  "summary": {
+    "refs-0-512": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 3.5430422509962227,
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7192432640
+    },
+    "refs-1-512": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 5.025615527993068,
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7224283136
+    },
+    "refs-2-512": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 6.5988364160002675,
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7226249216
+    },
+    "refs-3-512": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 8.218471125990618,
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7228805120
+    },
+    "refs-4-512": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 10.110913575990708,
+      "cuda_peak_reserved_bytes": 3179282432,
+      "process_peak_rss_bytes": 7228805120
+    },
+    "refs-4-reversed-512": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 10.040999495002325,
+      "cuda_peak_reserved_bytes": 3179282432,
+      "process_peak_rss_bytes": 7228805120
+    },
+    "refs-4-1024": {
+      "completed": 3,
+      "success": true,
+      "seconds_median": 16.410268384992378,
+      "cuda_peak_reserved_bytes": 3414163456,
+      "process_peak_rss_bytes": 7247060992
+    }
+  },
+  "sources": [
+    {
+      "path": "/project/outputs/image-references-20261023/reference-1.png",
+      "sha256": "e060e958f7d7465c4fc4d9d9bad63c7492db7f2ec1f401df28acfa464413b28e"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-2.png",
+      "sha256": "9de9e65337f55d2fbcc69c13137c95d72fbb5b66efe1dd9dd1e6a5c6278b5f63"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-3.png",
+      "sha256": "24f10708c447ac8cf3d09e386ac5fcdebf2c05f4c18ff81b8ee6c5fcd44b6c80"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-4.png",
+      "sha256": "ab8b90df498dcf2baea2a640c9952433556c924eed47d43696ee0eee9029f87d"
+    }
+  ],
+  "report_sha256": "4ba949be90e90f8b634f1f3ef493b7de9372671b11d83b3b40a97bc2fab700df",
+  "script_sha256": "9499342e040310933f9f6185c28eb37c73f35d211fd84611127e940cbce8aef8",
+  "plan_sha256": "40bc034be44d379b5dc195d5c6d8246783493a1fd7a8c9082f2e6fe43c38829b",
+  "image_id": "2a8afcc66bf0ca9ace615ac8292b95516e15063cfb3568c5057a013a90fb7c4b",
+  "warmups": 2,
+  "timings": 3,
+  "steps": 4,
+  "seed": 42,
+  "reference_size": "512x512",
+  "reviews": {
+    "refs-0-512": {
+      "observation": "Control: turtle on beach plinth; no robot without reference.",
+      "checks": null,
+      "score": null,
+      "maximum": null,
+      "reviewed_png_sha256": "17332f7d3fe049a397933a761b87011a1fdf8973cf3a4a95f94c52aad021f1e1",
+      "timing_png_sha256": [
+        "17332f7d3fe049a397933a761b87011a1fdf8973cf3a4a95f94c52aad021f1e1",
+        "17332f7d3fe049a397933a761b87011a1fdf8973cf3a4a95f94c52aad021f1e1",
+        "17332f7d3fe049a397933a761b87011a1fdf8973cf3a4a95f94c52aad021f1e1"
+      ],
+      "repeat_byte_identical": true
+    },
+    "refs-1-512": {
+      "observation": "Recognizable red square-headed robot, blue eyes and green-cyan chest star; gray plinth and beach; no extra main object.",
+      "checks": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "score": 8,
+      "maximum": 8,
+      "reviewed_png_sha256": "50c392b679b92029202f735f2a7859c34b5cbd36a92c02f33a9c8555a2733739",
+      "timing_png_sha256": [
+        "50c392b679b92029202f735f2a7859c34b5cbd36a92c02f33a9c8555a2733739",
+        "50c392b679b92029202f735f2a7859c34b5cbd36a92c02f33a9c8555a2733739",
+        "50c392b679b92029202f735f2a7859c34b5cbd36a92c02f33a9c8555a2733739"
+      ],
+      "repeat_byte_identical": true
+    },
+    "refs-2-512": {
+      "observation": "One fused teapot-shaped object with robot-like markings; no separate robot or left/right composition; turquoise ceramic survives but golden crescent does not.",
+      "checks": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "score": 2,
+      "maximum": 8,
+      "reviewed_png_sha256": "f8ade061147f4c5328a587d952baa80d42b2f1e1690843ca2c5e7d438d81e37c",
+      "timing_png_sha256": [
+        "f8ade061147f4c5328a587d952baa80d42b2f1e1690843ca2c5e7d438d81e37c",
+        "f8ade061147f4c5328a587d952baa80d42b2f1e1690843ca2c5e7d438d81e37c",
+        "f8ade061147f4c5328a587d952baa80d42b2f1e1690843ca2c5e7d438d81e37c"
+      ],
+      "repeat_byte_identical": true
+    },
+    "refs-3-512": {
+      "observation": "One fused teapot/boot/robot hybrid; purple boot-like head and yellow sole; no three separate objects or requested positions.",
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "score": 0,
+      "maximum": 8,
+      "reviewed_png_sha256": "1463839c1cd1569d0369a319f342b89dc3ada71034d083587fb96e2a607da920",
+      "timing_png_sha256": [
+        "1463839c1cd1569d0369a319f342b89dc3ada71034d083587fb96e2a607da920",
+        "1463839c1cd1569d0369a319f342b89dc3ada71034d083587fb96e2a607da920",
+        "1463839c1cd1569d0369a319f342b89dc3ada71034d083587fb96e2a607da920"
+      ],
+      "repeat_byte_identical": true
+    },
+    "refs-4-512": {
+      "observation": "Four toy-like forms, predominantly boots; top-left square face resembles robot but loses red body, blue eyes and star. No recognizable teapot or crane; identities and colors mixed.",
+      "checks": [
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false
+      ],
+      "score": 3,
+      "maximum": 8,
+      "reviewed_png_sha256": "0fcda80a1e43cf9f0110d6118a0639ab2a92686c39d453fbbc488b41ec83ad8e",
+      "timing_png_sha256": [
+        "0fcda80a1e43cf9f0110d6118a0639ab2a92686c39d453fbbc488b41ec83ad8e",
+        "0fcda80a1e43cf9f0110d6118a0639ab2a92686c39d453fbbc488b41ec83ad8e",
+        "0fcda80a1e43cf9f0110d6118a0639ab2a92686c39d453fbbc488b41ec83ad8e"
+      ],
+      "repeat_byte_identical": true
+    },
+    "refs-4-reversed-512": {
+      "observation": "Four boot-like hybrids; changed input order changes output but does not place crane, boot, teapot and robot at requested positions.",
+      "checks": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "score": 2,
+      "maximum": 8,
+      "reviewed_png_sha256": "58e37fddbde093c3c21c615aac22e3bcac0701456d52a96f87712521a823f38c",
+      "timing_png_sha256": [
+        "58e37fddbde093c3c21c615aac22e3bcac0701456d52a96f87712521a823f38c",
+        "58e37fddbde093c3c21c615aac22e3bcac0701456d52a96f87712521a823f38c",
+        "58e37fddbde093c3c21c615aac22e3bcac0701456d52a96f87712521a823f38c"
+      ],
+      "repeat_byte_identical": true
+    },
+    "refs-4-1024": {
+      "observation": "Four robot/teapot hybrids in a 2x2 collage; robot appears in every quadrant; no separate boot or crane. Top-left has blue eyes but teapot body; no cyan chest star.",
+      "checks": [
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "score": 2,
+      "maximum": 8,
+      "reviewed_png_sha256": "a95f46ba5fd14da71df39b67d0c1601fde7add311eed4e6480fc6c5e696cbb1d",
+      "timing_png_sha256": [
+        "a95f46ba5fd14da71df39b67d0c1601fde7add311eed4e6480fc6c5e696cbb1d",
+        "a95f46ba5fd14da71df39b67d0c1601fde7add311eed4e6480fc6c5e696cbb1d",
+        "a95f46ba5fd14da71df39b67d0c1601fde7add311eed4e6480fc6c5e696cbb1d"
+      ],
+      "repeat_byte_identical": true
+    }
+  },
+  "limitations": [
+    "Manual eight-criterion prompt-compliance screening; one seed per configuration, not a general quality benchmark.",
+    "Reversed control uses reversed position expectations.",
+    "RAM is cumulative process peak RSS; CUDA is allocator peak reserved, not whole-device usage.",
+    "Experimental Diffusers reference injection with ternary weights; public REST and MCP remain text-to-image only.",
+    "No unquantized comparison: cannot attribute blending specifically to quantization."
+  ]
+}

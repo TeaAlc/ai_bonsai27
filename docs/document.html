@@ -1195,6 +1195,12 @@ MCP returns the matching image MIME type and delegates all conversion to REST.</
 <pre><code class="language-json">{&quot;prompt&quot;:&quot;A red fox in a snowy forest&quot;,&quot;size&quot;:&quot;768x1024&quot;,&quot;output_format&quot;:&quot;webp&quot;}
 </code></pre>
 <p>The field names follow the <a href="https://developers.openai.com/api/docs/guides/image-generation#output-format">official OpenAI image output format documentation</a>.</p>
+<p>REST clients can discover the supported image formats, all 16 recommended sizes,
+encoding settings and ignored fields under <code>capabilities</code> in
+<code>GET /v1/images/status</code>. MCP <code>image_status</code> returns the same information, and
+<code>tools/list</code> advertises the output format enum. See the
+<a href="document.html?doc=image-generation.md#rest-capability-discovery-and-mcp-schema">REST/MCP contract and response example</a>.</p>
+<p>Reference conditioning was tested experimentally with one to four 512×512 inputs, including 1024×1024 output. One input preserved identity; multiple inputs blended objects. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">the measurements and limitations</a>. REST and MCP currently expose text-to-image only.</p>
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
@@ -1661,6 +1667,7 @@ WebP for REST and MCP. The <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMA
 records real 512/1024-square tests, byte/pixel identities, encoding overhead,
 MIME types and transparency fixture coverage. The recommended 16 resolution
 presets are documented in the <a href="document.html?doc=image-generation.md#recommended-output-resolutions">image guide</a>.</p>
+<p>The <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">reference-image experiment</a> records isolated ternary conditioning tests with one through four inputs, warmed timings, memory and manual image review.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -3382,6 +3389,79 @@ sizes and the new <code>output_format</code> parameter. The public request scrip
 valid WebP using <code>--output-format webp</code>. Focused validation passed 11 API/codec/
 proxy tests, the public-client fixture, six service-setting tests and shared
 configuration consistency checks; unrelated LLM inference suites were not rerun.</p>
+<h2 id="reference-image-experiment-2026-10-23">Reference-image experiment (2026-10-23)</h2><p>BFL documents up to four reference images for <a href="https://docs.bfl.ai/flux_2/flux2_overview">FLUX.2 Klein</a>. The <a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit">Prism ternary model card</a> and pinned CUDA wrapper expose text-to-image. This experiment adds the installed Diffusers Klein reference VAE normalization, packed tokens and separate T coordinates (10/20/30/40) through an isolated test harness; production inference is unchanged. The packing and prediction cropping were checked against the installed pipeline source.</p>
+<p><strong>Protocol:</strong> native encoder, staged host-cache-hidden, four steps, seed 42, four generated 512×512 source images (robot, teapot, boot, crane). Each configuration has two excluded warmups and three measured generations. Times are median model-call seconds including reference encoding and staging. Decimal GB; CUDA allocator peak reserved includes warmups; RAM is cumulative process peak RSS.</p>
+<table>
+<thead>
+<tr>
+<th>References</th>
+<th>Output</th>
+<th align="right">Median seconds</th>
+<th align="right">CUDA peak GB</th>
+<th align="right">RAM peak GB</th>
+<th>Manual compliance</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>512×512</td>
+<td align="right">3.54</td>
+<td align="right">3.01</td>
+<td align="right">7.19</td>
+<td>Control</td>
+</tr>
+<tr>
+<td>1</td>
+<td>512×512</td>
+<td align="right">5.03</td>
+<td align="right">3.01</td>
+<td align="right">7.22</td>
+<td>8/8</td>
+</tr>
+<tr>
+<td>2</td>
+<td>512×512</td>
+<td align="right">6.60</td>
+<td align="right">3.01</td>
+<td align="right">7.23</td>
+<td>2/8</td>
+</tr>
+<tr>
+<td>3</td>
+<td>512×512</td>
+<td align="right">8.22</td>
+<td align="right">3.01</td>
+<td align="right">7.23</td>
+<td>0/8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>512×512</td>
+<td align="right">10.11</td>
+<td align="right">3.18</td>
+<td align="right">7.23</td>
+<td>3/8</td>
+</tr>
+<tr>
+<td>4 (reversed)</td>
+<td>512×512</td>
+<td align="right">10.04</td>
+<td align="right">3.18</td>
+<td align="right">7.23</td>
+<td>2/8</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1024×1024</td>
+<td align="right">16.41</td>
+<td align="right">3.41</td>
+<td align="right">7.25</td>
+<td>2/8</td>
+</tr>
+</tbody></table>
+<p>All 35 experiment calls completed without OOM. Timing repeats are checksum-bound in the retained evidence. One reference successfully preserves the robot while moving it to a beach plinth; without the reference the same prompt produces a turtle. Two to four references strongly blend identities and lose requested placement. Four references at 1024×1024 fit the measured allocator budget (3.414 GB), but produce four robot hybrids rather than the requested distinct objects. Reversing reference order changes pixels but does not restore object separation.</p>
+<p>These are manual prompt-compliance checks against eight predeclared criteria per case, not aesthetic scores or a general model ranking. The three-reference hybrid receives no full criterion credit despite recognizable partial colors and shapes. The four-reference 512 case retains a bottom-left boot and rough top-left robot shape, but loses other identities. The reversed control adapts positional expectations to reversed inputs. A single seed and no BF16 comparison cannot establish whether the weakness comes from ternary quantization, prompting or this integration. Four 1024×1024 <strong>reference inputs</strong> were not tested.</p>
+<p>Evidence: <code>data/research/image/reference-plan-20261023.json</code>, <code>data/research/image/reference-screen-20261023.json</code>; local raw requests/metrics and PNGs in <code>outputs/image-references-20261023/</code>. Reproduction harness: <code>tests/experiment-image-references.py</code>, run in an isolated image-only container using the bundled Python and mounted model cache. This is an experiment, not a public editing API: <code>/v1/images/edits</code> remains unsupported; REST generation and MCP remain text-to-image.</p>
 </article>
 <article data-doc="desktop.md" data-title="Desktop and direct-engine setup" hidden>
 <p class="source"><a href="desktop.md">Markdown source</a></p>
@@ -5687,6 +5767,49 @@ MCP returns the matching image MIME type and delegates all conversion to REST.</
 <pre><code class="language-json">{&quot;prompt&quot;:&quot;A red fox in a snowy forest&quot;,&quot;size&quot;:&quot;768x1024&quot;,&quot;output_format&quot;:&quot;webp&quot;}
 </code></pre>
 <p>The field names follow the <a href="https://developers.openai.com/api/docs/guides/image-generation#output-format">official OpenAI image output format documentation</a>.</p>
+<h2 id="rest-capability-discovery-and-mcp-schema">REST capability discovery and MCP schema</h2><p><code>GET /v1/images/status</code> returns runtime settings and memory diagnostics alongside
+<code>capabilities</code>. Clients can discover <code>output_formats</code> (<code>png</code>, <code>jpeg</code>, <code>webp</code>),
+<code>recommended_sizes</code> (all 16 presets above), <code>default_output_format</code>,
+<code>response_formats</code>, <code>dimension_limits</code>, <code>encoding</code> and <code>ignored_fields</code>.
+Recommendations do not restrict other valid dimensions or promise the measured
+memory budget for sizes above 1024. Configured width/height, steps and seed are
+reported separately at the top level; these apply when request values are omitted.</p>
+<p>MCP <code>tools/list</code> describes <code>generate_image</code> with required <code>prompt</code>, optional
+<code>width</code>, <code>height</code>, <code>steps</code>, <code>seed</code>, and <code>output_format</code>. Its <code>output_format</code> schema
+has the enum <code>png</code>, <code>jpeg</code>, <code>webp</code> and defaults to PNG. Omitted numeric parameters
+use the server&#39;s environment configuration. <code>image_status</code> forwards the same
+REST status response, including capabilities. Generation returns one MCP image
+block with <code>image/png</code>, <code>image/jpeg</code> or <code>image/webp</code>, followed by a JSON text block
+containing that image&#39;s metadata. MCP does not own another CUDA runtime.</p>
+<p>REST generation responses have the following structure (image bytes abbreviated):</p>
+<pre><code class="language-json">{
+  &quot;created&quot;: 1792756800,
+  &quot;output_format&quot;: &quot;webp&quot;,
+  &quot;size&quot;: &quot;768x1024&quot;,
+  &quot;data&quot;: [{&quot;b64_json&quot;: &quot;&lt;base64-encoded WebP&gt;&quot;}],
+  &quot;bonsai&quot;: [{
+    &quot;id&quot;: &quot;&lt;image-id&gt;&quot;,
+    &quot;success&quot;: true,
+    &quot;output&quot;: null,
+    &quot;sha256&quot;: &quot;&lt;delivered-file-sha256&gt;&quot;,
+    &quot;source_png_sha256&quot;: &quot;&lt;model-png-sha256&gt;&quot;,
+    &quot;output_format&quot;: &quot;webp&quot;,
+    &quot;media_type&quot;: &quot;image/webp&quot;,
+    &quot;seconds&quot;: 0.0,
+    &quot;conversion_seconds&quot;: 0.0
+  }]
+}
+</code></pre>
+<p>This is a structural example, not a measurement. Metadata also includes actual
+model settings, per-stage timing, CUDA counters and process RAM counters.
+<code>seconds</code> measures model generation, <code>conversion_seconds</code> measures CPU encoding
+and output hashing; neither includes HTTP transfer. Pixel statistics describe
+the source PNG. With <code>response_format: &quot;url&quot;</code>, each data item contains <code>url</code>
+instead of <code>b64_json</code>, and <code>output</code> names its saved file in <code>/outputs</code>.
+Malformed input returns HTTP 400 with <code>error.message</code>, <code>error.type</code>, <code>error.param</code>
+and <code>error.code</code>; inference/conversion failures return HTTP 500. Image requests
+are serialized across REST and MCP, including sequential <code>n</code> batches.</p>
+<h2 id="reference-image-scope">Reference-image scope</h2><p>The isolated ternary reference experiment accepts one to four 512×512 reference images; four references at 1024×1024 output completed at 3.414 GB peak reserved CUDA memory. One-reference editing worked well in the tested scene; multiple-reference composition mixed identities and is not ready to recommend. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">reference experiment</a> for warmed timings, manual inspection and limitations. This does not add an editing endpoint: <code>/v1/images/generations</code> and MCP remain text-to-image; <code>/v1/images/edits</code> is unsupported.</p>
 </article>
 <article data-doc="releases.md" data-title="Build versions, releases, and publication" hidden>
 <p class="source"><a href="releases.md">Markdown source</a></p>
@@ -7773,6 +7896,21 @@ The JSON report records source/output checksums, encoding time, memory counters,
 file sizes and JPEG PSNR. PNG remains the default for existing benchmarks;
 conversion does not change inference settings. The public request and benchmark
 scripts also accept <code>--output-format png|jpeg|webp</code>.</p>
+<h3 id="image-capability-and-reference-checks-2026-10-23">Image capability and reference checks (2026-10-23)</h3><p>The bundled-Python image API suite checks REST capability discovery and the MCP
+<code>output_format</code> enum alongside conversion and delegation. Live checks covered
+PNG/JPEG/WebP with the official OpenAI Python SDK, shared LLM JSON/streaming and
+image requests, plus real-CUDA image residency. Generation request/response
+fields remain compatible with the existing OpenAI image-generation contract;
+capability discovery is an additive project endpoint.</p>
+<p><code>tests/experiment-image-references.py --output-dir /outputs/&lt;run&gt;</code> is an isolated
+GPU experiment, not a service test. Run it with the bundled container Python,
+flat model cache mounted at <code>/models</code>, image-only settings and no concurrent
+owned model service. It generates four 512×512 reference inputs, then runs two
+excluded warmups and three measurements for each of zero through four inputs,
+a reversed-order control and four-input 1024×1024 output. Do not edit the harness
+or its imports while running it. Review actual PNGs against the retained plan;
+the resulting scores are manual prompt-compliance observations, not automated
+quality measurements. See the <a href="document.html?doc=..%2FRECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23">recorded results</a>.</p>
 </article>
 </main>
 <footer>Project documentation · <a href="index.html">Back to home</a></footer>

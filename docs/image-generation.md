@@ -276,3 +276,57 @@ MCP returns the matching image MIME type and delegates all conversion to REST.
 ```
 
 The field names follow the [official OpenAI image output format documentation](https://developers.openai.com/api/docs/guides/image-generation#output-format).
+
+## REST capability discovery and MCP schema
+
+`GET /v1/images/status` returns runtime settings and memory diagnostics alongside
+`capabilities`. Clients can discover `output_formats` (`png`, `jpeg`, `webp`),
+`recommended_sizes` (all 16 presets above), `default_output_format`,
+`response_formats`, `dimension_limits`, `encoding` and `ignored_fields`.
+Recommendations do not restrict other valid dimensions or promise the measured
+memory budget for sizes above 1024. Configured width/height, steps and seed are
+reported separately at the top level; these apply when request values are omitted.
+
+MCP `tools/list` describes `generate_image` with required `prompt`, optional
+`width`, `height`, `steps`, `seed`, and `output_format`. Its `output_format` schema
+has the enum `png`, `jpeg`, `webp` and defaults to PNG. Omitted numeric parameters
+use the server's environment configuration. `image_status` forwards the same
+REST status response, including capabilities. Generation returns one MCP image
+block with `image/png`, `image/jpeg` or `image/webp`, followed by a JSON text block
+containing that image's metadata. MCP does not own another CUDA runtime.
+
+REST generation responses have the following structure (image bytes abbreviated):
+
+```json
+{
+  "created": 1792756800,
+  "output_format": "webp",
+  "size": "768x1024",
+  "data": [{"b64_json": "<base64-encoded WebP>"}],
+  "bonsai": [{
+    "id": "<image-id>",
+    "success": true,
+    "output": null,
+    "sha256": "<delivered-file-sha256>",
+    "source_png_sha256": "<model-png-sha256>",
+    "output_format": "webp",
+    "media_type": "image/webp",
+    "seconds": 0.0,
+    "conversion_seconds": 0.0
+  }]
+}
+```
+
+This is a structural example, not a measurement. Metadata also includes actual
+model settings, per-stage timing, CUDA counters and process RAM counters.
+`seconds` measures model generation, `conversion_seconds` measures CPU encoding
+and output hashing; neither includes HTTP transfer. Pixel statistics describe
+the source PNG. With `response_format: "url"`, each data item contains `url`
+instead of `b64_json`, and `output` names its saved file in `/outputs`.
+Malformed input returns HTTP 400 with `error.message`, `error.type`, `error.param`
+and `error.code`; inference/conversion failures return HTTP 500. Image requests
+are serialized across REST and MCP, including sequential `n` batches.
+
+## Reference-image scope
+
+The isolated ternary reference experiment accepts one to four 512×512 reference images; four references at 1024×1024 output completed at 3.414 GB peak reserved CUDA memory. One-reference editing worked well in the tested scene; multiple-reference composition mixed identities and is not ready to recommend. See [reference experiment](../RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23) for warmed timings, manual inspection and limitations. This does not add an editing endpoint: `/v1/images/generations` and MCP remain text-to-image; `/v1/images/edits` is unsupported.

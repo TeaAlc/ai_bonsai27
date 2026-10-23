@@ -411,3 +411,25 @@ sizes and the new `output_format` parameter. The public request script saved a
 valid WebP using `--output-format webp`. Focused validation passed 11 API/codec/
 proxy tests, the public-client fixture, six service-setting tests and shared
 configuration consistency checks; unrelated LLM inference suites were not rerun.
+
+## Reference-image experiment (2026-10-23)
+
+BFL documents up to four reference images for [FLUX.2 Klein](https://docs.bfl.ai/flux_2/flux2_overview). The [Prism ternary model card](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit) and pinned CUDA wrapper expose text-to-image. This experiment adds the installed Diffusers Klein reference VAE normalization, packed tokens and separate T coordinates (10/20/30/40) through an isolated test harness; production inference is unchanged. The packing and prediction cropping were checked against the installed pipeline source.
+
+**Protocol:** native encoder, staged host-cache-hidden, four steps, seed 42, four generated 512×512 source images (robot, teapot, boot, crane). Each configuration has two excluded warmups and three measured generations. Times are median model-call seconds including reference encoding and staging. Decimal GB; CUDA allocator peak reserved includes warmups; RAM is cumulative process peak RSS.
+
+| References | Output | Median seconds | CUDA peak GB | RAM peak GB | Manual compliance |
+|---|---|---:|---:|---:|---|
+| 0 | 512×512 | 3.54 | 3.01 | 7.19 | Control |
+| 1 | 512×512 | 5.03 | 3.01 | 7.22 | 8/8 |
+| 2 | 512×512 | 6.60 | 3.01 | 7.23 | 2/8 |
+| 3 | 512×512 | 8.22 | 3.01 | 7.23 | 0/8 |
+| 4 | 512×512 | 10.11 | 3.18 | 7.23 | 3/8 |
+| 4 (reversed) | 512×512 | 10.04 | 3.18 | 7.23 | 2/8 |
+| 4 | 1024×1024 | 16.41 | 3.41 | 7.25 | 2/8 |
+
+All 35 experiment calls completed without OOM. Timing repeats are checksum-bound in the retained evidence. One reference successfully preserves the robot while moving it to a beach plinth; without the reference the same prompt produces a turtle. Two to four references strongly blend identities and lose requested placement. Four references at 1024×1024 fit the measured allocator budget (3.414 GB), but produce four robot hybrids rather than the requested distinct objects. Reversing reference order changes pixels but does not restore object separation.
+
+These are manual prompt-compliance checks against eight predeclared criteria per case, not aesthetic scores or a general model ranking. The three-reference hybrid receives no full criterion credit despite recognizable partial colors and shapes. The four-reference 512 case retains a bottom-left boot and rough top-left robot shape, but loses other identities. The reversed control adapts positional expectations to reversed inputs. A single seed and no BF16 comparison cannot establish whether the weakness comes from ternary quantization, prompting or this integration. Four 1024×1024 **reference inputs** were not tested.
+
+Evidence: `data/research/image/reference-plan-20261023.json`, `data/research/image/reference-screen-20261023.json`; local raw requests/metrics and PNGs in `outputs/image-references-20261023/`. Reproduction harness: `tests/experiment-image-references.py`, run in an isolated image-only container using the bundled Python and mounted model cache. This is an experiment, not a public editing API: `/v1/images/edits` remains unsupported; REST generation and MCP remain text-to-image.

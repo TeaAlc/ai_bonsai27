@@ -25,6 +25,7 @@ except ImportError:
     raise SystemExit(77)
 from api import create_app, ImageService, encode_output
 from settings import Settings
+from contract import capabilities, RECOMMENDED_SIZES
 
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
 
@@ -37,7 +38,7 @@ class FakeService:
         self.fail = False
 
     def status(self):
-        return {'engine': 'host-cache-hidden', 'test': True}
+        return {'engine': 'host-cache-hidden', 'test': True, 'capabilities': capabilities()}
 
     def generate(self, arguments, save=False, output_format='png'):
         self.calls.append(arguments)
@@ -155,6 +156,10 @@ class ImageAPI(unittest.TestCase):
     def test_models_status_disabled_llm_and_unsupported_image_api(self):
         self.assertEqual(self.client.get('/v1/models').json()['data'][0]['id'], 'bonsai-image-4b')
         self.assertEqual(self.client.get('/v1/images/status').json()['engine'], 'host-cache-hidden')
+        contract = self.client.get('/v1/images/status').json()['capabilities']
+        self.assertEqual(contract['output_formats'], ['png', 'jpeg', 'webp'])
+        self.assertEqual(contract['recommended_sizes'], list(RECOMMENDED_SIZES))
+        self.assertEqual(len(contract['recommended_sizes']), 16)
         self.assertEqual(self.client.get('/health').status_code, 200)
         self.assertEqual(self.client.post('/v1/chat/completions', json={}).status_code, 503)
         self.assertEqual(self.client.post('/v1/images/edits', json={}).status_code, 404)
@@ -220,6 +225,9 @@ class ImageAPI(unittest.TestCase):
             self.assertEqual(Path(record['output']).read_bytes(), raw)
             self.assertGreaterEqual(record['conversion_seconds'], 0)
         import server
+        import anyio
+        tool = next(t for t in anyio.run(server.mcp.list_tools) if t.name == 'generate_image')
+        self.assertEqual(tool.inputSchema['properties']['output_format']['enum'], ['png', 'jpeg', 'webp'])
         for fmt in ('png', 'jpeg', 'webp'):
             raw = encode_output(PNG, fmt)
             with patch.object(server, 'rest', return_value={'output_format': fmt,

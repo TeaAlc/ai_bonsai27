@@ -23,9 +23,9 @@ from starlette.routing import Route
 from starlette.exceptions import HTTPException
 from settings import Settings
 from model_cache import model_view
+from contract import OUTPUT_TYPES, capabilities
 
 MODEL_ID = 'bonsai-image-4b'
-OUTPUT_TYPES = {'png': 'image/png', 'jpeg': 'image/jpeg', 'webp': 'image/webp'}
 
 def encode_output(png, output_format):
     """Convert only in the REST owner; retain PNG bytes and WebP alpha exactly."""
@@ -109,7 +109,7 @@ class ImageService:
 
     def status(self):
         s = self.settings
-        return dict(model='prism-ml/bonsai-image-ternary-4B-gemlite-2bit',
+        return dict(capabilities=capabilities(), model='prism-ml/bonsai-image-ternary-4B-gemlite-2bit',
             profile=s.profile, encoder=s.encoder, engine=s.engine, vae_tiling=s.tiled_vae,
             width=s.width, height=s.height, vae_tile_size=s.tile_size, cpu_threads=s.cpu_threads,
             cuda_budget_mb=s.cuda_budget_mb, steps=s.steps, guidance=1.0, seed=s.seed,

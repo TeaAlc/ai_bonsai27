@@ -469,3 +469,5 @@ WebP for REST and MCP. The [codec validation](RECHERCHE_IMAGE_FORMATS.md#output-
 records real 512/1024-square tests, byte/pixel identities, encoding overhead,
 MIME types and transparency fixture coverage. The recommended 16 resolution
 presets are documented in the [image guide](docs/image-generation.md#recommended-output-resolutions).
+
+The [reference-image experiment](RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23) records isolated ternary conditioning tests with one through four inputs, warmed timings, memory and manual image review.

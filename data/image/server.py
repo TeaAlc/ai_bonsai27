@@ -4,6 +4,7 @@ sys.dont_write_bytecode = True
 import base64
 import json
 import time
+from typing import Literal
 import httpx
 from mcp.server.fastmcp import FastMCP, Image
 from mcp.types import ImageContent, TextContent
@@ -25,21 +26,27 @@ def rest(method, path, body=None):
 
 @mcp.tool()
 def image_status() -> dict:
-    """Return configuration and loading peak from the shared image REST service."""
+    """Return REST configuration, loading peak, supported formats and recommended sizes."""
     return rest('GET', '/v1/images/status')
 
 
 @mcp.tool()
 def generate_image(prompt: str, width: int | None = None, height: int | None = None,
-                   steps: int | None = None, seed: int | None = None, output_format: str = 'png') -> list[ImageContent | TextContent]:
+                   steps: int | None = None, seed: int | None = None, output_format: Literal['png', 'jpeg', 'webp'] = 'png') -> list[ImageContent | TextContent]:
     """Generate one PNG, JPEG or lossless WebP through POST /v1/images/generations.
 
     Recommended sizes: 384x384, 512x512, 768x768, 1024x1024;
     384x512, 512x384; 512x768, 768x512; 512x1024, 1024x512;
     640x960, 960x640; 576x1024, 1024x576; 768x1024, 1024x768.
     output_format: png (default), jpeg or webp. REST converts the model PNG;
-    WebP preserves transparency; JPEG uses white behind transparent pixels.
-    Dimensions: multiples of 32 in 256..2048. Default: 512 square, four steps,
+    PNG bytes are unchanged. WebP preserves existing transparency exactly;
+    JPEG uses quality 95, 4:4:4 and white behind transparent pixels. Encoding
+    does not add transparency. Returns an image with matching MIME type plus
+    JSON metadata (output/source checksums, model timing and CPU encoding time).
+    Base64/MCP responses save no server files unless persistence is enabled.
+    Dimensions: multiples of 32 in 256..2048; recommendations are not restrictions.
+    Omitted width, height, steps and seed use server env settings; shipped defaults
+    are 512 square, four steps,
     guidance 1.0, seed 42. REST and MCP share one serialized CUDA runtime.
     """
     body = dict(output_format=output_format, prompt=prompt, model='bonsai-image-4b',
