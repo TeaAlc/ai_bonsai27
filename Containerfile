@@ -1,4 +1,4 @@
-# Compile a small runtime GPU probe; no compiler or CUDA toolkit in the final image.
+# Compile the standalone driver probe separately from the runtime.
 FROM docker.io/library/ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3 AS gpu-probe-build
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
 COPY data/gpu/compute-capability.c /src/compute-capability.c
@@ -7,8 +7,13 @@ RUN gcc -O2 -Wall -Wextra -Werror /src/compute-capability.c -ldl -o /cuda-comput
 FROM docker.io/library/ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3
 # HTTPS downloads are needed only when a mounted model file is missing.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    bash coreutils curl ca-certificates util-linux libc-bin libstdc++6 libgcc-s1 \
+    bash coreutils curl ca-certificates util-linux libc-bin libstdc++6 libgcc-s1 python3 python3-venv gcc python3-dev \
     && rm -rf /var/lib/apt/lists/*
+# Keep the large Python/CUDA dependency layer independent of changing server
+# sources. GCC is required by Triton's runtime JIT, not for building llama.cpp.
+COPY data/image/requirements.txt /opt/bonsai/image/requirements.txt
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/opt/bonsai/image/upstream:/opt/bonsai/image
+RUN python3 -m venv /opt/bonsai/image-env && /opt/bonsai/image-env/bin/pip install --no-compile --no-cache-dir -r /opt/bonsai/image/requirements.txt
 COPY data/backends/blackwell/runtime/ /opt/bonsai/blackwell/
 COPY data/backends/ampere-ada/runtime/ /opt/bonsai/ampere-ada/
 COPY data/backends/ada-source/runtime/ /opt/bonsai/ada-source/
@@ -20,6 +25,8 @@ COPY data/models/download.sh /opt/bonsai/download-models.sh
 COPY data/gpu/settings.sh /opt/bonsai/settings.sh
 COPY data/gpu/detect.sh /opt/bonsai/detect-gpu.sh
 COPY data/gpu/check-runtime.sh /opt/bonsai/check-runtime.sh
+COPY data/image/ /opt/bonsai/image/
+ENV BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLED=1 BONSAI_IMAGE_PROFILE=staged BONSAI_IMAGE_ENCODER=native
 COPY --from=gpu-probe-build /cuda-compute-capability /opt/bonsai/cuda-compute-capability
 ARG BONSAI_MODEL_VARIANT=ptq1_0
 ARG BONSAI_MODEL_FILE=Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf
@@ -31,5 +38,5 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 RUN find /opt/bonsai -type f -path "*/bin/*" -exec chmod 0755 {} +
 # Builds have no GPU driver mount. Every other runtime dependency must resolve.
 RUN bash /opt/bonsai/check-runtime.sh --allow-missing-driver
-EXPOSE 8080
+EXPOSE 8080 8081
 ENTRYPOINT ["/usr/local/bin/bonsai-server"]

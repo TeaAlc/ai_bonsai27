@@ -149,6 +149,7 @@ bonsai_step build-receipt "Inspecting the built image and recording package inve
 podman image inspect "$image" > "$staging/image.json"
 image_id=$(python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1]))[0]["Id"])' "$staging/image.json")
 podman run --rm --entrypoint dpkg-query "$image_id" -W > "$staging/packages.txt"
+podman run --rm --entrypoint /opt/bonsai/image-env/bin/python "$image_id" -B -m pip freeze > "$staging/image-python-packages.txt"
 mkdir -p results
 python3 -B "$staging/tools/build-receipt.py" "$staging" "$version" "$revision" "$dirty" results/last-build.json
 printf 'Built %s and latest; receipt: results/last-build.json\n' "$image"

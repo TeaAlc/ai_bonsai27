@@ -1,0 +1,205 @@
+{
+  "_id": "6a0f2ef9bc0c5620be450247",
+  "id": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+  "private": false,
+  "pipeline_tag": "text-to-image",
+  "library_name": "diffusers",
+  "tags": [
+    "diffusers",
+    "safetensors",
+    "ternary",
+    "1.58-bit",
+    "gemlite",
+    "hqq",
+    "cuda",
+    "text-to-image",
+    "diffusion",
+    "flux",
+    "prismml",
+    "bonsai",
+    "base_model:prism-ml/bonsai-image-ternary-4B-unpacked",
+    "base_model:finetune:prism-ml/bonsai-image-ternary-4B-unpacked",
+    "license:apache-2.0",
+    "diffusers:Flux2KleinPipeline",
+    "region:us"
+  ],
+  "downloads": 304,
+  "likes": 140,
+  "modelId": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+  "author": "prism-ml",
+  "sha": "bf047aa80569f193d2c4960033af6ba2629988fa",
+  "lastModified": "2026-06-01T22:12:51.000Z",
+  "gated": false,
+  "disabled": false,
+  "model-index": null,
+  "config": {
+    "diffusers": {
+      "_class_name": "Flux2KleinPipeline"
+    }
+  },
+  "cardData": {
+    "license": "apache-2.0",
+    "pipeline_tag": "text-to-image",
+    "tags": [
+      "ternary",
+      "1.58-bit",
+      "gemlite",
+      "hqq",
+      "cuda",
+      "text-to-image",
+      "diffusion",
+      "flux",
+      "prismml",
+      "bonsai"
+    ],
+    "base_model": [
+      "prism-ml/bonsai-image-ternary-4B-unpacked"
+    ]
+  },
+  "siblings": [
+    {
+      "rfilename": ".gitattributes",
+      "blobId": "6ae3e2f174e2c08b69ac287d4193bb9900246701",
+      "size": 1602
+    },
+    {
+      "rfilename": "LICENSE",
+      "blobId": "66a27ec5ff940d3a9652d2948746ebac4c9d0188",
+      "size": 10174
+    },
+    {
+      "rfilename": "NOTICE.md",
+      "blobId": "ef55b08ef826c87f883a2ac4e7e3a96fe8b694c5",
+      "size": 623
+    },
+    {
+      "rfilename": "README.md",
+      "blobId": "1b7c3f12c20e747461cb65e5bf48d80c50c81701",
+      "size": 13033
+    },
+    {
+      "rfilename": "assets/bonsai-logo.svg",
+      "blobId": "2cfef2b741cdc72d89f7d94ec64e5bc93d9e37e1",
+      "size": 510
+    },
+    {
+      "rfilename": "manifest.json",
+      "blobId": "edf9c9912e102b8122982da1e7c3d7f9d6063e99",
+      "size": 3498
+    },
+    {
+      "rfilename": "model_index.json",
+      "blobId": "23fc54204818a55722be53d2a8e6e40c21d878b2",
+      "size": 81
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/config.json",
+      "blobId": "161d1cfac047f148e0ef1b81c3397849607d60de",
+      "size": 1535
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/qmodel.pt",
+      "blobId": "eb8c85b4a740dfa73e737640393f73ce5825829e",
+      "size": 2822340711,
+      "lfs": {
+        "sha256": "57ecb803e88313f896b24f2f6fedddcb2966c174801f8d89115f4fbae99be48a",
+        "size": 2822340711,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/added_tokens.json",
+      "blobId": "b54f9135e44c1e81047e8d05cb027af8bc039eed",
+      "size": 707
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/chat_template.jinja",
+      "blobId": "01be9b307daa2d425f7c168c9fb145a286e0afb4",
+      "size": 4168
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/merges.txt",
+      "blobId": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7",
+      "size": 1671853
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/special_tokens_map.json",
+      "blobId": "ac23c0aaa2434523c494330aeb79c58395378103",
+      "size": 613
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/tokenizer.json",
+      "blobId": "cd71f61a15a522601badb3dc960d800d9cb3766c",
+      "size": 11422654,
+      "lfs": {
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+        "size": 11422654,
+        "pointerSize": 133
+      }
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/tokenizer_config.json",
+      "blobId": "ddaf69808214a44fdd26d3785b66c1367c78277a",
+      "size": 5404
+    },
+    {
+      "rfilename": "text_encoder-hqq-4bit/tokenizer/vocab.json",
+      "blobId": "4783fe10ac3adce15ac8f358ef5462739852c569",
+      "size": 2776833
+    },
+    {
+      "rfilename": "transformer-gemlite-int2/config.json",
+      "blobId": "2051cb89d0c8d429ce51755dbfd9292d1595f0b1",
+      "size": 620
+    },
+    {
+      "rfilename": "transformer-gemlite-int2/gemlite_autotune.json",
+      "blobId": "86da694924e6e2bcf2e0f56947172f330e583e94",
+      "size": 470215
+    },
+    {
+      "rfilename": "transformer-gemlite-int2/quantization_config.json",
+      "blobId": "c93579e8cfdb6c2bd7cd3cfff09b28129eb19612",
+      "size": 6042
+    },
+    {
+      "rfilename": "transformer-gemlite-int2/state_dict.pt",
+      "blobId": "b4d1f2b0c82845db4d76206717bcfead4fad3317",
+      "size": 1540457482,
+      "lfs": {
+        "sha256": "a3a7df8a90374fea24afce3b36f00b4c728d0254717143d61f912a7b3070e7ac",
+        "size": 1540457482,
+        "pointerSize": 135
+      }
+    },
+    {
+      "rfilename": "vae/config.json",
+      "blobId": "2f6c2530a7370a77f23b3ca4580fd34abf9a6779",
+      "size": 864
+    },
+    {
+      "rfilename": "vae/diffusion_pytorch_model.safetensors",
+      "blobId": "0654e1768dc02cdd4859d2a3548a80102252cc5d",
+      "size": 168120878,
+      "lfs": {
+        "sha256": "ca70d2202afe6415bdbcb8793ba8cd99fd159cfe6192381504d6c4d3036e0f04",
+        "size": 168120878,
+        "pointerSize": 134
+      }
+    }
+  ],
+  "spaces": [
+    "prism-ml/Bonsai-Image-Demo",
+    "akhaliq/Bonsai-Image-Demo",
+    "build-small-hackathon/bruteforce-canvas",
+    "z4iXsECHS6ND-heighTSAI-INSEGCSyX6T-SYS-ROD/Bonsai-Image-Demo",
+    "vip56466/Bonsai-Image-Demo",
+    "dumamai/Bonsai-Image-Demo",
+    "Supbatomic/Bonsai-Image-Demo",
+    "dataphysician/bruteforce-canvas",
+    "developerjeremylive/Bonsai-Image-Demo-etheroi",
+    "putrark/bonsai"
+  ],
+  "createdAt": "2026-05-21T16:12:41.000Z",
+  "usedStorage": 4542341725
+}

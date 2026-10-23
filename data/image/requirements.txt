@@ -1,0 +1,12 @@
+# CUDA wheels are selected explicitly; do not install a CPU-only torch build.
+--extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+triton==3.6.0
+gemlite==0.5.1.post1
+hqq==0.2.8.post1
+diffusers==0.38.0
+transformers==5.9.0
+accelerate==1.13.0
+safetensors==0.8.0
+Pillow==12.2.0
+mcp==1.26.0

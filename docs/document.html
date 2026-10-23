@@ -35,6 +35,7 @@ Set <code>BONSAI_BIND_ADDRESS=127.0.0.1</code> for local-only access.</p>
 <li><a href="#model-cache">Model cache</a></li>
 <li><a href="#local-builds">Local builds</a></li>
 <li><a href="#api-examples">API examples</a></li>
+<li><a href="#ternary-image-generation-through-mcp">Ternary image generation through MCP</a></li>
 <li><a href="#text-conversation-benchmark">Text benchmark</a></li>
 <li><a href="#performance-and-validation">Performance and validation</a></li>
 <li><a href="document.html?doc=desktop.md">Desktop setup</a>, <a href="document.html?doc=releases.md">releases and publication</a>, <a href="document.html?doc=validation.md">validation details</a></li>
@@ -773,10 +774,214 @@ Run Python with <code>python3 -B</code>; do not create bytecode caches. Complete
 use English Conventional Commits ending with <code>(by Codex)</code>.</p>
 <p>Local PTQ1 optimization experiments are archived under <code>experimental/</code>. This
 ignored directory is excluded from Git and regular image builds.</p>
+<h2 id="ternary-image-generation-through-mcp">Ternary image generation through MCP</h2><p>The container also includes a separate CUDA runtime for <strong>Ternary Bonsai Image
+4B</strong>, using the pinned GemLite INT2 pack, HQQ text encoder and BF16 VAE.
+<code>llama-server</code> serves the language model; image generation uses a Streamable
+HTTP MCP service with <code>image_status</code> and <code>generate_image</code> tools. Image weights
+are downloaded only when enabled, after actual CUDA initialization, and verified
+against pinned revisions and SHA256 checksums. The default remains LLM-only.</p>
+<p>Build through <code>./image_build.sh</code>. For an isolated image baseline:</p>
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
+BONSAI_IMAGE_PROFILE=baseline \
+BONSAI_CONTAINER_NAME=bonsai-image \
+BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+</code></pre>
+<p>Staged execution is the image-service default. Keep the native encoder,
+or choose the experimental smaller encoder with its trained FP32 adapter:</p>
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
+BONSAI_IMAGE_PROFILE=staged BONSAI_IMAGE_ENCODER=small-cpu \
+BONSAI_CONTAINER_NAME=bonsai-image-small \
+BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+</code></pre>
+<p><code>small-cpu</code> runs Qwen3-0.6B and its 220M adapter in system RAM. The ternary
+image transformer still runs on CUDA0. This encoder is experimental and can
+change fine details or style. Use <code>native</code> for the original conditioning.
+Staged execution releases image components between encoding, denoising and
+decode. Full VAE decode is the default and preserves the baseline image bytes; it does not offload or change any language-model tensors.
+The default 3500 MB CUDA allocator cap leaves nominal headroom for driver/context
+memory within the 4 GB target; it is not a hardware partition or proof on a
+physical 4 GB GPU. The original encoder already meets the measured allocator
+target, so the smaller encoder is optional.
+For combined operation set <code>BONSAI_IMAGE_LLM_ENABLED=1</code>; both services then share
+CUDA0 and require enough VRAM for their combined working sets.</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>BONSAI_IMAGE_ENABLED</code></td>
+<td><code>0</code></td>
+<td>Load/serve the image service when <code>1</code></td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_LLM_ENABLED</code></td>
+<td><code>1</code></td>
+<td>Run the existing LLM when <code>1</code>; <code>0</code> enables image-only development</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_PROFILE</code></td>
+<td><code>staged</code></td>
+<td><code>baseline</code>: all resident, full decode; <code>staged</code>: separated residency</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_ENCODER</code></td>
+<td><code>native</code></td>
+<td>Native HQQ Qwen3-4B, or <code>small-cpu</code> with Qwen3-0.6B + adapter</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_WIDTH</code>, <code>BONSAI_IMAGE_HEIGHT</code></td>
+<td><code>512</code></td>
+<td>Output dimensions, multiples of 32 in 256–2048</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_STEPS</code></td>
+<td><code>4</code></td>
+<td>Diffusion steps, 1–8; four is the model&#39;s trained default</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_GUIDANCE</code></td>
+<td><code>1.0</code></td>
+<td>Distilled single-pass guidance; only 1.0 is supported</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_SEED</code></td>
+<td><code>42</code></td>
+<td>Reproducible seed, 0–4294967295</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_MAX_SEQUENCE_LENGTH</code></td>
+<td><code>512</code> native / <code>256</code> small</td>
+<td>Conditioning token cap; smaller encoder cannot exceed 256</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_VAE_TILING</code></td>
+<td><code>0</code></td>
+<td>Real VAE tiling with overlapping 256-pixel tiles</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_VAE_TILE_SIZE</code></td>
+<td><code>256</code></td>
+<td>Tile edge in pixels, multiples of 32 in 128–512</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_CPU_THREADS</code></td>
+<td><code>4</code></td>
+<td>PyTorch CPU threads, 1–128</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_CUDA_BUDGET_MB</code></td>
+<td><code>3500</code> staged / <code>0</code> baseline</td>
+<td>CUDA allocator cap in decimal MB; 0 disables the cap</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_MCP_PORT</code></td>
+<td><code>8081</code></td>
+<td>MCP host/container port; must differ from active LLM ports</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS</code></td>
+<td><code>600</code></td>
+<td>Owned directory-lock wait limit, 1–86400 seconds</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_DOWNLOAD_TIMEOUT</code></td>
+<td><code>3600</code></td>
+<td>Per-artifact transfer deadline, 1–86400 seconds</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_MODEL_DIR</code></td>
+<td><code>/models/image</code></td>
+<td>Persistent pinned image-model cache inside the container</td>
+</tr>
+<tr>
+<td><code>BONSAI_IMAGE_OUTPUT_DIR</code></td>
+<td><code>/models/image-output</code></td>
+<td>Saved PNGs and per-image JSON measurements inside the container</td>
+</tr>
+</tbody></table>
+<p>Boolean values are <code>0</code> or <code>1</code>. Disabling both services is rejected. Model/output
+paths are container paths; the examples place both on the existing <code>/models</code>
+volume. Image-only mode does not publish the LLM port or prepare LLM weights.
+Stop the container with <code>podman stop bonsai-image</code>; the supervisor forwards stop
+signals to its own processes and shuts down the sibling if either service fails.</p>
+<p>Configure an MCP client with Streamable HTTP URL <code>http://127.0.0.1:8081/mcp</code>.
+For a direct tool call:</p>
+<pre><code class="language-bash">curl --fail http://127.0.0.1:8081/mcp \
+  -H &#39;Content-Type: application/json&#39; \
+  -H &#39;Accept: application/json, text/event-stream&#39; \
+  -d &#39;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;generate_image&quot;,&quot;arguments&quot;:{&quot;prompt&quot;:&quot;A red fox in a snowy forest&quot;,&quot;width&quot;:512,&quot;height&quot;:512,&quot;seed&quot;:42}}}&#39;
+</code></pre>
+<p>The response includes MCP PNG image content and JSON metadata with generation
+time, actual CUDA allocated/reserved peak bytes, process RAM and an output checksum. Requests
+serialize to avoid concurrent image workloads multiplying memory demand. Tool
+parameters can override width, height, steps and seed for each request.</p>
+<p>For a measured series of three images per resolution:</p>
+<pre><code class="language-bash">python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
+  bonsai-image results/image-experiment
+</code></pre>
+<p>The destination must be new. Reports retain raw MCP requests/responses, images,
+container/image identity, runtime sources, package versions, checksums and
+sampled whole-device NVIDIA telemetry. The first generation at each resolution
+can include kernel compilation. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE.md">image research and measurements</a>
+for the unoptimized baseline, optimization results, quality limitations and the
+strict distinction between allocated memory, reserved memory and whole-GPU use.</p>
+<p>Audit saved evidence with <code>python3 -B tests/audit-image.py results/image-experiment</code>.
+This checks recorded identities and raw image responses; it does not run fresh
+inference or certify semantic quality. On this host the combined LLM/image
+smoke test used a 512-token LLM context and the small CPU encoder; the normal
+32,000-token LLM default is unchanged.</p>
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
-<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><h2 id="packing-recheck-and-ptq-kernel-review--october-3-2026">Packing recheck and PTQ kernel review — October 3, 2026</h2><p>The local model profiles were <strong>not swapped</strong>: PTQ1_0 Lean is GGUF type 143,
+<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><h2 id="ternary-image-generation-and-4-gb-experiments--october-23-2026">Ternary image generation and 4 GB experiments — October 23, 2026</h2><p>See <a href="document.html?doc=..%2FRECHERCHE_IMAGE.md">RECHERCHE_IMAGE.md</a> for the source review, pinned model
+and adapter revisions, original six-image baseline, optimization sequence and
+per-image measurements. The CUDA GemLite diffusion model needs a separate MCP
+service; it cannot be loaded as a second model by the existing llama-server.</p>
+<table>
+<thead>
+<tr>
+<th>Measured mode</th>
+<th align="right">512-square allocated peak GB</th>
+<th align="right">1024-square allocated peak GB</th>
+<th>Warm request seconds, 512 / 1024</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Unoptimized native, all resident</td>
+<td align="right">5.248</td>
+<td align="right">7.164</td>
+<td>2.00–2.09 / 6.47–6.82</td>
+</tr>
+<tr>
+<td>Staged native, full VAE</td>
+<td align="right">3.141</td>
+<td align="right">3.121</td>
+<td>7.80–7.89 / 12.67–12.70</td>
+</tr>
+<tr>
+<td>Staged small CPU encoder, full VAE</td>
+<td align="right">2.023</td>
+<td align="right">2.738</td>
+<td>3.41–3.79 / 8.01–8.29</td>
+</tr>
+</tbody></table>
+<p>These are new measurements on this host&#39;s RTX 5070 Ti Laptop GPU. All three
+modes completed three images per resolution; an additional six-image tiled-VAE
+experiment also completed. The preferred native mode used a 3500 MB CUDA
+allocator cap and peaked at 3.431 GB <strong>reserved</strong>, including its first-shape
+compilation. All six native/full-VAE PNGs are byte-identical to the baseline.
+The small encoder changes composition and fine details and increases CPU RAM;
+it is optional. Tiling changes colour/contrast and is disabled by default.</p>
+<p>The language model was disabled for these image measurements. Whole-device
+samples include the Windows desktop and driver. A CUDA allocator cap is not a
+hardware partition; a physical 4 GB GPU was not available for validation.</p>
+<h2 id="packing-recheck-and-ptq-kernel-review--october-3-2026">Packing recheck and PTQ kernel review — October 3, 2026</h2><p>The local model profiles were <strong>not swapped</strong>: PTQ1_0 Lean is GGUF type 143,
 6,297,658,848 bytes, SHA256 <code>1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685</code>;
 PQ2_0 MTP is type 142, 7,557,178,656 bytes, SHA256
 <code>78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847</code>.
@@ -1152,6 +1357,453 @@ updated offline fixtures. Recorded numbers are from this WSL2 notebook, not
 other platforms or a filled 32k window. See the
 <a href="../data/research/repository-optimization-20261002/acceptance.json">measurement and identity record</a>
 and <a href="document.html?doc=validation.md">validation workflow</a>.</p>
+</article>
+<article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
+<p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
+<h1 id="ternary-bonsai-image-4b-cuda-integration-and-memory-experiments">Ternary Bonsai Image 4B: CUDA integration and memory experiments</h1><p>Research started 2026-10-23, before implementation and model downloads.
+This document separates upstream claims, implementation findings, hypotheses,
+and measurements from this host. GB means 10^9 bytes; GiB means 2^30 bytes.
+The acceptance target is <strong>4,000,000,000 bytes peak</strong>, including loading and
+prompt encoding, with 512×512 required and 1024×1024 desirable. Allocated and
+reserved CUDA peaks and sampled whole-device memory must be reported separately.</p>
+<h2 id="architecture-and-deployment-choice">Architecture and deployment choice</h2><p>The <a href="https://prismml.com/news/bonsai-image-4b">announcement</a> introduces binary
+and ternary diffusion models. This project selects only the ternary CUDA pack:
+<a href="https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit"><code>prism-ml/bonsai-image-ternary-4B-gemlite-2bit</code></a>.
+It is a FLUX.2 Klein diffusion transformer, not an autoregressive GGUF language
+model. The published CUDA implementation uses PyTorch, Diffusers, GemLite,
+HQQ and Triton. The existing pinned llama-server cannot load that pack or run
+its diffusion scheduler/VAE. An independent MCP image service in the same
+container is therefore the integration path. LLM-only, image-only and combined
+operation must be explicit; image offloading must never change LLM placement.</p>
+<p>The model is ternary although its CUDA storage uses two-bit slots. Replacing it
+with binary weights or ordinary INT2 quantization is not equivalent. Preserve
+the original pack, scales, supporting higher-precision weights and licenses.
+The CUDA packed transformer file is 1,540,457,482 bytes, substantially larger
+than the 1.21 GB representation quoted in the announcement. The native HQQ
+encoder is 2,822,340,711 bytes; the VAE is 168,120,878 bytes. Disk size does not
+include activations, workspaces, allocator reservations or the CUDA context.</p>
+<h2 id="pinned-inputs-and-source-inspection">Pinned inputs and source inspection</h2><ul>
+<li>Model revision: <code>bf047aa80569f193d2c4960033af6ba2629988fa</code>.</li>
+<li><a href="https://github.com/PrismML-Eng/image-studio/tree/31b02171634c16b5da0eec6aea075e7489d5fb39/backend_gpu">Official image-studio CUDA source</a>,
+revision <code>31b02171634c16b5da0eec6aea075e7489d5fb39</code>.</li>
+<li><a href="https://github.com/PrismML-Eng/Bonsai-Image-Demo">Official demo</a> selects
+GemLite on Linux; MLX is the Apple implementation and cannot be used as the
+CUDA backend here.</li>
+</ul>
+<p>Important discrepancy: the model card describes text-encoder offload and tiled
+VAE decode, but the inspected image-studio source keeps all components resident
+and explicitly discards <code>tiled_vae</code>. Its default backend is binary. The project
+must select ternary explicitly and establish a clearly named all-resident,
+untiled baseline before introducing optimizations. The model card&#39;s quickstart
+also mentions a <code>build_pipeline</code> helper absent from this source revision.
+Do not assume examples match executable code.</p>
+<p>The loader initially constructs a dense randomly initialized transformer.
+Use meta construction and checkpoint assignment to avoid a large transient
+system-RAM allocation; this changes loading only, not inference or weights.
+GemLite&#39;s custom tensors and scalar device metadata require care when moving
+modules: generic Diffusers offload hooks are not automatically compatible.</p>
+<h2 id="generation-defaults">Generation defaults</h2><p>Use one RGB image, 512×512, four FlowMatch Euler steps, guidance 1.0, seed 42,
+and the upstream empirical resolution-dependent schedule. Dimensions must be
+multiples of 32. The distilled model does not need negative prompts or a second
+CFG pass. More steps are not automatically higher quality. Native quality
+evaluation should include 1024×1024, where the base model was designed to work.
+Keep settings configurable through <code>BONSAI_IMAGE_</code> variables and record actual
+settings with every generated image and benchmark.</p>
+<h2 id="optimization-candidates-in-order">Optimization candidates, in order</h2><p>The <a href="https://github.com/PrismML-Eng/Bonsai-Image-Demo/blob/main/bonsai-image-4b-whitepaper.pdf">official whitepaper</a>,
+section 4.4/Table 5, reports a 6.8 GiB ternary 1024-square peak on RTX 3080.
+Its smaller Apple figures in Appendix C are time-averaged active memory,
+not CUDA peaks. The paper also describes encoder eviction, tiled decode and
+Apple-specific fused kernels; these cannot establish a 4 GB CUDA result.
+The full paper was inspected locally before the first generation.</p>
+<ol>
+<li><strong>Stage residency</strong>: encode once, release/offload encoder, denoise, then
+decode. Do not keep the 2.8 GB encoder beside the DiT during denoising.
+Native HQQ/GemLite kernels require CUDA, so CPU encoding cannot simply be
+enabled on that quantized encoder. CPU native BF16 would need different,
+larger weights and can exceed this host&#39;s RAM budget.</li>
+<li><strong>VAE tiling</strong>: actually call Diffusers&#39; VAE tiling API. Decode activations
+grow strongly with resolution. Compare full and tiled images for seams and
+colour changes. Tiling/slicing are distinct: slicing helps batches, not a
+single image. CPU VAE decode is a further explicit time/memory tradeoff.</li>
+<li><strong>Small text encoder</strong>: Qwen3-0.6B plus AiArtLab&#39;s trained adapter, keeping
+the ternary transformer. See compatibility details below. Stage its weights
+separately from denoising; a smaller model alone does not bound VAE memory.</li>
+<li><strong>Memory-efficient attention</strong>: verify the actual SDPA processor and CUDA
+kernel. Avoid materializing quadratic attention. Do not combine attention
+slicing with an already efficient SDPA path without measurements.</li>
+<li><strong>Small decoder</strong>: Black Forest Labs&#39;
+<a href="https://huggingface.co/black-forest-labs/FLUX.2-small-decoder">FLUX.2-small-decoder</a>
+reduces decoder channels and supports Klein. This changes the decoder and
+requires a separate image-quality comparison. It is a candidate if tiling
+and stage residency are insufficient, not a substitute for the baseline.</li>
+<li><strong>Block offload / allocator tuning</strong>: move DiT blocks only if necessary.
+GemLite device fields and packed tensors need explicit handling. CUDA
+allocator settings can reduce fragmentation but cannot eliminate live
+tensors. Compilation and autotuning can themselves increase cold peaks;
+record cold and warm execution separately.</li>
+</ol>
+<p>The <a href="https://huggingface.co/docs/diffusers/optimization/memory">Diffusers memory guide</a>
+documents component/group offload and VAE tiling. Those mechanisms must be
+validated against this custom quantized implementation, not assumed to work.</p>
+<h2 id="smaller-encoder-feasibility-and-quality-risks">Smaller encoder feasibility and quality risks</h2><p>The requested <a href="https://github.com/mflux-community/mflux/blob/main/src/mflux/models/flux2/README.md#small-text-encoder-experimental">MFLUX implementation</a>
+uses <code>Qwen/Qwen3-0.6B</code> plus
+<a href="https://huggingface.co/AiArtLab/qwen3-0.6b-4b-adapter"><code>AiArtLab/qwen3-0.6b-4b-adapter</code></a>.
+The adapter has about 220M parameters and stays FP32 (about 0.88 GB).
+It maps concatenated hidden layers 2/9/14/18/23/27 (6144 features) to Klein&#39;s
+7680-feature conditioning, normally supplied by native layers 9/18/27.
+This is architectural compatibility with the ternary model, not proof of
+equivalent image quality. Keep its 256-token limit explicit; native supports
+512. Retain FP32 adapter arithmetic unless separately validated.</p>
+<p>The author reports identity/detail drift and the MFLUX implementation reports
+style changes for tag prompts. Test natural scenes, exact counts/spatial
+relations, signage, identity details and illustration style with identical
+prompts/seeds. Compare to the native encoder; check dimensions, readable PNGs,
+finite outputs, nonconstant pixels and manually inspect generated images.
+Do not represent structural PNG checks as semantic quality certification.</p>
+<p>The MFLUX RAM measurements are Apple unified-memory measurements and cannot
+establish a CUDA VRAM result. A smaller encoder may run on CPU while the DiT
+runs on CUDA; record system RAM and the extra encoding time in that case.</p>
+<h2 id="measurement-protocol">Measurement protocol</h2><p>First complete three 512×512 and three 1024×1024 generations using native HQQ
+encoding, all components resident, no VAE tiling, four steps and guidance 1.0.
+Keep the LLM disabled and record image identity, model/source hashes, seeds,
+prompts, request/response evidence, PNG checksums, UTC timestamps, wall time,
+CUDA allocated/reserved peaks and sampled NVIDIA memory. First generation
+includes compilation; subsequent generations are warm. Startup peak is separate
+and must be included in acceptance. A failed/OOM generation is a failed attempt,
+not a completed sample. Preserve baseline evidence before optimization.</p>
+<p>Repeat the same six requests after each meaningful optimization. A 12 GB GPU
+with allocator peaks under 4 GB is useful evidence but does not prove operation
+on a physical 4 GB GPU: driver/context, non-PyTorch allocations and external
+desktop consumers must be distinguished. WSL&#39;s reported process memory can be
+unavailable; do not invent process-level counters from whole-device samples.</p>
+<h2 id="host-preflight">Host preflight</h2><p>2026-10-23: actual bundled libcuda probe compiled and called the WSL driver;
+CUDA device 0 reported capability <strong>12.0</strong>. NVIDIA-SMI identified RTX 5070 Ti
+Laptop GPU, 12,227 MiB total, driver 615.78.02 / Windows KMD 617.14. Initial
+whole-device use was 1,817 MiB with desktop activity, no visible compute
+processes. System RAM is approximately 15.3 GiB. These are preflight readings,
+not generation measurements. No image-model weights were downloaded before
+the successful actual CUDA probe.</p>
+<h2 id="results">Results</h2><p>The unoptimized baseline and three six-image optimization series are complete below. Both requested resolutions fit the measured 3500 MB CUDA allocator cap with native conditioning and full VAE decode; physical 4 GB hardware remains untested.</p>
+<h3 id="baseline-completed-before-optimization">Baseline completed before optimization</h3><p>All six MCP requests passed on 2026-10-23. Image identity:
+<code>0e1cb718ca73f011d87bb99c33c25fdd7b3a649eb7b3470986f0585d8880e3e9</code>.
+Evidence: <code>results/image-baseline-20261023/</code> and
+<code>results/image-baseline-build.json</code>. Native HQQ encoder, 512 conditioning tokens,
+all components resident, full VAE decode; no LLM loaded.</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th align="right">Request wall seconds</th>
+<th align="right">CUDA allocated peak GB</th>
+<th align="right">CUDA reserved peak GB</th>
+<th align="right">Sampled whole GPU MiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512×512 / seed 42</td>
+<td align="right">44.513</td>
+<td align="right">5.248</td>
+<td align="right">5.455</td>
+<td align="right">7273</td>
+</tr>
+<tr>
+<td>512×512 / seed 43</td>
+<td align="right">1.999</td>
+<td align="right">5.248</td>
+<td align="right">5.455</td>
+<td align="right">7273</td>
+</tr>
+<tr>
+<td>512×512 / seed 44</td>
+<td align="right">2.085</td>
+<td align="right">5.248</td>
+<td align="right">5.455</td>
+<td align="right">7273</td>
+</tr>
+<tr>
+<td>1024×1024 / seed 42</td>
+<td align="right">21.244</td>
+<td align="right">7.164</td>
+<td align="right">8.691</td>
+<td align="right">10359</td>
+</tr>
+<tr>
+<td>1024×1024 / seed 43</td>
+<td align="right">6.473</td>
+<td align="right">7.164</td>
+<td align="right">8.691</td>
+<td align="right">10359</td>
+</tr>
+<tr>
+<td>1024×1024 / seed 44</td>
+<td align="right">6.815</td>
+<td align="right">7.164</td>
+<td align="right">8.691</td>
+<td align="right">10363</td>
+</tr>
+</tbody></table>
+<p>Loading alone peaked at 4.590 GB allocated / 4.620 GB reserved and took 9.041 s
+inside the runtime constructor (excluding Python imports/download verification).
+The first request at each resolution includes new kernel compilation. Whole-GPU
+samples include the desktop and driver and are not process-only counters.
+The baseline does not meet 4 GB at either resolution.</p>
+<p>Manual inspection of all six images: fox scenes and geometric objects follow
+colour/order instructions at both resolutions. Watercolor style and BONSAI text
+are present. The 1024-square watercolor contains an extra second tree/pot,
+showing that the baseline itself does not perfectly follow singular-object
+instructions. Structural checks alone do not catch this semantic limitation.</p>
+<h3 id="first-optimization-staged-native-encoder-with-tiled-vae">First optimization: staged native encoder with tiled VAE</h3><p>All six requests passed. Evidence: <code>results/image-staged-native-20261023/</code>;
+image <code>b9ce8af9247716a3a64f54b1b05b043dff4fe94d8175ff53bdf060165c90251f</code>.
+The encoder and transformer are released before loading the next GPU component.
+This experiment used overlapping 256-pixel VAE tiles, no allocator cap, and the
+native 512-token HQQ conditioning.</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th align="right">Request seconds</th>
+<th align="right">Allocated peak GB</th>
+<th align="right">Reserved peak GB</th>
+<th align="right">Whole GPU MiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512-1</td>
+<td align="right">53.661</td>
+<td align="right">3.141</td>
+<td align="right">3.431</td>
+<td align="right">5339</td>
+</tr>
+<tr>
+<td>512-2</td>
+<td align="right">9.002</td>
+<td align="right">3.121</td>
+<td align="right">3.175</td>
+<td align="right">5099</td>
+</tr>
+<tr>
+<td>512-3</td>
+<td align="right">8.035</td>
+<td align="right">3.121</td>
+<td align="right">3.175</td>
+<td align="right">5099</td>
+</tr>
+<tr>
+<td>1024-1</td>
+<td align="right">27.689</td>
+<td align="right">3.121</td>
+<td align="right">3.175</td>
+<td align="right">5100</td>
+</tr>
+<tr>
+<td>1024-2</td>
+<td align="right">12.671</td>
+<td align="right">3.121</td>
+<td align="right">3.175</td>
+<td align="right">5100</td>
+</tr>
+<tr>
+<td>1024-3</td>
+<td align="right">12.377</td>
+<td align="right">3.121</td>
+<td align="right">3.175</td>
+<td align="right">5100</td>
+</tr>
+</tbody></table>
+<p>All twelve baseline/optimized images were inspected. Composition and text are
+preserved, including the baseline extra-tree error, but tiling changes colour
+and contrast. Pixel PSNR against the baseline is 25.67–33.32 dB across six
+images (<code>results/image-native-comparison.json</code>). No obvious tile seams were
+seen; this is not bit-equivalent rendering. Because the DiT is already evicted
+before decode, full VAE decode is being tested next as a quality-preserving
+alternative.</p>
+<h3 id="preferred-optimization-staged-native-encoder-full-vae-3500-mb-allocator-cap">Preferred optimization: staged native encoder, full VAE, 3500 MB allocator cap</h3><p>All six requests passed with the original encoder and full VAE decode.
+<strong>Every PNG is byte-for-byte identical to its unoptimized baseline image.</strong>
+This removes the colour/contrast changes introduced by tiling. Evidence:
+<code>results/image-native-full-20261023/</code>, <code>results/image-native-full-comparison.json</code>,
+<code>results/image-capped-build.json</code>; image
+<code>3ae3fd331e01cdfc086242bcdfbd926ebb887ce1ddba7e082bc009e35d88c6ea</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th align="right">Request seconds</th>
+<th align="right">Allocated peak GB</th>
+<th align="right">Reserved peak GB</th>
+<th align="right">Process peak RAM GB</th>
+<th align="right">Whole GPU MiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512-1</td>
+<td align="right">52.630</td>
+<td align="right">3.141</td>
+<td align="right">3.431</td>
+<td align="right">3.559</td>
+<td align="right">5507</td>
+</tr>
+<tr>
+<td>512-2</td>
+<td align="right">7.886</td>
+<td align="right">3.121</td>
+<td align="right">3.173</td>
+<td align="right">4.228</td>
+<td align="right">5219</td>
+</tr>
+<tr>
+<td>512-3</td>
+<td align="right">7.803</td>
+<td align="right">3.121</td>
+<td align="right">3.173</td>
+<td align="right">4.273</td>
+<td align="right">5219</td>
+</tr>
+<tr>
+<td>1024-1</td>
+<td align="right">27.109</td>
+<td align="right">3.121</td>
+<td align="right">3.173</td>
+<td align="right">4.295</td>
+<td align="right">5219</td>
+</tr>
+<tr>
+<td>1024-2</td>
+<td align="right">12.675</td>
+<td align="right">3.121</td>
+<td align="right">3.173</td>
+<td align="right">4.295</td>
+<td align="right">5219</td>
+</tr>
+<tr>
+<td>1024-3</td>
+<td align="right">12.697</td>
+<td align="right">3.121</td>
+<td align="right">3.173</td>
+<td align="right">4.295</td>
+<td align="right">5219</td>
+</tr>
+</tbody></table>
+<p>The CUDA allocator was explicitly limited to 3,500,000,000 bytes for the entire
+process, including first-shape compilation. The first 512-square sample peaked
+at 3.431 GB reserved; subsequent samples at 3.173 GB. The encode phase sets
+the overall allocation peak; releasing the DiT before full VAE decode is enough
+at both requested resolutions. Tiling and encoder replacement are unnecessary
+for this measured CUDA allocator target. The default therefore uses staged
+native conditioning and full decode, with optional tiling retained for larger
+images or different devices. CPU threads were limited to four.</p>
+<p>Peak process RSS is a process-lifetime high-water mark, not additional memory
+allocated only for that image. Whole-GPU memory includes the Windows desktop.
+Its first pre-generation sample was 2143 MiB; device memory deltas are only
+estimates of incremental workload usage, not isolated process accounting.
+Operation on a physical 4 GB GPU has not been tested.</p>
+<h3 id="optional-small-cpu-encoder-qwen3-06b-plus-fp32-adapter">Optional small CPU encoder: Qwen3-0.6B plus FP32 adapter</h3><p>All six requests passed with full VAE decode and the same 3500 MB CUDA cap.
+Evidence: <code>results/image-small-20261023/</code> and <code>results/image-small-comparison.json</code>;
+same built image as the capped native experiment. Qwen revision
+<code>c1899de289a04d12100db370d81485cdf75e47ca</code>, adapter revision
+<code>26a3064438fb32f5d51b482cfb1f7fa642ff0b0d</code>. The adapter runs in FP32 on CPU.
+The author&#39;s five attention-sink template tokens are removed <strong>after</strong> constructing
+text position IDs, preserving the remaining token positions. The input cap is
+256, rather than the native encoder&#39;s 512. Four CPU threads were used.</p>
+<table>
+<thead>
+<tr>
+<th>Output</th>
+<th align="right">Request seconds</th>
+<th align="right">Allocated peak GB</th>
+<th align="right">Reserved peak GB</th>
+<th align="right">Process peak RAM GB</th>
+<th align="right">Whole GPU MiB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>512-1</td>
+<td align="right">41.859</td>
+<td align="right">2.023</td>
+<td align="right">2.171</td>
+<td align="right">4.482</td>
+<td align="right">4262</td>
+</tr>
+<tr>
+<td>512-2</td>
+<td align="right">3.793</td>
+<td align="right">1.758</td>
+<td align="right">1.906</td>
+<td align="right">5.973</td>
+<td align="right">4012</td>
+</tr>
+<tr>
+<td>512-3</td>
+<td align="right">3.406</td>
+<td align="right">1.758</td>
+<td align="right">1.906</td>
+<td align="right">5.975</td>
+<td align="right">4012</td>
+</tr>
+<tr>
+<td>1024-1</td>
+<td align="right">22.985</td>
+<td align="right">2.738</td>
+<td align="right">2.892</td>
+<td align="right">5.975</td>
+<td align="right">5008</td>
+</tr>
+<tr>
+<td>1024-2</td>
+<td align="right">8.011</td>
+<td align="right">2.738</td>
+<td align="right">2.892</td>
+<td align="right">5.978</td>
+<td align="right">4962</td>
+</tr>
+<tr>
+<td>1024-3</td>
+<td align="right">8.293</td>
+<td align="right">2.738</td>
+<td align="right">2.892</td>
+<td align="right">5.978</td>
+<td align="right">4962</td>
+</tr>
+</tbody></table>
+<p>Manual review of all six small-encoder images: the fox and snowy scene remain
+recognizable, but pose/composition change; the coloured objects retain correct
+count and left-to-right order at both resolutions. Watercolor style and BONSAI
+lettering remain, but the 512-square sign is partly hidden behind the pot. At
+1024 square the blue pot is empty and the tree is in a second brown container,
+a stronger spatial/detail failure. These are useful images, not quality
+equivalence to native conditioning. Pixel comparisons are retained but PSNR
+is not a semantic score for changed conditioning. The smaller encoder saves
+VRAM and warm latency while increasing resident CPU RAM; it remains optional.</p>
+<h2 id="final-integration-validation">Final integration validation</h2><p>The final runtime build used for integration QA is
+<code>edaa89a3f66892ae174894f24a1e2cd3a7aeb696d3b3124012b40ef0749e2310</code>
+(<code>results/image-validation-build.json</code>). The complete offline regression suite
+passed, including image settings, mode/port forwarding, actual process-group
+cancellation, checksum failure preservation, driver-before-download ordering,
+foreign-lock preservation and download-worker signal forwarding.</p>
+<p>Real packaged-backend dependency checks passed. Image-only and combined modes
+were also started without driver injection: both failed before downloads and
+left the mounted cache empty. No host driver installation was performed.</p>
+<p>The full fresh LLM QA suite passed: chat, long context, CPU BF16 vision, coding
+in the existing restricted Python container, MTP evidence and the related 8k
+context check. Identified evidence and passing audit are in
+<code>results/runs/20261023T063153Z-79104/</code>; the 16k test window is a QA setting, not
+a change to the 32,000-token runtime default.</p>
+<h3 id="combined-operation-on-this-host">Combined operation on this host</h3><p>The same final runtime completed six additional image generations with both
+services resident. To fit this 12 GB GPU, this separate combined smoke test used
+<strong>512 LLM context tokens</strong>, the <strong>small CPU image encoder</strong>, full VAE decode and
+the 3500 MB image allocator cap. The LLM API answered correctly before and after
+the series. Process evidence retains all-CUDA0 language-model/MTP/cache flags
+and CPU BF16 vision. Evidence: <code>results/image-combined-20261023/</code>, including raw
+LLM responses, <code>/props</code>, process arguments and both-service logs.</p>
+<p>Whole-device use peaked at 11705 MiB during this combined test, including desktop, LLM and image runtime.
+This is not a claim that combined 32,000-token LLM operation fits on this GPU.
+Combined operation needs sufficient memory for both working sets; image-only
+mode is the isolated development path. The default LLM context and placement
+remain unchanged.</p>
+<p><code>tests/audit-image.py</code> successfully audited all five six-image experiments,
+checking bound files, image/container identity, MCP requests and raw image
+responses, PNG dimensions/checksums, measured settings, CUDA peaks and configured
+allocator limits. Auditing saved evidence does not substitute for a fresh run or
+semantic quality review.</p>
 </article>
 <article data-doc="desktop.md" data-title="Desktop and direct-engine setup" hidden>
 <p class="source"><a href="desktop.md">Markdown source</a></p>

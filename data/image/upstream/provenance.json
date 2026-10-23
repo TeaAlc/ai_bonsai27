@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/PrismML-Eng/image-studio",
+  "revision": "31b02171634c16b5da0eec6aea075e7489d5fb39",
+  "files": {
+    "LICENSE": "5abd90e755b61687f0decddf289abb87d39b8dd932f2bb96cc844af08258500d",
+    "backend_gpu/pipeline_gpu.py": "1db3f51588e5844cb7df193be98389cbb93d281ec469dd092d21e3856c832d4e",
+    "backend_gpu/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "backend_gpu/diffusion_klein.py": "724164611ef03949d2c2c4ed37ee7834c2e54941a8654691bb18a03a5ea38775"
+  }
+}

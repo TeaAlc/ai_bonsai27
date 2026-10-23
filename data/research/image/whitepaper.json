@@ -1,0 +1,10 @@
+{
+  "url": "https://github.com/PrismML-Eng/Bonsai-Image-Demo/blob/main/bonsai-image-4b-whitepaper.pdf",
+  "sha256": "48cc1d36ed7c00bd6172d7009b783ae0dad953fa0de72375cd57ce31bdaae78f",
+  "pages": 25,
+  "inspected": "2026-10-23",
+  "relevant_sections": [
+    "4.4 CUDA peak HBM",
+    "Appendix C mean active memory is not peak"
+  ]
+}

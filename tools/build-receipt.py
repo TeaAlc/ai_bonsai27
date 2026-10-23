@@ -45,6 +45,10 @@ record = {'schema': 1, 'image_id': 'sha256:' + image['Id'].removeprefix('sha256:
           'model_pins': (root / 'data/models/download.sh').read_text().split('# A directory lock')[0],
           'semrel_pins': (root / 'tools/semrel/artifacts.sh').read_text(),
           'packages': (root / 'packages.txt').read_text().splitlines(),
+          'image_python_packages': (root / 'image-python-packages.txt').read_text().splitlines()
+              if (root / 'image-python-packages.txt').is_file() else [],
+          'image_runtime_inputs': {str(path.relative_to(root)): hashlib.sha256(path.read_bytes()).hexdigest()
+              for path in sorted((root / 'data/image').rglob('*')) if path.is_file()},
           'repo_digests': image.get('RepoDigests', []),
           'source_verifier_inputs': {name: hashlib.sha256((root / name).read_bytes()).hexdigest()
               for name in ('tools/backend-profiles.json', 'tools/backend_profile.py', 'tools/verify-source.py',

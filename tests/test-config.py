@@ -18,3 +18,16 @@ assert 'ARG BONSAI_MODEL_FILE=Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf' in imag
 assert 'BONSAI_MODEL_VARIANT=${BONSAI_MODEL_VARIANT}' in image
 assert 'BONSAI_MODEL=/models/${BONSAI_MODEL_FILE}' in image
 print('Shared and image defaults agree.')
+sys.path.insert(0, str(root / 'data/image'))
+from settings import Settings
+from unittest.mock import patch
+import os
+with patch.dict(os.environ, {}, clear=True):
+    settings = Settings.read()
+assert not settings.enabled and settings.llm_enabled
+assert settings.profile == 'staged' and settings.encoder == 'native'
+assert settings.cuda_budget_mb == 3500
+for declaration in ('BONSAI_IMAGE_ENABLED=0', 'BONSAI_IMAGE_LLM_ENABLED=1',
+                    'BONSAI_IMAGE_PROFILE=staged', 'BONSAI_IMAGE_ENCODER=native'):
+    assert declaration in image
+print('Image service defaults agree.')

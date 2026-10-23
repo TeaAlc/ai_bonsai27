@@ -1,5 +1,30 @@
 # Bonsai 2 research and measurement index
 
+## Ternary image generation and 4 GB experiments — October 23, 2026
+
+See [RECHERCHE_IMAGE.md](RECHERCHE_IMAGE.md) for the source review, pinned model
+and adapter revisions, original six-image baseline, optimization sequence and
+per-image measurements. The CUDA GemLite diffusion model needs a separate MCP
+service; it cannot be loaded as a second model by the existing llama-server.
+
+| Measured mode | 512-square allocated peak GB | 1024-square allocated peak GB | Warm request seconds, 512 / 1024 |
+| --- | ---: | ---: | --- |
+| Unoptimized native, all resident | 5.248 | 7.164 | 2.00–2.09 / 6.47–6.82 |
+| Staged native, full VAE | 3.141 | 3.121 | 7.80–7.89 / 12.67–12.70 |
+| Staged small CPU encoder, full VAE | 2.023 | 2.738 | 3.41–3.79 / 8.01–8.29 |
+
+These are new measurements on this host's RTX 5070 Ti Laptop GPU. All three
+modes completed three images per resolution; an additional six-image tiled-VAE
+experiment also completed. The preferred native mode used a 3500 MB CUDA
+allocator cap and peaked at 3.431 GB **reserved**, including its first-shape
+compilation. All six native/full-VAE PNGs are byte-identical to the baseline.
+The small encoder changes composition and fine details and increases CPU RAM;
+it is optional. Tiling changes colour/contrast and is disabled by default.
+
+The language model was disabled for these image measurements. Whole-device
+samples include the Windows desktop and driver. A CUDA allocator cap is not a
+hardware partition; a physical 4 GB GPU was not available for validation.
+
 ## Packing recheck and PTQ kernel review — October 3, 2026
 
 The local model profiles were **not swapped**: PTQ1_0 Lean is GGUF type 143,

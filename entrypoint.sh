@@ -7,6 +7,25 @@ bonsai_step configuration "Validating container settings."
 # Read container settings. run.sh supplies these values through environment
 # variables; defaults also allow the image to be started directly with Podman.
 source /opt/bonsai/config.sh
+# The optional image supervisor also supports image-only operation, without
+# preparing or downloading any LLM weights. Preserve the ordinary LLM exec path.
+if [[ ${BONSAI_IMAGE_SUPERVISED:-0} != 1 ]]; then
+    case "${BONSAI_IMAGE_ENABLED:-0}:${BONSAI_IMAGE_LLM_ENABLED:-1}" in
+        0:1) ;;
+        0:0|0:*) bonsai_log ERROR 'Invalid image/LLM enable flags.'; exit 2 ;;
+        1:0|1:1)
+            /opt/bonsai/image-env/bin/python -B /opt/bonsai/image/settings.py
+            export LD_LIBRARY_PATH="/usr/lib/wsl/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            # Check actual CUDA access, including an explicit backend override,
+            # before the image downloader or service starts.
+            bonsai_step gpu-access 'Checking CUDA device 0 before image-model preparation.'
+            source /opt/bonsai/detect-gpu.sh
+            select_gpu_backend >/dev/null
+            exec /opt/bonsai/image-env/bin/python -B /opt/bonsai/image/launcher.py "$@"
+            ;;
+        *) bonsai_log ERROR 'Image enable flags must be 0 or 1.'; exit 2 ;;
+    esac
+fi
 ctx_size=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
 vision_projector=${BONSAI_MMPROJ:-/models/Ternary-Bonsai-2-27B-mmproj-BF16.gguf}
 reasoning_effort=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}

@@ -21,6 +21,7 @@ Set `BONSAI_BIND_ADDRESS=127.0.0.1` for local-only access.
 - [Model cache](#model-cache)
 - [Local builds](#local-builds)
 - [API examples](#api-examples)
+- [Ternary image generation through MCP](#ternary-image-generation-through-mcp)
 - [Text benchmark](#text-conversation-benchmark)
 - [Performance and validation](#performance-and-validation)
 - [Desktop setup](docs/desktop.md), [releases and publication](docs/releases.md), [validation details](docs/validation.md)
@@ -734,3 +735,107 @@ use English Conventional Commits ending with `(by Codex)`.
 
 Local PTQ1 optimization experiments are archived under `experimental/`. This
 ignored directory is excluded from Git and regular image builds.
+
+## Ternary image generation through MCP
+
+The container also includes a separate CUDA runtime for **Ternary Bonsai Image
+4B**, using the pinned GemLite INT2 pack, HQQ text encoder and BF16 VAE.
+`llama-server` serves the language model; image generation uses a Streamable
+HTTP MCP service with `image_status` and `generate_image` tools. Image weights
+are downloaded only when enabled, after actual CUDA initialization, and verified
+against pinned revisions and SHA256 checksums. The default remains LLM-only.
+
+Build through `./image_build.sh`. For an isolated image baseline:
+
+```bash
+BONSAI_MODEL_DIR="$PWD/models" \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
+BONSAI_IMAGE_PROFILE=baseline \
+BONSAI_CONTAINER_NAME=bonsai-image \
+BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+```
+
+Staged execution is the image-service default. Keep the native encoder,
+or choose the experimental smaller encoder with its trained FP32 adapter:
+
+```bash
+BONSAI_MODEL_DIR="$PWD/models" \
+BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
+BONSAI_IMAGE_PROFILE=staged BONSAI_IMAGE_ENCODER=small-cpu \
+BONSAI_CONTAINER_NAME=bonsai-image-small \
+BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+```
+
+`small-cpu` runs Qwen3-0.6B and its 220M adapter in system RAM. The ternary
+image transformer still runs on CUDA0. This encoder is experimental and can
+change fine details or style. Use `native` for the original conditioning.
+Staged execution releases image components between encoding, denoising and
+decode. Full VAE decode is the default and preserves the baseline image bytes; it does not offload or change any language-model tensors.
+The default 3500 MB CUDA allocator cap leaves nominal headroom for driver/context
+memory within the 4 GB target; it is not a hardware partition or proof on a
+physical 4 GB GPU. The original encoder already meets the measured allocator
+target, so the smaller encoder is optional.
+For combined operation set `BONSAI_IMAGE_LLM_ENABLED=1`; both services then share
+CUDA0 and require enough VRAM for their combined working sets.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `BONSAI_IMAGE_ENABLED` | `0` | Load/serve the image service when `1` |
+| `BONSAI_IMAGE_LLM_ENABLED` | `1` | Run the existing LLM when `1`; `0` enables image-only development |
+| `BONSAI_IMAGE_PROFILE` | `staged` | `baseline`: all resident, full decode; `staged`: separated residency |
+| `BONSAI_IMAGE_ENCODER` | `native` | Native HQQ Qwen3-4B, or `small-cpu` with Qwen3-0.6B + adapter |
+| `BONSAI_IMAGE_WIDTH`, `BONSAI_IMAGE_HEIGHT` | `512` | Output dimensions, multiples of 32 in 256–2048 |
+| `BONSAI_IMAGE_STEPS` | `4` | Diffusion steps, 1–8; four is the model's trained default |
+| `BONSAI_IMAGE_GUIDANCE` | `1.0` | Distilled single-pass guidance; only 1.0 is supported |
+| `BONSAI_IMAGE_SEED` | `42` | Reproducible seed, 0–4294967295 |
+| `BONSAI_IMAGE_MAX_SEQUENCE_LENGTH` | `512` native / `256` small | Conditioning token cap; smaller encoder cannot exceed 256 |
+| `BONSAI_IMAGE_VAE_TILING` | `0` | Real VAE tiling with overlapping 256-pixel tiles |
+| `BONSAI_IMAGE_VAE_TILE_SIZE` | `256` | Tile edge in pixels, multiples of 32 in 128–512 |
+| `BONSAI_IMAGE_CPU_THREADS` | `4` | PyTorch CPU threads, 1–128 |
+| `BONSAI_IMAGE_CUDA_BUDGET_MB` | `3500` staged / `0` baseline | CUDA allocator cap in decimal MB; 0 disables the cap |
+| `BONSAI_IMAGE_MCP_PORT` | `8081` | MCP host/container port; must differ from active LLM ports |
+| `BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS` | `600` | Owned directory-lock wait limit, 1–86400 seconds |
+| `BONSAI_IMAGE_DOWNLOAD_TIMEOUT` | `3600` | Per-artifact transfer deadline, 1–86400 seconds |
+| `BONSAI_IMAGE_MODEL_DIR` | `/models/image` | Persistent pinned image-model cache inside the container |
+| `BONSAI_IMAGE_OUTPUT_DIR` | `/models/image-output` | Saved PNGs and per-image JSON measurements inside the container |
+
+Boolean values are `0` or `1`. Disabling both services is rejected. Model/output
+paths are container paths; the examples place both on the existing `/models`
+volume. Image-only mode does not publish the LLM port or prepare LLM weights.
+Stop the container with `podman stop bonsai-image`; the supervisor forwards stop
+signals to its own processes and shuts down the sibling if either service fails.
+
+Configure an MCP client with Streamable HTTP URL `http://127.0.0.1:8081/mcp`.
+For a direct tool call:
+
+```bash
+curl --fail http://127.0.0.1:8081/mcp \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"generate_image","arguments":{"prompt":"A red fox in a snowy forest","width":512,"height":512,"seed":42}}}'
+```
+
+The response includes MCP PNG image content and JSON metadata with generation
+time, actual CUDA allocated/reserved peak bytes, process RAM and an output checksum. Requests
+serialize to avoid concurrent image workloads multiplying memory demand. Tool
+parameters can override width, height, steps and seed for each request.
+
+For a measured series of three images per resolution:
+
+```bash
+python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
+  bonsai-image results/image-experiment
+```
+
+The destination must be new. Reports retain raw MCP requests/responses, images,
+container/image identity, runtime sources, package versions, checksums and
+sampled whole-device NVIDIA telemetry. The first generation at each resolution
+can include kernel compilation. See [image research and measurements](RECHERCHE_IMAGE.md)
+for the unoptimized baseline, optimization results, quality limitations and the
+strict distinction between allocated memory, reserved memory and whole-GPU use.
+
+Audit saved evidence with `python3 -B tests/audit-image.py results/image-experiment`.
+This checks recorded identities and raw image responses; it does not run fresh
+inference or certify semantic quality. On this host the combined LLM/image
+smoke test used a 512-token LLM context and the small CPU encoder; the normal
+32,000-token LLM default is unchanged.

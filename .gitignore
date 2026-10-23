@@ -1,5 +1,8 @@
 # Downloaded models and CUDA backends
 /models/
+# Image caches/outputs when BONSAI_MODEL_DIR uses the repository root.
+/image/
+/image-output/
 *.gguf
 *.gguf.part
 *.gguf.lock

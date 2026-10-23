@@ -21,6 +21,7 @@ reasoning_effort=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}
 image=${BONSAI_IMAGE:-localhost/bonsai2-27b:latest}
 source data/gpu/settings.sh
 validate_bonsai_settings
+python3 -B data/image/settings.py
 validate_decimal BONSAI_PORT "${BONSAI_PORT:-8080}" 1 65535
 # Publish on all IPv4 interfaces by default. Set 127.0.0.1 for local-only
 # access, or a specific host IPv4 address to select one network interface.
@@ -35,6 +36,11 @@ for octet in "${address_octets[@]}"; do
 done
 ctx_size=$((10#$ctx_size))
 port=$((10#${BONSAI_PORT:-8080}))
+image_port=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
+if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 && ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]] && (( port == image_port )); then
+    bonsai_log ERROR 'LLM and image MCP host ports must differ.'
+    exit 2
+fi
 
 bonsai_step image-selection "Checking the local image: $image"
 # Ask before downloading; an empty answer accepts the public project image.
@@ -77,13 +83,30 @@ fi
 # An explicit override is checked against that device before any downloads.
 # Publish on the configured host address and mount the persistent cache. Arguments after
 # the image name are forwarded to the container's llama-server entrypoint.
-bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$image; cache=$model_dir; endpoint=http://$bind_address:$port; context=$ctx_size; reasoning=$reasoning_effort."
+# Forward image settings without interpreting their values as shell syntax.
+image_args=()
+port_args=()
+service_endpoints=()
+if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]]; then
+    port_args+=(-p "$bind_address:$port:8080")
+    service_endpoints+=("LLM=http://$bind_address:$port")
+fi
+while IFS= read -r image_variable; do
+    image_args+=(-e "$image_variable=${!image_variable}")
+done < <(compgen -e BONSAI_IMAGE_ || true)
+if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
+    validate_decimal BONSAI_IMAGE_MCP_PORT "${BONSAI_IMAGE_MCP_PORT:-8081}" 1 65535
+    image_args+=(-p "$bind_address:$image_port:$image_port")
+    service_endpoints+=("MCP=http://$bind_address:$image_port/mcp")
+fi
+bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$image; cache=$model_dir; ${service_endpoints[*]}; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-0}; context=$ctx_size; reasoning=$reasoning_effort."
 podman run \
     -d \
     --pull=never \
     --name "${BONSAI_CONTAINER_NAME:-bonsai2-27b}" \
     "${gpu_args[@]}" \
-    -p "$bind_address:$port:8080" \
+    "${image_args[@]}" \
+    "${port_args[@]}" \
     -v "$model_dir:/models:rw" \
     -e "BONSAI_CTX_SIZE=$ctx_size" \
     -e "BONSAI_GPU_BACKEND=${BONSAI_GPU_BACKEND:-}" \
