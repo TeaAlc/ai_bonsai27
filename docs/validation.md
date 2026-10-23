@@ -221,3 +221,31 @@ cleanup stops the worker and monitor, removes only the owned container, and
 finalizes a cancelled/partial index without replacing the primary exit status.
 Direct-parent signal fixtures and a real container cancellation check cover the
 nested-timeout escape discovered during cleanup acceptance.
+
+## Per-format image screening
+
+`tests/benchmark-image-formats.py` tests the fixed preset plan with independent
+warmups for every exact width/height pair, including rectangles of equal width
+and different heights. It records deployed source and container/image identity,
+raw REST requests/responses, dimensions/checksums, memory and GPU telemetry.
+Use a new directory under `outputs/` and an image-only container:
+
+```bash
+python3 -B tests/benchmark-image-formats.py \
+  --container bonsai-image-ready-20261023 \
+  --output-dir "$PWD/outputs/image-formats-new-run"
+python3 -B tests/audit-image-formats.py outputs/image-formats-new-run
+```
+
+The new format audit checks identity, the full plan/order, preceding successful
+shape warmups, raw PNG dimensions/hashes, metadata and recomputed timing/memory
+summaries. `--require-quality` additionally requires the checksum-bound manual
+40-criterion-per-shape review; it does not create or reuse a score automatically.
+`tests/test-image-formats.py` exercises invalid warmup evidence and is included
+in offline regressions. Do not edit scripts/imports during measured runs.
+
+The October 23 format screen passed all 225 generations over 25 shapes and the
+bound visual audit of 100 complex images. The scope was 22 new formats plus
+three refreshed controls; four explicitly documented rectangles were excluded.
+The [full report](../RECHERCHE_IMAGE_FORMATS.md) includes all timing ranges,
+VRAM/RAM values and visual observations, plus the limits of fixed-seed scores.

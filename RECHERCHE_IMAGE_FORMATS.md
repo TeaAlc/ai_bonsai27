@@ -1,0 +1,207 @@
+# Bonsai Image resolution and aspect-ratio screening
+
+## Scope and evidence
+
+This is a local follow-up to the proposed 256–1024-pixel preset table, using the
+accepted native ternary engine. The fixed plan is
+`data/research/image/format-plan-20261023.json`.
+
+The [official PrismML demo](https://github.com/PrismML-Eng/Bonsai-Image-Demo#generatesh--one-shot-no-server)
+explicitly lists 576×384, 384×576, 704×352 and 352×704 as fast rectangular sizes.
+Those four are excluded from this follow-up as requested. Documentation of an
+example proves it is an intended format, not a comparative local quality score.
+The [CUDA model card](https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit#best-practices)
+identifies 1024 square as the native target, 512 square as a preview size and
+multiples of 32 as supported. General divisibility support is not per-format
+quality verification.
+
+Twenty-two remaining presets are new screening cases. Three existing local
+sizes (256, 512 and 1024 square) are refreshed controls; in particular, earlier
+256-square SDK checks were technical checks with simple prompts rather than a
+complex-scene quality assessment. No new inference result is claimed for the
+four excluded official-demo formats.
+
+## Fixed protocol
+
+- Runtime: `host-cache-hidden`, staged native HQQ encoder, full BF16 VAE,
+  four steps, guidance 1.0, 512 conditioning tokens, 3500 MB CUDA allocator cap.
+- Image-only service: no loaded LLM. Record container/image identity, deployed
+  source snapshot and initial status before the first generation.
+- For every exact width/height pair, two successful, excluded warmups precede
+  three timing requests and four separate quality requests: 9 images per shape,
+  225 images over 25 shapes. A warmup at the same width but a different height
+  does not count.
+- Timing prompts/seeds are the existing fox, three-object and bonsai cases,
+  seeds 42/43/44. Quality prompts are the unchanged four complex cases in
+  `tests/image-cases.json`, seeds 101–104: five-object spatial relations,
+  person/clothing/object binding, bookshop text/counts and scoped breakfast
+  counts/placements.
+- Validate decoded PNG dimensions/checksums and the actual metadata. Save raw
+  requests/responses and PNGs under `outputs/image-formats-20261023/`; benchmark
+  timing ends before local evidence writes. Poll whole-device NVIDIA telemetry
+  separately every 0.5 seconds.
+- The reported request median/range uses only the three timing requests. Per-
+  shape memory maxima include all nine renders, including warmups. Process RSS
+  is not whole-container/private/Windows memory; allocated/reserved CUDA counters
+  do not fully include driver/context allocations. Whole-device counters include
+  other applications and cannot be attributed entirely to this service.
+- Inspect every quality image at its actual aspect ratio. The same 40 visible
+  criteria apply at every shape; fail and unclear receive zero points. This is
+  fixed-seed prompt compliance, not an aesthetic score, a blinded review or a
+  statistical guarantee. Distinguish model/prompt failures from technical errors.
+
+## Results
+
+All **225/225 generations succeeded**: 22 new formats plus three controls.
+All 100 complex quality images were visually inspected. The identified evidence
+and bound quality audit passed. The run used image
+`61d3c0a96fe6fcc0ad087c3a6cb672d6ce192da288dc0443ffe5d5a5298559d6`
+on the RTX 5070 Ti Laptop GPU under WSL2, from **10:23:18 to 10:42:11 UTC on
+2026-10-23**. The 512-square quality images matched the earlier reviewed native
+reference byte-for-byte; its 33/40 rubric was carried forward. All other shapes
+received a new review at their actual dimensions.
+
+| Size | Role | Warm median s (min–max) | Allocated / reserved CUDA GB | Max sampled RSS GB | Prompt checks |
+| --- | --- | --- | --- | --- | --- |
+| 256 × 256 | control | 2.65 (2.59–2.69) | 2.984 / 3.007 | 7.258 | 30/40 |
+| 384 × 384 | new | 3.02 (3.02–3.03) | 2.984 / 3.007 | 7.260 | 35/40 |
+| 512 × 512 | control | 3.54 (3.46–3.61) | 2.984 / 3.007 | 7.261 | 33/40 |
+| 640 × 640 | new | 4.51 (4.18–4.58) | 2.984 / 3.007 | 7.267 | 35/40 |
+| 768 × 768 | new | 5.54 (5.49–5.80) | 2.984 / 3.007 | 7.273 | 35/40 |
+| 896 × 896 | new | 6.86 (6.71–6.97) | 2.984 / 3.035 | 7.281 | 34/40 |
+| 1024 × 1024 | control | 8.49 (8.16–8.64) | 2.984 / 3.007 | 7.306 | 33/40 |
+| 512 × 384 | new | 3.33 (3.22–3.41) | 2.984 / 3.007 | 7.306 | 34/40 |
+| 768 × 576 | new | 4.64 (4.49–4.68) | 2.984 / 3.007 | 7.306 | 32/40; 1 unclear |
+| 1024 × 768 | new | 6.74 (6.44–6.76) | 2.984 / 3.007 | 7.306 | 33/40 |
+| 384 × 512 | new | 3.29 (3.20–3.41) | 2.984 / 3.007 | 7.306 | 36/40 |
+| 576 × 768 | new | 4.78 (4.57–4.81) | 2.984 / 3.007 | 7.306 | 32/40; 1 unclear |
+| 768 × 1024 | new | 6.61 (6.24–6.86) | 2.984 / 3.007 | 7.307 | 33/40 |
+| 768 × 512 | new | 4.43 (4.38–4.51) | 2.984 / 3.007 | 7.307 | 32/40 |
+| 960 × 640 | new | 5.67 (5.48–5.76) | 2.984 / 3.007 | 7.307 | 32/40 |
+| 512 × 768 | new | 4.22 (4.07–4.27) | 2.984 / 3.007 | 7.307 | 32/40 |
+| 640 × 960 | new | 5.39 (5.38–5.54) | 2.984 / 3.007 | 7.307 | 34/40 |
+| 512 × 288 | new | 3.09 (3.04–3.12) | 2.984 / 3.007 | 7.307 | 33/40; 1 unclear |
+| 1024 × 576 | new | 5.63 (5.49–5.76) | 2.984 / 3.007 | 7.307 | 32/40 |
+| 288 × 512 | new | 3.07 (3.02–3.07) | 2.984 / 3.007 | 7.307 | 24/40; 1 unclear |
+| 576 × 1024 | new | 5.47 (5.42–5.57) | 2.984 / 3.007 | 7.307 | 35/40 |
+| 896 × 448 | new | 4.36 (4.32–4.36) | 2.984 / 3.007 | 7.307 | 33/40 |
+| 1024 × 512 | new | 5.02 (4.99–5.24) | 2.984 / 3.007 | 7.307 | 35/40 |
+| 448 × 896 | new | 4.35 (4.30–4.47) | 2.984 / 3.007 | 7.307 | 32/40 |
+| 512 × 1024 | new | 5.00 (4.96–5.21) | 2.984 / 3.007 | 7.307 | 30/40 |
+
+GB means decimal GB. Memory columns are maxima across all nine requests at that
+shape; timings use the three post-warmup performance requests only. The existing
+service already held prepared CPU weights, so this is **not a cold-process or
+first-weight-packing test**. The previously established cold reserved peak of
+3.43 GB remains separate. Maximum reserved peak in this shape screen was
+3.035 GB; active tensor allocation stayed at about 2.984 GB. All 225 requests
+returned to exactly **9,571,328 retained CUDA tensor bytes** afterward.
+
+Current process RSS increased from approximately 7.258 GB after the first shape
+to 7.307 GB after the larger shapes, then stayed at that level for the remaining
+sequence. This bounded run does not establish indefinite stability. Driver/
+context memory is not fully in the allocator counters; whole-device background
+usage is not this application's own allocation. No physical 4 GB GPU was used.
+
+The 40-point score is **prompt compliance in four fixed scenes**, not aesthetic
+quality. Four small-sign readings were unclear (at 768×576, 576×768, 512×288 and
+288×512) and count as zero. One-point differences should not be treated as a
+reliable ranking. Changing resolution also changes the sampled latent layout;
+this sequential, nonrandomized one-seed-per-prompt screen does not separate
+resolution effects from stochastic draw, caching, thermal or order effects.
+
+## Visual findings by format
+
+| Size | Findings beyond the numeric result |
+| --- | --- |
+| 256 × 256 | Severe shape/color binding failure in the object case despite a correct breakfast case. Small lettering is unreliable; suitable only for small previews. |
+| 384 × 384 | Good object/people binding in these seeds, but small text and counting remain failure points. |
+| 512 × 512 | All four image SHA256 values match the earlier visually inspected native 512 originals; original 33/40 review is carried forward, not an independent rescore. |
+| 640 × 640 | Readable text and correct object binding, but top-cropped cylinder, cat/dog substitution, wrong croissant count and an extra cut strawberry. Checklist score does not fully capture framing/unrequested extras. |
+| 768 × 768 | Clean object framing and convincing dog/attribute binding. Extra strawberry/star and napkin placement still fail; no evidence of uniformly better quality than smaller sizes. |
+| 896 × 896 | Good detail, but a duplicated purple object, cropped cylinder and open umbrella show that larger pixel counts do not guarantee prompt compliance. |
+| 1024 × 1024 | Fine detail and good base composition, but title, umbrella and placement failures remain. This is a new native-size quality review, not the earlier 512-only 33/40 review. |
+| 512 × 384 | Efficient 4:3 preview with readable signs, but spatial binding, pet identity and counting errors remain. |
+| 768 × 576 | No technical fault, but this seed set has text/count/spatial failures despite more pixels than the 512x384 preview. |
+| 1024 × 768 | Good detail in breakfast, but duplicated/cropped object, missing cat and wrong umbrella/posture. Additional napkin not reflected in the checklist total. |
+| 384 × 512 | Strong small portrait result for people and lettering in this seed set; duplicated cylinder and food count/napkin placement remain. |
+| 576 × 768 | Major semantic artifact: detached cat head and floating umbrella. Increasing portrait resolution did not preserve the cleaner 384x512 scene. |
+| 768 × 1024 | Good portrait framing but badly malformed shop title and fruit fusion. More pixels do not cure the semantic errors. |
+| 768 × 512 | Several object/food binding defects and top cropping despite clear shop title; extra fork and glazed door are additional unscored deviations. |
+| 960 × 640 | Useful wide framing for people, but incorrect text/star count and a single croissant; cropped juice glass is an extra framing issue. |
+| 512 × 768 | Readable stacked lettering but extra purple/metal objects, wrong pet and open umbrella. Does not preserve the cleaner smaller portrait result. |
+| 640 × 960 | Good people/object framing but wrong title, berry/croissant counts and open umbrella. |
+| 512 × 288 | Fast wide preview with useful scene coverage, but small lettering, extra cylinder, wrong pet and pastry count; some lower-frame cropping. |
+| 1024 × 576 | Technical 16:9 success, but larger width did not prevent title/count/posture failures in these seeds. |
+| 288 × 512 | Most severe fidelity loss in this small fixed-seed screen: fused/missing sphere, lettering/count failures and cramped cutlery composition. |
+| 576 × 1024 | Strong tall people/object composition, but shop title loses a word and counts/napkin placement still fail. Better candidate than 288x512 for detailed tall scenes. |
+| 896 × 448 | Good wide people framing, but duplicate cone, many extra stars and food-placement/count errors. |
+| 1024 × 512 | Good 2:1 object/shop results in these seeds, with remaining umbrella and breakfast failures. Useful wide preset candidate, not a general quality winner. |
+| 448 × 896 | People/lettering work in tall format, but object duplication is pronounced; cropped right food/knife edge and count errors remain. |
+| 512 × 1024 | Tall people/object framing succeeds, but narrow shop lettering and cropped/cramped breakfast layout lose multiple requirements. |
+
+Detailed per-case verdicts, observations and each reviewed PNG checksum are
+retained in `data/research/image/format-screen-20261023.json`. Original images,
+raw requests/responses, copied runtime sources and checksums are under
+`outputs/image-formats-20261023/`. Seven labeled contact sheets are under
+`outputs/image-format-review-sheets/`; ambiguous original-pixel crops are under
+`outputs/image-format-review-crops/`. Local image evidence is excluded from Git.
+
+## Practical preset candidates
+
+These choices combine this small screen's compliance, framing and runtime;
+they do not change the existing 512-square service default.
+
+- **Small square preview: 384×384.** 3.02 s, 35/40 here, with clean object/people
+  scenes; still fails berry/croissant/star counts. 256 square lost the blue
+  sphere entirely in the same complex prompt.
+- **Square detail/time compromise: 768×768.** 5.54 s, 35/40, fully framed objects
+  and correct dog/attribute binding. 640 square scored the same but cropped its
+  cylinder; 896 square added an extra purple object. 1024 square remains the
+  upstream native detail target, but scored 33/40 here rather than improving
+  all prompt constraints.
+- **Compact portrait: 384×512.** 3.29 s, 36/40, the highest checklist score in
+  this particular screen; strong people and readable signs. Duplicated cylinder,
+  extra berry and misplaced napkin remain. It is not established as a universal
+  optimum. 576×768 instead produced a detached cat head/floating umbrella.
+- **Wide scenes: 1024×512.** 5.02 s, 35/40, strong objects and shop text/basket
+  binding. Its breakfast count/cutlery failures and open umbrella still matter.
+- **Detailed 9:16 portrait: 576×1024.** 5.47 s, 35/40, good people/object framing.
+  Shop title collapsed to MOOKS; exact typography still needs inspection.
+  288×512 scored only 24/40 with fused/missing objects, making it a poor default
+  for complex scenes in this tested set.
+- **4:3 preview: 512×384** (3.33 s, 34/40); **larger 4:3: 1024×768**
+  (6.74 s, 33/40). More pixels gave better visible detail, not a higher checklist
+  score. For 3:2, 768×512 and 960×640 both scored 32/40; the larger version has
+  no demonstrated compliance advantage here.
+- **1:2 requires scene-specific review.** 448×896 scored 32/40 but duplicated
+  spheres/cones; 512×1024 scored 30/40 with cramped/cropped breakfast placement
+  and malformed shop lettering. No automatic advantage from the larger size was
+  established.
+
+No tested shape is error-free. Objects, counts, animal identity, exact lettering
+and requested closed umbrellas fail at multiple sizes. Crop/extra-object notes
+must be read alongside the score: the ten criteria per scene do not exhaust all
+prompt requirements. A clean technical generation is not a claim that its
+semantic or visual result is correct.
+
+## Reproduce and audit
+
+Use an already started image-only service with the selected engine and enough
+system RAM. The fixed input plan identifies which four documented rectangles
+are excluded and which three sizes are controls:
+
+```bash
+python3 -B tests/benchmark-image-formats.py \
+  --base-url http://127.0.0.1:8080 \
+  --container bonsai-image-ready-20261023 \
+  --output-dir "$PWD/outputs/image-formats-new-run"
+python3 -B tests/audit-image-formats.py outputs/image-formats-new-run
+```
+
+The output directory must be new. Do not edit scripts/imports during a run.
+After a new manual review is bound to the new image checksums, use
+`--require-quality`. A saved-evidence audit does not generate new images.
+`tests/test-image-formats.py` rejects missing, failed, late, duplicate and
+wrong-height warmups, including shapes with the same width but different heights.
+

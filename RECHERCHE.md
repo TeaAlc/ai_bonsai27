@@ -1,5 +1,11 @@
 # Bonsai 2 research and measurement index
 
+[Resolution/aspect-ratio screening](RECHERCHE_IMAGE_FORMATS.md) adds 225 successful
+renders across 22 new formats plus three controls, with 100 reviewed complex
+images, per-shape warm timings and bounded CUDA memory. Fixed-seed compliance
+did not increase monotonically with resolution; read the framing/artifact notes
+alongside the scores.
+
 The selected native host-cache engine and shared OpenAI-compatible REST/MCP
 service are documented in [RECHERCHE_IMAGE_PERFORMANCE.md](RECHERCHE_IMAGE_PERFORMANCE.md).
 Warmed medians: 3.69 s at 512 square, 8.60 s at 1024 square; 3.01 GB reserved

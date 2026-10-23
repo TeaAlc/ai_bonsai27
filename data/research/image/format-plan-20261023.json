@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "description": "All previously proposed 256..1024 presets not explicitly demonstrated upstream; three refreshed local controls for comparable quality.",
+  "sources": [
+    {
+      "url": "https://github.com/PrismML-Eng/Bonsai-Image-Demo#generatesh--one-shot-no-server",
+      "evidence": "Official preview dimensions 512x512, 576x384, 384x576, 704x352, 352x704; 1024x1024 quality target."
+    },
+    {
+      "url": "https://huggingface.co/prism-ml/bonsai-image-ternary-4B-gemlite-2bit#best-practices",
+      "evidence": "Native 1024x1024, 512x512 previews, multiples of 32 supported. General support is not per-format quality evidence."
+    }
+  ],
+  "settings": {
+    "engine": "host-cache-hidden",
+    "profile": "staged",
+    "encoder": "native",
+    "steps": 4,
+    "guidance": 1.0,
+    "vae_tiling": false,
+    "cuda_budget_mb": 3500
+  },
+  "protocol": {
+    "warmups_per_shape": 2,
+    "timed_per_shape": 3,
+    "quality_per_shape": 4,
+    "quality_rubric": "tests/image-cases.json",
+    "seed_policy": "Timing 42/43/44; quality 101/102/103/104; unchanged prompts across all shapes",
+    "scope": "Finite fixed-seed technical and visual screening; no statistical ranking; controls rerun under same conditions"
+  },
+  "formats": [
+    {
+      "size": "256x256",
+      "width": 256,
+      "height": 256,
+      "aspect": "1:1",
+      "role": "control"
+    },
+    {
+      "size": "384x384",
+      "width": 384,
+      "height": 384,
+      "aspect": "1:1",
+      "role": "new"
+    },
+    {
+      "size": "512x512",
+      "width": 512,
+      "height": 512,
+      "aspect": "1:1",
+      "role": "control"
+    },
+    {
+      "size": "640x640",
+      "width": 640,
+      "height": 640,
+      "aspect": "1:1",
+      "role": "new"
+    },
+    {
+      "size": "768x768",
+      "width": 768,
+      "height": 768,
+      "aspect": "1:1",
+      "role": "new"
+    },
+    {
+      "size": "896x896",
+      "width": 896,
+      "height": 896,
+      "aspect": "1:1",
+      "role": "new"
+    },
+    {
+      "size": "1024x1024",
+      "width": 1024,
+      "height": 1024,
+      "aspect": "1:1",
+      "role": "control"
+    },
+    {
+      "size": "512x384",
+      "width": 512,
+      "height": 384,
+      "aspect": "4:3",
+      "role": "new"
+    },
+    {
+      "size": "768x576",
+      "width": 768,
+      "height": 576,
+      "aspect": "4:3",
+      "role": "new"
+    },
+    {
+      "size": "1024x768",
+      "width": 1024,
+      "height": 768,
+      "aspect": "4:3",
+      "role": "new"
+    },
+    {
+      "size": "384x512",
+      "width": 384,
+      "height": 512,
+      "aspect": "3:4",
+      "role": "new"
+    },
+    {
+      "size": "576x768",
+      "width": 576,
+      "height": 768,
+      "aspect": "3:4",
+      "role": "new"
+    },
+    {
+      "size": "768x1024",
+      "width": 768,
+      "height": 1024,
+      "aspect": "3:4",
+      "role": "new"
+    },
+    {
+      "size": "768x512",
+      "width": 768,
+      "height": 512,
+      "aspect": "3:2",
+      "role": "new"
+    },
+    {
+      "size": "960x640",
+      "width": 960,
+      "height": 640,
+      "aspect": "3:2",
+      "role": "new"
+    },
+    {
+      "size": "512x768",
+      "width": 512,
+      "height": 768,
+      "aspect": "2:3",
+      "role": "new"
+    },
+    {
+      "size": "640x960",
+      "width": 640,
+      "height": 960,
+      "aspect": "2:3",
+      "role": "new"
+    },
+    {
+      "size": "512x288",
+      "width": 512,
+      "height": 288,
+      "aspect": "16:9",
+      "role": "new"
+    },
+    {
+      "size": "1024x576",
+      "width": 1024,
+      "height": 576,
+      "aspect": "16:9",
+      "role": "new"
+    },
+    {
+      "size": "288x512",
+      "width": 288,
+      "height": 512,
+      "aspect": "9:16",
+      "role": "new"
+    },
+    {
+      "size": "576x1024",
+      "width": 576,
+      "height": 1024,
+      "aspect": "9:16",
+      "role": "new"
+    },
+    {
+      "size": "896x448",
+      "width": 896,
+      "height": 448,
+      "aspect": "2:1",
+      "role": "new"
+    },
+    {
+      "size": "1024x512",
+      "width": 1024,
+      "height": 512,
+      "aspect": "2:1",
+      "role": "new"
+    },
+    {
+      "size": "448x896",
+      "width": 448,
+      "height": 896,
+      "aspect": "1:2",
+      "role": "new"
+    },
+    {
+      "size": "512x1024",
+      "width": 512,
+      "height": 1024,
+      "aspect": "1:2",
+      "role": "new"
+    }
+  ],
+  "excluded": [
+    {
+      "size": "576x384",
+      "width": 576,
+      "height": 384,
+      "aspect": "3:2",
+      "reason": "Explicit fast-size example in official PrismML demo; excluded as requested"
+    },
+    {
+      "size": "384x576",
+      "width": 384,
+      "height": 576,
+      "aspect": "2:3",
+      "reason": "Explicit fast-size example in official PrismML demo; excluded as requested"
+    },
+    {
+      "size": "704x352",
+      "width": 704,
+      "height": 352,
+      "aspect": "2:1",
+      "reason": "Explicit fast-size example in official PrismML demo; excluded as requested"
+    },
+    {
+      "size": "352x704",
+      "width": 352,
+      "height": 704,
+      "aspect": "1:2",
+      "reason": "Explicit fast-size example in official PrismML demo; excluded as requested"
+    }
+  ]
+}

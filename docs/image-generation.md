@@ -188,3 +188,32 @@ batch/ubatch 64; proxy LLM QA passed at 16k/8k and LLM-only startup at its norma
 32,000 tokens. Combined image generation at 32k has not been established on this
 host. Detailed identities and separate REST/MCP timing series are retained in
 [the performance report](../RECHERCHE_IMAGE_PERFORMANCE.md).
+
+## Tested resolution and aspect-ratio presets
+
+The [complete format screen](../RECHERCHE_IMAGE_FORMATS.md) covers the previously
+proposed 256–1024-pixel preset table. All 22 new formats and three refreshed
+controls generated successfully: 225 images with two excluded warmups at each
+exact shape, three timed requests and four complex quality cases. Four rectangle
+sizes explicitly demonstrated upstream were excluded from the new screen.
+
+| Candidate | Warm median | Fixed-seed checks | Qualification |
+| --- | ---: | ---: | --- |
+| 384×384 | 3.02 s | 35/40 | Small preview; count errors remain |
+| 768×768 | 5.54 s | 35/40 | Square detail/time compromise; no general optimum established |
+| 384×512 | 3.29 s | 36/40 | Compact portrait; duplicated cylinder/food errors remain |
+| 1024×512 | 5.02 s | 35/40 | Wide scenes; breakfast/umbrella failures remain |
+| 576×1024 | 5.47 s | 35/40 | Tall people scenes; shop title was incorrect |
+
+All 100 complex images were inspected, using the same 40 predeclared criteria
+per shape. 288×512 lost the blue sphere/fused colors and scored 24/40. Larger
+sizes did not monotonically improve compliance; 576×768 produced a detached cat
+head and floating umbrella. Scores are not aesthetic/statistical rankings.
+Use the full table and observations before choosing a preset for a particular
+scene. Do not change the service default based only on this small seed set.
+
+The screen's maximum allocated/reserved CUDA values were approximately
+2.984/3.035 GB; maximum sampled image-process RSS was 7.307 GB. This reused the
+prepared-weight service and does not replace the earlier cold 3.43 GB reserved
+measurement. Retained CUDA tensor allocation returned to exactly 9,571,328 bytes
+after every request. Driver/context/background memory remain separate.

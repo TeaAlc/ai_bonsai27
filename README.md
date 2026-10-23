@@ -765,6 +765,15 @@ reviewed on four complex 512-square prompts. Cold preparation/warmups reached
 CUDA allocator counters exclude some driver/context allocations; these are not
 whole-device or combined LLM/image memory figures. GB means decimal GB.
 
+The [resolution/aspect-ratio screen](RECHERCHE_IMAGE_FORMATS.md) additionally
+completed 225/225 images across 22 new presets and three controls, with all
+100 complex quality images inspected. Its per-shape reserved CUDA peaks stayed
+within 3.035 GB on the already prepared image-only service. Useful candidates
+were 384 square for small previews, 768 square for detail/time, 384×512 for
+compact portraits, and 1024×512 for wide scenes. These fixed-seed checklist
+results are not a general quality ranking; larger sizes did not consistently
+follow prompts better. The existing service default is unchanged.
+
 Historical warmed comparisons on the RTX 5070 Ti Laptop GPU (three timed
 requests per resolution after two excluded warmups; request-time medians):
 
