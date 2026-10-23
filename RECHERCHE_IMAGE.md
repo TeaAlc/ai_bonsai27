@@ -122,7 +122,7 @@ The MFLUX RAM measurements are Apple unified-memory measurements and cannot
 establish a CUDA VRAM result. A smaller encoder may run on CPU while the DiT
 runs on CUDA; record system RAM and the extra encoding time in that case.
 
-## Measurement protocol
+## Original measurement protocol (historical)
 
 First complete three 512×512 and three 1024×1024 generations using native HQQ
 encoding, all components resident, no VAE tiling, four steps and guidance 1.0.
@@ -149,9 +149,109 @@ processes. System RAM is approximately 15.3 GiB. These are preflight readings,
 not generation measurements. No image-model weights were downloaded before
 the successful actual CUDA probe.
 
-## Results
+## Current warmed timing and complex quality comparison
 
-The unoptimized baseline and three six-image optimization series are complete below. Both requested resolutions fit the measured 3500 MB CUDA allocator cap with native conditioning and full VAE decode; physical 4 GB hardware remains untested.
+This comparison supersedes the original mixed cold/warm timing summaries below.
+The original first 512-square request compiled shared encoder/DiT kernels; the
+following first 1024-square request could reuse them and compile only new shape
+kernels. Those sequential first requests were not comparable independent cold
+starts. No cold request is included in the new timing or warmed-memory table.
+
+`tests/run-image-benchmarks.sh` ran four fresh, isolated image-only containers
+from the exact same image
+`35b5fb7f07dbc317692b1fcfc4f9d04da23b059c19a44dfff7f17e151e96126e`.
+Protocol 2, enforced by `tests/audit-image.py --require-warm`, records **two full
+excluded warmup generations per variant and resolution**, followed by three
+measured requests at that resolution. The four complex 512-square quality
+requests also run after the 512 warmup. There were 56 successful generations:
+16 excluded warmups, 24 timed requests and 16 quality images. Four CPU threads,
+four diffusion steps, guidance 1.0 and the same prompts/seeds were used across
+variants. The LLM stayed disabled. Kernel/allocator/file caches are warmed;
+per-request component unloading/reloading in staged profiles remains inside
+the request cost. Request timing stops before local evidence-file writes.
+
+Timing requests deliberately retain the original three simple prompts for
+comparability; quality uses a separate shared, more difficult prompt set.
+The two real tokenizers verified the complete complex prompts at 134, 145,
+142 and 151 tokens including the template, within both 512/256 token caps.
+No small-encoder truncation confounds this comparison.
+
+### Warmed results
+
+Times are **medians of three** measured MCP round trips. Memory is the maximum
+CUDA allocated-byte counter over those same three requests, in decimal GB.
+Startup and excluded warmup peaks remain in raw evidence, not this table.
+
+| Variant | 512 time s | 512 allocated GB | 1024 time s | 1024 allocated GB | Complex 512 quality |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline / native / all resident | 2.07 | 5.25 | 6.69 | 7.16 | 33/40; reference, count/text/pet errors |
+| Staged native / full VAE | 8.26 | 3.12 | 12.94 | 3.12 | 33/40; byte-identical to reference |
+| Staged native / tiled VAE | 8.17 | 3.12 | 13.31 | 3.12 | 33/40; same content, colour/contrast shift |
+| Staged small CPU encoder / full VAE | 3.48 | 1.76 | 8.13 | 2.74 | 27/40; more shape/count/placement errors |
+
+| Variant | 512 measured range s | 1024 measured range s | 512 reserved peak GB | 1024 reserved peak GB |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline / native / all resident | 1.882–2.088 | 6.672–6.943 | 5.455 | 8.691 |
+| Staged native / full VAE | 8.212–8.348 | 12.719–13.413 | 3.173 | 3.173 |
+| Staged native / tiled VAE | 7.942–8.255 | 13.055–13.625 | 3.175 | 3.175 |
+| Staged small CPU encoder / full VAE | 3.404–3.488 | 8.050–8.327 | 1.906 | 2.892 |
+
+The staged native peak is now 3.121 GB allocated at **both** resolutions;
+there is no misleading cold-512/warm-1024 difference. The native text-encoder
+phase sets this maximum. Native tiled and full-VAE timing differences are small
+relative to this three-sample experiment and do not demonstrate a useful tiled
+speedup. The small encoder's warmed 512 peak is 1.758 GB, unlike the earlier
+2.023 GB first-compilation peak; its 1024 peak is 2.738 GB.
+
+### Complex prompt compliance at 512 square
+
+The exact prompts, seeds and predeclared rubrics are in
+[`tests/image-cases.json`](tests/image-cases.json). Each of four prompts has ten
+binary, visible requirements. Codex inspected every saved original image and
+used nearest-neighbour pixel inspection crops for ambiguous lettering/food
+features. A failed or unclear requirement receives zero points. This is one
+observer, four hand-selected scenes and one seed each: **not a blinded,
+standardized, aesthetic or statistical model ranking**. Some criteria are
+compound/dependent (for example the presence and placement of the required dog).
+
+| Complex case | Baseline | Native full VAE | Native tiled VAE | Small CPU encoder |
+| --- | ---: | ---: | ---: | ---: |
+| Five objects, colour/shape and front/back/left/right bindings | 10/10 | 10/10 | 10/10 | 7/10 |
+| Two people, clothes, held objects, pet and placement | 8/10 | 8/10 | 8/10 | 9/10 |
+| Exact shop lettering, star count, bicycle/cat placement | 7/10 | 7/10 | 7/10 | 6/10 |
+| Scoped food counts, assigned plates and utensil/napkin placement | 8/10 | 8/10 | 8/10 | 5/10 |
+| **Total confirmed** | **33/40** | **33/40** | **33/40** | **27/40** |
+
+Native/baseline examples: the shop has two stars rather than three, and its title
+has malformed/duplicated lettering. The white pet reads as a cat rather than the
+requested dog. A kiwi/strawberry hybrid does not satisfy the third whole
+strawberry; the napkin is below the central gap rather than the white plate.
+These are inherited model errors: **all ten comparable native full-VAE PNGs
+(six timing images and four complex images) are byte-identical to baseline**.
+Tiling keeps the same scene errors but visibly increases saturation/contrast.
+
+Small-encoder examples: the yellow cone becomes an open tube/cup and the purple
+cylinder moves behind the wrong object. The explicitly closed umbrella is open.
+The food scene adds a blue plate, shows five strawberries instead of three and
+misplaces the knife and napkin. The cat appears behind the shop window instead
+of in the bicycle basket. The tiny OPEN label is the one unclear check and is
+not counted as confirmed. Conversely, this encoder improves the dog identity
+and the large MOON BOOKS title in these particular seeds. The result supports
+keeping it optional; it does not establish that it is worse on every prompt.
+
+All individual verdicts and observations are bound to PNG SHA256 identities in
+`quality-review.json` within each run. The four strict warm/quality audits pass.
+Evidence and a labelled 4x4 comparison sheet: `results/image-warm-quality-20261023/`
+(`quality-grid.png`). Retained metrics and all observations:
+[`data/research/image/warmed-comparison-20261023.json`](data/research/image/warmed-comparison-20261023.json).
+CUDA reserved memory, driver/context memory and whole-device samples remain
+separate quantities; a physical 4 GB GPU has not been tested.
+
+## Historical original experiments: mixed cold/warm diagnostics
+
+The following original results are retained as history. Their first samples
+include compilation and must not be used as warmed comparison medians or as
+independent cold starts at each resolution.
 
 ### Baseline completed before optimization
 

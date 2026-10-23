@@ -7,6 +7,7 @@ import hashlib
 import json
 import math
 import os
+import statistics
 from pathlib import Path
 
 
@@ -15,7 +16,28 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def audit(root):
+def verify_warmups(report):
+    """Reject claimed warm timings without successful preceding shape warmups."""
+    if report.get('protocol', 1) != 2:
+        return False
+    count = report.get('warmup_count_per_resolution', 0)
+    require(type(count) is int and count >= 2, 'At least two warmups per resolution are required')
+    warmups = report.get('warmups', [])
+    require(len(warmups) == 2 * count, 'Missing warmup records')
+    require(len({r['name'] for r in warmups}) == len(warmups), 'Duplicate warmup records')
+    all_records = warmups + report['records'] + report.get('quality_records', [])
+    sequence = [r['sequence'] for r in all_records]
+    require(sorted(sequence) == list(range(1, len(sequence)+1)), 'Invalid request ordering')
+    for record in report['records'] + report.get('quality_records', []):
+        size = record['arguments']['width']
+        preceding = [r for r in warmups if r['arguments']['width'] == size
+                     and r['success'] and r['phase'] == 'warmup' and r['sequence'] < record['sequence']]
+        require(len(preceding) >= count, f'Measured request was not warmed: {record["name"]}')
+        require(all(r['end_utc'] <= record['utc'] for r in preceding), 'Warmup ended after measured request began')
+    return True
+
+
+def audit(root, require_warm=False, require_quality=False):
     hashes = json.loads((root/'checksums.json').read_text())
     prefix = Path(os.path.commonpath(list(hashes)))
     covered = set()
@@ -41,9 +63,19 @@ def audit(root):
     records=report['records']
     require(len(records)==6, 'Expected six completed samples')
     require({r['name'] for r in records}=={f'{size}-{index}' for size in (512,1024) for index in (1,2,3)}, 'Wrong sample identities')
-    peaks_allocated=[status['startup']['cuda_peak_allocated_bytes']]
-    peaks_reserved=[status['startup']['cuda_peak_reserved_bytes']]
-    for record in records:
+    warmed = verify_warmups(report)
+    require(not require_warm or warmed, 'Historical mixed cold/warm evidence is not a warmed benchmark')
+    cases = None
+    if warmed:
+        require('sources/tests/image-cases.json' in covered, 'Unbound quality cases')
+        cases_path = root/'sources/tests/image-cases.json'
+        require(hashlib.sha256(cases_path.read_bytes()).hexdigest() == report['cases_sha256'], 'Wrong quality rubric')
+        cases = json.loads(cases_path.read_text())
+        require({r['name'] for r in report['quality_records']} ==
+                {'quality-'+c['id'] for c in cases['quality_cases']}, 'Missing quality images')
+    peaks_allocated, peaks_reserved = [], []
+    all_records = records + report.get('warmups', []) + report.get('quality_records', [])
+    for record in all_records:
         name=record['name']
         require(record['success'] is True, f'Failed sample: {name}')
         for suffix in ('-request.json','-response.json','.png'):
@@ -63,7 +95,14 @@ def audit(root):
         require(images[0]['mimeType']=='image/png' and data[:8]==b'\x89PNG\r\n\x1a\n', 'Not a PNG image')
         require(data==(root/(name+'.png')).read_bytes(), 'Raw/saved PNG mismatch')
         require(hashlib.sha256(data).hexdigest()==metadata['sha256']==record['png']['sha256'], 'PNG identity mismatch')
-        size=int(name.split('-')[0])
+        size=record['arguments']['width']
+        if record in records:
+            require(size == int(name.split('-')[0]), 'Measured resolution/name mismatch')
+            if warmed:
+                index = int(name.split('-')[1]) - 1
+                require(record['phase'] == 'measurement', 'Wrong measured request phase')
+                require(record['arguments']['prompt'] == cases['performance_prompts'][index]
+                        and record['arguments']['seed'] == 42 + index, 'Measured prompt/seed mismatch')
         require(int.from_bytes(data[16:20],'big')==int.from_bytes(data[20:24],'big')==size, 'Wrong PNG dimensions')
         require(metadata['width']==metadata['height']==size and metadata['steps']==4, 'Wrong render settings')
         require(math.isfinite(record['request_seconds']) and record['request_seconds']>0, 'Invalid duration')
@@ -73,17 +112,68 @@ def audit(root):
         require(0<allocated<=reserved, 'Invalid CUDA peaks')
         budget=status.get('cuda_budget_mb',0)*1_000_000
         require(not budget or reserved<=budget, 'CUDA allocator exceeded its configured budget')
-        peaks_allocated.append(allocated)
-        peaks_reserved.append(reserved)
+        if record in records:
+            peaks_allocated.append(allocated)
+            peaks_reserved.append(reserved)
+    if warmed:
+        for size in (512, 1024):
+            measured = [r for r in records if r['arguments']['width'] == size]
+            times = [r['request_seconds'] for r in measured]
+            expected = {
+                'completed':len(measured), 'request_seconds_median':statistics.median(times),
+                'request_seconds_min':min(times), 'request_seconds_max':max(times),
+                'cuda_peak_allocated_bytes':max(r['metadata']['cuda_peak_allocated_bytes'] for r in measured),
+                'cuda_peak_reserved_bytes':max(r['metadata']['cuda_peak_reserved_bytes'] for r in measured),
+                'sampled_device_peak_mib':max(r['sampled_device_peak_mib'] for r in measured),
+            }
+            require(report['summary'][str(size)] == expected, 'Warm timing/memory summary mismatch')
+    quality_reviewed = False
+    quality_score = None
+    if warmed:
+        for case, record in zip(cases['quality_cases'], report['quality_records']):
+            require(record['name'] == 'quality-'+case['id'], 'Quality case order mismatch')
+            require(record['phase'] == 'quality' and record['arguments']['width'] == 512, 'Quality must use warmed 512 images')
+            require(record['arguments']['prompt'] == case['prompt'] and record['arguments']['seed'] == case['seed'], 'Quality prompt/seed mismatch')
+        if (root/'quality-review.json').exists():
+            require('quality-review.json' in covered, 'Unbound visual quality review')
+            review_path = root/'quality-review.json'
+            review = json.loads(review_path.read_text())
+            pointer = report.get('quality_review', {})
+            require(isinstance(pointer, dict) and pointer.get('path') == 'quality-review.json', 'Missing quality review binding')
+            require(pointer['sha256'] == hashlib.sha256(review_path.read_bytes()).hexdigest(), 'Visual review pointer mismatch')
+            require(review['rubric_sha256'] == report['cases_sha256'], 'Visual review rubric mismatch')
+            require(review['method'] == 'manual_visual_checklist', 'Unknown quality assessment method')
+            require(len(review['cases']) == len(cases['quality_cases']), 'Incomplete visual review')
+            passed = total = unclear = 0
+            for expected, rendered, assessed in zip(cases['quality_cases'], report['quality_records'], review['cases']):
+                require(assessed['id'] == expected['id'] and assessed['png_sha256'] == rendered['png']['sha256'], 'Review/image mismatch')
+                require([c['criterion'] for c in assessed['checks']] == expected['criteria'], 'Visual rubric changed')
+                for check in assessed['checks']:
+                    require(check['verdict'] in ('pass', 'fail', 'unclear') and bool(check['observation'].strip()), 'Missing visual observations')
+                    passed += check['verdict'] == 'pass'
+                    unclear += check['verdict'] == 'unclear'
+                    total += 1
+            require(review['passed'] == passed and review['possible'] == total and review['unclear'] == unclear, 'Quality score mismatch')
+            require(all(pointer[key] == review[key] for key in ('passed','possible','unclear')), 'Review/report score mismatch')
+            quality_score = {'passed': passed, 'possible': total, 'unclear': unclear}
+            quality_reviewed = True
+    require(not require_quality or quality_reviewed, 'A bound visual quality review is required')
     return {'directory':str(root),'audit_pass':True,'completed_images':6,
             'image_id':report['image_id'],'profile':status['profile'],'encoder':status['encoder'],
+            'warmed':warmed,'quality_reviewed':quality_reviewed,'quality_score':quality_score,
             'peak_allocated_bytes':max(peaks_allocated),'peak_reserved_bytes':max(peaks_reserved),
             'within_4gb_allocator':max(peaks_reserved)<=4_000_000_000,
+            'startup_peak_reserved_bytes':status['startup']['cuda_peak_reserved_bytes'],
+            'peak_scope':'measured requests only; startup and warmups excluded',
             'note':'Saved evidence audit only; whole-device/physical 4 GB and semantic image quality are separate checks.'}
 
 
 if __name__=='__main__':
-    if len(sys.argv)<2:
-        raise SystemExit('Usage: audit-image.py RUN_DIRECTORY [...]')
-    for directory in sys.argv[1:]:
-        print(json.dumps(audit(Path(directory))))
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--require-warm', action='store_true')
+    parser.add_argument('--require-quality', action='store_true')
+    parser.add_argument('directories', nargs='+')
+    arguments = parser.parse_args()
+    for directory in arguments.directories:
+        print(json.dumps(audit(Path(directory), arguments.require_warm, arguments.require_quality)))

@@ -745,6 +745,24 @@ HTTP MCP service with `image_status` and `generate_image` tools. Image weights
 are downloaded only when enabled, after actual CUDA initialization, and verified
 against pinned revisions and SHA256 checksums. The default remains LLM-only.
 
+Current warmed measurements on the RTX 5070 Ti Laptop GPU (three timed
+requests per resolution after two excluded warmups; request-time medians):
+
+| Variant | 512 time s | 512 allocated GB | 1024 time s | 1024 allocated GB | Complex 512 quality |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline / native / all resident | 2.07 | 5.25 | 6.69 | 7.16 | 33/40; reference, count/text/pet errors |
+| Staged native / full VAE | 8.26 | 3.12 | 12.94 | 3.12 | 33/40; byte-identical to reference |
+| Staged native / tiled VAE | 8.17 | 3.12 | 13.31 | 3.12 | 33/40; same content, colour/contrast shift |
+| Staged small CPU encoder / full VAE | 3.48 | 1.76 | 8.13 | 2.74 | 27/40; more shape/count/placement errors |
+
+Quality uses four separate, complex 512-square prompts with ten visible
+criteria each; this is prompt compliance, not an aesthetic or statistical
+ranking. An unclear small-encoder lettering check counts as unconfirmed.
+The native full-VAE outputs match all ten baseline timing/quality PNGs exactly.
+The 3.12 GB native allocated peaks are the same at both warmed resolutions;
+its warmed reserved peak is about 3.17 GB. Startup/warmup peaks are separate.
+See [the full protocol, ranges and visual observations](RECHERCHE_IMAGE.md).
+
 Build through `./image_build.sh`. For an isolated image baseline:
 
 ```bash
@@ -820,7 +838,8 @@ time, actual CUDA allocated/reserved peak bytes, process RAM and an output check
 serialize to avoid concurrent image workloads multiplying memory demand. Tool
 parameters can override width, height, steps and seed for each request.
 
-For a measured series of three images per resolution:
+For a warmed series of three measured images per resolution and four complex
+512-square quality cases (two excluded warmups are always run per resolution):
 
 ```bash
 python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
@@ -829,12 +848,27 @@ python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
 
 The destination must be new. Reports retain raw MCP requests/responses, images,
 container/image identity, runtime sources, package versions, checksums and
-sampled whole-device NVIDIA telemetry. The first generation at each resolution
-can include kernel compilation. See [image research and measurements](RECHERCHE_IMAGE.md)
+sampled whole-device NVIDIA telemetry. Startup and the four warmup requests
+are retained separately and excluded from the measured timing/VRAM summary.
+Reported request times stop before local evidence-file writes. See [image research and measurements](RECHERCHE_IMAGE.md)
 for the unoptimized baseline, optimization results, quality limitations and the
 strict distinction between allocated memory, reserved memory and whole-GPU use.
 
-Audit saved evidence with `python3 -B tests/audit-image.py results/image-experiment`.
+Run all four variants in isolated, fresh image-only containers with:
+
+```bash
+BONSAI_MODEL_DIR="$PWD/models" bash tests/run-image-benchmarks.sh
+```
+
+The shared quality prompts test spatial/count relations, attribute binding,
+exact lettering and scoped food counts. Both real tokenizers verified their
+134–151-token lengths including the chat template; none is truncated by the
+small encoder. Visual reviews use forty predeclared criteria, with ambiguous
+features counted as unconfirmed, and retain per-image observations.
+
+Audit warmed evidence with
+`python3 -B tests/audit-image.py --require-warm results/image-experiment`.
+After a bound visual review, add `--require-quality` to require it as well.
 This checks recorded identities and raw image responses; it does not run fresh
 inference or certify semantic quality. On this host the combined LLM/image
 smoke test used a 512-token LLM context and the small CPU encoder; the normal

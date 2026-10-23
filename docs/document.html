@@ -780,6 +780,59 @@ ignored directory is excluded from Git and regular image builds.</p>
 HTTP MCP service with <code>image_status</code> and <code>generate_image</code> tools. Image weights
 are downloaded only when enabled, after actual CUDA initialization, and verified
 against pinned revisions and SHA256 checksums. The default remains LLM-only.</p>
+<p>Current warmed measurements on the RTX 5070 Ti Laptop GPU (three timed
+requests per resolution after two excluded warmups; request-time medians):</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th align="right">512 time s</th>
+<th align="right">512 allocated GB</th>
+<th align="right">1024 time s</th>
+<th align="right">1024 allocated GB</th>
+<th>Complex 512 quality</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Baseline / native / all resident</td>
+<td align="right">2.07</td>
+<td align="right">5.25</td>
+<td align="right">6.69</td>
+<td align="right">7.16</td>
+<td>33/40; reference, count/text/pet errors</td>
+</tr>
+<tr>
+<td>Staged native / full VAE</td>
+<td align="right">8.26</td>
+<td align="right">3.12</td>
+<td align="right">12.94</td>
+<td align="right">3.12</td>
+<td>33/40; byte-identical to reference</td>
+</tr>
+<tr>
+<td>Staged native / tiled VAE</td>
+<td align="right">8.17</td>
+<td align="right">3.12</td>
+<td align="right">13.31</td>
+<td align="right">3.12</td>
+<td>33/40; same content, colour/contrast shift</td>
+</tr>
+<tr>
+<td>Staged small CPU encoder / full VAE</td>
+<td align="right">3.48</td>
+<td align="right">1.76</td>
+<td align="right">8.13</td>
+<td align="right">2.74</td>
+<td>27/40; more shape/count/placement errors</td>
+</tr>
+</tbody></table>
+<p>Quality uses four separate, complex 512-square prompts with ten visible
+criteria each; this is prompt compliance, not an aesthetic or statistical
+ranking. An unclear small-encoder lettering check counts as unconfirmed.
+The native full-VAE outputs match all ten baseline timing/quality PNGs exactly.
+The 3.12 GB native allocated peaks are the same at both warmed resolutions;
+its warmed reserved peak is about 3.17 GB. Startup/warmup peaks are separate.
+See <a href="document.html?doc=..%2FRECHERCHE_IMAGE.md">the full protocol, ranges and visual observations</a>.</p>
 <p>Build through <code>./image_build.sh</code>. For an isolated image baseline:</p>
 <pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
 BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 \
@@ -921,17 +974,29 @@ For a direct tool call:</p>
 time, actual CUDA allocated/reserved peak bytes, process RAM and an output checksum. Requests
 serialize to avoid concurrent image workloads multiplying memory demand. Tool
 parameters can override width, height, steps and seed for each request.</p>
-<p>For a measured series of three images per resolution:</p>
+<p>For a warmed series of three measured images per resolution and four complex
+512-square quality cases (two excluded warmups are always run per resolution):</p>
 <pre><code class="language-bash">python3 -B tests/benchmark-image.py http://127.0.0.1:8081/mcp \
   bonsai-image results/image-experiment
 </code></pre>
 <p>The destination must be new. Reports retain raw MCP requests/responses, images,
 container/image identity, runtime sources, package versions, checksums and
-sampled whole-device NVIDIA telemetry. The first generation at each resolution
-can include kernel compilation. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE.md">image research and measurements</a>
+sampled whole-device NVIDIA telemetry. Startup and the four warmup requests
+are retained separately and excluded from the measured timing/VRAM summary.
+Reported request times stop before local evidence-file writes. See <a href="document.html?doc=..%2FRECHERCHE_IMAGE.md">image research and measurements</a>
 for the unoptimized baseline, optimization results, quality limitations and the
 strict distinction between allocated memory, reserved memory and whole-GPU use.</p>
-<p>Audit saved evidence with <code>python3 -B tests/audit-image.py results/image-experiment</code>.
+<p>Run all four variants in isolated, fresh image-only containers with:</p>
+<pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; bash tests/run-image-benchmarks.sh
+</code></pre>
+<p>The shared quality prompts test spatial/count relations, attribute binding,
+exact lettering and scoped food counts. Both real tokenizers verified their
+134–151-token lengths including the chat template; none is truncated by the
+small encoder. Visual reviews use forty predeclared criteria, with ambiguous
+features counted as unconfirmed, and retain per-image observations.</p>
+<p>Audit warmed evidence with
+<code>python3 -B tests/audit-image.py --require-warm results/image-experiment</code>.
+After a bound visual review, add <code>--require-quality</code> to require it as well.
 This checks recorded identities and raw image responses; it does not run fresh
 inference or certify semantic quality. On this host the combined LLM/image
 smoke test used a 512-token LLM context and the small CPU encoder; the normal
@@ -943,44 +1008,73 @@ smoke test used a 512-token LLM context and the small CPU encoder; the normal
 and adapter revisions, original six-image baseline, optimization sequence and
 per-image measurements. The CUDA GemLite diffusion model needs a separate MCP
 service; it cannot be loaded as a second model by the existing llama-server.</p>
+<p>The current comparison uses explicit warmups and a separate complex 512-square
+quality review. Timing medians are from three measured requests after two full
+excluded warmups <strong>at each resolution</strong>. Allocated peaks are maxima over those
+three warmed requests, excluding startup/warmup. Staged model reload time stays
+inside each request.</p>
 <table>
 <thead>
 <tr>
-<th>Measured mode</th>
-<th align="right">512-square allocated peak GB</th>
-<th align="right">1024-square allocated peak GB</th>
-<th>Warm request seconds, 512 / 1024</th>
+<th>Warmed mode</th>
+<th align="right">512 time s</th>
+<th align="right">512 allocated GB</th>
+<th align="right">1024 time s</th>
+<th align="right">1024 allocated GB</th>
+<th>Complex 512 quality</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>Unoptimized native, all resident</td>
-<td align="right">5.248</td>
-<td align="right">7.164</td>
-<td>2.00–2.09 / 6.47–6.82</td>
+<td>Baseline, native encoder / all resident</td>
+<td align="right">2.07</td>
+<td align="right">5.25</td>
+<td align="right">6.69</td>
+<td align="right">7.16</td>
+<td>33/40</td>
 </tr>
 <tr>
-<td>Staged native, full VAE</td>
-<td align="right">3.141</td>
-<td align="right">3.121</td>
-<td>7.80–7.89 / 12.67–12.70</td>
+<td>Staged native / full VAE</td>
+<td align="right">8.26</td>
+<td align="right">3.12</td>
+<td align="right">12.94</td>
+<td align="right">3.12</td>
+<td>33/40</td>
 </tr>
 <tr>
-<td>Staged small CPU encoder, full VAE</td>
-<td align="right">2.023</td>
-<td align="right">2.738</td>
-<td>3.41–3.79 / 8.01–8.29</td>
+<td>Staged native / tiled VAE</td>
+<td align="right">8.17</td>
+<td align="right">3.12</td>
+<td align="right">13.31</td>
+<td align="right">3.12</td>
+<td>33/40</td>
+</tr>
+<tr>
+<td>Staged small CPU encoder / full VAE</td>
+<td align="right">3.48</td>
+<td align="right">1.76</td>
+<td align="right">8.13</td>
+<td align="right">2.74</td>
+<td>27/40</td>
 </tr>
 </tbody></table>
-<p>These are new measurements on this host&#39;s RTX 5070 Ti Laptop GPU. All three
-modes completed three images per resolution; an additional six-image tiled-VAE
-experiment also completed. The preferred native mode used a 3500 MB CUDA
-allocator cap and peaked at 3.431 GB <strong>reserved</strong>, including its first-shape
-compilation. All six native/full-VAE PNGs are byte-identical to the baseline.
-The small encoder changes composition and fine details and increases CPU RAM;
-it is optional. Tiling changes colour/contrast and is disabled by default.</p>
-<p>The language model was disabled for these image measurements. Whole-device
-samples include the Windows desktop and driver. A CUDA allocator cap is not a
-hardware partition; a physical 4 GB GPU was not available for validation.</p>
+<p>The four quality prompts test ten visible criteria each: object counts/spatial
+relations, people/clothing/held-object binding, exact shop lettering, and scoped
+food counts/placements. All fit both real tokenizers (134–151 tokens including
+chat template). The score measures prompt compliance, not aesthetics or a
+statistical model ranking; one unclear small-encoder lettering criterion counts
+as unconfirmed. All ten comparable native/full-VAE PNGs (six timing images and
+four complex images) are byte-identical to baseline. Tiling retains scene errors
+but changes colour/contrast. The small encoder also makes shape/count/placement
+errors, while improving the dog and main shop title in these particular seeds.</p>
+<p>The original sequential first requests were <strong>not independently cold starts</strong>:
+512-square compiled shared kernels first, and the following 1024-square request
+reused them. Their initial timings remain historical diagnostics in
+<a href="document.html?doc=..%2FRECHERCHE_IMAGE.md">RECHERCHE_IMAGE.md</a>, not the current warmed comparison.
+Evidence: <code>results/image-warm-quality-20261023/</code>; retained metrics and all visual
+observations: <a href="../data/research/image/warmed-comparison-20261023.json">warmed comparison</a>.
+Native warmed reserved peaks are about 3.17 GB; a physical 4 GB GPU remains
+untested. All image-only comparisons keep the LLM disabled and preserve its
+32,000-token runtime default and CUDA0 placement.</p>
 <h2 id="packing-recheck-and-ptq-kernel-review--october-3-2026">Packing recheck and PTQ kernel review — October 3, 2026</h2><p>The local model profiles were <strong>not swapped</strong>: PTQ1_0 Lean is GGUF type 143,
 6,297,658,848 bytes, SHA256 <code>1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685</code>;
 PQ2_0 MTP is type 142, 7,557,178,656 bytes, SHA256
@@ -1463,7 +1557,7 @@ Do not represent structural PNG checks as semantic quality certification.</p>
 <p>The MFLUX RAM measurements are Apple unified-memory measurements and cannot
 establish a CUDA VRAM result. A smaller encoder may run on CPU while the DiT
 runs on CUDA; record system RAM and the extra encoding time in that case.</p>
-<h2 id="measurement-protocol">Measurement protocol</h2><p>First complete three 512×512 and three 1024×1024 generations using native HQQ
+<h2 id="original-measurement-protocol-historical">Original measurement protocol (historical)</h2><p>First complete three 512×512 and three 1024×1024 generations using native HQQ
 encoding, all components resident, no VAE tiling, four steps and guidance 1.0.
 Keep the LLM disabled and record image identity, model/source hashes, seeds,
 prompts, request/response evidence, PNG checksums, UTC timestamps, wall time,
@@ -1483,7 +1577,199 @@ whole-device use was 1,817 MiB with desktop activity, no visible compute
 processes. System RAM is approximately 15.3 GiB. These are preflight readings,
 not generation measurements. No image-model weights were downloaded before
 the successful actual CUDA probe.</p>
-<h2 id="results">Results</h2><p>The unoptimized baseline and three six-image optimization series are complete below. Both requested resolutions fit the measured 3500 MB CUDA allocator cap with native conditioning and full VAE decode; physical 4 GB hardware remains untested.</p>
+<h2 id="current-warmed-timing-and-complex-quality-comparison">Current warmed timing and complex quality comparison</h2><p>This comparison supersedes the original mixed cold/warm timing summaries below.
+The original first 512-square request compiled shared encoder/DiT kernels; the
+following first 1024-square request could reuse them and compile only new shape
+kernels. Those sequential first requests were not comparable independent cold
+starts. No cold request is included in the new timing or warmed-memory table.</p>
+<p><code>tests/run-image-benchmarks.sh</code> ran four fresh, isolated image-only containers
+from the exact same image
+<code>35b5fb7f07dbc317692b1fcfc4f9d04da23b059c19a44dfff7f17e151e96126e</code>.
+Protocol 2, enforced by <code>tests/audit-image.py --require-warm</code>, records <strong>two full
+excluded warmup generations per variant and resolution</strong>, followed by three
+measured requests at that resolution. The four complex 512-square quality
+requests also run after the 512 warmup. There were 56 successful generations:
+16 excluded warmups, 24 timed requests and 16 quality images. Four CPU threads,
+four diffusion steps, guidance 1.0 and the same prompts/seeds were used across
+variants. The LLM stayed disabled. Kernel/allocator/file caches are warmed;
+per-request component unloading/reloading in staged profiles remains inside
+the request cost. Request timing stops before local evidence-file writes.</p>
+<p>Timing requests deliberately retain the original three simple prompts for
+comparability; quality uses a separate shared, more difficult prompt set.
+The two real tokenizers verified the complete complex prompts at 134, 145,
+142 and 151 tokens including the template, within both 512/256 token caps.
+No small-encoder truncation confounds this comparison.</p>
+<h3 id="warmed-results">Warmed results</h3><p>Times are <strong>medians of three</strong> measured MCP round trips. Memory is the maximum
+CUDA allocated-byte counter over those same three requests, in decimal GB.
+Startup and excluded warmup peaks remain in raw evidence, not this table.</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th align="right">512 time s</th>
+<th align="right">512 allocated GB</th>
+<th align="right">1024 time s</th>
+<th align="right">1024 allocated GB</th>
+<th>Complex 512 quality</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Baseline / native / all resident</td>
+<td align="right">2.07</td>
+<td align="right">5.25</td>
+<td align="right">6.69</td>
+<td align="right">7.16</td>
+<td>33/40; reference, count/text/pet errors</td>
+</tr>
+<tr>
+<td>Staged native / full VAE</td>
+<td align="right">8.26</td>
+<td align="right">3.12</td>
+<td align="right">12.94</td>
+<td align="right">3.12</td>
+<td>33/40; byte-identical to reference</td>
+</tr>
+<tr>
+<td>Staged native / tiled VAE</td>
+<td align="right">8.17</td>
+<td align="right">3.12</td>
+<td align="right">13.31</td>
+<td align="right">3.12</td>
+<td>33/40; same content, colour/contrast shift</td>
+</tr>
+<tr>
+<td>Staged small CPU encoder / full VAE</td>
+<td align="right">3.48</td>
+<td align="right">1.76</td>
+<td align="right">8.13</td>
+<td align="right">2.74</td>
+<td>27/40; more shape/count/placement errors</td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th align="right">512 measured range s</th>
+<th align="right">1024 measured range s</th>
+<th align="right">512 reserved peak GB</th>
+<th align="right">1024 reserved peak GB</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Baseline / native / all resident</td>
+<td align="right">1.882–2.088</td>
+<td align="right">6.672–6.943</td>
+<td align="right">5.455</td>
+<td align="right">8.691</td>
+</tr>
+<tr>
+<td>Staged native / full VAE</td>
+<td align="right">8.212–8.348</td>
+<td align="right">12.719–13.413</td>
+<td align="right">3.173</td>
+<td align="right">3.173</td>
+</tr>
+<tr>
+<td>Staged native / tiled VAE</td>
+<td align="right">7.942–8.255</td>
+<td align="right">13.055–13.625</td>
+<td align="right">3.175</td>
+<td align="right">3.175</td>
+</tr>
+<tr>
+<td>Staged small CPU encoder / full VAE</td>
+<td align="right">3.404–3.488</td>
+<td align="right">8.050–8.327</td>
+<td align="right">1.906</td>
+<td align="right">2.892</td>
+</tr>
+</tbody></table>
+<p>The staged native peak is now 3.121 GB allocated at <strong>both</strong> resolutions;
+there is no misleading cold-512/warm-1024 difference. The native text-encoder
+phase sets this maximum. Native tiled and full-VAE timing differences are small
+relative to this three-sample experiment and do not demonstrate a useful tiled
+speedup. The small encoder&#39;s warmed 512 peak is 1.758 GB, unlike the earlier
+2.023 GB first-compilation peak; its 1024 peak is 2.738 GB.</p>
+<h3 id="complex-prompt-compliance-at-512-square">Complex prompt compliance at 512 square</h3><p>The exact prompts, seeds and predeclared rubrics are in
+<a href="../tests/image-cases.json"><code>tests/image-cases.json</code></a>. Each of four prompts has ten
+binary, visible requirements. Codex inspected every saved original image and
+used nearest-neighbour pixel inspection crops for ambiguous lettering/food
+features. A failed or unclear requirement receives zero points. This is one
+observer, four hand-selected scenes and one seed each: <strong>not a blinded,
+standardized, aesthetic or statistical model ranking</strong>. Some criteria are
+compound/dependent (for example the presence and placement of the required dog).</p>
+<table>
+<thead>
+<tr>
+<th>Complex case</th>
+<th align="right">Baseline</th>
+<th align="right">Native full VAE</th>
+<th align="right">Native tiled VAE</th>
+<th align="right">Small CPU encoder</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Five objects, colour/shape and front/back/left/right bindings</td>
+<td align="right">10/10</td>
+<td align="right">10/10</td>
+<td align="right">10/10</td>
+<td align="right">7/10</td>
+</tr>
+<tr>
+<td>Two people, clothes, held objects, pet and placement</td>
+<td align="right">8/10</td>
+<td align="right">8/10</td>
+<td align="right">8/10</td>
+<td align="right">9/10</td>
+</tr>
+<tr>
+<td>Exact shop lettering, star count, bicycle/cat placement</td>
+<td align="right">7/10</td>
+<td align="right">7/10</td>
+<td align="right">7/10</td>
+<td align="right">6/10</td>
+</tr>
+<tr>
+<td>Scoped food counts, assigned plates and utensil/napkin placement</td>
+<td align="right">8/10</td>
+<td align="right">8/10</td>
+<td align="right">8/10</td>
+<td align="right">5/10</td>
+</tr>
+<tr>
+<td><strong>Total confirmed</strong></td>
+<td align="right"><strong>33/40</strong></td>
+<td align="right"><strong>33/40</strong></td>
+<td align="right"><strong>33/40</strong></td>
+<td align="right"><strong>27/40</strong></td>
+</tr>
+</tbody></table>
+<p>Native/baseline examples: the shop has two stars rather than three, and its title
+has malformed/duplicated lettering. The white pet reads as a cat rather than the
+requested dog. A kiwi/strawberry hybrid does not satisfy the third whole
+strawberry; the napkin is below the central gap rather than the white plate.
+These are inherited model errors: <strong>all ten comparable native full-VAE PNGs
+(six timing images and four complex images) are byte-identical to baseline</strong>.
+Tiling keeps the same scene errors but visibly increases saturation/contrast.</p>
+<p>Small-encoder examples: the yellow cone becomes an open tube/cup and the purple
+cylinder moves behind the wrong object. The explicitly closed umbrella is open.
+The food scene adds a blue plate, shows five strawberries instead of three and
+misplaces the knife and napkin. The cat appears behind the shop window instead
+of in the bicycle basket. The tiny OPEN label is the one unclear check and is
+not counted as confirmed. Conversely, this encoder improves the dog identity
+and the large MOON BOOKS title in these particular seeds. The result supports
+keeping it optional; it does not establish that it is worse on every prompt.</p>
+<p>All individual verdicts and observations are bound to PNG SHA256 identities in
+<code>quality-review.json</code> within each run. The four strict warm/quality audits pass.
+Evidence and a labelled 4x4 comparison sheet: <code>results/image-warm-quality-20261023/</code>
+(<code>quality-grid.png</code>). Retained metrics and all observations:
+<a href="../data/research/image/warmed-comparison-20261023.json"><code>data/research/image/warmed-comparison-20261023.json</code></a>.
+CUDA reserved memory, driver/context memory and whole-device samples remain
+separate quantities; a physical 4 GB GPU has not been tested.</p>
+<h2 id="historical-original-experiments-mixed-coldwarm-diagnostics">Historical original experiments: mixed cold/warm diagnostics</h2><p>The following original results are retained as history. Their first samples
+include compilation and must not be used as warmed comparison medians or as
+independent cold starts at each resolution.</p>
 <h3 id="baseline-completed-before-optimization">Baseline completed before optimization</h3><p>All six MCP requests passed on 2026-10-23. Image identity:
 <code>0e1cb718ca73f011d87bb99c33c25fdd7b3a649eb7b3470986f0585d8880e3e9</code>.
 Evidence: <code>results/image-baseline-20261023/</code> and

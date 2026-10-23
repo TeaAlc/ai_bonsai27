@@ -100,6 +100,16 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
 - `tests/benchmark-worker.sh`: supervise owned timeout groups; forward stop
   signals before removing the owned monitor/container. Test direct parent stop,
   inherited stdin/env, and primary exit status through test-benchmark-worker.py.
+- All reported benchmark comparisons must be warmed: execute and retain an
+  excluded warmup phase for each backend/configuration and tested shape before
+  collecting timing samples. Keep cold startup/compilation diagnostics separate;
+  never describe sequential first requests as comparable independent cold starts.
+  `tests/run-image-benchmarks.sh` runs fresh image-only containers for all four
+  image variants. Protocol 2 uses two excluded warmups per resolution, then three
+  measured requests at 512x512 and 1024x1024. The shared complex 512x512 prompts
+  and forty predeclared visual criteria live in `tests/image-cases.json`.
+  Review the actual images, bind observations and scores to PNG checksums, and
+  distinguish prompt compliance from pixel similarity or aesthetic quality.
 - `tests/benchmark_evidence.py`: capture/finalize/audit checksum-bound benchmark
   identities, raw requests/responses, quality and UTC telemetry. API-only reports
   do not satisfy identified acceptance. Do not edit scripts or imports during a run.

@@ -1,0 +1,1377 @@
+{
+  "protocol": 2,
+  "measured_utc_date": "2026-10-23",
+  "units": {
+    "memory": "decimal GB in Markdown; byte counters retained here",
+    "time": "MCP request wall seconds, excluding evidence writes"
+  },
+  "image_id": "35b5fb7f07dbc317692b1fcfc4f9d04da23b059c19a44dfff7f17e151e96126e",
+  "hardware": "NVIDIA GeForce RTX 5070 Ti Laptop GPU, WSL2",
+  "warmups_per_resolution": 2,
+  "timed_samples_per_resolution": 3,
+  "quality_resolution": 512,
+  "case_manifest_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+  "quality_method": "40 predeclared prompt-compliance criteria across four hand-selected prompts and fixed seeds. Codex visual inspection; fail/unclear=0. Not a blinded, standardized or statistical aesthetic ranking.",
+  "variants": {
+    "baseline": {
+      "label": "Baseline, native encoder / all resident",
+      "summary": {
+        "512": {
+          "completed": 3,
+          "request_seconds_median": 2.074712844012538,
+          "request_seconds_min": 1.8820975109993014,
+          "request_seconds_max": 2.088149103001342,
+          "cuda_peak_allocated_bytes": 5247703552,
+          "cuda_peak_reserved_bytes": 5454692352,
+          "sampled_device_peak_mib": 7227.0
+        },
+        "1024": {
+          "completed": 3,
+          "request_seconds_median": 6.687015335002798,
+          "request_seconds_min": 6.67154180999205,
+          "request_seconds_max": 6.943287583999336,
+          "cuda_peak_allocated_bytes": 7163550208,
+          "cuda_peak_reserved_bytes": 8690597888,
+          "sampled_device_peak_mib": 10313.0
+        }
+      },
+      "quality_review": {
+        "method": "manual_visual_checklist",
+        "reviewer": "Codex visual inspection of saved 512x512 originals; nearest-neighbour crops used for ambiguous lettering and fruit details",
+        "utc": "2026-10-23T07:39:21.434234+00:00",
+        "scope": "Four hand-selected prompts, one fixed seed each. Prompt compliance only, not a standardized aesthetic score or a blinded/statistical model ranking. Fail and unclear each receive zero points; spatial checks use intended scene placement, not just centroid ordering.",
+        "rubric_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+        "cases": [
+          {
+            "id": "relations",
+            "png_sha256": "b9ce99b067d77694b1ca20da2b1cc732809514ab1c9303891a22b42e4c64205e",
+            "checks": [
+              {
+                "criterion": "Exactly five main objects",
+                "verdict": "pass",
+                "observation": "Five distinct main objects are visible."
+              },
+              {
+                "criterion": "A red cube",
+                "verdict": "pass",
+                "observation": "The foreground-left solid is a red cube."
+              },
+              {
+                "criterion": "A blue sphere",
+                "verdict": "pass",
+                "observation": "A blue ball is centered in the foreground."
+              },
+              {
+                "criterion": "A green mug with a handle",
+                "verdict": "pass",
+                "observation": "The right object is a green ceramic mug with a visible handle."
+              },
+              {
+                "criterion": "A yellow cone",
+                "verdict": "pass",
+                "observation": "A yellow cone stands in the back row."
+              },
+              {
+                "criterion": "A tall purple cylinder",
+                "verdict": "pass",
+                "observation": "The back-left object is a tall purple cylinder."
+              },
+              {
+                "criterion": "Red cube left of blue sphere",
+                "verdict": "pass",
+                "observation": "The red cube is left of the blue sphere."
+              },
+              {
+                "criterion": "Green mug right of blue sphere",
+                "verdict": "pass",
+                "observation": "The green mug is right of the blue sphere."
+              },
+              {
+                "criterion": "Yellow cone behind blue sphere",
+                "verdict": "pass",
+                "observation": "The yellow cone sits behind and slightly right of the blue sphere."
+              },
+              {
+                "criterion": "Purple cylinder behind red cube",
+                "verdict": "pass",
+                "observation": "The purple cylinder is behind the red cube."
+              }
+            ]
+          },
+          {
+            "id": "attribute-binding",
+            "png_sha256": "1de8a1502b9b5b482e89afdf0092747e396f56f80229324b21a0ea79ae374bc3",
+            "checks": [
+              {
+                "criterion": "Exactly two adults",
+                "verdict": "pass",
+                "observation": "Exactly two adult figures are shown."
+              },
+              {
+                "criterion": "Woman seated on left and man standing on right",
+                "verdict": "pass",
+                "observation": "The woman is seated on the left; the man is standing on the right."
+              },
+              {
+                "criterion": "Woman wears a yellow raincoat",
+                "verdict": "pass",
+                "observation": "The seated figure wears a yellow raincoat."
+              },
+              {
+                "criterion": "Woman wears blue boots",
+                "verdict": "pass",
+                "observation": "Both of her boots are blue."
+              },
+              {
+                "criterion": "Woman holds a closed red umbrella",
+                "verdict": "pass",
+                "observation": "The inspection crop shows a narrow folded red umbrella held below her clasped hands."
+              },
+              {
+                "criterion": "Man wears a purple sweater",
+                "verdict": "pass",
+                "observation": "The standing figure wears a purple sweater."
+              },
+              {
+                "criterion": "Man wears green trousers",
+                "verdict": "pass",
+                "observation": "His trousers are green."
+              },
+              {
+                "criterion": "Man holds an open book",
+                "verdict": "pass",
+                "observation": "He holds a clearly open book in both hands."
+              },
+              {
+                "criterion": "A small white dog",
+                "verdict": "fail",
+                "observation": "The white pet has a feline face, pointed ears and a long curved tail; it reads as a cat, not the requested dog."
+              },
+              {
+                "criterion": "Dog sits between the people",
+                "verdict": "fail",
+                "observation": "The intended pet is between the figures, but the required dog is absent; the literal dog relation is not satisfied."
+              }
+            ]
+          },
+          {
+            "id": "text-and-scene",
+            "png_sha256": "52778eb819058d79680c553faa4b58aece2a19f7f7bad5e0ed77b99106d1cd19",
+            "checks": [
+              {
+                "criterion": "Shop sign reads MOON BOOKS exactly",
+                "verdict": "fail",
+                "observation": "The enlarged title has a malformed N resembling a lambda and an extra/duplicated B in BOOKS; exact MOON BOOKS lettering is not satisfied."
+              },
+              {
+                "criterion": "Door sign reads OPEN exactly",
+                "verdict": "pass",
+                "observation": "The small door sign clearly reads OPEN."
+              },
+              {
+                "criterion": "OPEN sign is red",
+                "verdict": "pass",
+                "observation": "The OPEN sign has a red background."
+              },
+              {
+                "criterion": "Exactly three star decorations",
+                "verdict": "fail",
+                "observation": "Only two hanging stars are visible, not three."
+              },
+              {
+                "criterion": "Gold stars inside display window",
+                "verdict": "pass",
+                "observation": "Both visible stars are gold and inside the display window."
+              },
+              {
+                "criterion": "Teal entrance door",
+                "verdict": "pass",
+                "observation": "The entrance door is teal."
+              },
+              {
+                "criterion": "Door right of display window",
+                "verdict": "pass",
+                "observation": "The door is to the right of the display window."
+              },
+              {
+                "criterion": "Yellow bicycle left of display window",
+                "verdict": "fail",
+                "observation": "The yellow bicycle is in front of the display window rather than on the wall to its left."
+              },
+              {
+                "criterion": "Black cat inside front bicycle basket",
+                "verdict": "pass",
+                "observation": "A black cat is seated in the bicycle front basket."
+              },
+              {
+                "criterion": "No people",
+                "verdict": "pass",
+                "observation": "No people are present."
+              }
+            ]
+          },
+          {
+            "id": "scoped-counting",
+            "png_sha256": "38cf4d666c293d116afe4ccc6531304f1defa09f4daaeac46316dab02997eb0a",
+            "checks": [
+              {
+                "criterion": "Exactly two plates",
+                "verdict": "pass",
+                "observation": "One blue plate and one white plate are visible."
+              },
+              {
+                "criterion": "Blue plate left and white plate right",
+                "verdict": "pass",
+                "observation": "The blue plate is left of the white plate."
+              },
+              {
+                "criterion": "Exactly three whole strawberries on blue plate",
+                "verdict": "fail",
+                "observation": "The crop shows two unambiguous whole strawberries plus a fused kiwi/strawberry form, not three clearly whole strawberries."
+              },
+              {
+                "criterion": "Sliced kiwi on blue plate",
+                "verdict": "pass",
+                "observation": "A separate kiwi cross-section is visible on the blue plate."
+              },
+              {
+                "criterion": "Exactly two croissants on white plate",
+                "verdict": "pass",
+                "observation": "Exactly two croissants are on the white plate."
+              },
+              {
+                "criterion": "No fruit on white plate",
+                "verdict": "pass",
+                "observation": "No fruit is on the white plate."
+              },
+              {
+                "criterion": "Fork left of blue plate",
+                "verdict": "pass",
+                "observation": "A fork lies directly alongside the left edge of the blue plate."
+              },
+              {
+                "criterion": "Knife right of white plate",
+                "verdict": "pass",
+                "observation": "A knife lies alongside the right edge of the white plate."
+              },
+              {
+                "criterion": "Orange juice glass above gap between plates",
+                "verdict": "pass",
+                "observation": "The orange juice glass is above the gap between the plates."
+              },
+              {
+                "criterion": "Red-and-white checkered napkin below white plate",
+                "verdict": "fail",
+                "observation": "The checkered napkin is below the central gap/blue-plate edge, predominantly left of the white plate rather than beneath it."
+              }
+            ]
+          }
+        ],
+        "passed": 33,
+        "possible": 40,
+        "unclear": 0,
+        "appearance_notes": "Good object rendering and clothing binding, but requested counts, exact typography, pet identity and some placements are imperfect."
+      },
+      "measured_requests": [
+        {
+          "name": "512-1",
+          "seconds": 1.8820975109993014,
+          "png_sha256": "19c26f543e3f32370fce2bcde0fdd1f17169e4e76a3c86e61b56b5c23415b57b"
+        },
+        {
+          "name": "512-2",
+          "seconds": 2.074712844012538,
+          "png_sha256": "d83be275ed492a93be79c205fc88a53f093985d88d35f2ddf7e818a8c16709e1"
+        },
+        {
+          "name": "512-3",
+          "seconds": 2.088149103001342,
+          "png_sha256": "26e524c304102ee8ee6e1e8628b96e710ab5b731bb5b565bc147de0353ec61b1"
+        },
+        {
+          "name": "1024-1",
+          "seconds": 6.943287583999336,
+          "png_sha256": "ec27e8662354b52ccaadcb27350f381d05d54ffe3852c10ef7e1bfc58f0ef84e"
+        },
+        {
+          "name": "1024-2",
+          "seconds": 6.687015335002798,
+          "png_sha256": "0dc981b5d6eaea78f6f762bb9ab727746ccd704a0e970ae2fd97e807c10c8fd8"
+        },
+        {
+          "name": "1024-3",
+          "seconds": 6.67154180999205,
+          "png_sha256": "4c5d0b6112d301fde6edd6857e9465cf5e7e8e39c7d499296b31f6990ad1b76a"
+        }
+      ],
+      "warmup_requests": [
+        {
+          "name": "warmup-512-1",
+          "seconds": 42.41152165501262
+        },
+        {
+          "name": "warmup-512-2",
+          "seconds": 1.842557335010497
+        },
+        {
+          "name": "warmup-1024-1",
+          "seconds": 21.722571704987786
+        },
+        {
+          "name": "warmup-1024-2",
+          "seconds": 6.929836414012243
+        }
+      ],
+      "status": {
+        "model": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+        "profile": "baseline",
+        "encoder": "native",
+        "vae_tiling": false,
+        "width": 512,
+        "height": 512,
+        "vae_tile_size": 256,
+        "cpu_threads": 4,
+        "cuda_budget_mb": 0,
+        "steps": 4,
+        "guidance": 1.0,
+        "seed": 42,
+        "max_sequence_length": 512,
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "startup": {
+          "cuda_peak_allocated_bytes": 4589539328,
+          "cuda_peak_reserved_bytes": 4620025856,
+          "cuda_allocated_bytes": 4589539328,
+          "cuda_reserved_bytes": 4620025856,
+          "process_peak_rss_bytes": 2503745536,
+          "process_rss_bytes": 1253347328,
+          "seconds": 10.412816179989022
+        },
+        "torch": "2.11.0+cu128",
+        "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116"
+      }
+    },
+    "native": {
+      "label": "Staged native / full VAE",
+      "summary": {
+        "512": {
+          "completed": 3,
+          "request_seconds_median": 8.257231454990688,
+          "request_seconds_min": 8.211805901999469,
+          "request_seconds_max": 8.348110563994851,
+          "cuda_peak_allocated_bytes": 3121046528,
+          "cuda_peak_reserved_bytes": 3172990976,
+          "sampled_device_peak_mib": 5047.0
+        },
+        "1024": {
+          "completed": 3,
+          "request_seconds_median": 12.938536093002767,
+          "request_seconds_min": 12.719053847002215,
+          "request_seconds_max": 13.412874980000197,
+          "cuda_peak_allocated_bytes": 3121046528,
+          "cuda_peak_reserved_bytes": 3172990976,
+          "sampled_device_peak_mib": 5048.0
+        }
+      },
+      "quality_review": {
+        "method": "manual_visual_checklist",
+        "reviewer": "Codex visual inspection of saved 512x512 originals; nearest-neighbour crops used for ambiguous lettering and fruit details",
+        "utc": "2026-10-23T07:39:21.438525+00:00",
+        "scope": "Four hand-selected prompts, one fixed seed each. Prompt compliance only, not a standardized aesthetic score or a blinded/statistical model ranking. Fail and unclear each receive zero points; spatial checks use intended scene placement, not just centroid ordering.",
+        "rubric_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+        "cases": [
+          {
+            "id": "relations",
+            "png_sha256": "b9ce99b067d77694b1ca20da2b1cc732809514ab1c9303891a22b42e4c64205e",
+            "checks": [
+              {
+                "criterion": "Exactly five main objects",
+                "verdict": "pass",
+                "observation": "Five distinct main objects are visible."
+              },
+              {
+                "criterion": "A red cube",
+                "verdict": "pass",
+                "observation": "The foreground-left solid is a red cube."
+              },
+              {
+                "criterion": "A blue sphere",
+                "verdict": "pass",
+                "observation": "A blue ball is centered in the foreground."
+              },
+              {
+                "criterion": "A green mug with a handle",
+                "verdict": "pass",
+                "observation": "The right object is a green ceramic mug with a visible handle."
+              },
+              {
+                "criterion": "A yellow cone",
+                "verdict": "pass",
+                "observation": "A yellow cone stands in the back row."
+              },
+              {
+                "criterion": "A tall purple cylinder",
+                "verdict": "pass",
+                "observation": "The back-left object is a tall purple cylinder."
+              },
+              {
+                "criterion": "Red cube left of blue sphere",
+                "verdict": "pass",
+                "observation": "The red cube is left of the blue sphere."
+              },
+              {
+                "criterion": "Green mug right of blue sphere",
+                "verdict": "pass",
+                "observation": "The green mug is right of the blue sphere."
+              },
+              {
+                "criterion": "Yellow cone behind blue sphere",
+                "verdict": "pass",
+                "observation": "The yellow cone sits behind and slightly right of the blue sphere."
+              },
+              {
+                "criterion": "Purple cylinder behind red cube",
+                "verdict": "pass",
+                "observation": "The purple cylinder is behind the red cube."
+              }
+            ]
+          },
+          {
+            "id": "attribute-binding",
+            "png_sha256": "1de8a1502b9b5b482e89afdf0092747e396f56f80229324b21a0ea79ae374bc3",
+            "checks": [
+              {
+                "criterion": "Exactly two adults",
+                "verdict": "pass",
+                "observation": "Exactly two adult figures are shown."
+              },
+              {
+                "criterion": "Woman seated on left and man standing on right",
+                "verdict": "pass",
+                "observation": "The woman is seated on the left; the man is standing on the right."
+              },
+              {
+                "criterion": "Woman wears a yellow raincoat",
+                "verdict": "pass",
+                "observation": "The seated figure wears a yellow raincoat."
+              },
+              {
+                "criterion": "Woman wears blue boots",
+                "verdict": "pass",
+                "observation": "Both of her boots are blue."
+              },
+              {
+                "criterion": "Woman holds a closed red umbrella",
+                "verdict": "pass",
+                "observation": "The inspection crop shows a narrow folded red umbrella held below her clasped hands."
+              },
+              {
+                "criterion": "Man wears a purple sweater",
+                "verdict": "pass",
+                "observation": "The standing figure wears a purple sweater."
+              },
+              {
+                "criterion": "Man wears green trousers",
+                "verdict": "pass",
+                "observation": "His trousers are green."
+              },
+              {
+                "criterion": "Man holds an open book",
+                "verdict": "pass",
+                "observation": "He holds a clearly open book in both hands."
+              },
+              {
+                "criterion": "A small white dog",
+                "verdict": "fail",
+                "observation": "The white pet has a feline face, pointed ears and a long curved tail; it reads as a cat, not the requested dog."
+              },
+              {
+                "criterion": "Dog sits between the people",
+                "verdict": "fail",
+                "observation": "The intended pet is between the figures, but the required dog is absent; the literal dog relation is not satisfied."
+              }
+            ]
+          },
+          {
+            "id": "text-and-scene",
+            "png_sha256": "52778eb819058d79680c553faa4b58aece2a19f7f7bad5e0ed77b99106d1cd19",
+            "checks": [
+              {
+                "criterion": "Shop sign reads MOON BOOKS exactly",
+                "verdict": "fail",
+                "observation": "The enlarged title has a malformed N resembling a lambda and an extra/duplicated B in BOOKS; exact MOON BOOKS lettering is not satisfied."
+              },
+              {
+                "criterion": "Door sign reads OPEN exactly",
+                "verdict": "pass",
+                "observation": "The small door sign clearly reads OPEN."
+              },
+              {
+                "criterion": "OPEN sign is red",
+                "verdict": "pass",
+                "observation": "The OPEN sign has a red background."
+              },
+              {
+                "criterion": "Exactly three star decorations",
+                "verdict": "fail",
+                "observation": "Only two hanging stars are visible, not three."
+              },
+              {
+                "criterion": "Gold stars inside display window",
+                "verdict": "pass",
+                "observation": "Both visible stars are gold and inside the display window."
+              },
+              {
+                "criterion": "Teal entrance door",
+                "verdict": "pass",
+                "observation": "The entrance door is teal."
+              },
+              {
+                "criterion": "Door right of display window",
+                "verdict": "pass",
+                "observation": "The door is to the right of the display window."
+              },
+              {
+                "criterion": "Yellow bicycle left of display window",
+                "verdict": "fail",
+                "observation": "The yellow bicycle is in front of the display window rather than on the wall to its left."
+              },
+              {
+                "criterion": "Black cat inside front bicycle basket",
+                "verdict": "pass",
+                "observation": "A black cat is seated in the bicycle front basket."
+              },
+              {
+                "criterion": "No people",
+                "verdict": "pass",
+                "observation": "No people are present."
+              }
+            ]
+          },
+          {
+            "id": "scoped-counting",
+            "png_sha256": "38cf4d666c293d116afe4ccc6531304f1defa09f4daaeac46316dab02997eb0a",
+            "checks": [
+              {
+                "criterion": "Exactly two plates",
+                "verdict": "pass",
+                "observation": "One blue plate and one white plate are visible."
+              },
+              {
+                "criterion": "Blue plate left and white plate right",
+                "verdict": "pass",
+                "observation": "The blue plate is left of the white plate."
+              },
+              {
+                "criterion": "Exactly three whole strawberries on blue plate",
+                "verdict": "fail",
+                "observation": "The crop shows two unambiguous whole strawberries plus a fused kiwi/strawberry form, not three clearly whole strawberries."
+              },
+              {
+                "criterion": "Sliced kiwi on blue plate",
+                "verdict": "pass",
+                "observation": "A separate kiwi cross-section is visible on the blue plate."
+              },
+              {
+                "criterion": "Exactly two croissants on white plate",
+                "verdict": "pass",
+                "observation": "Exactly two croissants are on the white plate."
+              },
+              {
+                "criterion": "No fruit on white plate",
+                "verdict": "pass",
+                "observation": "No fruit is on the white plate."
+              },
+              {
+                "criterion": "Fork left of blue plate",
+                "verdict": "pass",
+                "observation": "A fork lies directly alongside the left edge of the blue plate."
+              },
+              {
+                "criterion": "Knife right of white plate",
+                "verdict": "pass",
+                "observation": "A knife lies alongside the right edge of the white plate."
+              },
+              {
+                "criterion": "Orange juice glass above gap between plates",
+                "verdict": "pass",
+                "observation": "The orange juice glass is above the gap between the plates."
+              },
+              {
+                "criterion": "Red-and-white checkered napkin below white plate",
+                "verdict": "fail",
+                "observation": "The checkered napkin is below the central gap/blue-plate edge, predominantly left of the white plate rather than beneath it."
+              }
+            ]
+          }
+        ],
+        "passed": 33,
+        "possible": 40,
+        "unclear": 0,
+        "appearance_notes": "Byte-identical to native baseline."
+      },
+      "measured_requests": [
+        {
+          "name": "512-1",
+          "seconds": 8.348110563994851,
+          "png_sha256": "19c26f543e3f32370fce2bcde0fdd1f17169e4e76a3c86e61b56b5c23415b57b"
+        },
+        {
+          "name": "512-2",
+          "seconds": 8.211805901999469,
+          "png_sha256": "d83be275ed492a93be79c205fc88a53f093985d88d35f2ddf7e818a8c16709e1"
+        },
+        {
+          "name": "512-3",
+          "seconds": 8.257231454990688,
+          "png_sha256": "26e524c304102ee8ee6e1e8628b96e710ab5b731bb5b565bc147de0353ec61b1"
+        },
+        {
+          "name": "1024-1",
+          "seconds": 13.412874980000197,
+          "png_sha256": "ec27e8662354b52ccaadcb27350f381d05d54ffe3852c10ef7e1bfc58f0ef84e"
+        },
+        {
+          "name": "1024-2",
+          "seconds": 12.719053847002215,
+          "png_sha256": "0dc981b5d6eaea78f6f762bb9ab727746ccd704a0e970ae2fd97e807c10c8fd8"
+        },
+        {
+          "name": "1024-3",
+          "seconds": 12.938536093002767,
+          "png_sha256": "4c5d0b6112d301fde6edd6857e9465cf5e7e8e39c7d499296b31f6990ad1b76a"
+        }
+      ],
+      "warmup_requests": [
+        {
+          "name": "warmup-512-1",
+          "seconds": 53.152964159002295
+        },
+        {
+          "name": "warmup-512-2",
+          "seconds": 8.155144300995744
+        },
+        {
+          "name": "warmup-1024-1",
+          "seconds": 28.447264382994035
+        },
+        {
+          "name": "warmup-1024-2",
+          "seconds": 12.939697733003413
+        }
+      ],
+      "status": {
+        "model": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+        "profile": "staged",
+        "encoder": "native",
+        "vae_tiling": false,
+        "width": 512,
+        "height": 512,
+        "vae_tile_size": 256,
+        "cpu_threads": 4,
+        "cuda_budget_mb": 3500,
+        "steps": 4,
+        "guidance": 1.0,
+        "seed": 42,
+        "max_sequence_length": 512,
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "startup": {
+          "cuda_peak_allocated_bytes": 3072,
+          "cuda_peak_reserved_bytes": 2097152,
+          "cuda_allocated_bytes": 3072,
+          "cuda_reserved_bytes": 2097152,
+          "process_peak_rss_bytes": 926466048,
+          "process_rss_bytes": 927514624,
+          "seconds": 0.0005504309956450015
+        },
+        "torch": "2.11.0+cu128",
+        "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116"
+      }
+    },
+    "native-tiled": {
+      "label": "Staged native / tiled VAE",
+      "summary": {
+        "512": {
+          "completed": 3,
+          "request_seconds_median": 8.17345626000315,
+          "request_seconds_min": 7.941831360003562,
+          "request_seconds_max": 8.255266672000289,
+          "cuda_peak_allocated_bytes": 3121046528,
+          "cuda_peak_reserved_bytes": 3175088128,
+          "sampled_device_peak_mib": 5050.0
+        },
+        "1024": {
+          "completed": 3,
+          "request_seconds_median": 13.310780391999288,
+          "request_seconds_min": 13.054919588001212,
+          "request_seconds_max": 13.625217553999391,
+          "cuda_peak_allocated_bytes": 3121046528,
+          "cuda_peak_reserved_bytes": 3175088128,
+          "sampled_device_peak_mib": 5143.0
+        }
+      },
+      "quality_review": {
+        "method": "manual_visual_checklist",
+        "reviewer": "Codex visual inspection of saved 512x512 originals; nearest-neighbour crops used for ambiguous lettering and fruit details",
+        "utc": "2026-10-23T07:39:21.441204+00:00",
+        "scope": "Four hand-selected prompts, one fixed seed each. Prompt compliance only, not a standardized aesthetic score or a blinded/statistical model ranking. Fail and unclear each receive zero points; spatial checks use intended scene placement, not just centroid ordering.",
+        "rubric_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+        "cases": [
+          {
+            "id": "relations",
+            "png_sha256": "5c6d1ddb4f2536221b0c1a7ebacccdc376637bde73b64caa173b19cd3910e232",
+            "checks": [
+              {
+                "criterion": "Exactly five main objects",
+                "verdict": "pass",
+                "observation": "Five distinct main objects are visible."
+              },
+              {
+                "criterion": "A red cube",
+                "verdict": "pass",
+                "observation": "The foreground-left solid is a red cube."
+              },
+              {
+                "criterion": "A blue sphere",
+                "verdict": "pass",
+                "observation": "A blue ball is centered in the foreground."
+              },
+              {
+                "criterion": "A green mug with a handle",
+                "verdict": "pass",
+                "observation": "The right object is a green ceramic mug with a visible handle."
+              },
+              {
+                "criterion": "A yellow cone",
+                "verdict": "pass",
+                "observation": "A yellow cone stands in the back row."
+              },
+              {
+                "criterion": "A tall purple cylinder",
+                "verdict": "pass",
+                "observation": "The back-left object is a tall purple cylinder."
+              },
+              {
+                "criterion": "Red cube left of blue sphere",
+                "verdict": "pass",
+                "observation": "The red cube is left of the blue sphere."
+              },
+              {
+                "criterion": "Green mug right of blue sphere",
+                "verdict": "pass",
+                "observation": "The green mug is right of the blue sphere."
+              },
+              {
+                "criterion": "Yellow cone behind blue sphere",
+                "verdict": "pass",
+                "observation": "The yellow cone sits behind and slightly right of the blue sphere."
+              },
+              {
+                "criterion": "Purple cylinder behind red cube",
+                "verdict": "pass",
+                "observation": "The purple cylinder is behind the red cube."
+              }
+            ]
+          },
+          {
+            "id": "attribute-binding",
+            "png_sha256": "13b2de0d6d34bd7ad3b1f9ee8c245b92c1855c71993039edc4f2b000441c377b",
+            "checks": [
+              {
+                "criterion": "Exactly two adults",
+                "verdict": "pass",
+                "observation": "Exactly two adult figures are shown."
+              },
+              {
+                "criterion": "Woman seated on left and man standing on right",
+                "verdict": "pass",
+                "observation": "The woman is seated on the left; the man is standing on the right."
+              },
+              {
+                "criterion": "Woman wears a yellow raincoat",
+                "verdict": "pass",
+                "observation": "The seated figure wears a yellow raincoat."
+              },
+              {
+                "criterion": "Woman wears blue boots",
+                "verdict": "pass",
+                "observation": "Both of her boots are blue."
+              },
+              {
+                "criterion": "Woman holds a closed red umbrella",
+                "verdict": "pass",
+                "observation": "The inspection crop shows a narrow folded red umbrella held below her clasped hands."
+              },
+              {
+                "criterion": "Man wears a purple sweater",
+                "verdict": "pass",
+                "observation": "The standing figure wears a purple sweater."
+              },
+              {
+                "criterion": "Man wears green trousers",
+                "verdict": "pass",
+                "observation": "His trousers are green."
+              },
+              {
+                "criterion": "Man holds an open book",
+                "verdict": "pass",
+                "observation": "He holds a clearly open book in both hands."
+              },
+              {
+                "criterion": "A small white dog",
+                "verdict": "fail",
+                "observation": "The white pet has a feline face, pointed ears and a long curved tail; it reads as a cat, not the requested dog."
+              },
+              {
+                "criterion": "Dog sits between the people",
+                "verdict": "fail",
+                "observation": "The intended pet is between the figures, but the required dog is absent; the literal dog relation is not satisfied."
+              }
+            ]
+          },
+          {
+            "id": "text-and-scene",
+            "png_sha256": "65440a3f27a0e71a0bc8aa805a4d37588792198b66cee404ab981953b3e3e589",
+            "checks": [
+              {
+                "criterion": "Shop sign reads MOON BOOKS exactly",
+                "verdict": "fail",
+                "observation": "The enlarged title has a malformed N resembling a lambda and an extra/duplicated B in BOOKS; exact MOON BOOKS lettering is not satisfied."
+              },
+              {
+                "criterion": "Door sign reads OPEN exactly",
+                "verdict": "pass",
+                "observation": "The small door sign clearly reads OPEN."
+              },
+              {
+                "criterion": "OPEN sign is red",
+                "verdict": "pass",
+                "observation": "The OPEN sign has a red background."
+              },
+              {
+                "criterion": "Exactly three star decorations",
+                "verdict": "fail",
+                "observation": "Only two hanging stars are visible, not three."
+              },
+              {
+                "criterion": "Gold stars inside display window",
+                "verdict": "pass",
+                "observation": "Both visible stars are gold and inside the display window."
+              },
+              {
+                "criterion": "Teal entrance door",
+                "verdict": "pass",
+                "observation": "The entrance door is teal."
+              },
+              {
+                "criterion": "Door right of display window",
+                "verdict": "pass",
+                "observation": "The door is to the right of the display window."
+              },
+              {
+                "criterion": "Yellow bicycle left of display window",
+                "verdict": "fail",
+                "observation": "The yellow bicycle is in front of the display window rather than on the wall to its left."
+              },
+              {
+                "criterion": "Black cat inside front bicycle basket",
+                "verdict": "pass",
+                "observation": "A black cat is seated in the bicycle front basket."
+              },
+              {
+                "criterion": "No people",
+                "verdict": "pass",
+                "observation": "No people are present."
+              }
+            ]
+          },
+          {
+            "id": "scoped-counting",
+            "png_sha256": "f5f991844c40db3d260fa2aaa962796ef136121aa2d32528323a13c16d5e616f",
+            "checks": [
+              {
+                "criterion": "Exactly two plates",
+                "verdict": "pass",
+                "observation": "One blue plate and one white plate are visible."
+              },
+              {
+                "criterion": "Blue plate left and white plate right",
+                "verdict": "pass",
+                "observation": "The blue plate is left of the white plate."
+              },
+              {
+                "criterion": "Exactly three whole strawberries on blue plate",
+                "verdict": "fail",
+                "observation": "The crop shows two unambiguous whole strawberries plus a fused kiwi/strawberry form, not three clearly whole strawberries."
+              },
+              {
+                "criterion": "Sliced kiwi on blue plate",
+                "verdict": "pass",
+                "observation": "A separate kiwi cross-section is visible on the blue plate."
+              },
+              {
+                "criterion": "Exactly two croissants on white plate",
+                "verdict": "pass",
+                "observation": "Exactly two croissants are on the white plate."
+              },
+              {
+                "criterion": "No fruit on white plate",
+                "verdict": "pass",
+                "observation": "No fruit is on the white plate."
+              },
+              {
+                "criterion": "Fork left of blue plate",
+                "verdict": "pass",
+                "observation": "A fork lies directly alongside the left edge of the blue plate."
+              },
+              {
+                "criterion": "Knife right of white plate",
+                "verdict": "pass",
+                "observation": "A knife lies alongside the right edge of the white plate."
+              },
+              {
+                "criterion": "Orange juice glass above gap between plates",
+                "verdict": "pass",
+                "observation": "The orange juice glass is above the gap between the plates."
+              },
+              {
+                "criterion": "Red-and-white checkered napkin below white plate",
+                "verdict": "fail",
+                "observation": "The checkered napkin is below the central gap/blue-plate edge, predominantly left of the white plate rather than beneath it."
+              }
+            ]
+          }
+        ],
+        "passed": 33,
+        "possible": 40,
+        "unclear": 0,
+        "appearance_notes": "Same scene content as baseline, with visibly stronger saturation/contrast from tiled VAE decode."
+      },
+      "measured_requests": [
+        {
+          "name": "512-1",
+          "seconds": 7.941831360003562,
+          "png_sha256": "f076b9fd877216a500f59d0bcf4522685c6249a6f180c66f295c293ba99a6322"
+        },
+        {
+          "name": "512-2",
+          "seconds": 8.255266672000289,
+          "png_sha256": "549a856bd97bb7a5fd01a9c7e447475f7084e52553f3054189f70d3fd978fb7a"
+        },
+        {
+          "name": "512-3",
+          "seconds": 8.17345626000315,
+          "png_sha256": "6517429bec850c8702443691cfc77b863bc46c04c60445f81c532caaa5a70d76"
+        },
+        {
+          "name": "1024-1",
+          "seconds": 13.625217553999391,
+          "png_sha256": "03c16db13b06437ca93fa451c79c3425cab1b76abd8832013efe8f9dbc796c5e"
+        },
+        {
+          "name": "1024-2",
+          "seconds": 13.310780391999288,
+          "png_sha256": "eefd679e746c556f95ac63dfe51b5f1243891f2fb8471094782fa033d7f135b7"
+        },
+        {
+          "name": "1024-3",
+          "seconds": 13.054919588001212,
+          "png_sha256": "0621405baee2328e14cde27bfbe594532eb0a5007d83284027f0285552a68692"
+        }
+      ],
+      "warmup_requests": [
+        {
+          "name": "warmup-512-1",
+          "seconds": 54.11203956199461
+        },
+        {
+          "name": "warmup-512-2",
+          "seconds": 8.092067193996627
+        },
+        {
+          "name": "warmup-1024-1",
+          "seconds": 28.72900127900357
+        },
+        {
+          "name": "warmup-1024-2",
+          "seconds": 13.51453756999399
+        }
+      ],
+      "status": {
+        "model": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+        "profile": "staged",
+        "encoder": "native",
+        "vae_tiling": true,
+        "width": 512,
+        "height": 512,
+        "vae_tile_size": 256,
+        "cpu_threads": 4,
+        "cuda_budget_mb": 3500,
+        "steps": 4,
+        "guidance": 1.0,
+        "seed": 42,
+        "max_sequence_length": 512,
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "startup": {
+          "cuda_peak_allocated_bytes": 3072,
+          "cuda_peak_reserved_bytes": 2097152,
+          "cuda_allocated_bytes": 3072,
+          "cuda_reserved_bytes": 2097152,
+          "process_peak_rss_bytes": 925347840,
+          "process_rss_bytes": 926994432,
+          "seconds": 0.0005886389990337193
+        },
+        "torch": "2.11.0+cu128",
+        "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116"
+      }
+    },
+    "small-cpu": {
+      "label": "Staged small CPU encoder / full VAE",
+      "summary": {
+        "512": {
+          "completed": 3,
+          "request_seconds_median": 3.4839117160008755,
+          "request_seconds_min": 3.403716122993501,
+          "request_seconds_max": 3.4879498740046984,
+          "cuda_peak_allocated_bytes": 1757794304,
+          "cuda_peak_reserved_bytes": 1906311168,
+          "sampled_device_peak_mib": 3841.0
+        },
+        "1024": {
+          "completed": 3,
+          "request_seconds_median": 8.134467770010815,
+          "request_seconds_min": 8.050179762009066,
+          "request_seconds_max": 8.32654509600252,
+          "cuda_peak_allocated_bytes": 2738168320,
+          "cuda_peak_reserved_bytes": 2891972608,
+          "sampled_device_peak_mib": 4781.0
+        }
+      },
+      "quality_review": {
+        "method": "manual_visual_checklist",
+        "reviewer": "Codex visual inspection of saved 512x512 originals; nearest-neighbour crops used for ambiguous lettering and fruit details",
+        "utc": "2026-10-23T07:39:21.443488+00:00",
+        "scope": "Four hand-selected prompts, one fixed seed each. Prompt compliance only, not a standardized aesthetic score or a blinded/statistical model ranking. Fail and unclear each receive zero points; spatial checks use intended scene placement, not just centroid ordering.",
+        "rubric_sha256": "46561f1c9e021375d5a9a374cc89f31804bbc83ea6e074705d890004b0ef5c7c",
+        "cases": [
+          {
+            "id": "relations",
+            "png_sha256": "c98d7938d7f563420c54f5b9c64ed284e6707694b0060db93d7cb6da64890d84",
+            "checks": [
+              {
+                "criterion": "Exactly five main objects",
+                "verdict": "pass",
+                "observation": "Five main objects are visible, although one has the wrong shape."
+              },
+              {
+                "criterion": "A red cube",
+                "verdict": "pass",
+                "observation": "The left red solid remains identifiable as a cube despite a distorted edge."
+              },
+              {
+                "criterion": "A blue sphere",
+                "verdict": "pass",
+                "observation": "The blue object is a sphere with a visible equatorial seam."
+              },
+              {
+                "criterion": "A green mug with a handle",
+                "verdict": "pass",
+                "observation": "The right object is a green mug with a handle."
+              },
+              {
+                "criterion": "A yellow cone",
+                "verdict": "fail",
+                "observation": "The yellow object is an open curled tube/cup rather than a cone."
+              },
+              {
+                "criterion": "A tall purple cylinder",
+                "verdict": "pass",
+                "observation": "A tall hollow purple cylinder is visible."
+              },
+              {
+                "criterion": "Red cube left of blue sphere",
+                "verdict": "pass",
+                "observation": "The red cube is left of the blue sphere."
+              },
+              {
+                "criterion": "Green mug right of blue sphere",
+                "verdict": "pass",
+                "observation": "The green mug is right of the blue sphere."
+              },
+              {
+                "criterion": "Yellow cone behind blue sphere",
+                "verdict": "fail",
+                "observation": "There is no yellow cone behind the sphere; the wrong yellow tube shape occupies that role."
+              },
+              {
+                "criterion": "Purple cylinder behind red cube",
+                "verdict": "fail",
+                "observation": "The purple cylinder is behind the right-hand mug, not behind the left-hand red cube."
+              }
+            ]
+          },
+          {
+            "id": "attribute-binding",
+            "png_sha256": "e661bfbb96caf57b8706cb7cedeb389fe52a3f2e316f48279dfabb603cfa658c",
+            "checks": [
+              {
+                "criterion": "Exactly two adults",
+                "verdict": "pass",
+                "observation": "Exactly two adult figures are present."
+              },
+              {
+                "criterion": "Woman seated on left and man standing on right",
+                "verdict": "pass",
+                "observation": "The woman is seated on the left and the man stands on the right."
+              },
+              {
+                "criterion": "Woman wears a yellow raincoat",
+                "verdict": "pass",
+                "observation": "The seated figure wears a yellow raincoat."
+              },
+              {
+                "criterion": "Woman wears blue boots",
+                "verdict": "pass",
+                "observation": "Her boots are blue."
+              },
+              {
+                "criterion": "Woman holds a closed red umbrella",
+                "verdict": "fail",
+                "observation": "The red umbrella is fully open above the woman, contrary to the explicit closed requirement."
+              },
+              {
+                "criterion": "Man wears a purple sweater",
+                "verdict": "pass",
+                "observation": "The man wears a purple sweater."
+              },
+              {
+                "criterion": "Man wears green trousers",
+                "verdict": "pass",
+                "observation": "His trousers are green."
+              },
+              {
+                "criterion": "Man holds an open book",
+                "verdict": "pass",
+                "observation": "He holds an open white book with an angled pair of pages."
+              },
+              {
+                "criterion": "A small white dog",
+                "verdict": "pass",
+                "observation": "The small white animal has a visible canine muzzle and reads as a dog."
+              },
+              {
+                "criterion": "Dog sits between the people",
+                "verdict": "pass",
+                "observation": "The dog sits between the two people."
+              }
+            ]
+          },
+          {
+            "id": "text-and-scene",
+            "png_sha256": "db5c2f5f893f3d1651b9804b82daec136f1aad97954f44c176a1306fb5e7afce",
+            "checks": [
+              {
+                "criterion": "Shop sign reads MOON BOOKS exactly",
+                "verdict": "pass",
+                "observation": "The main shop title clearly reads MOON BOOKS."
+              },
+              {
+                "criterion": "Door sign reads OPEN exactly",
+                "verdict": "unclear",
+                "observation": "A tiny red door label is present, but its compressed lettering is not reliably readable as exact OPEN at native 512 resolution, even in the pixel inspection crop."
+              },
+              {
+                "criterion": "OPEN sign is red",
+                "verdict": "pass",
+                "observation": "The intended small door label has a red background."
+              },
+              {
+                "criterion": "Exactly three star decorations",
+                "verdict": "fail",
+                "observation": "Only two gold stars are shown."
+              },
+              {
+                "criterion": "Gold stars inside display window",
+                "verdict": "pass",
+                "observation": "The two stars are gold and inside the display window."
+              },
+              {
+                "criterion": "Teal entrance door",
+                "verdict": "pass",
+                "observation": "The entrance door is teal."
+              },
+              {
+                "criterion": "Door right of display window",
+                "verdict": "pass",
+                "observation": "The door is right of the display window."
+              },
+              {
+                "criterion": "Yellow bicycle left of display window",
+                "verdict": "fail",
+                "observation": "The yellow bicycle stands in front of the display window rather than to its left."
+              },
+              {
+                "criterion": "Black cat inside front bicycle basket",
+                "verdict": "fail",
+                "observation": "The black cat appears behind the shop window, separate from the empty bicycle basket."
+              },
+              {
+                "criterion": "No people",
+                "verdict": "pass",
+                "observation": "No people are present."
+              }
+            ]
+          },
+          {
+            "id": "scoped-counting",
+            "png_sha256": "b52f24c7052913f8d26bfbab47e7f6bb629aa0e496309e602c1e2a00e530a419",
+            "checks": [
+              {
+                "criterion": "Exactly two plates",
+                "verdict": "fail",
+                "observation": "There are two overlapping blue plates plus the white plate, rather than exactly two plates."
+              },
+              {
+                "criterion": "Blue plate left and white plate right",
+                "verdict": "pass",
+                "observation": "The blue plate group is on the left and the white plate is on the right."
+              },
+              {
+                "criterion": "Exactly three whole strawberries on blue plate",
+                "verdict": "fail",
+                "observation": "Five strawberries are visible rather than three."
+              },
+              {
+                "criterion": "Sliced kiwi on blue plate",
+                "verdict": "pass",
+                "observation": "A kiwi slice is on the blue plate."
+              },
+              {
+                "criterion": "Exactly two croissants on white plate",
+                "verdict": "pass",
+                "observation": "Two croissants are visible on the white plate."
+              },
+              {
+                "criterion": "No fruit on white plate",
+                "verdict": "pass",
+                "observation": "There is no fruit on the white plate."
+              },
+              {
+                "criterion": "Fork left of blue plate",
+                "verdict": "fail",
+                "observation": "The fork is diagonally below the blue plate rather than directly beside its left edge."
+              },
+              {
+                "criterion": "Knife right of white plate",
+                "verdict": "fail",
+                "observation": "The knife crosses the gap to the left of the white plate, not its right."
+              },
+              {
+                "criterion": "Orange juice glass above gap between plates",
+                "verdict": "pass",
+                "observation": "The juice glass is above the gap between the plates."
+              },
+              {
+                "criterion": "Red-and-white checkered napkin below white plate",
+                "verdict": "fail",
+                "observation": "The checkered napkin is below the gap, mostly left of the white plate rather than beneath it."
+              }
+            ]
+          }
+        ],
+        "passed": 27,
+        "possible": 40,
+        "unclear": 1,
+        "appearance_notes": "Generally recognizable and usable scenes, but more object-shape and scoped-count/placement errors; the dog and large shop title improve in these particular seeds."
+      },
+      "measured_requests": [
+        {
+          "name": "512-1",
+          "seconds": 3.4879498740046984,
+          "png_sha256": "1501db3e2224d61fc1527b4fa5553fc90d69a329097838fd8333a2ce2a86ae07"
+        },
+        {
+          "name": "512-2",
+          "seconds": 3.4839117160008755,
+          "png_sha256": "861aed0c422b2cc5cc63c1eba673135028a3cec3f9bcaa9384f5da4b21da2f48"
+        },
+        {
+          "name": "512-3",
+          "seconds": 3.403716122993501,
+          "png_sha256": "9a26e834fae8de75b7ba2c46e3a85798252d48fafcb8f6345a7bcf6c5b16cbc8"
+        },
+        {
+          "name": "1024-1",
+          "seconds": 8.134467770010815,
+          "png_sha256": "e6c1967f0f15c445b826e35e011962f6b841b1e08ae616b6d2efa95b647edcdf"
+        },
+        {
+          "name": "1024-2",
+          "seconds": 8.050179762009066,
+          "png_sha256": "1069615949392f03cd89afa5cd384b1c24145f51e8427cca932373c366016abe"
+        },
+        {
+          "name": "1024-3",
+          "seconds": 8.32654509600252,
+          "png_sha256": "2fbd663838b1336ab2049d53cdaffa6c1aaf2d5406470f1b827954c903d84eb7"
+        }
+      ],
+      "warmup_requests": [
+        {
+          "name": "warmup-512-1",
+          "seconds": 40.99069628500729
+        },
+        {
+          "name": "warmup-512-2",
+          "seconds": 3.526571986003546
+        },
+        {
+          "name": "warmup-1024-1",
+          "seconds": 23.202884910991997
+        },
+        {
+          "name": "warmup-1024-2",
+          "seconds": 8.21953738600132
+        }
+      ],
+      "status": {
+        "model": "prism-ml/bonsai-image-ternary-4B-gemlite-2bit",
+        "profile": "staged",
+        "encoder": "small-cpu",
+        "vae_tiling": false,
+        "width": 512,
+        "height": 512,
+        "vae_tile_size": 256,
+        "cpu_threads": 4,
+        "cuda_budget_mb": 3500,
+        "steps": 4,
+        "guidance": 1.0,
+        "seed": 42,
+        "max_sequence_length": 256,
+        "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "startup": {
+          "cuda_peak_allocated_bytes": 3072,
+          "cuda_peak_reserved_bytes": 2097152,
+          "cuda_allocated_bytes": 3072,
+          "cuda_reserved_bytes": 2097152,
+          "process_peak_rss_bytes": 2813325312,
+          "process_rss_bytes": 1935589376,
+          "seconds": 1.4692219769931398
+        },
+        "torch": "2.11.0+cu128",
+        "model_manifest_sha256": "efd33fce863b85280ec2184ad74bbace7bcdd2d1c46244b5d3aae1cc467a0116"
+      }
+    }
+  },
+  "native_full_equals_baseline": {
+    "512-1.png": true,
+    "512-2.png": true,
+    "512-3.png": true,
+    "1024-1.png": true,
+    "1024-2.png": true,
+    "1024-3.png": true,
+    "quality-relations.png": true,
+    "quality-attribute-binding.png": true,
+    "quality-text-and-scene.png": true,
+    "quality-scoped-counting.png": true
+  }
+}

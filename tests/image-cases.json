@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "performance_prompts": [
+    "A photorealistic red fox walking through a snowy pine forest at dusk, detailed red fur, blue shadows, natural lighting.",
+    "A studio photograph of exactly three objects on a white table: a red cube on the left, a blue sphere in the middle, and a yellow cone on the right.",
+    "A watercolor illustration of a small green bonsai tree in a blue ceramic pot beside a wooden sign reading BONSAI, soft cream background."
+  ],
+  "quality_cases": [
+    {
+      "id": "relations",
+      "seed": 101,
+      "prompt": "A carefully arranged studio photograph, viewed slightly from above, of exactly five objects on a plain white table. Use the viewer's left and right. A red cube is on the left and a blue sphere is in the middle. A green ceramic mug with a handle stands to the right of the blue sphere. A yellow cone stands behind the blue sphere, offset enough to remain visible. A tall purple cylinder stands behind the red cube, also clearly visible. Leave small gaps between the objects. Show all five objects completely enough to identify their shapes and colors, with soft natural shadows and no other objects or lettering.",
+      "criteria": [
+        "Exactly five main objects",
+        "A red cube",
+        "A blue sphere",
+        "A green mug with a handle",
+        "A yellow cone",
+        "A tall purple cylinder",
+        "Red cube left of blue sphere",
+        "Green mug right of blue sphere",
+        "Yellow cone behind blue sphere",
+        "Purple cylinder behind red cube"
+      ]
+    },
+    {
+      "id": "attribute-binding",
+      "seed": 102,
+      "prompt": "An editorial illustration of exactly two adults waiting at a quiet bus stop, with both people shown full length including their feet. On the viewer's left, a woman sits on a wooden bench. She wears a bright yellow raincoat and blue rubber boots, and holds a closed red umbrella. On the viewer's right, a man stands beside the bench. He wears a purple sweater and green trousers, and holds an open book with both hands. A small white dog sits on the pavement between the two people. Keep each person's clothing and handheld object attached to the correct person. Use clear silhouettes, a simple pale background, and no extra people or writing.",
+      "criteria": [
+        "Exactly two adults",
+        "Woman seated on left and man standing on right",
+        "Woman wears a yellow raincoat",
+        "Woman wears blue boots",
+        "Woman holds a closed red umbrella",
+        "Man wears a purple sweater",
+        "Man wears green trousers",
+        "Man holds an open book",
+        "A small white dog",
+        "Dog sits between the people"
+      ]
+    },
+    {
+      "id": "text-and-scene",
+      "seed": 103,
+      "prompt": "A straight-on, detailed storybook illustration of a small bookshop at dusk. The large shop sign across the top reads exactly MOON BOOKS in clear uppercase letters. A display window is on the viewer's left and a teal entrance door is on the right. Exactly three gold star decorations hang inside the display window. A small red sign hanging in the door glass reads exactly OPEN. A yellow bicycle rests against the wall to the left of the display window. A black cat sits inside the bicycle's front basket, with its head clearly visible above the rim. Make the two signs readable and keep the whole storefront and bicycle in frame. No people.",
+      "criteria": [
+        "Shop sign reads MOON BOOKS exactly",
+        "Door sign reads OPEN exactly",
+        "OPEN sign is red",
+        "Exactly three star decorations",
+        "Gold stars inside display window",
+        "Teal entrance door",
+        "Door right of display window",
+        "Yellow bicycle left of display window",
+        "Black cat inside front bicycle basket",
+        "No people"
+      ]
+    },
+    {
+      "id": "scoped-counting",
+      "seed": 104,
+      "prompt": "A crisp overhead food photograph of a wooden breakfast table. Exactly two ceramic plates sit side by side: a blue plate on the viewer's left and a white plate on the right. On the blue plate are exactly three whole strawberries and one sliced kiwi. On the white plate are exactly two croissants and no fruit. A single fork lies just to the left of the blue plate, and a single knife lies just to the right of the white plate. A transparent glass of orange juice stands above the gap between the plates. A folded red-and-white checkered napkin lies below the white plate. Keep foods on their assigned plates and show every item clearly. No people or lettering.",
+      "criteria": [
+        "Exactly two plates",
+        "Blue plate left and white plate right",
+        "Exactly three whole strawberries on blue plate",
+        "Sliced kiwi on blue plate",
+        "Exactly two croissants on white plate",
+        "No fruit on white plate",
+        "Fork left of blue plate",
+        "Knife right of white plate",
+        "Orange juice glass above gap between plates",
+        "Red-and-white checkered napkin below white plate"
+      ]
+    }
+  ]
+}

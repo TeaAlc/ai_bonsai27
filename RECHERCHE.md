@@ -7,23 +7,38 @@ and adapter revisions, original six-image baseline, optimization sequence and
 per-image measurements. The CUDA GemLite diffusion model needs a separate MCP
 service; it cannot be loaded as a second model by the existing llama-server.
 
-| Measured mode | 512-square allocated peak GB | 1024-square allocated peak GB | Warm request seconds, 512 / 1024 |
-| --- | ---: | ---: | --- |
-| Unoptimized native, all resident | 5.248 | 7.164 | 2.00–2.09 / 6.47–6.82 |
-| Staged native, full VAE | 3.141 | 3.121 | 7.80–7.89 / 12.67–12.70 |
-| Staged small CPU encoder, full VAE | 2.023 | 2.738 | 3.41–3.79 / 8.01–8.29 |
+The current comparison uses explicit warmups and a separate complex 512-square
+quality review. Timing medians are from three measured requests after two full
+excluded warmups **at each resolution**. Allocated peaks are maxima over those
+three warmed requests, excluding startup/warmup. Staged model reload time stays
+inside each request.
 
-These are new measurements on this host's RTX 5070 Ti Laptop GPU. All three
-modes completed three images per resolution; an additional six-image tiled-VAE
-experiment also completed. The preferred native mode used a 3500 MB CUDA
-allocator cap and peaked at 3.431 GB **reserved**, including its first-shape
-compilation. All six native/full-VAE PNGs are byte-identical to the baseline.
-The small encoder changes composition and fine details and increases CPU RAM;
-it is optional. Tiling changes colour/contrast and is disabled by default.
+| Warmed mode | 512 time s | 512 allocated GB | 1024 time s | 1024 allocated GB | Complex 512 quality |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline, native encoder / all resident | 2.07 | 5.25 | 6.69 | 7.16 | 33/40 |
+| Staged native / full VAE | 8.26 | 3.12 | 12.94 | 3.12 | 33/40 |
+| Staged native / tiled VAE | 8.17 | 3.12 | 13.31 | 3.12 | 33/40 |
+| Staged small CPU encoder / full VAE | 3.48 | 1.76 | 8.13 | 2.74 | 27/40 |
 
-The language model was disabled for these image measurements. Whole-device
-samples include the Windows desktop and driver. A CUDA allocator cap is not a
-hardware partition; a physical 4 GB GPU was not available for validation.
+The four quality prompts test ten visible criteria each: object counts/spatial
+relations, people/clothing/held-object binding, exact shop lettering, and scoped
+food counts/placements. All fit both real tokenizers (134–151 tokens including
+chat template). The score measures prompt compliance, not aesthetics or a
+statistical model ranking; one unclear small-encoder lettering criterion counts
+as unconfirmed. All ten comparable native/full-VAE PNGs (six timing images and
+four complex images) are byte-identical to baseline. Tiling retains scene errors
+but changes colour/contrast. The small encoder also makes shape/count/placement
+errors, while improving the dog and main shop title in these particular seeds.
+
+The original sequential first requests were **not independently cold starts**:
+512-square compiled shared kernels first, and the following 1024-square request
+reused them. Their initial timings remain historical diagnostics in
+[RECHERCHE_IMAGE.md](RECHERCHE_IMAGE.md), not the current warmed comparison.
+Evidence: `results/image-warm-quality-20261023/`; retained metrics and all visual
+observations: [warmed comparison](data/research/image/warmed-comparison-20261023.json).
+Native warmed reserved peaks are about 3.17 GB; a physical 4 GB GPU remains
+untested. All image-only comparisons keep the LLM disabled and preserve its
+32,000-token runtime default and CUDA0 placement.
 
 ## Packing recheck and PTQ kernel review — October 3, 2026
 
