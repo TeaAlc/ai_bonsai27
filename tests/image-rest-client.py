@@ -38,9 +38,13 @@ def render(base, directory, name, arguments):
     images = []
     for index, item in enumerate(response['data']):
         png = base64.b64decode(item['b64_json'], validate=True)
-        if not png.startswith(b'\x89PNG\r\n\x1a\n'):
-            raise ValueError('REST response did not contain a PNG')
-        path = directory / f'{name}-{index + 1}.png'
+        fmt = response.get('output_format', 'png')
+        signatures = {'png': b'\x89PNG\r\n\x1a\n', 'jpeg': b'\xff\xd8\xff', 'webp': b'RIFF'}
+        if fmt not in signatures or not png.startswith(signatures[fmt]) or (fmt == 'webp' and png[8:12] != b'WEBP'):
+            raise ValueError('REST response did not contain the requested image format')
+        if fmt != arguments.get('output_format', 'png'):
+            raise ValueError('REST returned a different output format')
+        path = directory / f'{name}-{index + 1}.{fmt}'
         path.write_bytes(png)
         images.append({'path': str(path), 'sha256': hashlib.sha256(png).hexdigest()})
     (directory / (name + '-response.json')).write_text(json.dumps(response, indent=2) + '\n')
@@ -53,6 +57,7 @@ def main():
     parser.add_argument('mode', choices=['request', 'benchmark'])
     parser.add_argument('--base-url', default=os.environ.get('BONSAI_BASE_URL', 'http://127.0.0.1:8080'))
     parser.add_argument('--prompt', default='A photorealistic red fox walking through a snowy pine forest at dusk, detailed red fur, blue shadows, natural lighting.')
+    parser.add_argument('--output-format', choices=['png', 'jpeg', 'webp'], default='png')
     parser.add_argument('--size', default='512x512')
     parser.add_argument('--n', type=int, default=1)
     parser.add_argument('--seed', type=int, default=int(os.environ.get('BONSAI_IMAGE_SEED', '42')))
@@ -65,7 +70,7 @@ def main():
         base = base[:-3]
     run_id = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%SZ') + '-' + uuid.uuid4().hex[:8]
     directory = Path(args.output_dir).resolve() / ('image-' + args.mode + '-' + run_id)
-    common = dict(model='bonsai-image-4b', prompt=args.prompt, steps=args.steps, seed=args.seed)
+    common = dict(output_format=args.output_format, model='bonsai-image-4b', prompt=args.prompt, steps=args.steps, seed=args.seed)
     if args.mode == 'request':
         result = render(base, directory, 'request', dict(common, size=args.size, n=args.n))
         print(json.dumps(result, indent=2))

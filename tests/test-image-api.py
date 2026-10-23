@@ -23,7 +23,7 @@ try:
 except ImportError:
     print('HTTP dependencies missing: run this test with the bundled container Python')
     raise SystemExit(77)
-from api import create_app, ImageService
+from api import create_app, ImageService, encode_output
 from settings import Settings
 
 PNG = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=')
@@ -39,7 +39,7 @@ class FakeService:
     def status(self):
         return {'engine': 'host-cache-hidden', 'test': True}
 
-    def generate(self, arguments, save=False):
+    def generate(self, arguments, save=False, output_format='png'):
         self.calls.append(arguments)
         self.active += 1
         self.peak_active = max(self.active, self.peak_active)
@@ -51,8 +51,8 @@ class FakeService:
             identity = hashlib.sha256(str(arguments).encode()).hexdigest()[:32]
             if save:
                 self.settings.output_dir.mkdir(parents=True, exist_ok=True)
-                (self.settings.output_dir / (identity + '.png')).write_bytes(PNG)
-            return PNG, dict(id=identity, success=True, **arguments)
+                (self.settings.output_dir / (identity + '.' + output_format)).write_bytes(encode_output(PNG, output_format))
+            return encode_output(PNG, output_format), dict(id=identity, success=True, **arguments)
         finally:
             self.active -= 1
 
@@ -90,7 +90,7 @@ class ImageAPI(unittest.TestCase):
 
     def test_defaults_and_ignored_openai_fields(self):
         r = self.post(model='gpt-image-1', quality='high', background='transparent',
-                      output_format='jpeg', user='ignored', stream=True, extra_unknown={'x': 1})
+                      user='ignored', stream=True, extra_unknown={'x': 1})
         self.assertEqual(r.status_code, 200)
         data = r.json()
         self.assertIsInstance(data['created'], int)
@@ -111,7 +111,8 @@ class ImageAPI(unittest.TestCase):
                ('size', '4096x4096'), ('size', []), ('n', True), ('n', 0), ('n', 11),
                ('n', '2'), ('n', 1.5), ('seed', -1), ('seed', 2**32), ('seed', False),
                ('steps', 9), ('steps', False), ('response_format', 'jpeg'),
-               ('response_format', False), ('response_format', ''), ('response_format', [])]
+               ('response_format', False), ('response_format', ''), ('response_format', []), ('output_format', []), ('output_format', False),
+               ('output_format', 'jpg'), ('output_format', '../png')]
         for key, value in bad:
             with self.subTest(key=key, value=str(value)[:40]):
                 r = self.post(**{key: value})
@@ -173,6 +174,64 @@ class ImageAPI(unittest.TestCase):
         metadata = self.settings.output_dir / (record['id'] + '.json')
         self.assertEqual(json.loads(metadata.read_text())['id'], record['id'])
         self.assertEqual(len(list(self.settings.output_dir.iterdir())), 2)
+
+    def test_output_codecs_and_transparency(self):
+        from io import BytesIO
+        from PIL import Image
+        for mode in ('RGBA', 'P'):
+            rgba = Image.new('RGBA', (4, 1))
+            rgba.putdata([(255, 0, 0, 0), (0, 255, 0, 64), (0, 0, 255, 128), (5, 10, 15, 255)])
+            source = rgba if mode == 'RGBA' else rgba.quantize(colors=4)
+            stream = BytesIO()
+            source.save(stream, format='PNG')
+            png = stream.getvalue()
+            self.assertEqual(encode_output(png, 'png'), png)
+            decoded = Image.open(BytesIO(encode_output(png, 'webp'))).convert('RGBA')
+            self.assertEqual(decoded.tobytes(), source.convert('RGBA').tobytes())
+            jpeg = Image.open(BytesIO(encode_output(png, 'jpeg')))
+            self.assertEqual(jpeg.mode, 'RGB')
+            self.assertTrue(all(x >= 245 for x in jpeg.getpixel((0, 0))))
+        for fmt in ('png', 'jpeg', 'webp'):
+            for response_format in ('b64_json', 'url'):
+                result = self.post(output_format=fmt, response_format=response_format, n=2)
+                self.assertEqual(result.status_code, 200, result.text)
+                self.assertEqual(result.json()['output_format'], fmt)
+                for item in result.json()['data']:
+                    if response_format == 'url':
+                        response = self.client.get(item['url'])
+                        self.assertEqual(response.headers['content-type'], 'image/' + fmt)
+                        raw = response.content
+                    else:
+                        raw = base64.b64decode(item['b64_json'])
+                    self.assertEqual(Image.open(BytesIO(raw)).format.lower(), fmt)
+        self.assertEqual(self.client.get('/v1/images/' + 'a'*32 + '.gif').status_code, 404)
+
+    def test_real_service_conversion_metadata_and_mcp_delegation(self):
+        from types import SimpleNamespace
+        service = ImageService.__new__(ImageService)
+        service.settings = self.settings
+        service.status = lambda: {'test': True}
+        service.runtime = SimpleNamespace(generate=lambda **kwargs: (PNG, {'sha256': 'old'}))
+        for fmt in ('png', 'jpeg', 'webp'):
+            raw, record = service.generate(dict(prompt='owl'), save=True, output_format=fmt)
+            self.assertEqual(record['sha256'], hashlib.sha256(raw).hexdigest())
+            self.assertEqual(record['source_png_sha256'], hashlib.sha256(PNG).hexdigest())
+            self.assertEqual(Path(record['output']).suffix, '.' + fmt)
+            self.assertEqual(Path(record['output']).read_bytes(), raw)
+            self.assertGreaterEqual(record['conversion_seconds'], 0)
+        import server
+        for fmt in ('png', 'jpeg', 'webp'):
+            raw = encode_output(PNG, fmt)
+            with patch.object(server, 'rest', return_value={'output_format': fmt,
+                'data': [{'b64_json': base64.b64encode(raw).decode()}], 'bonsai': [{}]}) as request:
+                blocks = server.generate_image('owl', output_format=fmt)
+                self.assertEqual(request.call_args.args[2]['output_format'], fmt)
+                self.assertEqual(blocks[0].mimeType, 'image/' + fmt)
+                self.assertEqual(base64.b64decode(blocks[0].data), raw)
+        for size in ('384x384', '512x512', '768x768', '1024x1024', '384x512', '512x384',
+                     '512x768', '768x512', '512x1024', '1024x512', '640x960', '960x640',
+                     '576x1024', '1024x576', '768x1024', '1024x768'):
+            self.assertIn(size, server.generate_image.__doc__)
 
     def test_proxy_headers_errors_raw_compression_and_stream(self):
         seen = []

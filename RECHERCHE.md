@@ -461,3 +461,11 @@ updated offline fixtures. Recorded numbers are from this WSL2 notebook, not
 other platforms or a filled 32k window. See the
 [measurement and identity record](data/research/repository-optimization-20261002/acceptance.json)
 and [validation workflow](docs/validation.md).
+
+## Image output codecs — October 23, 2026
+
+The shared image REST service now converts native PNG output to JPEG or lossless
+WebP for REST and MCP. The [codec validation](RECHERCHE_IMAGE_FORMATS.md#output-codecs--october-23-2026)
+records real 512/1024-square tests, byte/pixel identities, encoding overhead,
+MIME types and transparency fixture coverage. The recommended 16 resolution
+presets are documented in the [image guide](docs/image-generation.md#recommended-output-resolutions).

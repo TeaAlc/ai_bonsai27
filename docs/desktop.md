@@ -343,7 +343,7 @@ output mount explicitly: `BONSAI_IMAGE_HOST_OUTPUT_DIR` is interpreted by the
 host `run.sh` helper, not by a container engine's environment settings.
 
 Missing image artifacts are downloaded automatically into `/models` after CUDA
-access is checked. Generated PNGs and metadata belong under `/outputs`, never
+access is checked. Generated images and metadata belong under `/outputs`, never
 in the model volume. The default image engine uses approximately 7.25 GB process
 RAM and measured 3.43 GB reserved CUDA peak including cold preparation; combined
 operation additionally needs the LLM's GPU and system-memory working set.

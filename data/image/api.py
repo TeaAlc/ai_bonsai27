@@ -6,6 +6,8 @@ from contextlib import asynccontextmanager
 from dataclasses import replace
 import datetime
 import hashlib
+from io import BytesIO
+from PIL import Image
 import json
 import logging
 import os
@@ -23,6 +25,24 @@ from settings import Settings
 from model_cache import model_view
 
 MODEL_ID = 'bonsai-image-4b'
+OUTPUT_TYPES = {'png': 'image/png', 'jpeg': 'image/jpeg', 'webp': 'image/webp'}
+
+def encode_output(png, output_format):
+    """Convert only in the REST owner; retain PNG bytes and WebP alpha exactly."""
+    if output_format == 'png':
+        return png
+    with Image.open(BytesIO(png)) as source:
+        source.load()
+        output = BytesIO()
+        if output_format == 'jpeg':
+            rgba = source.convert('RGBA')
+            rgb = Image.new('RGB', source.size, 'white')
+            rgb.paste(rgba, mask=rgba.getchannel('A'))
+            rgb.save(output, format='JPEG', quality=95, subsampling=0)
+        else:
+            source.convert('RGBA').save(output, format='WEBP', lossless=True, exact=True)
+        return output.getvalue()
+
 HOP_HEADERS = {'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
                'te', 'trailer', 'transfer-encoding', 'upgrade'}
 log = logging.getLogger('bonsai.image.api')
@@ -66,9 +86,13 @@ def parse_generation(body, settings):
     response_format = 'b64_json' if response_format is None else response_format
     if response_format not in ('b64_json', 'url'):
         raise InvalidRequest('response_format must be b64_json or url', 'response_format')
+    output_format = body.get('output_format')
+    output_format = 'png' if output_format is None else output_format
+    if not isinstance(output_format, str) or output_format not in OUTPUT_TYPES:
+        raise InvalidRequest('output_format must be png, jpeg or webp', 'output_format')
     # Unsupported OpenAI controls are intentionally ignored; generation always
-    # uses the native encoder, PNG, configured guidance and full VAE settings.
-    return dict(prompt=prompt, width=width, height=height, response_format=response_format, **values)
+    # uses the native encoder, configured guidance and full VAE settings.
+    return dict(prompt=prompt, width=width, height=height, response_format=response_format, output_format=output_format, **values)
 
 
 class ImageService:
@@ -93,13 +117,20 @@ class ImageService:
             startup=self.runtime.startup, torch=self.torch.__version__,
             model_manifest_sha256=hashlib.sha256(Path(__file__).with_name('models.json').read_bytes()).hexdigest())
 
-    def generate(self, arguments, save=False):
+    def generate(self, arguments, save=False, output_format='png'):
         identity = uuid.uuid4().hex
         record = dict(id=identity, utc=datetime.datetime.now(datetime.timezone.utc).isoformat(),
                       **arguments, status=self.status())
-        path = self.settings.output_dir / (identity + '.png')
+        path = self.settings.output_dir / (identity + '.' + output_format)
         try:
             png, metrics = self.runtime.generate(**arguments)
+            started = time.perf_counter()
+            original_sha256 = hashlib.sha256(png).hexdigest()
+            png = encode_output(png, output_format)
+            metrics.update(source_png_sha256=original_sha256,
+                           sha256=hashlib.sha256(png).hexdigest(),
+                           output_format=output_format, media_type=OUTPUT_TYPES[output_format],
+                           conversion_seconds=time.perf_counter() - started)
             if save:
                 path.parent.mkdir(parents=True, exist_ok=True)
                 temporary = path.with_suffix('.tmp')
@@ -161,27 +192,31 @@ def create_app(settings, service_factory=ImageService, transport=None):
                 try:
                     png, record = await anyio.to_thread.run_sync(
                         lambda: request.app.state.service.generate(arguments,
-                            save=settings.save_outputs or args['response_format'] == 'url'))
+                            save=settings.save_outputs or args['response_format'] == 'url',
+                            output_format=args['output_format']))
                 except Exception:
                     log.exception('Image generation failed')
                     return error('Image generation failed; see the container log', 500, code='image_generation_failed')
                 if args['response_format'] == 'url':
-                    item = {'url': str(request.url_for('image_file', identity=record['id']))}
+                    item = {'url': str(request.url_for('image_file', identity=record['id'], extension=args['output_format']))}
                 else:
                     item = {'b64_json': base64.b64encode(png).decode('ascii')}
                 data.append(item)
                 metadata.append(record)
         return JSONResponse(dict(created=int(time.time()), data=data,
-            output_format='png', size=f"{args['width']}x{args['height']}", bonsai=metadata))
+            output_format=args['output_format'], size=f"{args['width']}x{args['height']}", bonsai=metadata))
 
     async def image_file(request):
         identity = request.path_params['identity']
         if not re.fullmatch('[0-9a-f]{32}', identity):
             return error('Image not found', 404)
-        path = settings.output_dir / (identity + '.png')
+        extension = request.path_params['extension']
+        if extension not in OUTPUT_TYPES:
+            return error('Image not found', 404)
+        path = settings.output_dir / (identity + '.' + extension)
         if not path.is_file() or path.is_symlink():
             return error('Image not found', 404)
-        return FileResponse(path, media_type='image/png')
+        return FileResponse(path, media_type=OUTPUT_TYPES[extension])
 
     async def models(request):
         items = []
@@ -238,7 +273,7 @@ def create_app(settings, service_factory=ImageService, transport=None):
     return Starlette(lifespan=lifespan, exception_handlers={HTTPException: http_error}, routes=[
         Route('/v1/images/generations', generations, methods=['POST']),
         Route('/v1/images/status', status),
-        Route('/v1/images/{identity}.png', image_file, name='image_file'),
+        Route('/v1/images/{identity}.{extension}', image_file, name='image_file'),
         Route('/v1/models', models),
         Route('/{path:path}', proxy, methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD']),
     ])

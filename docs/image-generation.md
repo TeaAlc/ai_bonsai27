@@ -62,12 +62,12 @@ Generated images and generation metadata belong in `/outputs`, mounted from
 
 | Setting | Default | Effect |
 | --- | --- | --- |
-| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Base64/MCP responses leave no generated files in the service; `1` persists PNGs and metadata |
+| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Base64/MCP responses leave no generated files in the service; `1` persists images and metadata |
 | `BONSAI_IMAGE_OUTPUT_DIR` | `/outputs` | Container output path, outside the model cache |
 | `BONSAI_IMAGE_HOST_OUTPUT_DIR` | Caller's `./outputs` | Host mount source; also the example scripts' output base |
 | `BONSAI_IMAGE_MODEL_DIR` | `/models` | Image model cache inside the container |
 
-URL responses always save the PNG and metadata needed for retrieval. Files have
+URL responses always save the image and metadata needed for retrieval. Files have
 no automatic expiration. The two example scripts explicitly save images received
 from the API, even when service-side persistence is disabled. Their raw request/
 response files accompany those images under their output run directory; benchmark
@@ -81,7 +81,7 @@ curl --fail http://127.0.0.1:8080/v1/images/generations \
   -d '{"model":"bonsai-image-4b","prompt":"A red fox in a snowy forest","size":"1024x1024","n":1}'
 ```
 
-Responses contain `created`, `data[].b64_json` containing PNG bytes encoded as
+Responses contain `created`, `data[].b64_json` containing image bytes encoded as
 base64, and a `bonsai[]` extension with actual per-image timing, memory and
 checksum metadata. `GET /v1/models` lists `bonsai-image-4b`, alongside the LLM
 when enabled. No equivalent OpenAI token-usage values are fabricated.
@@ -92,19 +92,20 @@ when enabled. No equivalent OpenAI token-usage values are fabricated.
 | `model` | Accepts aliases such as `gpt-image-1`; always runs pinned ternary Bonsai |
 | `size` | `auto` or omitted uses env defaults; otherwise `WIDTHxHEIGHT`, multiples of 32 in 256–2048 |
 | `n` | 1–10 images, generated sequentially; default 1 |
+| `output_format` | `png` (default), `jpeg`, or lossless `webp`; REST converts the model PNG |
 | `response_format` | `b64_json` default or `url` |
 | `steps` | Local extension, 1–8; default 4 |
 | `seed` | Local extension, uint32; default 42; increments per batch image with wraparound |
 
-Unsupported controls such as `quality`, `style`, `background`, `output_format`,
+Unsupported controls such as `quality`, `style`, `background`,
 `output_compression`, `moderation`, `user`, and `stream` are ignored. Output is
-always PNG with configured conditioning and guidance 1.0. This endpoint returns
+PNG by default, with configured conditioning and guidance 1.0. This endpoint returns
 final JSON; image edits, partial-image streaming and the Responses API image tool
 are not implemented. LLM API requests are forwarded to llama-server unchanged.
 Validation failures use an OpenAI-style JSON `error` object.
 
 For a URL response, set `"response_format":"url"`. Retrieve the returned URL on
-the same public API origin: `/v1/images/<id>.png`. This works with custom host
+the same public API origin: `/v1/images/<id>.<output_format>`. This works with custom host
 ports as well. OpenAI Python SDK 2.29.0 was tested against the local endpoint
 using a placeholder API key; no OpenAI-hosted model is contacted.
 
@@ -120,7 +121,7 @@ curl --fail http://127.0.0.1:8081/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"generate_image","arguments":{"prompt":"A red fox in a snowy forest","width":512,"height":512,"steps":4,"seed":42}}}'
 ```
 
-MCP returns a PNG image content block and JSON metadata. Its width, height,
+MCP returns an image content block in the requested format and JSON metadata. Its width, height,
 steps and seed arguments are translated into the shared REST request. REST and
 MCP with the same settings produce identical comparison images.
 
@@ -237,3 +238,41 @@ The original 30/40 was a weaker selected draw; the original wider-control 35/40
 was favorable. The data do not justify excluding 512×1024. Text/count/placement
 errors remain real across sizes. This is evidence about four fixed motifs,
 not a general quality guarantee or a formally established outlier.
+
+## Recommended output resolutions
+
+These presets are recommended for REST (`size`) and MCP (`width`, `height`).
+The same dimensions apply to PNG, JPEG and WebP. Quality still depends on the
+prompt and seed; the measured comparisons remain in [the format study](../RECHERCHE_IMAGE_FORMATS.md).
+
+| Shape | Recommended sizes (width × height) |
+| --- | --- |
+| Square | 384 × 384, 512 × 512, 768 × 768, 1024 × 1024 |
+| Small portrait / landscape | 384 × 512, 512 × 384 |
+| Medium portrait / landscape | 512 × 768, 768 × 512 |
+| Tall / wide | 512 × 1024, 1024 × 512 |
+| Photo portrait / landscape | 640 × 960, 960 × 640 |
+| 9:16 / 16:9 | 576 × 1024, 1024 × 576 |
+| Large portrait / landscape | 768 × 1024, 1024 × 768 |
+
+### Output encoding
+
+Set `output_format` to `png` (default), `jpeg`, or `webp` in REST or MCP.
+The REST service converts the model's original PNG on CPU. PNG bytes remain
+unchanged. WebP is lossless and preserves existing alpha, including partial
+transparency. JPEG uses quality 95 with no chroma subsampling and composites
+transparent pixels over white. This does not add transparency to opaque model
+outputs. `output_compression` is currently ignored; these encoding settings are fixed.
+
+Base64 responses contain bytes in the requested format. URL responses and
+explicitly saved outputs use `.png`, `.jpeg`, or `.webp` with the corresponding
+MIME type. Files belong in `outputs`, never `models`. Metadata `sha256` identifies
+the returned bytes; `source_png_sha256` identifies the original model PNG and
+`conversion_seconds` reports CPU encoding time separately from model timing.
+MCP returns the matching image MIME type and delegates all conversion to REST.
+
+```json
+{"prompt":"A red fox in a snowy forest","size":"768x1024","output_format":"webp"}
+```
+
+The field names follow the [official OpenAI image output format documentation](https://developers.openai.com/api/docs/guides/image-generation#output-format).

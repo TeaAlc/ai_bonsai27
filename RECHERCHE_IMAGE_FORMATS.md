@@ -367,3 +367,47 @@ checksums and baseline replay, then performs the declared stratified paired
 resampling. Finally audit with `tests/audit-image-formats.py --require-quality`.
 The updated auditor also passed both previous 225-image and 18-image datasets;
 only focused warmup/seed-schedule/benchmark tests were rerun, not LLM/GPU suites.
+
+## Output codecs — October 23, 2026
+
+The recommended 16 resolution presets are now listed in the README, image guide
+and MCP tool description. Encoding is independent of those dimensions. The
+native model still generates PNG; the shared REST owner performs CPU conversion
+for both REST and MCP. PNG is unchanged, JPEG uses quality 95 / 4:4:4 with a white
+alpha matte, and WebP is lossless with exact alpha retention. Compression controls
+remain ignored and documented. No inference or model settings changed.
+
+A fresh built container completed 19 real image generations: two excluded
+warmups per size, then PNG/JPEG/WebP via REST and MCP at both 512 and 1024 square,
+plus all three URL response formats at 512 square. All REST/MCP format pairs
+were byte-identical; WebP decoded to exactly the original PNG RGBA pixels.
+Synthetic RGBA and palette PNG tests also preserved partial and zero alpha
+pixel-for-pixel. A visual 512-square PNG/JPEG comparison showed no obvious color
+shift; this is one sample, not a general quality guarantee.
+
+| Size | Format | CPU encoding time | Payload bytes | JPEG PSNR versus PNG |
+| --- | --- | ---: | ---: | ---: |
+| 512 × 512 | PNG | <1 ms | 401,528 | — |
+| 512 × 512 | JPEG | 15 ms | 138,660 | 41.73 dB |
+| 512 × 512 | WebP | 162 ms | 317,530 | Lossless |
+| 1024 × 1024 | PNG | 2 ms | 1,713,384 | — |
+| 1024 × 1024 | JPEG | 63 ms | 486,691 | 41.49 dB |
+| 1024 × 1024 | WebP | 366 ms | 1,355,692 | Lossless |
+
+These are individual warmed codec observations, not new speed benchmark medians.
+Encoding time includes output hashing; inference time remains a separate counter.
+All six recorded renders retained the same 3,007,315,968-byte CUDA reserved peak.
+The model-side peak RSS counter reached 7,221,522,432 bytes; it is sampled before
+CPU conversion and does not measure conversion's transient RAM peak.
+Source pixel statistics in metadata describe the model PNG; `sha256` describes
+the delivered file. The checksum-bound summary is
+[`output-codecs-20261023.json`](data/research/image/output-codecs-20261023.json),
+with original local evidence under `outputs/image-codecs-20261023/`.
+
+OpenAI Python SDK 2.29.0 additionally generated both JPEG and WebP byte-identical
+to the direct REST/MCP samples. A replay of the accepted baseline PNG matched
+its original SHA256 exactly. Live MCP `tools/list` advertised all 16 recommended
+sizes and the new `output_format` parameter. The public request script saved a
+valid WebP using `--output-format webp`. Focused validation passed 11 API/codec/
+proxy tests, the public-client fixture, six service-setting tests and shared
+configuration consistency checks; unrelated LLM inference suites were not rerun.

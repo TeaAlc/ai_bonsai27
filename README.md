@@ -872,9 +872,9 @@ CUDA0 and require enough VRAM for their combined working sets.
 | `BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS` | `600` | Owned directory-lock wait limit, 1–86400 seconds |
 | `BONSAI_IMAGE_DOWNLOAD_TIMEOUT` | `3600` | Per-artifact transfer deadline, 1–86400 seconds |
 | `BONSAI_IMAGE_MODEL_DIR` | `/models` | Flat persistent cache for pinned image model artifacts |
-| `BONSAI_IMAGE_OUTPUT_DIR` | `/outputs` | Container directory for explicitly saved PNGs/metadata; must be outside the model cache |
+| `BONSAI_IMAGE_OUTPUT_DIR` | `/outputs` | Container directory for explicitly saved images/metadata; must be outside the model cache |
 | `BONSAI_IMAGE_HOST_OUTPUT_DIR` | `./outputs` in the caller directory | Host output directory mounted by run.sh; also used by the two example scripts |
-| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Save generated PNGs and metadata when 1; URL responses always save their files |
+| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Save generated images and metadata when 1; URL responses always save their files |
 
 Boolean values are `0` or `1`. Disabling both services is rejected.
 Model/output paths are container paths; `BONSAI_IMAGE_HOST_OUTPUT_DIR` is a host
@@ -903,21 +903,21 @@ curl --fail http://127.0.0.1:8080/v1/images/generations \
   -d '{"model":"bonsai-image-4b","prompt":"A red fox in a snowy forest","size":"1024x1024","n":1}'
 ```
 
-The response contains `created` and `data[].b64_json` (PNG), plus a `bonsai`
+The response contains `created` and `data[].b64_json` (PNG by default), plus a `bonsai`
 metadata extension with actual per-image memory/timing counters. `model` aliases
 such as `gpt-image-1` are accepted but always select the pinned Bonsai model.
-Supported controls: `prompt`, `size` (`auto` or 256–2048 in multiples of 32),
+Supported controls: `output_format` (`png`, `jpeg`, `webp`), `prompt`, `size` (`auto` or 256–2048 in multiples of 32),
 `n` (1–10, generated sequentially), `response_format` (`b64_json` or `url`), and
 local extensions `steps` (1–8) and `seed` (uint32). Batch seeds increment with
-uint32 wraparound. PNG output, guidance 1.0 and the configured encoder are fixed;
-unsupported fields such as `quality`, `style`, `background`, `output_format`,
+uint32 wraparound. Guidance 1.0 and the configured encoder are fixed;
+unsupported fields such as `quality`, `style`, `background`,
 `output_compression`, `moderation`, `user` and `stream` are ignored. This endpoint
 returns final JSON, without image editing, partial-image streaming or a Responses
 API image-generation tool. LLM Responses requests are forwarded unchanged.
 No fictitious token usage is added. Errors use an OpenAI-style `error` object.
 `/v1/models` lists the image model alongside the LLM when enabled.
 
-For URL responses, retrieve `/v1/images/<id>.png` on the same public API origin.
+For URL responses, retrieve `/v1/images/<id>.<output_format>` on the same public API origin.
 Files remain until the user removes them; no expiration is claimed. The internal
 LLM port is bound to loopback and is never published. LLM JSON, SSE, errors,
 headers and compressed bytes pass through the proxy without response buffering.
@@ -928,7 +928,7 @@ headers and compressed bytes pass through the proxy without response buffering.
 BONSAI_BASE_URL=http://127.0.0.1:18080/v1 ./simple_image_request.sh --n 2
 ```
 
-Both scripts accept `--base-url` and `--output-dir`, save received PNGs and raw
+Both scripts accept `--base-url`, `--output-dir` and `--output-format png|jpeg|webp`, save received images and raw
 requests/responses under `./outputs`, and leave `/models` untouched. The benchmark
 uses two excluded warmups at each shape, three measured requests per shape and
 four complex 512-square quality prompts. It writes measured time ranges, medians,
@@ -948,7 +948,7 @@ curl --fail http://127.0.0.1:8081/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"generate_image","arguments":{"prompt":"A red fox in a snowy forest","width":512,"height":512,"seed":42}}}'
 ```
 
-The response includes MCP PNG image content and JSON metadata with generation
+The response includes MCP image content in the requested format and JSON metadata with generation
 time, actual CUDA allocated/reserved peak bytes, process RAM and an output checksum. Requests
 serialize to avoid concurrent image workloads multiplying memory demand. Tool
 parameters can override width, height, steps and seed for each request.
@@ -993,3 +993,41 @@ a simultaneous LLM reply during 1024-square generation. Proxy QA separately
 passed at 16k/8k contexts. LLM-only startup retained 32,000 tokens and medium
 reasoning. Combined image generation at 32k was not validated on this host;
 the normal LLM default is unchanged. See [validation details](docs/validation.md).
+
+## Recommended output resolutions
+
+These presets are recommended for REST (`size`) and MCP (`width`, `height`).
+The same dimensions apply to PNG, JPEG and WebP. Quality still depends on the
+prompt and seed; the measured comparisons remain in [the format study](RECHERCHE_IMAGE_FORMATS.md).
+
+| Shape | Recommended sizes (width × height) |
+| --- | --- |
+| Square | 384 × 384, 512 × 512, 768 × 768, 1024 × 1024 |
+| Small portrait / landscape | 384 × 512, 512 × 384 |
+| Medium portrait / landscape | 512 × 768, 768 × 512 |
+| Tall / wide | 512 × 1024, 1024 × 512 |
+| Photo portrait / landscape | 640 × 960, 960 × 640 |
+| 9:16 / 16:9 | 576 × 1024, 1024 × 576 |
+| Large portrait / landscape | 768 × 1024, 1024 × 768 |
+
+### Output encoding
+
+Set `output_format` to `png` (default), `jpeg`, or `webp` in REST or MCP.
+The REST service converts the model's original PNG on CPU. PNG bytes remain
+unchanged. WebP is lossless and preserves existing alpha, including partial
+transparency. JPEG uses quality 95 with no chroma subsampling and composites
+transparent pixels over white. This does not add transparency to opaque model
+outputs. `output_compression` is currently ignored; these encoding settings are fixed.
+
+Base64 responses contain bytes in the requested format. URL responses and
+explicitly saved outputs use `.png`, `.jpeg`, or `.webp` with the corresponding
+MIME type. Files belong in `outputs`, never `models`. Metadata `sha256` identifies
+the returned bytes; `source_png_sha256` identifies the original model PNG and
+`conversion_seconds` reports CPU encoding time separately from model timing.
+MCP returns the matching image MIME type and delegates all conversion to REST.
+
+```json
+{"prompt":"A red fox in a snowy forest","size":"768x1024","output_format":"webp"}
+```
+
+The field names follow the [official OpenAI image output format documentation](https://developers.openai.com/api/docs/guides/image-generation#output-format).

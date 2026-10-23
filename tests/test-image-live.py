@@ -39,12 +39,12 @@ def main():
     models = client.models.list()
     assert 'bonsai-image-4b' in [item.id for item in models.data]
     sdk = client.images.generate(model='gpt-image-1', prompt=prompt, size='512x512',
-        quality='high', output_format='jpeg', extra_body={'seed':42, 'steps':4})
+        quality='high', output_format='png', extra_body={'seed':42, 'steps':4})
     png = base64.b64decode(sdk.data[0].b64_json)
     assert hashlib.sha256(png).hexdigest() == reference['images'][0]['sha256']
     (directory/'sdk.png').write_bytes(png)
     assert sdk.model_extra['bonsai'][0]['output'] is None
-    checks.append('OpenAI SDK generates identical PNG; unsupported output/quality fields ignored; response-only default')
+    checks.append('OpenAI SDK generates identical PNG; unsupported quality field ignored; response-only default')
     reply = mcp('generate_image', dict(prompt=prompt, width=512, height=512, seed=42))
     (directory/'mcp-response.json').write_text(json.dumps(reply, indent=2)+'\n')
     image = next(item for item in reply['result']['content'] if item['type']=='image')

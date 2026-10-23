@@ -260,3 +260,29 @@ plan while retaining exact-shape warmup and raw-evidence checks. The
 [512×1024 follow-up](../RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
 records label-hidden review, original byte replay and the limits of conditional
 paired bootstrap intervals.
+
+## PNG, JPEG and WebP validation
+
+`tests/test-image-api.py` uses the bundled HTTP/Pillow environment to check
+format validation before inference, base64 and URL responses, MIME types,
+filename suffixes, output/source checksums, explicit persistence and MCP-to-REST
+format forwarding. RGBA and palette PNG fixtures include fully transparent and
+partially transparent pixels: lossless WebP must reproduce their RGBA bytes
+exactly. JPEG must decode as RGB with white behind transparent pixels. Existing
+serialization, failure recovery and LLM proxy contracts are checked in the same
+focused test.
+
+Against an already running image service, run the real codec comparison with
+Pillow available (the bundled container Python includes it):
+
+```bash
+python3 -B tests/test-image-codecs-live.py --output-dir outputs/image-codecs
+```
+
+It excludes two warmups at each of 512×512 and 1024×1024, generates all three
+formats through REST and MCP, checks byte identity across both interfaces,
+checks lossless WebP pixels against PNG, and retrieves all three URL formats.
+The JSON report records source/output checksums, encoding time, memory counters,
+file sizes and JPEG PSNR. PNG remains the default for existing benchmarks;
+conversion does not change inference settings. The public request and benchmark
+scripts also accept `--output-format png|jpeg|webp`.

@@ -31,18 +31,23 @@ def image_status() -> dict:
 
 @mcp.tool()
 def generate_image(prompt: str, width: int | None = None, height: int | None = None,
-                   steps: int | None = None, seed: int | None = None) -> list[ImageContent | TextContent]:
-    """Generate one PNG through POST /v1/images/generations.
+                   steps: int | None = None, seed: int | None = None, output_format: str = 'png') -> list[ImageContent | TextContent]:
+    """Generate one PNG, JPEG or lossless WebP through POST /v1/images/generations.
 
+    Recommended sizes: 384x384, 512x512, 768x768, 1024x1024;
+    384x512, 512x384; 512x768, 768x512; 512x1024, 1024x512;
+    640x960, 960x640; 576x1024, 1024x576; 768x1024, 1024x768.
+    output_format: png (default), jpeg or webp. REST converts the model PNG;
+    WebP preserves transparency; JPEG uses white behind transparent pixels.
     Dimensions: multiples of 32 in 256..2048. Default: 512 square, four steps,
     guidance 1.0, seed 42. REST and MCP share one serialized CUDA runtime.
     """
-    body = dict(prompt=prompt, model='bonsai-image-4b',
+    body = dict(output_format=output_format, prompt=prompt, model='bonsai-image-4b',
                 size=f'{settings.width if width is None else width}x{settings.height if height is None else height}',
                 steps=settings.steps if steps is None else steps,
                 seed=settings.seed if seed is None else seed)
     result = rest('POST', '/v1/images/generations', body)
-    return [Image(data=base64.b64decode(result['data'][0]['b64_json']), format='png').to_image_content(),
+    return [Image(data=base64.b64decode(result['data'][0]['b64_json']), format=result['output_format']).to_image_content(),
             TextContent(type='text', text=json.dumps(result['bonsai'][0]))]
 
 

@@ -1,0 +1,94 @@
+{
+  "date": "2026-10-23",
+  "image_id": "17cab66bff4ea3013052e7666e90936d494652908e586e638fedeeebedde4af1",
+  "raw_report": "outputs/image-codecs-20261023/report.json",
+  "raw_report_sha256": "c71554a92b994739939b9e4b62bf2c4caab4aba6e7f2c83cf4531b584fcfefda",
+  "passed": true,
+  "warmups_per_size": 2,
+  "real_generation_count": 19,
+  "records": [
+    {
+      "size": 512,
+      "format": "png",
+      "bytes": 401528,
+      "conversion_seconds": 0.00034673399932216853,
+      "generation_seconds": 3.4089928600005805,
+      "source_png_sha256": "a599cfe1cc4bfb3d82ba80c984635f4bd1922b113a3e22c517db73bb8e8244b2",
+      "sha256": "a599cfe1cc4bfb3d82ba80c984635f4bd1922b113a3e22c517db73bb8e8244b2",
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7185821696,
+      "jpeg_psnr_db": null
+    },
+    {
+      "size": 512,
+      "format": "jpeg",
+      "bytes": 138660,
+      "conversion_seconds": 0.015428584010805935,
+      "generation_seconds": 3.382611356995767,
+      "source_png_sha256": "a599cfe1cc4bfb3d82ba80c984635f4bd1922b113a3e22c517db73bb8e8244b2",
+      "sha256": "0212a27da3f26ae6cf682c11f1405746eb5b25ad83b16ed6b5dcd4755abb6151",
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7185821696,
+      "jpeg_psnr_db": 41.730242182914104
+    },
+    {
+      "size": 512,
+      "format": "webp",
+      "bytes": 317530,
+      "conversion_seconds": 0.16168302799633238,
+      "generation_seconds": 3.520254596005543,
+      "source_png_sha256": "a599cfe1cc4bfb3d82ba80c984635f4bd1922b113a3e22c517db73bb8e8244b2",
+      "sha256": "ed7031f9035c94238bbe9ccae5a0805a6c3d867c87441470abc8409127c48456",
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7186214912,
+      "jpeg_psnr_db": null
+    },
+    {
+      "size": 1024,
+      "format": "png",
+      "bytes": 1713384,
+      "conversion_seconds": 0.0016351399972336367,
+      "generation_seconds": 7.6346981689857785,
+      "source_png_sha256": "da9c78c1915da9322b1a01b1c341b061775c3b6e44f23dbb398e89b0633d6549",
+      "sha256": "da9c78c1915da9322b1a01b1c341b061775c3b6e44f23dbb398e89b0633d6549",
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7216607232,
+      "jpeg_psnr_db": null
+    },
+    {
+      "size": 1024,
+      "format": "jpeg",
+      "bytes": 486691,
+      "conversion_seconds": 0.06308846900356002,
+      "generation_seconds": 8.05109538200486,
+      "source_png_sha256": "da9c78c1915da9322b1a01b1c341b061775c3b6e44f23dbb398e89b0633d6549",
+      "sha256": "f8cae83eaec25813bed96b08d418ac90c0ed3c8a6d158e6ef2c89d5238c9411c",
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7216803840,
+      "jpeg_psnr_db": 41.494780965184034
+    },
+    {
+      "size": 1024,
+      "format": "webp",
+      "bytes": 1355692,
+      "conversion_seconds": 0.3655090350075625,
+      "generation_seconds": 8.085406054000487,
+      "source_png_sha256": "da9c78c1915da9322b1a01b1c341b061775c3b6e44f23dbb398e89b0633d6549",
+      "sha256": "c1f943165be6814daee0edbf9d396d2550ad1ea2a17bff94f63641aa123d7965",
+      "cuda_peak_reserved_bytes": 3007315968,
+      "process_peak_rss_bytes": 7221522432,
+      "jpeg_psnr_db": null
+    }
+  ],
+  "scope": "One deterministic prompt/seed per size; functional codec validation, not a repeated performance benchmark. Alpha preservation separately tested with RGBA and palette PNG fixtures.",
+  "sdk_and_live_tool_description": {
+    "passed": true,
+    "checks": [
+      "Original accepted baseline PNG is byte-identical",
+      "OpenAI SDK jpeg matches raw REST and MCP",
+      "OpenAI SDK webp matches raw REST and MCP",
+      "Live MCP tools/list advertises all 16 presets and output_format"
+    ]
+  },
+  "sdk_report_sha256": "22cd38fb346f1be190f9338e081cdc7b21a0e8aabb4a17479612de3105181f3e"
+}
