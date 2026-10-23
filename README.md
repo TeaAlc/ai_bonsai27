@@ -260,6 +260,7 @@ cannot fix missing GPU access. See [host diagnostics](docs/host-setup.md) and
 - [Model cache, download recovery and offline transfer](docs/model-cache.md)
 - [Build the container and optional backends](docs/building.md)
 - [Versioning, releases and publication](docs/releases.md)
+- [Container architecture](docs/architecture.md) and [research decisions](docs/research/README.md)
 - [Developer maintenance and documentation](docs/development.md)
 - [Validation and recorded measurements](docs/validation.md), [research index](RECHERCHE.md)
 - [Documentation website and playable model-built demo](https://teaalc.github.io/ai_bonsai27/)

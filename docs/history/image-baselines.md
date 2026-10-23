@@ -31,7 +31,7 @@ reviewed on four complex 512-square prompts. Cold preparation/warmups reached
 CUDA allocator counters exclude some driver/context allocations; these are not
 whole-device or combined LLM/image memory figures. GB means decimal GB.
 
-The [resolution/aspect-ratio screen](../../RECHERCHE_IMAGE_FORMATS.md) additionally
+The [resolution/aspect-ratio screen](../research/image-formats.md) additionally
 completed 225/225 images across 22 new presets and three controls, with all
 100 complex quality images inspected. Its per-shape reserved CUDA peaks stayed
 within 3.035 GB on the already prepared image-only service. Useful candidates
@@ -40,13 +40,13 @@ compact portraits, and 1024×512 for wide scenes. These fixed-seed checklist
 results are not a general quality ranking; larger sizes did not consistently
 follow prompts better. The existing service default is unchanged.
 
-A [separate small-format follow-up](../../RECHERCHE_IMAGE_FORMATS.md#supplement-320x480-and-480x320)
+A [separate small-format follow-up](../research/image-formats.md#supplement-320x480-and-480x320)
 passed 18/18 generations at 320×480 and 480×320. Both measured 3.12 s warmed,
 3.007 GB reserved CUDA peak and approximately 7.307 GB process RSS; the four
 complex motifs scored 33/40 and 34/40 respectively. These are useful small
 previews, with no demonstrated VRAM reduction or reliable semantic superiority.
 
-A [matched-seed follow-up](../../RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
+A [matched-seed follow-up](../research/image-formats.md#follow-up-seed-sensitivity-at-512x1024)
 found no persistent 512×1024-specific disadvantage: five new seed sets averaged
 31.8/40 there, versus 29.0 at 448×896 and 31.6 at 576×1024. The earlier 30/40
 was a weaker selected set; 87/87 generations passed and the old images replayed
@@ -69,7 +69,7 @@ ranking. An unclear small-encoder lettering check counts as unconfirmed.
 The native full-VAE outputs match all ten baseline timing/quality PNGs exactly.
 The 3.12 GB native allocated peaks are the same at both warmed resolutions;
 its warmed reserved peak is about 3.17 GB. Startup/warmup peaks are separate.
-See [the full protocol, ranges and visual observations](../../RECHERCHE_IMAGE.md).
+See [the full protocol, ranges and visual observations](../research/image-memory.md).
 
 The selected default is now `host-cache-hidden`: native encoder, prepared
 weights retained in system RAM, hidden-state-only encoding and full VAE decode.
@@ -78,5 +78,5 @@ with 2.984 GB allocated / 3.007 GB reserved GPU peak at both resolutions.
 The maximum reserved peak including cold preparation/warmups was 3.431 GB;
 process RAM reached 7.25 GB, including 4.53 GB of cached weights. All ten
 comparison PNGs were byte-identical to the selected reference (33/40 checks).
-See [performance evidence and limitations](../../RECHERCHE_IMAGE_PERFORMANCE.md).
+See [performance evidence and limitations](../research/image-performance.md).
 `BONSAI_IMAGE_ENGINE=reference-v1` retains the frozen staged reference.

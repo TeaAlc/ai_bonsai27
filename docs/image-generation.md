@@ -1,7 +1,7 @@
 # Ternary image generation: REST and MCP
 
 [Back to README](../README.md) · [Validation](validation.md) ·
-[Measured performance](../RECHERCHE_IMAGE_PERFORMANCE.md)
+[Measured performance](research/image-performance.md)
 
 Run commands from the repository root. Use a container built with the image
 integration; the existence of a local build does not mean GHCR `latest` has
@@ -60,12 +60,9 @@ Verified older nested image-model files are reused through hard links.
 Generated images and generation metadata belong in `/outputs`, mounted from
 `./outputs` in the caller's directory. They do not belong in `/models`.
 
-| Setting | Default | Effect |
-| --- | --- | --- |
-| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Base64/MCP responses leave no generated files in the service; `1` persists images and metadata |
-| `BONSAI_IMAGE_OUTPUT_DIR` | `/outputs` | Container output path, outside the model cache |
-| `BONSAI_IMAGE_HOST_OUTPUT_DIR` | Caller's `./outputs` | Host mount source; also the example scripts' output base |
-| `BONSAI_IMAGE_MODEL_DIR` | `/models` | Image model cache inside the container |
+Set persistence and host/container directories using the
+[image-service configuration reference](configuration.md#image-service-variables).
+Base64 and MCP responses do not save generated files by default.
 
 URL responses always save the image and metadata needed for retrieval. Files have
 no automatic expiration. The two example scripts explicitly save images received
@@ -188,11 +185,11 @@ Combined native image/LLM inference was tested at 512 LLM context tokens and
 batch/ubatch 64; proxy LLM QA passed at 16k/8k and LLM-only startup at its normal
 32,000 tokens. Combined image generation at 32k has not been established on this
 host. Detailed identities and separate REST/MCP timing series are retained in
-[the performance report](../RECHERCHE_IMAGE_PERFORMANCE.md).
+[the performance report](research/image-performance.md).
 
 ## Tested resolution and aspect-ratio presets
 
-The [complete format screen](../RECHERCHE_IMAGE_FORMATS.md) covers the previously
+The [complete format screen](research/image-formats.md) covers the previously
 proposed 256–1024-pixel preset table. All 22 new formats and three refreshed
 controls generated successfully: 225 images with two excluded warmups at each
 exact shape, three timed requests and four complex quality cases. Four rectangle
@@ -219,7 +216,7 @@ prepared-weight service and does not replace the earlier cold 3.43 GB reserved
 measurement. Retained CUDA tensor allocation returned to exactly 9,571,328 bytes
 after every request. Driver/context/background memory remain separate.
 
-A [small 2:3/3:2 follow-up](../RECHERCHE_IMAGE_FORMATS.md#supplement-320x480-and-480x320)
+A [small 2:3/3:2 follow-up](research/image-formats.md#supplement-320x480-and-480x320)
 also verified **320×480** and **480×320**: all 18 images succeeded with two
 excluded warmups per shape, 3.12 s warm medians, 3.007 GB reserved CUDA peak and
 7.307 GB process RSS. The eight complex images were inspected: 33/40 (one
@@ -230,7 +227,7 @@ fixed-seed and process-memory limitations apply.
 ### Seed sensitivity of 512×1024
 
 The original 30/40 result did not establish a resolution defect. A
-[matched-seed follow-up](../RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
+[matched-seed follow-up](research/image-formats.md#follow-up-seed-sensitivity-at-512x1024)
 replayed the original images exactly and tested five additional seed sets on
 512×1024, 448×896 and 576×1024: all 87 generations succeeded. New-set means were
 31.8/40, 29.0/40 and 31.6/40 respectively, using 20 new quality images per size.
@@ -243,7 +240,7 @@ not a general quality guarantee or a formally established outlier.
 
 These presets are recommended for REST (`size`) and MCP (`width`, `height`).
 The same dimensions apply to PNG, JPEG and WebP. Quality still depends on the
-prompt and seed; the measured comparisons remain in [the format study](../RECHERCHE_IMAGE_FORMATS.md).
+prompt and seed; the measured comparisons remain in [the format study](research/image-formats.md).
 
 | Shape | Recommended sizes (width × height) |
 | --- | --- |

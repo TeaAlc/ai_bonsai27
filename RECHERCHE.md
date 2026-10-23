@@ -1,13 +1,16 @@
 # Bonsai 2 research and measurement index
 
-[Resolution/aspect-ratio screening](RECHERCHE_IMAGE_FORMATS.md) adds 225 successful
+[Research and decision index](docs/research/README.md) ·
+[Current container architecture](docs/architecture.md)
+
+[Resolution/aspect-ratio screening](docs/research/image-formats.md) adds 225 successful
 renders across 22 new formats plus three controls, with 100 reviewed complex
 images, per-shape warm timings and bounded CUDA memory. Fixed-seed compliance
 did not increase monotonically with resolution; read the framing/artifact notes
 alongside the scores.
 
 The selected native host-cache engine and shared OpenAI-compatible REST/MCP
-service are documented in [RECHERCHE_IMAGE_PERFORMANCE.md](RECHERCHE_IMAGE_PERFORMANCE.md).
+service are documented in [native image performance study](docs/research/image-performance.md).
 Warmed medians: 3.69 s at 512 square, 8.60 s at 1024 square; 3.01 GB reserved
 CUDA peak warmed, 3.43 GB including cold preparation; about 7.25 GB process RAM.
 All ten comparison images match the accepted native reference byte-for-byte.
@@ -15,10 +18,11 @@ The older tables below remain historical measurements.
 
 ## Ternary image generation and 4 GB experiments — October 23, 2026
 
-See [RECHERCHE_IMAGE.md](RECHERCHE_IMAGE.md) for the source review, pinned model
+See [image memory study](docs/research/image-memory.md) for the source review, pinned model
 and adapter revisions, original six-image baseline, optimization sequence and
-per-image measurements. The CUDA GemLite diffusion model needs a separate MCP
-service; it cannot be loaded as a second model by the existing llama-server.
+per-image measurements. The CUDA GemLite diffusion model needs a separate image runtime; it cannot
+be loaded as a second model by the existing llama-server. REST owns this
+runtime and MCP forwards requests to REST.
 
 The current comparison uses explicit warmups and a separate complex 512-square
 quality review. Timing medians are from three measured requests after two full
@@ -46,7 +50,7 @@ errors, while improving the dog and main shop title in these particular seeds.
 The original sequential first requests were **not independently cold starts**:
 512-square compiled shared kernels first, and the following 1024-square request
 reused them. Their initial timings remain historical diagnostics in
-[RECHERCHE_IMAGE.md](RECHERCHE_IMAGE.md), not the current warmed comparison.
+[image memory study](docs/research/image-memory.md), not the current warmed comparison.
 Evidence: `results/image-warm-quality-20261023/`; retained metrics and all visual
 observations: [warmed comparison](data/research/image/warmed-comparison-20261023.json).
 Native warmed reserved peaks are about 3.17 GB; a physical 4 GB GPU remains
@@ -465,12 +469,12 @@ and [validation workflow](docs/validation.md).
 ## Image output codecs — October 23, 2026
 
 The shared image REST service now converts native PNG output to JPEG or lossless
-WebP for REST and MCP. The [codec validation](RECHERCHE_IMAGE_FORMATS.md#output-codecs--october-23-2026)
+WebP for REST and MCP. The [codec validation](docs/research/image-formats.md#output-codecs--october-23-2026)
 records real 512/1024-square tests, byte/pixel identities, encoding overhead,
 MIME types and transparency fixture coverage. The recommended 16 resolution
 presets are documented in the [image guide](docs/image-generation.md#recommended-output-resolutions).
 
-The [reference-image experiment](RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23) records isolated ternary conditioning tests with one through four inputs, warmed timings, memory and manual image review.
+The [reference-image experiment](docs/research/image-formats.md#reference-image-experiment-2026-10-23) records isolated ternary conditioning tests with one through four inputs, warmed timings, memory and manual image review.
 
 The expanded [reference capability research](docs/image-references.md) covers
 the official multi-image token path, distilled settings, explicit role prompts

@@ -14,7 +14,7 @@ printf '%s\n' "$@" >> "$RUN_TEST_TRACE"
 case "$1" in
     image) exit "${RUN_TEST_EXISTS:-0}" ;;
     pull) exit "${RUN_TEST_PULL:-0}" ;;
-    run) printf 'fixture-container-id\n' ;;
+    run) printf 'fixture-container-id\n'; exit "${RUN_TEST_RUN:-0}" ;;
     *) exit 99 ;;
 esac
 MOCK
@@ -103,5 +103,25 @@ export BONSAI_IMAGE_MCP_PORT=8081 BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLE
 run_case 2 ''
 ! rg -q '^run$' "$RUN_TEST_TRACE"
 unset BONSAI_IMAGE_ENABLED BONSAI_IMAGE_LLM_ENABLED BONSAI_IMAGE_MCP_PORT BONSAI_IMAGE_OUTPUT_DIR BONSAI_IMAGE_HOST_OUTPUT_DIR
+
+# Refactoring must preserve caller-relative mounts and argument boundaries.
+repository=$PWD
+: > "$RUN_TEST_TRACE"
+(
+    cd -- "$work"
+    BONSAI_MODEL_DIR='relative models' BONSAI_IMAGE_ENABLED=1 \
+    BONSAI_IMAGE_LLM_ENABLED=0 BONSAI_IMAGE_HOST_OUTPUT_DIR='relative outputs' \
+    bash "$repository/run.sh" --alias 'model name with spaces' > "$work/out" 2> "$work/err"
+)
+rg -q -F -- "$work/relative models:/models:rw" "$RUN_TEST_TRACE"
+rg -q -F -- "$work/relative outputs:/outputs:rw" "$RUN_TEST_TRACE"
+rg -q '^model name with spaces$' "$RUN_TEST_TRACE"
+[[ -d "$work/relative models" && -d "$work/relative outputs" ]]
+
+# A failed container creation preserves the engine status and cannot log success.
+export RUN_TEST_RUN=23
+run_case 23 ''
+! rg -q 'Container created' "$work/err"
+unset RUN_TEST_RUN
 
 echo 'Passed local/remote image selection, service modes, port validation, argument forwarding, and failure handling.'

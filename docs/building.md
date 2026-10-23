@@ -21,9 +21,6 @@ The pinned semrel tool lives under `tools/`; version calculation uses complete
 local Git history and reachable stable tags. Builds never tag Git or publish
 implicitly. See [release and publication procedures](releases.md),
 [data layout](../data/README.md), and [dependency pins](../RECHERCHE.md).
-The imported changes passed fresh GPU/API QA on this WSL2 notebook: 18/18
-checks, vision, coding, and 16k/8k context verification. See the
-[dated integration validation](validation.md#local-integration-verification--2026-10-02).
 
 The build entry point is now `image_build.sh` (formerly `build.sh`). Local
 repository copies under `other_repo/` are excluded from Git and build snapshots.
@@ -55,17 +52,8 @@ batch/microbatch defaults, 32,000 context, MTP depth 2, CUDA0-only language
 weights and caches, q8_0 KV, Flash Attention and medium reasoning. Model weights
 remain in the host cache rather than image layers. No image is published by building.
 
-The local `1.5.1` PQ2 test image passed fresh API/vision/coding QA (18 audit
-checks). Three uncached 30,000-token runs averaged 57.499 s prefill, compared
-with the earlier PTQ baseline of 55.209 s; PQ2 took 4.15% longer here. Global
-VRAM peaks were 11,398 versus 10,715 MiB; they include other host GPU use.
-The baseline was not interleaved. PTQ1_0 therefore remains the default.
-A full codec audit confirms equal main weight codes/scales and equal remaining
-tensor spans for these exact PTQ/PQ pins. The pinned backend already contains
-the newer PTQ prefill optimizations; older throughput tables are not a universal
-packing ranking.
-See [packing research and measured limits](../RECHERCHE.md) and
-[identified results](../data/research/pq2-0-mtp-20261003/measurements.json).
+See [recorded PQ2 measurements](history/llm-measurements-20261003.md#pq2-image-validation)
+for the local comparison supporting the default.
 
 ## Optional Ada source backend
 
@@ -137,14 +125,8 @@ checks `TMPDIR` space before copying runtime snapshots; a small `/tmp` RAM
 filesystem may require freeing temporary files or selecting a larger `TMPDIR`.
 The standard default remains `/tmp/bonsai27/`.
 
-## Service architecture
+## Runtime architecture and validation
 
-The image bundles llama-server, the image REST gateway and the MCP service.
-With image generation enabled, the public gateway serves port 8080 and forwards
-LLM requests to llama-server on loopback port 8082. MCP uses REST and never
-loads a second CUDA image runtime. The REST process serializes image requests.
-Image-only mode omits LLM loading and downloads. Model artifacts remain outside
-the image in /models; saved outputs belong in /outputs. See
-[image integration](image-generation.md) for service modes, inputs and outputs,
-[reference conditioning](image-references.md) for the production reference path,
-and [validation](validation.md) for acceptance evidence.
+See [container architecture](architecture.md) for startup, services, ports,
+GPU ownership and persistent data. Acceptance checks and dated results are
+documented in [validation](validation.md).

@@ -122,7 +122,7 @@ including a simultaneous LLM reply during a 1024 image, passed at 512 LLM contex
 tokens and batch/ubatch 64. LLM-only startup separately retained 32,000 tokens
 and medium reasoning. These tests do not establish 32k combined image capacity.
 The final committed runtime's 1024-square smoke output also matched its baseline.
-See [measured evidence and memory scope](../RECHERCHE_IMAGE_PERFORMANCE.md).
+See [measured evidence and memory scope](research/image-performance.md).
 
 ## Historical WSL2 measurements
 
@@ -247,7 +247,7 @@ in offline regressions. Do not edit scripts/imports during measured runs.
 The October 23 format screen passed all 225 generations over 25 shapes and the
 bound visual audit of 100 complex images. The scope was 22 new formats plus
 three refreshed controls; four explicitly documented rectangles were excluded.
-The [full report](../RECHERCHE_IMAGE_FORMATS.md) includes all timing ranges,
+The [full report](research/image-formats.md) includes all timing ranges,
 VRAM/RAM values and visual observations, plus the limits of fixed-seed scores.
 
 
@@ -257,7 +257,7 @@ matched new sets. The seed-study plan uses six sets, 24 quality images per shape
 and 87 total requests across three shapes. Original selected results are excluded
 from new-seed means. The auditor derives expected request/review counts from the
 plan while retaining exact-shape warmup and raw-evidence checks. The
-[512×1024 follow-up](../RECHERCHE_IMAGE_FORMATS.md#follow-up-seed-sensitivity-at-512x1024)
+[512×1024 follow-up](research/image-formats.md#follow-up-seed-sensitivity-at-512x1024)
 records label-hidden review, original byte replay and the limits of conditional
 paired bootstrap intervals.
 
@@ -304,7 +304,7 @@ excluded warmups and three measurements for each of zero through four inputs,
 a reversed-order control and four-input 1024×1024 output. Do not edit the harness
 or its imports while running it. Review actual PNGs against the retained plan;
 the resulting scores are manual prompt-compliance observations, not automated
-quality measurements. See the [recorded results](../RECHERCHE_IMAGE_FORMATS.md#reference-image-experiment-2026-10-23).
+quality measurements. See the [recorded results](research/image-formats.md#reference-image-experiment-2026-10-23).
 
 The expanded `tests/experiment-image-reference-matrix.py` protocol takes
 `--plan`, `--sources` and `--output-dir`. Use the retained
@@ -362,3 +362,22 @@ The final image also passed another real two-reference REST edit with the
 expected experimental source PNG checksum; its live MCP schema advertises
 maxItems=2 and detailed prompt guidance. Local final evidence:
 `results/image-edits-final-live.json`.
+
+### Host startup refactor and documentation layout (2026-10-23)
+
+The host-only `run.sh` refactor passed `tests/test-run-image.sh` and
+`tests/test-config.py`. Fixtures include confirmed image pulls, failure statuses,
+all service modes, caller-relative model/output directories and arguments with
+spaces. A real WSL2 image-only launch through `run.sh` also passed container
+CUDA preflight, REST health/status and MCP `tools/list` against the existing
+local image. The owned test container was stopped and removed afterwards.
+Local evidence: `results/run-refactor-startup.log`,
+`results/run-refactor-live.json`, container inspect and server logs. This was
+a launch/interface smoke test, not fresh image-quality or performance testing;
+no container runtime implementation changed.
+
+Current architecture is documented in [architecture](architecture.md);
+research reports are indexed under [research](research/README.md). Full
+environment tables belong in [configuration](configuration.md). Historical
+LLM measurements formerly in build/test guides are retained in
+[the dated archive](history/llm-measurements-20261003.md).

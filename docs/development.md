@@ -50,3 +50,23 @@ use English Conventional Commits ending with `(by Codex)`.
 
 Local PTQ1 optimization experiments are archived under `experimental/`. This
 ignored directory is excluded from Git and regular image builds.
+
+## Documentation ownership
+
+Keep full environment-variable tables in [configuration](configuration.md).
+The README contains only essential startup settings and links to detailed guides.
+Place current build/test procedures in their guides, dated observations under
+`docs/history/`, and research under `docs/research/` with links from its
+[decision index](research/README.md). Runtime startup is explained in
+[architecture](architecture.md). Preserve evidence and compatibility links when
+relocating historical reports.
+
+## Host startup script structure
+
+`run.sh` keeps its startup sequence in `main`: prepare the caller-relative model
+cache, validate settings, select/confirm the image, configure GPU access,
+assemble service arguments and start the container. Environment, volume, GPU
+and port arguments use separate Bash arrays. Additional server arguments are
+forwarded unchanged after the image reference. `tests/test-run-image.sh` checks
+selection/pull failures, service modes, bind addresses, argument boundaries,
+caller-relative paths and propagation of container-engine failures.
