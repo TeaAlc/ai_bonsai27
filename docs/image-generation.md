@@ -5,7 +5,7 @@
 
 Run commands from the repository root. Use a container built with the image
 integration; the existence of a local build does not mean GHCR `latest` has
-already been updated. Build with `./image_build.sh` after preparing backends.
+already been updated. See [building the container](building.md) for backend preparation and image creation.
 The ordinary publication workflow is described in [releases](releases.md).
 
 ## Start the required services
@@ -164,7 +164,7 @@ encoder supplies hidden states without unused vocabulary logits, and the full
 BF16 VAE decodes the image. Defaults remain 512 square, four steps, guidance 1.0,
 seed 42 and 512 conditioning tokens. `reference-v1` preserves the frozen staged
 reference; the experimental small CPU encoder remains optional and has lower
-measured prompt compliance. The [README configuration table](../README.md#ternary-image-generation-through-rest-and-mcp)
+measured prompt compliance. The [configuration reference](configuration.md#image-service-variables)
 lists all image settings.
 
 On the tested RTX 5070 Ti Laptop GPU under WSL2:

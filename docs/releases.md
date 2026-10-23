@@ -1,6 +1,7 @@
 # Build versions, releases, and publication
 
-[Back to README](../README.md). Run project commands from the repository root.
+[Back to README](../README.md) · [Container build instructions](building.md).
+Run project commands from the repository root.
 
 Versions are calculated by the pinned [greatliontech/semrel](https://github.com/greatliontech/semrel) tool. Without a release tag the first version is `1.0.0`. After a reachable stable release tag, `fix` and `perf` commits increment the patch version, `feat` increments the minor version, and breaking changes increment the major version. Documentation and maintenance commits alone retain the existing version. Both lightweight and annotated tags such as `v1.2.3` are supported.
 

@@ -1,7 +1,7 @@
 # Historical performance comparisons
 
 These are retained October 2 observations. Current defaults and acceptance are
-in the [README](../../README.md#performance-and-validation).
+in [recorded container validation](container-validation.md).
 
 ## Historical Ada comparison — thinking disabled
 

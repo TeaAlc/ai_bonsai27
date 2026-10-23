@@ -198,7 +198,7 @@ the missing VM GPU assignment. Hyper-V execution has not been tested here.
 
 ## Shared configuration
 
-Use the [configuration reference](../README.md#configuration) for container
+Use the [configuration reference](configuration.md) for container
 variables, supported GPUs, defaults, and the distinction between host and
 container settings. GPU devices, port publication, and volumes must be
 configured through the engine, not environment variables or Command fields.
