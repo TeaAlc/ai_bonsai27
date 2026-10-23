@@ -50,7 +50,7 @@ validate_startup_settings() {
     BONSAI_CTX_SIZE=$((10#$BONSAI_CTX_SIZE))
     BONSAI_PORT=$((10#${BONSAI_PORT:-8080}))
     BONSAI_IMAGE_MCP_PORT=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
-    if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]] && (( BONSAI_PORT == BONSAI_IMAGE_MCP_PORT )); then
+    if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]] && (( BONSAI_PORT == BONSAI_IMAGE_MCP_PORT )); then
         bonsai_log ERROR 'API and image MCP host ports must differ.'
         exit 2
     fi
@@ -107,7 +107,7 @@ configure_service_arguments() {
     local output_dir container_output_dir
     # Empty optional mounts/bindings mean that Podman receives no such option.
     # Actual CUDA detection runs in the container before model downloads.
-    if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
+    if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]]; then
         validate_decimal BONSAI_IMAGE_MCP_PORT "${BONSAI_IMAGE_MCP_PORT:-8081}" 1 65535
         output_dir=${BONSAI_IMAGE_HOST_OUTPUT_DIR:-"$caller_dir/outputs"}
         [[ "$output_dir" == /* ]] || output_dir="$caller_dir/$output_dir"
@@ -129,12 +129,12 @@ start_container() {
     else
         bonsai_log INFO 'LLM: disabled.'
     fi
-    if [[ ${BONSAI_IMAGE_ENABLED:-0} == 1 ]]; then
+    if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]]; then
         bonsai_log INFO 'Image model: enabled.'
     else
         bonsai_log INFO 'Image model: disabled.'
     fi
-    bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$BONSAI_IMAGE; cache=$BONSAI_MODEL_DIR; API=http://$BONSAI_BIND_ADDRESS:$BONSAI_PORT; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-0}; context=$BONSAI_CTX_SIZE; reasoning=$BONSAI_REASONING_EFFORT."
+    bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$BONSAI_IMAGE; cache=$BONSAI_MODEL_DIR; API=http://$BONSAI_BIND_ADDRESS:$BONSAI_PORT; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-1}; context=$BONSAI_CTX_SIZE; reasoning=$BONSAI_REASONING_EFFORT."
     # Every forwarded setting is visible here. Empty optional image settings
     # select the container defaults; flags use 0/1. Conditional expansions below
     # each produce one complete option, or no argument when their value is empty.
@@ -154,7 +154,7 @@ start_container() {
         -e "BONSAI_REASONING_EFFORT=$BONSAI_REASONING_EFFORT" \
         -e "BONSAI_DOWNLOAD_WAIT_SECONDS=${BONSAI_DOWNLOAD_WAIT_SECONDS:-600}" \
         -e "BONSAI_DOWNLOAD_TIMEOUT=${BONSAI_DOWNLOAD_TIMEOUT:-3600}" \
-        -e "BONSAI_IMAGE_ENABLED=${BONSAI_IMAGE_ENABLED:-0}" \
+        -e "BONSAI_IMAGE_ENABLED=${BONSAI_IMAGE_ENABLED:-1}" \
         -e "BONSAI_IMAGE_LLM_ENABLED=${BONSAI_IMAGE_LLM_ENABLED:-1}" \
         -e "BONSAI_IMAGE_ENGINE=${BONSAI_IMAGE_ENGINE:-}" \
         -e "BONSAI_IMAGE_PROFILE=${BONSAI_IMAGE_PROFILE:-}" \

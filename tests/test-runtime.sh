@@ -37,15 +37,15 @@ for backend in auto blackwell ampere-ada; do
         exit 1
     fi
     logs=$(< "$work_dir/no-gpu-$backend.log")
-    [[ "$logs" == *'[gpu-access] [ERROR]'* && "$logs" == *'BONSAI_GPU_BACKEND cannot provide GPU access'* ]]
+    [[ "$logs" == *'[gpu-access] [ERROR]'* && "$logs" == *'BONSAI_GPU_BACKEND only selects a bundle and cannot fix missing CUDA access'* ]]
     [[ "$logs" != *'or set BONSAI_GPU_BACKEND explicitly'* && "$logs" != *'Downloading missing'* ]]
     [[ -z $(ls -A "$work_dir/models") ]]
 done
 # Validation and cache failures must be reported before the GPU stage.
-if podman run --rm -e BONSAI_CTX_SIZE=invalid "$image" > "$work_dir/settings.log" 2>&1; then exit 1; fi
+if podman run --rm -e BONSAI_IMAGE_ENABLED=0 -e BONSAI_CTX_SIZE=invalid "$image" > "$work_dir/settings.log" 2>&1; then exit 1; fi
 [[ $(< "$work_dir/settings.log") == *'[configuration]'* ]]
 [[ $(< "$work_dir/settings.log") != *'[gpu-access]'* ]]
-if podman run --rm -v "$work_dir/models:/models:ro" "$image" > "$work_dir/cache.log" 2>&1; then exit 1; fi
+if podman run --rm -e BONSAI_IMAGE_ENABLED=0 -v "$work_dir/models:/models:ro" "$image" > "$work_dir/cache.log" 2>&1; then exit 1; fi
 [[ $(< "$work_dir/cache.log") == *'[model-cache] [ERROR]'* ]]
 [[ $(< "$work_dir/cache.log") != *'[gpu-access]'* ]]
 echo 'Passed packaged backend dependency checks and pre-download CUDA failure check.'

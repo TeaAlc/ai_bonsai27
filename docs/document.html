@@ -21,16 +21,16 @@
 <li><strong>Text chat and reasoning:</strong> Bonsai 2 27B through an OpenAI-compatible API,
 including streamed responses.</li>
 <li><strong>Image understanding:</strong> send images to the LLM through the same chat API.</li>
-<li><strong>Optional image generation:</strong> Ternary Bonsai Image 4B through an
+<li><strong>Image generation (enabled by default):</strong> Ternary Bonsai Image 4B through an
 OpenAI-compatible image REST API and MCP, with PNG/JPEG/WebP output and up to
 two reference images.</li>
 </ul>
-<p>Run the LLM alone (default), both models together, or just the image model.
+<p>Both models start by default. You can also run the LLM alone or just the image model.
 Start with a prebuilt container image; no local build is required.</p>
 <ul>
 <li><a href="#requirements-and-nvidia-setup">Requirements and NVIDIA setup</a></li>
 <li><a href="#quick-start-with-runsh">Quick start with run.sh</a></li>
-<li><a href="#enable-image-generation">Enable image generation</a></li>
+<li><a href="#select-the-services">Select the services</a></li>
 <li><a href="#important-startup-variables">Important startup variables</a></li>
 <li><a href="#test-the-running-container">Test the running container</a></li>
 <li><a href="#stop-restart-or-change-settings">Stop, restart or change settings</a></li>
@@ -68,8 +68,10 @@ With images enabled, the image service keeps its VAE and next-request text
 encoder in VRAM between requests; the transformer temporarily replaces the
 text encoder during image generation. See <a href="document.html?doc=architecture.md#gpu-memory-and-serialization">image memory behavior</a>.
 The default 32,000-token setup was runtime-tested on an RTX 5070 Ti Laptop GPU
-with 12 GB VRAM. Combined LLM/image operation needs additional headroom for both
-models. The LLM&#39;s vision encoder runs on CPU and uses system RAM.
+with 12 GB VRAM. A warmed concurrent text benchmark and 1024×1024 image test
+reached 12.40 GB device-wide peak (11.54 GiB), including background GPU usage;
+this leaves very little headroom on this host. See the
+<a href="document.html?doc=research%2Fimage-performance.md#concurrent-llmimage-vram-measurement-2026-10-23">combined VRAM measurement</a>. The LLM&#39;s vision encoder runs on CPU and uses system RAM.
 See <a href="document.html?doc=host-setup.md">host setup and diagnostics</a> or
 <a href="document.html?doc=desktop.md">Podman Desktop/direct-engine setup</a> for detailed requirements.</p>
 <h2 id="quick-start-with-runsh">Quick start with run.sh</h2><p>Run the following from that directory inside Linux or WSL2. <code>podman pull</code>
@@ -93,11 +95,11 @@ the persistent cache:</p>
 </tr>
 </thead>
 <tbody><tr>
-<td>LLM-only (default)</td>
+<td>LLM-only</td>
 <td>Bonsai 2 27B and its vision projector</td>
 </tr>
 <tr>
-<td>LLM + image generation</td>
+<td>LLM + image generation (default)</td>
 <td>LLM/vision files plus the image model, text encoder and VAE</td>
 </tr>
 <tr>
@@ -119,15 +121,16 @@ closed stdin stop startup. The container name and published ports must be free.<
 <p>The API is available at <code>http://localhost:8080/v1</code>, with model ID <code>bonsai2-27b</code>.
 By default the host port binds to <strong>all IPv4 interfaces</strong>. Set
 <code>BONSAI_BIND_ADDRESS=127.0.0.1</code> when starting for local-only access.
-Defaults are 32,000 context tokens, medium reasoning, MTP depth 2, Flash Attention
-and q8_0 main/draft KV caches.</p>
-<h2 id="enable-image-generation">Enable image generation</h2><p>Choose one of these alternatives instead of the LLM-only start command above.
+Both models are enabled by default. Other defaults are 32,000 context tokens,
+medium reasoning, MTP depth 2, Flash Attention and q8_0 main/draft KV caches.</p>
+<h2 id="select-the-services">Select the services</h2><p>Both the LLM and image generation are enabled by default (<code>BONSAI_IMAGE_LLM_ENABLED=1</code>,
+<code>BONSAI_IMAGE_ENABLED=1</code>). The quick-start command above starts both services.
 Use an image containing the image integration; a local build does not imply
 that registry <code>latest</code> has already been published. See the
 <a href="document.html?doc=image-generation.md">image guide</a> for availability and complete usage.</p>
-<p><strong>LLM + image generation:</strong></p>
+<p><strong>LLM only</strong>, disabling image generation:</p>
 <pre><code class="language-bash">BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest \
-BONSAI_MODEL_DIR=&quot;$PWD/models&quot; BONSAI_IMAGE_ENABLED=1 ./run.sh
+BONSAI_MODEL_DIR=&quot;$PWD/models&quot; BONSAI_IMAGE_ENABLED=0 ./run.sh
 </code></pre>
 <p><strong>Image generation only</strong>, without loading or downloading LLM weights:</p>
 <pre><code class="language-bash">BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest \
@@ -193,8 +196,8 @@ explicitly with its fallback. Empty image settings use the container defaults;
 </tr>
 <tr>
 <td><code>BONSAI_IMAGE_ENABLED</code></td>
-<td><code>0</code></td>
-<td><code>1</code> enables image REST and MCP</td>
+<td><code>1</code></td>
+<td>Image REST and MCP enabled; <code>0</code> selects LLM-only operation</td>
 </tr>
 <tr>
 <td><code>BONSAI_IMAGE_LLM_ENABLED</code></td>
@@ -292,7 +295,7 @@ The API is ready only when <code>/health</code> returns HTTP 200.</p>
 </tr>
 <tr>
 <td>Out of GPU memory</td>
-<td>Stop other GPU workloads, reduce <code>BONSAI_CTX_SIZE</code>, or use image-only mode if the LLM is unnecessary</td>
+<td>Stop other GPU workloads, reduce <code>BONSAI_CTX_SIZE</code>, set <code>BONSAI_IMAGE_ENABLED=0</code> for LLM-only, or set <code>BONSAI_IMAGE_LLM_ENABLED=0</code> for image-only</td>
 </tr>
 <tr>
 <td>Container name or port already in use</td>
@@ -842,6 +845,9 @@ attribution is only an estimate (10.00–10.85 GiB), because WSL exposes no proc
 VRAM counter and background usage changed. This was a configured 32k context,
 not a filled-32k prompt. See <a href="document.html?doc=research%2Fimage-performance.md#concurrent-llmimage-vram-measurement-2026-10-23">concurrent VRAM evidence</a>
 and <code>data/research/image/combined-32k-vram-20261023.json</code>.</p>
+<p>Both services now default to enabled (<code>BONSAI_IMAGE_ENABLED=1</code>,
+<code>BONSAI_IMAGE_LLM_ENABLED=1</code>) in the host script, container environment and
+runtime settings. Set <code>BONSAI_IMAGE_ENABLED=0</code> for the direct LLM-only path.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -1298,7 +1304,7 @@ Internal supervisor variables are not forwarded from the host.</p>
 </thead>
 <tbody><tr>
 <td><code>BONSAI_IMAGE_ENABLED</code></td>
-<td><code>0</code></td>
+<td><code>1</code></td>
 <td>Load/serve the image service when <code>1</code></td>
 </tr>
 <tr>
@@ -3858,7 +3864,7 @@ duplicate CDI specs stop setup for manual review. All setup logic lives in
 integration; the existence of a local build does not mean GHCR <code>latest</code> has
 already been updated. See <a href="document.html?doc=building.md">building the container</a> for backend preparation and image creation.
 The ordinary publication workflow is described in <a href="document.html?doc=releases.md">releases</a>.</p>
-<h2 id="start-the-required-services">Start the required services</h2><p>The default remains LLM-only. Enable the ternary image runtime explicitly:</p>
+<h2 id="start-the-required-services">Start the required services</h2><p>The default enables both the LLM and ternary image runtime:</p>
 <pre><code class="language-bash">BONSAI_MODEL_DIR=&quot;$PWD/models&quot; \
 BONSAI_IMAGE_ENABLED=1 \
 BONSAI_CONTAINER_NAME=bonsai-combined \
@@ -3894,7 +3900,7 @@ the log. Stop the service with <code>podman stop &lt;container-name&gt;</code>.<
 <td>REST on 8080, MCP on 8081</td>
 </tr>
 <tr>
-<td>Combined</td>
+<td>Combined (default)</td>
 <td>Both flags <code>1</code></td>
 <td>Shared REST/LLM API on 8080, MCP on 8081</td>
 </tr>

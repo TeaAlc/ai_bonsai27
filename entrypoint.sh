@@ -7,10 +7,10 @@ bonsai_step configuration "Validating container settings."
 # Read container settings. run.sh supplies these values through environment
 # variables; defaults also allow the image to be started directly with Podman.
 source /opt/bonsai/config.sh
-# The optional image supervisor also supports image-only operation, without
+# The image supervisor also supports image-only operation, without
 # preparing or downloading any LLM weights. Preserve the ordinary LLM exec path.
 if [[ ${BONSAI_IMAGE_SUPERVISED:-0} != 1 ]]; then
-    case "${BONSAI_IMAGE_ENABLED:-0}:${BONSAI_IMAGE_LLM_ENABLED:-1}" in
+    case "${BONSAI_IMAGE_ENABLED:-1}:${BONSAI_IMAGE_LLM_ENABLED:-1}" in
         0:1) ;;
         0:0|0:*) bonsai_log ERROR 'Invalid image/LLM enable flags.'; exit 2 ;;
         1:0|1:1)

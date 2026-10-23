@@ -26,7 +26,7 @@ COPY data/gpu/settings.sh /opt/bonsai/settings.sh
 COPY data/gpu/detect.sh /opt/bonsai/detect-gpu.sh
 COPY data/gpu/check-runtime.sh /opt/bonsai/check-runtime.sh
 COPY data/image/ /opt/bonsai/image/
-ENV BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLED=1 BONSAI_IMAGE_PROFILE=staged BONSAI_IMAGE_ENCODER=native
+ENV BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=1 BONSAI_IMAGE_PROFILE=staged BONSAI_IMAGE_ENCODER=native
 COPY --from=gpu-probe-build /cuda-compute-capability /opt/bonsai/cuda-compute-capability
 ARG BONSAI_MODEL_VARIANT=ptq1_0
 ARG BONSAI_MODEL_FILE=Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf

@@ -56,7 +56,7 @@ Internal supervisor variables are not forwarded from the host.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
-| `BONSAI_IMAGE_ENABLED` | `0` | Load/serve the image service when `1` |
+| `BONSAI_IMAGE_ENABLED` | `1` | Load/serve the image service when `1` |
 | `BONSAI_IMAGE_LLM_ENABLED` | `1` | Run the existing LLM when `1`; `0` enables image-only development |
 | `BONSAI_IMAGE_ENGINE` | `host-cache-hidden` for staged/native; otherwise `reference-v1` | Selected optimization; `host-cache` retains unused encoder logits for comparison |
 | `BONSAI_IMAGE_PROFILE` | `staged` | `baseline`: all resident, full decode; default staged/native: persistent VAE, alternating encoder/transformer, encoder prefetched after decode; `reference-v1` preserves fully separated residency |

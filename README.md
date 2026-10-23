@@ -5,16 +5,16 @@ The container provides local NVIDIA GPU inference with:
 - **Text chat and reasoning:** Bonsai 2 27B through an OpenAI-compatible API,
   including streamed responses.
 - **Image understanding:** send images to the LLM through the same chat API.
-- **Optional image generation:** Ternary Bonsai Image 4B through an
+- **Image generation (enabled by default):** Ternary Bonsai Image 4B through an
   OpenAI-compatible image REST API and MCP, with PNG/JPEG/WebP output and up to
   two reference images.
 
-Run the LLM alone (default), both models together, or just the image model.
+Both models start by default. You can also run the LLM alone or just the image model.
 Start with a prebuilt container image; no local build is required.
 
 - [Requirements and NVIDIA setup](#requirements-and-nvidia-setup)
 - [Quick start with run.sh](#quick-start-with-runsh)
-- [Enable image generation](#enable-image-generation)
+- [Select the services](#select-the-services)
 - [Important startup variables](#important-startup-variables)
 - [Test the running container](#test-the-running-container)
 - [Stop, restart or change settings](#stop-restart-or-change-settings)
@@ -58,8 +58,10 @@ With images enabled, the image service keeps its VAE and next-request text
 encoder in VRAM between requests; the transformer temporarily replaces the
 text encoder during image generation. See [image memory behavior](docs/architecture.md#gpu-memory-and-serialization).
 The default 32,000-token setup was runtime-tested on an RTX 5070 Ti Laptop GPU
-with 12 GB VRAM. Combined LLM/image operation needs additional headroom for both
-models. The LLM's vision encoder runs on CPU and uses system RAM.
+with 12 GB VRAM. A warmed concurrent text benchmark and 1024×1024 image test
+reached 12.40 GB device-wide peak (11.54 GiB), including background GPU usage;
+this leaves very little headroom on this host. See the
+[combined VRAM measurement](docs/research/image-performance.md#concurrent-llmimage-vram-measurement-2026-10-23). The LLM's vision encoder runs on CPU and uses system RAM.
 See [host setup and diagnostics](docs/host-setup.md) or
 [Podman Desktop/direct-engine setup](docs/desktop.md) for detailed requirements.
 
@@ -85,8 +87,8 @@ the persistent cache:
 
 | Selected mode | Models downloaded if missing |
 | --- | --- |
-| LLM-only (default) | Bonsai 2 27B and its vision projector |
-| LLM + image generation | LLM/vision files plus the image model, text encoder and VAE |
+| LLM-only | Bonsai 2 27B and its vision projector |
+| LLM + image generation (default) | LLM/vision files plus the image model, text encoder and VAE |
 | Image-only | Image model, text encoder and VAE; no LLM files |
 
 No manual model download is required. Actual CUDA access is checked before
@@ -107,21 +109,22 @@ closed stdin stop startup. The container name and published ports must be free.
 The API is available at `http://localhost:8080/v1`, with model ID `bonsai2-27b`.
 By default the host port binds to **all IPv4 interfaces**. Set
 `BONSAI_BIND_ADDRESS=127.0.0.1` when starting for local-only access.
-Defaults are 32,000 context tokens, medium reasoning, MTP depth 2, Flash Attention
-and q8_0 main/draft KV caches.
+Both models are enabled by default. Other defaults are 32,000 context tokens,
+medium reasoning, MTP depth 2, Flash Attention and q8_0 main/draft KV caches.
 
-## Enable image generation
+## Select the services
 
-Choose one of these alternatives instead of the LLM-only start command above.
+Both the LLM and image generation are enabled by default (`BONSAI_IMAGE_LLM_ENABLED=1`,
+`BONSAI_IMAGE_ENABLED=1`). The quick-start command above starts both services.
 Use an image containing the image integration; a local build does not imply
 that registry `latest` has already been published. See the
 [image guide](docs/image-generation.md) for availability and complete usage.
 
-**LLM + image generation:**
+**LLM only**, disabling image generation:
 
 ```bash
 BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest \
-BONSAI_MODEL_DIR="$PWD/models" BONSAI_IMAGE_ENABLED=1 ./run.sh
+BONSAI_MODEL_DIR="$PWD/models" BONSAI_IMAGE_ENABLED=0 ./run.sh
 ```
 
 **Image generation only**, without loading or downloading LLM weights:
@@ -160,7 +163,7 @@ explicitly with its fallback. Empty image settings use the container defaults;
 | `BONSAI_BIND_ADDRESS` | `0.0.0.0` | Host IPv4 bind address; `127.0.0.1` restricts access to this host |
 | `BONSAI_CTX_SIZE` | `32000` | LLM context tokens, 512–262144; larger contexts need more VRAM |
 | `BONSAI_REASONING_EFFORT` | `medium` | `low`, `medium` or `xhigh`; `high` is invalid |
-| `BONSAI_IMAGE_ENABLED` | `0` | `1` enables image REST and MCP |
+| `BONSAI_IMAGE_ENABLED` | `1` | Image REST and MCP enabled; `0` selects LLM-only operation |
 | `BONSAI_IMAGE_LLM_ENABLED` | `1` | `0` selects image-only operation when images are enabled |
 | `BONSAI_IMAGE_MCP_PORT` | `8081` | Published MCP port; keep distinct from API and internal LLM port 8082 |
 | `BONSAI_IMAGE_WIDTH`, `BONSAI_IMAGE_HEIGHT` | `512` | Default generated image dimensions |
@@ -248,7 +251,7 @@ The API is ready only when `/health` returns HTTP 200.
 | --- | --- |
 | Missing `libcuda.so.1`, CUDA query failure or CDI error | On native Linux run `./install_nvidia.sh --check --verify-container --image ghcr.io/teaalc/ai_bonsai27:latest`; check driver/CDI setup. On WSL2 check the Windows driver, `/dev/dxg` and `/usr/lib/wsl` |
 | Podman 4 rejects `additionalGids` | On native Linux use `./install_nvidia.sh --repair-cdi`; see [host setup](docs/host-setup.md) for permission limitations |
-| Out of GPU memory | Stop other GPU workloads, reduce `BONSAI_CTX_SIZE`, or use image-only mode if the LLM is unnecessary |
+| Out of GPU memory | Stop other GPU workloads, reduce `BONSAI_CTX_SIZE`, set `BONSAI_IMAGE_ENABLED=0` for LLM-only, or set `BONSAI_IMAGE_LLM_ENABLED=0` for image-only |
 | Container name or port already in use | Recreate the old container or select a unique name and free API/MCP ports |
 | Download appears stalled or cache lock times out | Inspect logs and shared-cache users; see [cache recovery](docs/model-cache.md) before removing locks |
 | GHCR authentication failure | For a private package, use `podman login ghcr.io --username YOUR_GITHUB_USERNAME` with authorized `read:packages` credentials |

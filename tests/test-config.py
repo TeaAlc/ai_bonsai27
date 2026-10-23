@@ -24,11 +24,11 @@ from unittest.mock import patch
 import os
 with patch.dict(os.environ, {}, clear=True):
     settings = Settings.read()
-assert not settings.enabled and settings.llm_enabled
+assert settings.enabled and settings.llm_enabled
 assert settings.profile == 'staged' and settings.encoder == 'native'
 assert settings.cuda_budget_mb == 3500
 assert settings.engine == 'host-cache-hidden'
-for declaration in ('BONSAI_IMAGE_ENABLED=0', 'BONSAI_IMAGE_LLM_ENABLED=1',
+for declaration in ('BONSAI_IMAGE_ENABLED=1', 'BONSAI_IMAGE_LLM_ENABLED=1',
                     'BONSAI_IMAGE_PROFILE=staged', 'BONSAI_IMAGE_ENCODER=native'):
     assert declaration in image
 print('Image service defaults agree.')

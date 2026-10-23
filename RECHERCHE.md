@@ -524,3 +524,7 @@ attribution is only an estimate (10.00–10.85 GiB), because WSL exposes no proc
 VRAM counter and background usage changed. This was a configured 32k context,
 not a filled-32k prompt. See [concurrent VRAM evidence](docs/research/image-performance.md#concurrent-llmimage-vram-measurement-2026-10-23)
 and `data/research/image/combined-32k-vram-20261023.json`.
+
+Both services now default to enabled (`BONSAI_IMAGE_ENABLED=1`,
+`BONSAI_IMAGE_LLM_ENABLED=1`) in the host script, container environment and
+runtime settings. Set `BONSAI_IMAGE_ENABLED=0` for the direct LLM-only path.

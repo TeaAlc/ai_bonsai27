@@ -76,7 +76,7 @@ class Settings:
             raise ValueError('BONSAI_IMAGE_VAE_TILE_SIZE must be a multiple of 32')
         if profile == 'baseline' and tiled:
             raise ValueError('The baseline requires VAE tiling disabled')
-        enabled, llm = flag('ENABLED'), flag('LLM_ENABLED', '1')
+        enabled, llm = flag('ENABLED', '1'), flag('LLM_ENABLED', '1')
         if not enabled and not llm:
             raise ValueError('Enable at least one of image generation or LLM')
         port = integer('MCP_PORT', 8081, 1, 65535)

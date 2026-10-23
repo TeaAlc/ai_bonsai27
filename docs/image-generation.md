@@ -10,7 +10,7 @@ The ordinary publication workflow is described in [releases](releases.md).
 
 ## Start the required services
 
-The default remains LLM-only. Enable the ternary image runtime explicitly:
+The default enables both the LLM and ternary image runtime:
 
 ```bash
 BONSAI_MODEL_DIR="$PWD/models" \
@@ -38,7 +38,7 @@ the log. Stop the service with `podman stop <container-name>`.
 | --- | --- | --- |
 | LLM-only | `BONSAI_IMAGE_ENABLED=0`, `BONSAI_IMAGE_LLM_ENABLED=1` | Direct llama-server on 8080 |
 | Image-only | `BONSAI_IMAGE_ENABLED=1`, `BONSAI_IMAGE_LLM_ENABLED=0` | REST on 8080, MCP on 8081 |
-| Combined | Both flags `1` | Shared REST/LLM API on 8080, MCP on 8081 |
+| Combined (default) | Both flags `1` | Shared REST/LLM API on 8080, MCP on 8081 |
 
 With images enabled, a gateway forwards LLM endpoints, including SSE, to the
 internal loopback llama-server port (`BONSAI_IMAGE_LLM_PORT=8082`). MCP calls the

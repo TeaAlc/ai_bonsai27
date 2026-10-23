@@ -35,20 +35,28 @@ run_case() {
 export RUN_TEST_EXISTS=0
 run_case 0 ''
 rg -q 'LLM: enabled\.' "$work/err"
-rg -q 'Image model: disabled\.' "$work/err"
+rg -q 'Image model: enabled\.' "$work/err"
 ! rg -q '^pull$' "$RUN_TEST_TRACE"
 ! rg -q 'Remote image to download' "$work/err"
 rg -q '^--pull=never$' "$RUN_TEST_TRACE"
 rg -q '^--log-verbose$' "$RUN_TEST_TRACE"
 
+# Explicit opt-out preserves the direct LLM-only mode.
+export BONSAI_IMAGE_ENABLED=0
+run_case 0 ''
+rg -q 'LLM: enabled\.' "$work/err"
+rg -q 'Image model: disabled\.' "$work/err"
+! rg -q '^--publish=' "$RUN_TEST_TRACE"
+unset BONSAI_IMAGE_ENABLED
+
 # Default LAN access, explicit local-only binding, and a selected interface.
 rg -q '^0\.0\.0\.0:8080:8080$' "$RUN_TEST_TRACE"
-export BONSAI_BIND_ADDRESS=127.0.0.1 BONSAI_PORT=8081
+export BONSAI_BIND_ADDRESS=127.0.0.1 BONSAI_PORT=18080
 run_case 0 ''
-rg -q '^127\.0\.0\.1:8081:8080$' "$RUN_TEST_TRACE"
+rg -q '^127\.0\.0\.1:18080:8080$' "$RUN_TEST_TRACE"
 export BONSAI_BIND_ADDRESS=192.168.178.35
 run_case 0 ''
-rg -q '^192\.168\.178\.35:8081:8080$' "$RUN_TEST_TRACE"
+rg -q '^192\.168\.178\.35:18080:8080$' "$RUN_TEST_TRACE"
 for invalid in 'host' '0.0.0.0:8080' '256.1.1.1' '1.2.3' '1.2.3.4 extra'; do
     export BONSAI_BIND_ADDRESS="$invalid"
     run_case 2 ''
@@ -119,7 +127,7 @@ run_case 0 ''
 rg -q '^BONSAI_IMAGE_STEPS=$' "$RUN_TEST_TRACE"
 rg -q '^BONSAI_IMAGE_ENGINE=$' "$RUN_TEST_TRACE"
 rg -q '^BONSAI_IMAGE_CUDA_BUDGET_MB=0$' "$RUN_TEST_TRACE"
-rg -q '^BONSAI_IMAGE_ENABLED=0$' "$RUN_TEST_TRACE"
+rg -q '^BONSAI_IMAGE_ENABLED=1$' "$RUN_TEST_TRACE"
 ! rg -q '^BONSAI_IMAGE_SUPERVISED=' "$RUN_TEST_TRACE"
 unset BONSAI_IMAGE_SUPERVISED BONSAI_IMAGE_STEPS BONSAI_IMAGE_CUDA_BUDGET_MB
 
