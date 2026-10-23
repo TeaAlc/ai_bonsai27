@@ -146,3 +146,27 @@ Raw reports and rendered images are retained locally in
 `outputs/image-reference-matrix-20261023/conformance-fixed.json` and
 `results/image-reference-conformance-fixed.log`. External telemetry and container
 identity are retained in `results/image-reference-matrix-fixed-*`.
+
+## Single improved-prompt follow-up (2026-10-23)
+
+At the user's request, exactly one further four-reference image was generated
+at 1024×1024, seed 42, four steps and guidance 1. No additional warmups or
+benchmark samples were generated. The full prompt explicitly requests one
+uninterrupted tabletop, a single left-to-right row, gaps, one camera perspective,
+shared lighting and background, and object-specific markings and parts. It
+explicitly excludes panels, collage, duplicates and additional objects.
+
+Manual full-resolution inspection found a continuous table/lake scene rather
+than a quadrant collage. However, an extra robot-headed teapot appears above
+the row; the main teapot has a boot-shaped yellow-soled base, and the purple
+boot has a handle. Exactly four separate, faithfully preserved objects were
+not achieved. Thus the earlier quadrant instruction was a plausible prompt
+confound for composition, while identity blending persists with the clearer
+wording. This one sample does not establish a general improvement rate, and
+scene/detail changes prevent attributing differences solely to layout wording.
+
+The complete prompt, settings, checksum-bound observations and raw diagnostic
+metadata are retained in
+`data/research/image/reference-single-20261023.json`. The image is
+`outputs/image-reference-single-20261023/result.png`; raw report and script are
+retained beside it. Runtime timing is cold and is not a warmed benchmark.

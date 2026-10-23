@@ -1673,6 +1673,10 @@ the official multi-image token path, distilled settings, explicit role prompts
 and a three-seed, three-difficulty matrix. Its independent Klein comparison
 identified and corrected a BF16 VAE tensor-layout discrepancy in the isolated
 reference harness; the deployed text-to-image baseline remains unchanged.</p>
+<p>A <a href="document.html?doc=image-references.md#single-improved-prompt-follow-up-2026-10-23">single improved-prompt follow-up</a>
+removed quadrant positioning and explicitly required one shared scene. The
+output followed that composition but still mixed object identities; this
+single cold qualitative sample is not a performance comparison.</p>
 </article>
 <article data-doc="../RECHERCHE_IMAGE.md" data-title="Ternary Bonsai Image 4B: CUDA integration and memory experiments" hidden>
 <p class="source"><a href="../RECHERCHE_IMAGE.md">Markdown source</a></p>
@@ -6069,6 +6073,25 @@ public REST/MCP still do not expose references or <code>/v1/images/edits</code>.
 <code>outputs/image-reference-matrix-20261023/conformance-fixed.json</code> and
 <code>results/image-reference-conformance-fixed.log</code>. External telemetry and container
 identity are retained in <code>results/image-reference-matrix-fixed-*</code>.</p>
+<h2 id="single-improved-prompt-follow-up-2026-10-23">Single improved-prompt follow-up (2026-10-23)</h2><p>At the user&#39;s request, exactly one further four-reference image was generated
+at 1024×1024, seed 42, four steps and guidance 1. No additional warmups or
+benchmark samples were generated. The full prompt explicitly requests one
+uninterrupted tabletop, a single left-to-right row, gaps, one camera perspective,
+shared lighting and background, and object-specific markings and parts. It
+explicitly excludes panels, collage, duplicates and additional objects.</p>
+<p>Manual full-resolution inspection found a continuous table/lake scene rather
+than a quadrant collage. However, an extra robot-headed teapot appears above
+the row; the main teapot has a boot-shaped yellow-soled base, and the purple
+boot has a handle. Exactly four separate, faithfully preserved objects were
+not achieved. Thus the earlier quadrant instruction was a plausible prompt
+confound for composition, while identity blending persists with the clearer
+wording. This one sample does not establish a general improvement rate, and
+scene/detail changes prevent attributing differences solely to layout wording.</p>
+<p>The complete prompt, settings, checksum-bound observations and raw diagnostic
+metadata are retained in
+<code>data/research/image/reference-single-20261023.json</code>. The image is
+<code>outputs/image-reference-single-20261023/result.png</code>; raw report and script are
+retained beside it. Runtime timing is cold and is not a warmed benchmark.</p>
 </article>
 <article data-doc="releases.md" data-title="Build versions, releases, and publication" hidden>
 <p class="source"><a href="releases.md">Markdown source</a></p>

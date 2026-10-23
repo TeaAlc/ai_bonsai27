@@ -477,3 +477,8 @@ the official multi-image token path, distilled settings, explicit role prompts
 and a three-seed, three-difficulty matrix. Its independent Klein comparison
 identified and corrected a BF16 VAE tensor-layout discrepancy in the isolated
 reference harness; the deployed text-to-image baseline remains unchanged.
+
+A [single improved-prompt follow-up](docs/image-references.md#single-improved-prompt-follow-up-2026-10-23)
+removed quadrant positioning and explicitly required one shared scene. The
+output followed that composition but still mixed object identities; this
+single cold qualitative sample is not a performance comparison.

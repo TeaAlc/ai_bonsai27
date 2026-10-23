@@ -1,0 +1,103 @@
+{
+  "started_utc": "2026-10-23T14:24:03.192711+00:00",
+  "prompt": "Create one continuous realistic photograph of exactly four distinct objects standing together in a single left-to-right row on the same wooden picnic table beside a lake at sunset. From left to right: the red square-headed toy robot with two blue eyes and a cyan chest star from reference image 1; the turquoise ceramic teapot with its golden crescent moon, long spout and curved handle from reference image 2; the purple rain boot with two yellow horizontal stripes and a yellow sole from reference image 3; the orange origami paper crane from reference image 4. All four objects stand on one uninterrupted tabletop at the same depth, fully visible, with a clear gap between neighboring objects. Frame the entire group in a single eye-level camera view. The lake, distant shore and sunset form one continuous background behind the whole group. Use the same warm light direction, consistent perspective and contact shadows for every object. Preserve each reference object's own shape, material, colors and identifying markings. Keep the star exclusively on the robot, the golden crescent exclusively on the teapot and the yellow stripes exclusively on the boot. The robot remains a complete toy robot; the teapot remains a separate complete teapot; the boot remains a separate complete rain boot; the crane remains a separate folded-paper bird. Each object has only its own parts. This is a photograph of four objects together in one physical scene, with no panels, image grid, collage, inset pictures, duplicates or additional objects.",
+  "seed": 42,
+  "width": 1024,
+  "height": 1024,
+  "steps": 4,
+  "guidance": 1,
+  "warmups": 0,
+  "scope": "Exactly one user-requested qualitative generation; cold runtime, not a warmed performance benchmark.",
+  "integration_sha256": "f6ec0f12f0c34e7b1e89c65d7b42a28b1958e5ea7da7b3e7a4d7ab8d5b41436d",
+  "script_sha256": "3ec5ecd901ff34029f66120a7959c2526b9ab2325767733a08bc949d23ceaa5a",
+  "references": [
+    {
+      "path": "/project/outputs/image-references-20261023/reference-1.png",
+      "sha256": "e060e958f7d7465c4fc4d9d9bad63c7492db7f2ec1f401df28acfa464413b28e"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-2.png",
+      "sha256": "9de9e65337f55d2fbcc69c13137c95d72fbb5b66efe1dd9dd1e6a5c6278b5f63"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-3.png",
+      "sha256": "24f10708c447ac8cf3d09e386ac5fcdebf2c05f4c18ff81b8ee6c5fcd44b6c80"
+    },
+    {
+      "path": "/project/outputs/image-references-20261023/reference-4.png",
+      "sha256": "ab8b90df498dcf2baea2a640c9952433556c924eed47d43696ee0eee9029f87d"
+    }
+  ],
+  "finished_utc": "2026-10-23T14:26:24.627740+00:00",
+  "metadata": {
+    "seconds": 141.00962402398,
+    "cuda_peak_allocated_bytes": 3141366784,
+    "cuda_peak_reserved_bytes": 3445620736,
+    "cuda_allocated_bytes": 9571328,
+    "cuda_reserved_bytes": 25165824,
+    "process_peak_rss_bytes": 7210893312,
+    "process_rss_bytes": 7213572096,
+    "host_component_bytes": 4530394222,
+    "cached_components": 3,
+    "stages": {
+      "encode_seconds": 39.45200693100924,
+      "encode_memory": {
+        "cuda_peak_allocated_bytes": 3141366784,
+        "cuda_peak_reserved_bytes": 3430940672,
+        "cuda_allocated_bytes": 9571328,
+        "cuda_reserved_bytes": 25165824,
+        "process_peak_rss_bytes": 5121613824,
+        "process_rss_bytes": 5123747840,
+        "host_component_bytes": 2990151790,
+        "cached_components": 2
+      },
+      "transformer_onload_seconds": 2.3249607250036206,
+      "denoise_seconds": 95.35367336499621,
+      "denoise_memory": {
+        "cuda_peak_allocated_bytes": 3141366784,
+        "cuda_peak_reserved_bytes": 3445620736,
+        "cuda_allocated_bytes": 1597786624,
+        "cuda_reserved_bytes": 3445620736,
+        "process_peak_rss_bytes": 6717665280,
+        "process_rss_bytes": 5476798464,
+        "host_component_bytes": 2990151790,
+        "cached_components": 3
+      },
+      "transformer_offload_seconds": 1.876515654992545,
+      "vae_onload_seconds": 0.12876382801914588,
+      "decode_seconds": 1.515714796987595,
+      "decode_memory": {
+        "cuda_peak_allocated_bytes": 3141366784,
+        "cuda_peak_reserved_bytes": 3445620736,
+        "cuda_allocated_bytes": 194322944,
+        "cuda_reserved_bytes": 2891972608,
+        "process_peak_rss_bytes": 7210893312,
+        "process_rss_bytes": 7213572096,
+        "host_component_bytes": 4530394222,
+        "cached_components": 3
+      },
+      "vae_offload_seconds": 0.23229609400732443
+    },
+    "pixel_mean": 147.9390354156494,
+    "pixel_std": 72.9992631899737,
+    "sha256": "4fa615854ab54549aa8db74926282352ab9d1b30710c5b617d3bb1a8c95ee644"
+  },
+  "png_sha256": "4fa615854ab54549aa8db74926282352ab9d1b30710c5b617d3bb1a8c95ee644",
+  "container_id": "14eceba4d56bd98aa358663c40acd78f18dc0ed1d7fe17b173443b86565cd84d",
+  "image_id": "39baecd1523bc119c93e4bb5c1b5a804346e25aedf26666cd223e479f3bf5227",
+  "raw_report_sha256": "b372fd9b84fdb45bad5c5f32e8a23d7fa39d5cf471e3f0e8ff4d09bbbcbab5d5",
+  "visual_review": {
+    "method": "Manual inspection of the full-resolution 1024x1024 PNG, checksum-bound.",
+    "shared_scene": "One continuous tabletop, lake background and lighting; no quadrant panels.",
+    "object_separation": "Failed: an extra robot-headed teapot hybrid is stacked above the left robot.",
+    "identity_preservation": "Failed: the turquoise teapot has a boot-shaped base with yellow sole; the purple boot has a handle; the extra hybrid mixes robot eyes/star and teapot crescent/spout/handle.",
+    "requested_row": "Four main lower-row forms broadly left-to-right, but the extra stacked hybrid violates exactly four objects and full separation.",
+    "conclusion": "The improved prompt produced a continuous scene in this single seed but did not resolve identity transfer and hybrids. One sample cannot establish a general improvement rate."
+  },
+  "limitations": [
+    "Exactly one generation, as requested; no warmups or timing comparison.",
+    "1024x1024 output, four 512x512 reference inputs, seed 42, four steps, guidance 1.",
+    "Prompt differs from previous hard case in scene and constraints; not a controlled isolation of layout wording.",
+    "Public text-to-image runtime unchanged."
+  ]
+}
