@@ -124,15 +124,21 @@ configure_service_arguments() {
 }
 
 start_container() {
+    local enabled_status=enabled disabled_status=disabled
+    # Color only the status words on a terminal; redirected logs stay plain.
+    if [[ -t 2 && -z ${NO_COLOR:-} ]]; then
+        enabled_status=$'\033[32menabled\033[0m'
+        disabled_status=$'\033[31mdisabled\033[0m'
+    fi
     if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]]; then
-        bonsai_log INFO 'LLM: enabled.'
+        bonsai_log INFO "LLM: $enabled_status."
     else
-        bonsai_log INFO 'LLM: disabled.'
+        bonsai_log INFO "LLM: $disabled_status."
     fi
     if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]]; then
-        bonsai_log INFO 'Image model: enabled.'
+        bonsai_log INFO "Image model: $enabled_status."
     else
-        bonsai_log INFO 'Image model: disabled.'
+        bonsai_log INFO "Image model: $disabled_status."
     fi
     bonsai_step container-create "Creating ${BONSAI_CONTAINER_NAME:-bonsai2-27b}: image=$BONSAI_IMAGE; cache=$BONSAI_MODEL_DIR; API=http://$BONSAI_BIND_ADDRESS:$BONSAI_PORT; LLM=${BONSAI_IMAGE_LLM_ENABLED:-1}; image-generation=${BONSAI_IMAGE_ENABLED:-1}; context=$BONSAI_CTX_SIZE; reasoning=$BONSAI_REASONING_EFFORT."
     # Every forwarded setting is visible here. Empty optional image settings

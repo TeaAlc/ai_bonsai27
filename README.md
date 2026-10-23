@@ -78,7 +78,10 @@ BONSAI_MODEL_DIR="$PWD/models" ./run.sh
 podman logs -f bonsai2-27b
 ```
 
-`run.sh` explicitly logs `LLM: enabled/disabled` and `Image model: enabled/disabled` before container creation. These lines describe the selected configuration; follow the container logs to check model readiness.
+`run.sh` explicitly logs `LLM: enabled/disabled` and `Image model: enabled/disabled`
+before container creation. On a terminal, `enabled` is green and `disabled` is
+red. Redirected logs stay plain; `NO_COLOR=1` also disables colors. These lines
+describe the selected configuration; follow the container logs to check model readiness.
 
 First startup automatically downloads missing **model weights** into
 `./models`, verifies new downloads against pinned SHA256 checksums, then loads

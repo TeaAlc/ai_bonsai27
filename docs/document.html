@@ -82,7 +82,10 @@ BONSAI_IMAGE=ghcr.io/teaalc/ai_bonsai27:latest \
 BONSAI_MODEL_DIR=&quot;$PWD/models&quot; ./run.sh
 podman logs -f bonsai2-27b
 </code></pre>
-<p><code>run.sh</code> explicitly logs <code>LLM: enabled/disabled</code> and <code>Image model: enabled/disabled</code> before container creation. These lines describe the selected configuration; follow the container logs to check model readiness.</p>
+<p><code>run.sh</code> explicitly logs <code>LLM: enabled/disabled</code> and <code>Image model: enabled/disabled</code>
+before container creation. On a terminal, <code>enabled</code> is green and <code>disabled</code> is
+red. Redirected logs stay plain; <code>NO_COLOR=1</code> also disables colors. These lines
+describe the selected configuration; follow the container logs to check model readiness.</p>
 <p>First startup automatically downloads missing <strong>model weights</strong> into
 <code>./models</code>, verifies new downloads against pinned SHA256 checksums, then loads
 models. Allow time and Internet access for this first run. Later starts reuse
