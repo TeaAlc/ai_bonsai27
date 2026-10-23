@@ -163,6 +163,34 @@ class ImageAPI(unittest.TestCase):
         self.assertEqual(self.service.calls, [])
         self.assertEqual(self.post(reference_images=[]).status_code, 200)
 
+    def test_small_encoder_reference_rejection_and_mcp_error(self):
+        import anyio
+        import server
+        from mcp.server.fastmcp.exceptions import ToolError
+        settings = replace(self.settings, encoder='small-cpu', engine='reference-v1')
+        with TestClient(create_app(settings, lambda s: self.service)) as client:
+            for path in ('/v1/images/edits', '/v1/images/generations'):
+                for field in ('image', 'images', 'reference_images'):
+                    reply = client.post(path, json={'prompt': 'fox', field: ['source']})
+                    self.assertEqual(reply.status_code, 400)
+                    failure = reply.json()['error']
+                    self.assertEqual(failure['type'], 'invalid_request_error')
+                    self.assertEqual(failure['param'], 'image')
+                    self.assertIn('small-cpu', failure['message'])
+                    self.assertIn('not supported', failure['message'])
+            multipart = client.post('/v1/images/edits', data={'prompt': 'fox'},
+                                    files={'image': ('source.png', PNG, 'image/png')})
+            self.assertEqual(multipart.status_code, 400)
+            message = multipart.json()['error']['message']
+        self.assertEqual(self.service.calls, [])
+        tool = next(t for t in anyio.run(server.mcp.list_tools) if t.name == 'generate_image')
+        self.assertIn('small-cpu', tool.description)
+        with patch.object(server, 'rest', side_effect=ValueError(message)):
+            with self.assertRaises(ToolError) as failure:
+                anyio.run(lambda: server.mcp.call_tool('generate_image',
+                    {'prompt': 'fox', 'reference_images': ['data:image/png;base64,' + base64.b64encode(PNG).decode()]}))
+        self.assertIn(message, str(failure.exception))
+
     def test_edit_json_multipart_formats_and_limits(self):
         from io import BytesIO
         from PIL import Image
@@ -196,6 +224,7 @@ class ImageAPI(unittest.TestCase):
         response = self.client.post('/v1/images/edits', data={'prompt':'test'},
             files=[('image[]', ('test.png', encoded['PNG'], 'image/png'))]*3)
         self.assertEqual(response.status_code, 400)
+        self.assertIn('Maximum number of files is 2', response.json()['error']['message'])
         response = self.client.post('/v1/images/edits', data={'prompt':'test'},
             files=[('image', ('test.png', encoded['PNG'], 'image/png')), ('mask', ('mask.png', encoded['PNG'], 'image/png'))])
         self.assertEqual(response.status_code, 400)

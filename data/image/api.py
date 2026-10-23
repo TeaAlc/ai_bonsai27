@@ -213,14 +213,21 @@ def create_app(settings, service_factory=ImageService, transport=None):
                 if len(content) > 65536:
                     return error('Image request exceeds 65536 bytes', 413)
             body = json.loads(content)
+            if (settings.engine == 'reference-v1' and isinstance(body, dict)
+                    and any(body.get(key) is not None for key in ('image', 'images', 'reference_images'))):
+                return unsupported_references()
             args = parse_generation(body, settings)
         except (ValueError, UnicodeError) as exc:
             return error(str(exc), param=getattr(exc, 'param', None))
         return await respond_images(request, args)
 
+    def unsupported_references():
+        return error(f'Reference images are not supported with BONSAI_IMAGE_ENCODER={settings.encoder} '
+                     f'and BONSAI_IMAGE_ENGINE={settings.engine}. Use BONSAI_IMAGE_ENCODER=native '
+                     'with BONSAI_IMAGE_ENGINE unset (host-cache-hidden default) to enable reference images.',
+                     400, 'image')
+
     async def edits(request):
-        if settings.engine == 'reference-v1':
-            return error('Reference editing requires host-cache-hidden or host-cache engine', 400, 'image')
         media_type = request.headers.get('content-type', '').split(';')[0].strip().lower()
         if media_type not in ('application/json', 'multipart/form-data'):
             return error('Use application/json or multipart/form-data for image edits', 415)
@@ -230,6 +237,10 @@ def create_app(settings, service_factory=ImageService, transport=None):
                 content.extend(part)
                 if len(content) > MAX_EDIT_BODY_BYTES:
                     return error('Image edit request exceeds 30 MiB', 413)
+            # Consume the bounded upload before rejecting this configuration,
+            # so clients sending large images receive the JSON error cleanly.
+            if settings.engine == 'reference-v1':
+                return unsupported_references()
             if media_type == 'application/json':
                 body = json.loads(content)
                 if not isinstance(body, dict):
@@ -239,7 +250,7 @@ def create_app(settings, service_factory=ImageService, transport=None):
             else:
                 # Starlette parses the already bounded cached body, not an unbounded stream.
                 request._body = bytes(content)
-                async with request.form(max_files=3, max_fields=32, max_part_size=MAX_IMAGE_BYTES) as form:
+                async with request.form(max_files=MAX_REFERENCE_IMAGES, max_fields=32, max_part_size=MAX_IMAGE_BYTES) as form:
                     if 'mask' in form:
                         raise ValueError('Masks are not supported; use whole-image reference conditioning')
                     files = [value for key, value in form.multi_items() if key in ('image', 'image[]')]

@@ -42,6 +42,10 @@ def generate_image(prompt: str, width: int | None = None, height: int | None = N
     Reference-image input: supply one or two base64 image data URLs in
     reference_images. MCP sends them to POST /v1/images/edits. More than two
     references are rejected. Inputs are resized to a longest edge <=512.
+    References require the native host-cache-hidden or host-cache engine.
+    BONSAI_IMAGE_ENCODER=small-cpu uses reference-v1 and does not support
+    reference images. Check image_status for capabilities; REST rejection
+    messages are passed through as MCP tool errors.
     For reference-image input, describe the desired result in very detailed terms:
     name each source image and its role, the objects and features to preserve,
     placement, and the shared scene, camera perspective and lighting. Detailed

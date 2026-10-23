@@ -66,7 +66,9 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
   CUDA access and the selected backend dependencies, then download missing models
   and assemble readable, commented
   argument groups before replacing itself with llama-server using `exec`.
-- `download_models.sh`: download missing models on the host with the shared helper.
+- `download_models.sh`: download missing selected LLM/vision and image artifacts
+  into the shared host cache. Respect service enable flags and image encoder
+  selection; share image manifest/filenames with runtime downloads.
 - `BONSAI_MODEL_DIR`: writable persistent model cache, defaulting to `./models` in the caller’s
   current directory; resolve relative paths before changing directories. GGUF,
   partial-download, and model lock files are excluded from Git.

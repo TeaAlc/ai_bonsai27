@@ -14,14 +14,36 @@ BONSAI_MODEL_DIR="$HOME/bonsai-models" ./download_models.sh --verify
 BONSAI_MODEL_DIR="$HOME/bonsai-models" ./download_models.sh --repair
 ```
 
-The shared host/container downloader uses these pinned files:
+By default, `download_models.sh` prepares both services using the shared pinned
+metadata. LLM/vision artifacts are:
 
 - `Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf`
 - `Ternary-Bonsai-2-27B-mmproj-BF16.gguf`
 
+Image artifacts include the ternary transformer, selected text encoder, VAE,
+tokenizers, configuration and licenses from `data/image/models.json`, using the
+same flat filenames as container startup. Native encoding is the default;
+`BONSAI_IMAGE_ENCODER=small-cpu` selects the small encoder and adapter instead.
+
+```bash
+./download_models.sh                                  # Both services, ./models
+BONSAI_IMAGE_ENABLED=0 ./download_models.sh             # LLM/vision only
+BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh         # Image artifacts only
+BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh --verify
+```
+
+Enable flags accept `0` or `1`; disabling both services is invalid. These same
+flags also select what `prepare.sh` downloads. Host prefetch requires Python
+and curl but does not load CUDA or inference libraries; automatic container
+downloads still require actual CUDA access first. All host artifacts use
+`BONSAI_MODEL_DIR`; `BONSAI_IMAGE_MODEL_DIR` is a container-only path setting.
+
 Existing nonempty readable files are reused without automatic checksum checks.
 `--verify` explicitly checks pinned cache contents; `--repair` replaces damaged
-pinned files after a verified download. Custom paths are not checked against
+pinned files after a verified download. Both options apply to all selected
+LLM/vision and image artifacts. Image download wait/HTTP limits accept the
+`BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS` / `BONSAI_IMAGE_DOWNLOAD_TIMEOUT` overrides,
+falling back to the general download limits. Custom paths are not checked against
 those pins automatically.
 
 Downloads resume `.part` files and rename them after checksum verification.
@@ -34,7 +56,8 @@ stopped. Keep `.part` files for resumption. Old `.lock` files are unused; stop
 old flock-based containers before sharing their cache with this downloader.
 ## Moving to another computer
 
-Transfer the image and both GGUF files for offline startup, or pull/build and
+Transfer the container image and the complete selected model cache for offline
+startup, or pull/build and
 allow pinned downloads on the target:
 
 ```bash

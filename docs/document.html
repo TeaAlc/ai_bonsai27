@@ -111,8 +111,11 @@ the persistent cache:</p>
 <td>Image model, text encoder and VAE; no LLM files</td>
 </tr>
 </tbody></table>
-<p>No manual model download is required. Actual CUDA access is checked before
-model downloads. Keep the model directory when recreating the container.
+<p>No manual model download is required. To prefetch models without starting the
+container, run <code>./download_models.sh</code>. By default it prepares LLM, vision, image
+model, text encoder, VAE, tokenizers and licenses in <code>./models</code>. The same service
+flags select LLM-only or image-only downloads; see <a href="document.html?doc=model-cache.md">model cache</a>.
+Actual CUDA access is checked before automatic container model downloads. Keep the model directory when recreating the container.
 Ctrl+C stops following logs and leaves the container running. Once ready:</p>
 <pre><code class="language-bash">curl --fail http://localhost:8080/health
 </code></pre>
@@ -144,6 +147,12 @@ BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 ./run.sh
 <p>With images enabled, REST shares port <strong>8080</strong> with the LLM API; MCP uses
 <code>http://localhost:8081/mcp</code>. Image generation defaults to the optimized native
 encoder, four steps and 512×512 output. PNG, JPEG and WebP are supported.
+Set <code>BONSAI_IMAGE_ENCODER=small-cpu</code> to reduce VRAM usage by running a smaller
+text encoder and its adapter on the CPU. <strong>Prompt adherence and image quality
+suffer compared with the native encoder</strong>, especially for complex instructions.
+This experimental option uses the staged <code>reference-v1</code> engine rather than the
+optimized native engine; leave <code>BONSAI_IMAGE_ENGINE</code> unset when selecting it.
+Reference images require the default native engine. With that engine,
 REST <code>/v1/images/edits</code> and MCP <code>generate_image</code> accept up to <strong>two reference
 images</strong>; describe each reference&#39;s role, features and the desired shared scene
 in detail. Full examples and recommended resolutions are in the
@@ -858,6 +867,24 @@ runtime settings. Set <code>BONSAI_IMAGE_ENABLED=0</code> for the direct LLM-onl
 input to <code>tests/fixtures/longcontext.msg</code>, and removed redundant root research
 redirects. Host startup, preparation and downloads now default to the caller’s
 <code>./models</code> cache, keeping downloaded weights out of the project root.</p>
+<p>Host prefetch now includes selected image weights, encoder, VAE, tokenizers and
+licenses. <code>download_models.sh</code> shares artifact selection and flat names with
+the runtime manifest, and uses the supervised shared shell downloader for
+reuse/verify/repair. Both services are selected by default; their enable flags
+and the image encoder select the required subset. See <a href="document.html?doc=model-cache.md">model cache</a>.</p>
+<p>Small-encoder container smoke test (2026-10-23): <code>run.sh</code> selected <code>small-cpu</code>
+and <code>reference-v1</code>, verified/reused the pinned small encoder and adapter, and
+completed two excluded warmups followed by three 1024-square, four-step REST
+requests (8.190 / 8.031 / 8.055 s; median 8.055 s). Reserved CUDA allocator peak
+was 2.892 GB, allocated peak 2.738 GB and lifetime peak process RSS 5.968 GB.
+These are image-process counters, not whole-device VRAM. MCP generation also
+passed. All five REST PNGs share SHA256
+<code>bea9ae286825b7f1a9ee7b2f50e7aab04d1410d4f6d8b2fe5ebcb7569f6a7e13</code>.
+Visual inspection confirmed the fox, snowy watercolor scene and bonsai in a
+blue pot; this functional smoke test does not replace the earlier complex-prompt
+quality comparison. Local evidence: <code>results/small-cpu-container-20261023/</code>.
+REST and MCP reject more than two references. The experimental reference-v1
+path rejects any reference input with an explicit REST error propagated by MCP.</p>
 </article>
 <article data-doc="api-examples.md" data-title="Text and vision API examples" hidden>
 <p class="source"><a href="api-examples.md">Markdown source</a></p>
@@ -4366,7 +4393,10 @@ same image REST service; it does not load a second model. Image requests seriali
 across both interfaces. LLM weights, caches and recurrent state remain on CUDA0;
 the LLM&#39;s BF16 vision projector remains on CPU. Combined mode requires room for
 both working sets; the image-only memory figures below are not their total.</p>
-<h2 id="models-and-generated-files">Models and generated files</h2><p><code>run.sh</code> mounts <code>BONSAI_MODEL_DIR</code> at <code>/models</code>. The examples select <code>./models</code>;
+<h2 id="models-and-generated-files">Models and generated files</h2><p><code>./download_models.sh</code> can prefetch all required artifacts before container
+startup. Use <code>BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh</code> to prefetch only
+image files. It shares the runtime manifest, selected encoder and flat filenames.</p>
+<p><code>run.sh</code> mounts <code>BONSAI_MODEL_DIR</code> at <code>/models</code>. The examples select <code>./models</code>;
 this is also the default when the setting is omitted. Image model weights, tokenizers, configurations and licenses use unique
 flat <code>Bonsai-Image-4B-…</code> filenames directly in the model cache. Actual CUDA access
 is checked before downloads. Missing artifacts are downloaded from pinned
@@ -4484,6 +4514,12 @@ seed 42 and 512 conditioning tokens. <code>reference-v1</code> preserves the fro
 reference; the experimental small CPU encoder remains optional and has lower
 measured prompt compliance. The <a href="document.html?doc=configuration.md#image-service-variables">configuration reference</a>
 lists all image settings.</p>
+<p><code>BONSAI_IMAGE_ENCODER=small-cpu</code> runs Qwen3-0.6B and its adapter on CPU to
+reduce VRAM requirements, at the cost of prompt adherence and image quality.
+Leave <code>BONSAI_IMAGE_ENGINE</code> unset to select its <code>reference-v1</code> engine. This
+experimental path does not support reference images: REST rejects them with
+HTTP 400 and an OpenAI-style <code>invalid_request_error</code>; MCP passes the REST
+message through as a tool error. Use the default native engine for references.</p>
 <p>The <a href="document.html?doc=research%2Fimage-performance.md#persistent-vae-and-next-request-encoder-2026-10-23">current residency comparison</a>
 measured an 8.39 s warm REST median at 1024 square, a 3.19 GB
 reserved CUDA peak and about 3.05 GB reserved while idle. All ten comparison
@@ -5058,14 +5094,32 @@ against the invoking directory. Reuse the same directory for downloads and runs:
 BONSAI_MODEL_DIR=&quot;$HOME/bonsai-models&quot; ./download_models.sh --verify
 BONSAI_MODEL_DIR=&quot;$HOME/bonsai-models&quot; ./download_models.sh --repair
 </code></pre>
-<p>The shared host/container downloader uses these pinned files:</p>
+<p>By default, <code>download_models.sh</code> prepares both services using the shared pinned
+metadata. LLM/vision artifacts are:</p>
 <ul>
 <li><code>Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf</code></li>
 <li><code>Ternary-Bonsai-2-27B-mmproj-BF16.gguf</code></li>
 </ul>
+<p>Image artifacts include the ternary transformer, selected text encoder, VAE,
+tokenizers, configuration and licenses from <code>data/image/models.json</code>, using the
+same flat filenames as container startup. Native encoding is the default;
+<code>BONSAI_IMAGE_ENCODER=small-cpu</code> selects the small encoder and adapter instead.</p>
+<pre><code class="language-bash">./download_models.sh                                  # Both services, ./models
+BONSAI_IMAGE_ENABLED=0 ./download_models.sh             # LLM/vision only
+BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh         # Image artifacts only
+BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh --verify
+</code></pre>
+<p>Enable flags accept <code>0</code> or <code>1</code>; disabling both services is invalid. These same
+flags also select what <code>prepare.sh</code> downloads. Host prefetch requires Python
+and curl but does not load CUDA or inference libraries; automatic container
+downloads still require actual CUDA access first. All host artifacts use
+<code>BONSAI_MODEL_DIR</code>; <code>BONSAI_IMAGE_MODEL_DIR</code> is a container-only path setting.</p>
 <p>Existing nonempty readable files are reused without automatic checksum checks.
 <code>--verify</code> explicitly checks pinned cache contents; <code>--repair</code> replaces damaged
-pinned files after a verified download. Custom paths are not checked against
+pinned files after a verified download. Both options apply to all selected
+LLM/vision and image artifacts. Image download wait/HTTP limits accept the
+<code>BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS</code> / <code>BONSAI_IMAGE_DOWNLOAD_TIMEOUT</code> overrides,
+falling back to the general download limits. Custom paths are not checked against
 those pins automatically.</p>
 <p>Downloads resume <code>.part</code> files and rename them after checksum verification.
 Atomic <code>.lock.d</code> directory locks support shared filesystems without <code>flock</code>.
@@ -5075,7 +5129,8 @@ and release its owned lock. After a forced shutdown, remove a stale lock and
 its temporary status file only after all downloads sharing the cache have
 stopped. Keep <code>.part</code> files for resumption. Old <code>.lock</code> files are unused; stop
 old flock-based containers before sharing their cache with this downloader.</p>
-<h2 id="moving-to-another-computer">Moving to another computer</h2><p>Transfer the image and both GGUF files for offline startup, or pull/build and
+<h2 id="moving-to-another-computer">Moving to another computer</h2><p>Transfer the container image and the complete selected model cache for offline
+startup, or pull/build and
 allow pinned downloads on the target:</p>
 <pre><code class="language-bash">podman save -o bonsai2-27b.tar localhost/bonsai2-27b:latest
 # On the target system:

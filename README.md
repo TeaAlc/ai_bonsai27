@@ -96,8 +96,11 @@ the persistent cache:
 | LLM + image generation (default) | LLM/vision files plus the image model, text encoder and VAE |
 | Image-only | Image model, text encoder and VAE; no LLM files |
 
-No manual model download is required. Actual CUDA access is checked before
-model downloads. Keep the model directory when recreating the container.
+No manual model download is required. To prefetch models without starting the
+container, run `./download_models.sh`. By default it prepares LLM, vision, image
+model, text encoder, VAE, tokenizers and licenses in `./models`. The same service
+flags select LLM-only or image-only downloads; see [model cache](docs/model-cache.md).
+Actual CUDA access is checked before automatic container model downloads. Keep the model directory when recreating the container.
 Ctrl+C stops following logs and leaves the container running. Once ready:
 
 ```bash
@@ -143,6 +146,12 @@ BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=0 ./run.sh
 With images enabled, REST shares port **8080** with the LLM API; MCP uses
 `http://localhost:8081/mcp`. Image generation defaults to the optimized native
 encoder, four steps and 512×512 output. PNG, JPEG and WebP are supported.
+Set `BONSAI_IMAGE_ENCODER=small-cpu` to reduce VRAM usage by running a smaller
+text encoder and its adapter on the CPU. **Prompt adherence and image quality
+suffer compared with the native encoder**, especially for complex instructions.
+This experimental option uses the staged `reference-v1` engine rather than the
+optimized native engine; leave `BONSAI_IMAGE_ENGINE` unset when selecting it.
+Reference images require the default native engine. With that engine,
 REST `/v1/images/edits` and MCP `generate_image` accept up to **two reference
 images**; describe each reference's role, features and the desired shared scene
 in detail. Full examples and recommended resolutions are in the

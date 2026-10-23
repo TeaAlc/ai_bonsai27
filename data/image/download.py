@@ -3,14 +3,12 @@ import sys
 sys.dont_write_bytecode = True
 import hashlib
 import ctypes
-import json
 import os
-from pathlib import Path
 import signal
 import subprocess
 import time
 from settings import Settings
-from model_cache import filename
+from model_cache import filename, selected_artifacts
 
 worker = None
 
@@ -35,14 +33,9 @@ def prepare(settings):
     device = ctypes.c_int()
     if driver.cuInit(0) != 0 or driver.cuDeviceGet(ctypes.byref(device), 0) != 0:
         raise RuntimeError('CUDA device 0 initialization failed; no models were downloaded')
-    groups = {'native'} if settings.encoder == 'native' else {'native', 'small', 'adapter'}
     for signum in (signal.SIGINT, signal.SIGTERM):
         signal.signal(signum, stop)
-    for item in json.loads(Path(__file__).with_name('models.json').read_text()):
-        if item['group'] not in groups:
-            continue
-        if settings.encoder == 'small-cpu' and item['path'].startswith('native/text_encoder-hqq-4bit/'):
-            continue
+    for item in selected_artifacts(settings.encoder):
         target = settings.model_dir / filename(item)
         target.parent.mkdir(parents=True, exist_ok=True)
         lock = target.with_name(target.name + '.lock.d')

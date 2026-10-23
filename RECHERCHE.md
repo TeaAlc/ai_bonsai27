@@ -534,3 +534,23 @@ Repository cleanup moved the completed plan to
 input to `tests/fixtures/longcontext.msg`, and removed redundant root research
 redirects. Host startup, preparation and downloads now default to the caller’s
 `./models` cache, keeping downloaded weights out of the project root.
+
+Host prefetch now includes selected image weights, encoder, VAE, tokenizers and
+licenses. `download_models.sh` shares artifact selection and flat names with
+the runtime manifest, and uses the supervised shared shell downloader for
+reuse/verify/repair. Both services are selected by default; their enable flags
+and the image encoder select the required subset. See [model cache](docs/model-cache.md).
+
+Small-encoder container smoke test (2026-10-23): `run.sh` selected `small-cpu`
+and `reference-v1`, verified/reused the pinned small encoder and adapter, and
+completed two excluded warmups followed by three 1024-square, four-step REST
+requests (8.190 / 8.031 / 8.055 s; median 8.055 s). Reserved CUDA allocator peak
+was 2.892 GB, allocated peak 2.738 GB and lifetime peak process RSS 5.968 GB.
+These are image-process counters, not whole-device VRAM. MCP generation also
+passed. All five REST PNGs share SHA256
+`bea9ae286825b7f1a9ee7b2f50e7aab04d1410d4f6d8b2fe5ebcb7569f6a7e13`.
+Visual inspection confirmed the fox, snowy watercolor scene and bonsai in a
+blue pot; this functional smoke test does not replace the earlier complex-prompt
+quality comparison. Local evidence: `results/small-cpu-container-20261023/`.
+REST and MCP reject more than two references. The experimental reference-v1
+path rejects any reference input with an explicit REST error propagated by MCP.

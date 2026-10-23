@@ -86,7 +86,8 @@ download_missing_model fixture "$work_dir/wait.gguf" "$expected_sha"
 wait "$lock_owner"
 [[ $(wc -l < "$fixture_calls") == 4 ]]
 
-# Host downloads must find an existing cache relative to the caller's directory.
+# Host LLM-only downloads must find an existing cache relative to the caller's directory.
+export BONSAI_IMAGE_ENABLED=0
 mkdir "$work_dir/existing"
 printf cached > "$work_dir/existing/$MODEL_FILE"
 printf cached > "$work_dir/existing/$VISION_FILE"
@@ -98,6 +99,7 @@ mkdir "$work_dir/models"
 cp "$work_dir/existing/$MODEL_FILE" "$work_dir/existing/$VISION_FILE" "$work_dir/models/"
 (cd "$work_dir" && unset BONSAI_MODEL_DIR && "$repo_dir/download_models.sh")
 [[ $(wc -l < "$fixture_calls") == 4 ]]
+unset BONSAI_IMAGE_ENABLED
 echo 'Passed model download, reuse, integrity, concurrency, and directory checks.'
 
 # A disappearing lock after EEXIST is retried, not reported as a permission error.
@@ -131,3 +133,51 @@ if BONSAI_DOWNLOAD_WAIT_SECONDS=1 download_missing_model fixture "$work_dir/stal
 [[ -d "$work_dir/stale.gguf.lock.d" ]]
 rmdir "$work_dir/stale.gguf.lock.d"
 echo 'Passed release race, explicit cache verification/repair, complete partial reuse, and conservative lock timeout.'
+
+# Exercise the host image workflow using the real shared helper and a tiny
+# isolated manifest. Only curl is mocked; no production pins are changed.
+fixture_repo="$work_dir/image-host"
+mkdir -p "$fixture_repo/data/models" "$fixture_repo/data/image" "$fixture_repo/models"
+cp "$repo_dir/download_models.sh" "$fixture_repo/"
+cp "$repo_dir/data/logging.sh" "$fixture_repo/data/"
+cp "$repo_dir/data/models/download.sh" "$fixture_repo/data/models/"
+cp "$repo_dir/data/image/model_cache.py" "$fixture_repo/data/image/"
+cp "$work_dir/existing/$MODEL_FILE" "$work_dir/existing/$VISION_FILE" "$fixture_repo/models/"
+python3 -B - "$fixture_repo" "$expected_sha" <<'PY'
+import json, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+items = [('native', 'native/LICENSE'),
+         ('native', 'native/text_encoder-hqq-4bit/qmodel.pt'),
+         ('native', 'native/transformer-gemlite-int2/state_dict.pt'),
+         ('native', 'native/vae/diffusion_pytorch_model.safetensors'),
+         ('small', 'small/encoder.safetensors'),
+         ('adapter', 'adapter/adapter.safetensors')]
+(root / 'data/image/models.json').write_text(json.dumps([
+    dict(group=group, path=path, sha256=sys.argv[2], url='https://fixture.invalid/' + path)
+    for group, path in items]))
+PY
+calls_before=$(wc -l < "$fixture_calls")
+(cd "$fixture_repo" && unset BONSAI_MODEL_DIR BONSAI_IMAGE_ENABLED BONSAI_IMAGE_LLM_ENABLED && ./download_models.sh)
+[[ $(wc -l < "$fixture_calls") == $((calls_before + 4)) ]]
+[[ -s "$fixture_repo/models/Bonsai-Image-4B-native--text_encoder-hqq-4bit--qmodel.pt" ]]
+[[ -s "$fixture_repo/models/Bonsai-Image-4B-native--vae--diffusion_pytorch_model.safetensors" ]]
+(cd "$fixture_repo" && BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh --verify)
+[[ $(wc -l < "$fixture_calls") == $((calls_before + 4)) ]]
+printf damaged > "$fixture_repo/models/Bonsai-Image-4B-native--vae--diffusion_pytorch_model.safetensors"
+if (cd "$fixture_repo" && BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh --verify); then
+    echo 'Error: image cache verification accepted corruption.' >&2
+    exit 1
+fi
+(cd "$fixture_repo" && BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh --repair)
+[[ $(wc -l < "$fixture_calls") == $((calls_before + 5)) ]]
+(cd "$fixture_repo" && BONSAI_MODEL_DIR='small cache' BONSAI_IMAGE_LLM_ENABLED=0 BONSAI_IMAGE_ENCODER=small-cpu ./download_models.sh)
+[[ $(wc -l < "$fixture_calls") == $((calls_before + 10)) ]]
+[[ -s "$fixture_repo/small cache/Bonsai-Image-4B-small--encoder.safetensors" ]]
+[[ -s "$fixture_repo/small cache/Bonsai-Image-4B-adapter--adapter.safetensors" ]]
+[[ ! -e "$fixture_repo/small cache/Bonsai-Image-4B-native--text_encoder-hqq-4bit--qmodel.pt" ]]
+[[ ! -e "$fixture_repo/small cache/$MODEL_FILE" ]]
+if (cd "$fixture_repo" && BONSAI_IMAGE_ENCODER=invalid ./download_models.sh); then exit 1; fi
+if (cd "$fixture_repo" && BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh); then exit 1; fi
+[[ $(wc -l < "$fixture_calls") == $((calls_before + 10)) ]]
+echo 'Passed combined/image-only downloads, shared manifests, encoder selection, verification and repair.'

@@ -49,6 +49,10 @@ both working sets; the image-only memory figures below are not their total.
 
 ## Models and generated files
 
+`./download_models.sh` can prefetch all required artifacts before container
+startup. Use `BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh` to prefetch only
+image files. It shares the runtime manifest, selected encoder and flat filenames.
+
 `run.sh` mounts `BONSAI_MODEL_DIR` at `/models`. The examples select `./models`;
 this is also the default when the setting is omitted. Image model weights, tokenizers, configurations and licenses use unique
 flat `Bonsai-Image-4B-…` filenames directly in the model cache. Actual CUDA access
@@ -166,6 +170,13 @@ seed 42 and 512 conditioning tokens. `reference-v1` preserves the frozen staged
 reference; the experimental small CPU encoder remains optional and has lower
 measured prompt compliance. The [configuration reference](configuration.md#image-service-variables)
 lists all image settings.
+
+`BONSAI_IMAGE_ENCODER=small-cpu` runs Qwen3-0.6B and its adapter on CPU to
+reduce VRAM requirements, at the cost of prompt adherence and image quality.
+Leave `BONSAI_IMAGE_ENGINE` unset to select its `reference-v1` engine. This
+experimental path does not support reference images: REST rejects them with
+HTTP 400 and an OpenAI-style `invalid_request_error`; MCP passes the REST
+message through as a tool error. Use the default native engine for references.
 
 The [current residency comparison](research/image-performance.md#persistent-vae-and-next-request-encoder-2026-10-23)
 measured an 8.39 s warm REST median at 1024 square, a 3.19 GB
