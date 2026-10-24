@@ -16,6 +16,24 @@ CUDA peak warmed, 3.43 GB including cold preparation; about 7.25 GB process RAM.
 All ten comparison images match the accepted native reference byte-for-byte.
 The older tables below remain historical measurements.
 
+## VLM input codecs — October 24, 2026
+
+Eight actual `/v1/chat/completions` requests tested a red square and a blue
+circle, each encoded as PNG, JPEG quality 95, lossless WebP and lossy WebP
+quality 90, with matching MIME types in base64 data URLs. Both PNG and both
+JPEG requests correctly identified color and shape and finished with `stop`.
+All four WebP requests returned HTTP 400, `Failed to load image or audio file`.
+Thus WebP decoding is unsupported in this tested VLM backend; convert to PNG
+or JPEG first. Image-generation REST/MCP codecs are a separate capability.
+
+Measurements used the running Blackwell source backend on RTX 5070 Ti Laptop
+under WSL2, image `41db916f19e8ee07b379343d4f8c833fd996086a10bf57b3427270bce66e1f1c`
+(version 1.6.1). Evidence under `results/vlm-codecs-20261024/` includes identified
+container/image/model hashes, checksum-bound fixture files, requests, successful
+responses, failed response bodies in the summary, and the server log. These
+are functional codec checks, not speed benchmarks. Other GPU backend builds
+were not runtime-tested for this codec check.
+
 ## Public IPv4/IPv6 listeners — October 23, 2026
 
 A reproduced WSL2 failure accepted localhost IPv6 TCP connections but reset

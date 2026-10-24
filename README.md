@@ -224,6 +224,11 @@ curl --fail http://localhost:8080/v1/chat/completions \
 This short smoke test disables thinking. For normal reasoning requests allow
 more completion tokens. Test vision with `./simple_request.sh`; it sends the
 included image and prints JSON, without generating an image.
+The current VLM backend accepts PNG and JPEG image inputs. WebP inputs fail
+with HTTP 400 (`Failed to load image or audio file`); convert them to PNG or
+JPEG before sending them to `/v1/chat/completions`. This is separate from the
+image-generation REST/MCP service, which supports PNG/JPEG/WebP output and
+reference inputs. See the measured codec checks in `RECHERCHE.md`.
 
 For image generation:
 
