@@ -1,5 +1,21 @@
 # Bonsai 2 research and measurement index
 
+MCP artifact delivery (2026-10-24): `generate_image` now returns a typed,
+compact download reference instead of embedded image content. The server holds
+no image-byte cache in MCP memory; temporary files and their in-memory index
+expire within 15 minutes, independently of REST persistence. Expiration and
+restart/shutdown cleanup are covered by the image API fixtures, including real
+MCP HTTP serialization. The retention test accelerates the clock interval; it
+is not a measured 15-minute wall-clock run. Live PNG/JPEG/WebP checks and their
+raw responses are retained under `results/mcp-links-image-only-20261024/`; tool
+responses were 940–958 bytes and downloads matched the advertised SHA256 checksums
+over IPv4, IPv6 and the non-loopback host NIC. All 22 targeted API/MCP fixtures
+and six real-CUDA residency tests passed. The full offline regression runner
+still fails the pre-existing `test-image-service.py::test_modes` assertion that
+image generation defaults to disabled; the current default is enabled.
+Development now enables only the service under active work to avoid loading
+unused models.
+
 [Research and decision index](docs/research/README.md) ·
 [Current container architecture](docs/architecture.md)
 

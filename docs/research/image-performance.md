@@ -191,9 +191,10 @@ are hard-linked into the flat cache without copying/redownloading weights.
 Locks, resumable downloads and SHA256 verification remain driver-first.
 
 Generated files and per-generation metadata belong in `/outputs`, mounted from
-the caller's `./outputs`. `BONSAI_IMAGE_SAVE_OUTPUTS=0` leaves ordinary base64/MCP
-responses in memory only. Explicit persistence or URL responses save atomically;
-URL files have no automatic expiration. The example request and benchmark
+the caller's `./outputs`. `BONSAI_IMAGE_SAVE_OUTPUTS=0` leaves ordinary REST base64
+responses in memory only. Explicit persistence or REST URL responses save atomically;
+REST URL files have no automatic expiration. MCP now returns temporary download
+links whose image files and tracking metadata expire within 15 minutes. The example request and benchmark
 scripts save their received images/raw responses in their own output run folders.
 Old locally generated `/models/image-output` files were moved to
 `outputs/legacy-image-output-20261023`; model files were preserved.

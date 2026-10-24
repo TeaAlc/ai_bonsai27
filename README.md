@@ -172,7 +172,13 @@ in detail. Full examples and recommended resolutions are in the
 
 Models belong in `./models`. Saved images and metadata belong in `./outputs`.
 Local test reports stay in `./results`; development history lives in `docs/history/`.
-Base64/MCP responses do not persist generated files by default; the example
+For development checks, run only the service being changed: image-only with
+`BONSAI_IMAGE_LLM_ENABLED=0`, LLM-only with `BONSAI_IMAGE_ENABLED=0`; enable both
+only for work spanning both services.
+
+MCP returns only a download URL and compact metadata: download immediately;
+its temporary files are deleted within 15 minutes, even with persistence enabled.
+REST base64 responses do not persist generated files by default; the example
 scripts save the images they receive. Image-only memory figures do not describe
 the combined LLM/image working set.
 
@@ -197,7 +203,7 @@ explicitly with its fallback. Empty image settings use the container defaults;
 | `BONSAI_IMAGE_WIDTH`, `BONSAI_IMAGE_HEIGHT` | `512` | Default generated image dimensions |
 | `BONSAI_IMAGE_STEPS` | `4` | Default image-generation steps, 1–8 |
 | `BONSAI_IMAGE_HOST_OUTPUT_DIR` | Caller's `./outputs` | Host directory for saved images and metadata |
-| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | `1` saves base64/MCP generation outputs server-side too |
+| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | `1` saves REST base64 generation outputs server-side too; MCP always expires |
 
 Boolean settings accept `0` or `1`; disabling both services is invalid.
 `BONSAI_BASE_URL` selects the endpoint for request/test clients, not the server

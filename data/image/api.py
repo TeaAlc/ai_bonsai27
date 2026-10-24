@@ -190,7 +190,8 @@ def create_app(settings, service_factory=ImageService, transport=None):
                 try:
                     png, record = await anyio.to_thread.run_sync(
                         lambda: request.app.state.service.generate(arguments,
-                            save=settings.save_outputs or args['response_format'] == 'url',
+                            save=(settings.save_outputs or args['response_format'] == 'url')
+                                and request.headers.get('x-bonsai-transient') != '1',
                             output_format=args['output_format']))
                 except Exception:
                     log.exception('Image generation failed')

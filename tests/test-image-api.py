@@ -343,14 +343,81 @@ class ImageAPI(unittest.TestCase):
             raw = encode_output(PNG, fmt)
             with patch.object(server, 'rest', return_value={'output_format': fmt,
                 'data': [{'b64_json': base64.b64encode(raw).decode()}], 'bonsai': [{}]}) as request:
-                blocks = server.generate_image('owl', output_format=fmt)
+                context = SimpleNamespace(request_context=SimpleNamespace(
+                    request=SimpleNamespace(base_url='http://[2001:db8::1]:18081/')))
+                with patch.object(server, '_artifacts', None), patch.object(server, 'settings', self.settings):
+                    blocks = server.generate_image('owl', output_format=fmt, ctx=context).model_dump()
+                    store = server._artifacts
+                self.addCleanup(store.close)
                 self.assertEqual(request.call_args.args[2]['output_format'], fmt)
-                self.assertEqual(blocks[0].mimeType, 'image/' + fmt)
-                self.assertEqual(base64.b64decode(blocks[0].data), raw)
+                self.assertTrue(blocks['url'].startswith('http://[2001:db8::1]:18081/images/'))
+                self.assertEqual(store.get(blocks['id'] + '.' + fmt).read_bytes(), raw)
+                self.assertNotIn('b64_json', blocks)
+                self.assertIn('DOWNLOAD THE IMAGE IMMEDIATELY', tool.description)
         for size in ('384x384', '512x512', '768x768', '1024x1024', '384x512', '512x384',
                      '512x768', '768x512', '512x1024', '1024x512', '640x960', '960x640',
                      '576x1024', '1024x576', '768x1024', '1024x768'):
             self.assertIn(size, server.generate_image.__doc__)
+
+    def test_mcp_http_returns_metadata_and_download_expires(self):
+        import server
+        from artifacts import Artifacts
+        store = Artifacts(self.settings.output_dir / 'mcp-http')
+        self.addCleanup(store.close)
+        reply = {'data': [{'b64_json': base64.b64encode(PNG).decode()}],
+                 'bonsai': [{'sha256': hashlib.sha256(PNG).hexdigest()}]}
+        with patch.object(server, '_artifacts', store), patch.object(server, 'rest', return_value=reply):
+            with TestClient(server.http_app(), base_url='http://[::1]:18081') as client:
+                result = client.post('/mcp', headers={'Accept': 'application/json, text/event-stream'},
+                    json={'jsonrpc': '2.0', 'id': 1, 'method': 'tools/call',
+                          'params': {'name': 'generate_image', 'arguments': {'prompt': 'owl'}}})
+                self.assertEqual(result.status_code, 200, result.text)
+                payload = result.json()['result']
+                self.assertFalse(payload.get('isError'), payload)
+                self.assertTrue(all(block['type'] == 'text' for block in payload['content']))
+                artifact = payload['structuredContent']
+                self.assertTrue(artifact['url'].startswith('http://[::1]:18081/images/'))
+                download = client.get(artifact['url'])
+                self.assertEqual(download.content, PNG)
+                self.assertEqual(download.headers['cache-control'], 'no-store')
+                with store.lock:
+                    name = artifact['id'] + '.png'
+                    store.expirations[name] = (0, 0)
+                self.assertEqual(client.get(artifact['url']).status_code, 404)
+                self.assertEqual(list(store.directory.iterdir()), [])
+
+    def test_mcp_transient_rest_never_saves_even_with_persistence(self):
+        service = ImageService.__new__(ImageService)
+        service.settings = replace(self.settings, save_outputs=True)
+        from types import SimpleNamespace
+        service.status = lambda: {'test': True}
+        service.runtime = SimpleNamespace(generate=lambda **kwargs: (PNG, {}))
+        with TestClient(create_app(service.settings, lambda s: service)) as client:
+            response = client.post('/v1/images/generations', headers={'X-Bonsai-Transient': '1'},
+                                   json={'prompt': 'owl'})
+            self.assertEqual(response.status_code, 200)
+            self.assertIsNone(response.json()['bonsai'][0]['output'])
+            self.assertEqual(list(self.settings.output_dir.glob('*')), [])
+
+    def test_mcp_artifacts_expire_without_download_and_restart_removes_orphans(self):
+        from artifacts import Artifacts
+        directory = self.settings.output_dir / 'temporary-test'
+        with patch('artifacts.RETENTION_SECONDS', 0.15):
+            store = Artifacts(directory)
+            self.addCleanup(store.close)
+            identity, _ = store.put(PNG, 'png')
+            self.assertEqual(store.get(identity + '.png').read_bytes(), PNG)
+            deadline = time.monotonic() + 2
+            while list(directory.iterdir()) and time.monotonic() < deadline:
+                time.sleep(.02)
+            self.assertEqual(list(directory.iterdir()), [])
+            self.assertEqual(store.expirations, {})
+            self.assertIsNone(store.get(identity + '.png'))
+            store.close()
+        (directory / 'orphan.png').write_bytes(PNG)
+        restarted = Artifacts(directory)
+        restarted.close()
+        self.assertEqual(list(directory.iterdir()), [])
 
     def test_vlm_proxy_converts_webp_preserving_alpha_and_request_fields(self):
         from io import BytesIO

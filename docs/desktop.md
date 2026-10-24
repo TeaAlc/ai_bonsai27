@@ -336,9 +336,10 @@ loopback LLM port (`BONSAI_IMAGE_LLM_PORT`, default 8082).
 
 Keep the writable `/models` volume for model artifacts. For generated-file
 persistence, add a separate writable host `./outputs` directory or named volume
-mounted at `/outputs`. Set `BONSAI_IMAGE_SAVE_OUTPUTS=1` to save normal base64/MCP
-results; the default `0` leaves them only in responses. URL responses always
-save their generated files. With direct Desktop/engine startup, configure this
+mounted at `/outputs`. Set `BONSAI_IMAGE_SAVE_OUTPUTS=1` to save REST base64
+results; the default `0` leaves them only in responses. REST URL responses always
+save their generated files. MCP returns temporary download links and deletes
+the corresponding files within 15 minutes regardless of this setting. With direct Desktop/engine startup, configure this
 output mount explicitly: `BONSAI_IMAGE_HOST_OUTPUT_DIR` is interpreted by the
 host `run.sh` helper, not by a container engine's environment settings.
 

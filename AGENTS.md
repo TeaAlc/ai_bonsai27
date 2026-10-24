@@ -33,6 +33,11 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
 
 ## Layout and workflow
 
+- Development runs must enable only the services under active work: image-only
+  changes use `BONSAI_IMAGE_LLM_ENABLED=0`; LLM-only changes use
+  `BONSAI_IMAGE_ENABLED=0`. Enable both only when the work covers both services.
+  Avoid loading unused model weights or running unrelated inference checks.
+
 - `prepare.sh`: download pinned models and backend bundles, verify SHA256, and
   extract backends. Do not build the image here.
 - `create_realease.sh`: reconcile public Git/GHCR release history, calculate the

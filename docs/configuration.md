@@ -78,7 +78,7 @@ Internal supervisor variables are not forwarded from the host.
 | `BONSAI_IMAGE_MODEL_DIR` | `/models` | Flat persistent cache for pinned image model artifacts |
 | `BONSAI_IMAGE_OUTPUT_DIR` | `/outputs` | Container directory for explicitly saved images/metadata; must be outside the model cache |
 | `BONSAI_IMAGE_HOST_OUTPUT_DIR` | `./outputs` in the caller directory | Host output directory mounted by run.sh; also used by the two example scripts |
-| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Save generated images and metadata when 1; URL responses always save their files |
+| `BONSAI_IMAGE_SAVE_OUTPUTS` | `0` | Save REST generated images and metadata when 1; REST URL responses always save; MCP downloads always expire within 15 minutes |
 
 Boolean values are `0` or `1`. Disabling both services is rejected.
 Model/output paths are container paths; `BONSAI_IMAGE_HOST_OUTPUT_DIR` is a host

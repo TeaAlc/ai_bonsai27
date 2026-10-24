@@ -65,10 +65,11 @@ Generated images and generation metadata belong in `/outputs`, mounted from
 
 Set persistence and host/container directories using the
 [image-service configuration reference](configuration.md#image-service-variables).
-Base64 and MCP responses do not save generated files by default.
+REST base64 responses do not save generated files by default. MCP always saves
+only a temporary download, deleted within 15 minutes.
 
-URL responses always save the image and metadata needed for retrieval. Files have
-no automatic expiration. The two example scripts explicitly save images received
+REST URL responses always save the image and metadata needed for retrieval.
+Those REST files have no automatic expiration. The two example scripts explicitly save images received
 from the API, even when service-side persistence is disabled. Their raw request/
 response files accompany those images under their output run directory; benchmark
 summary reports default to `results/`.
@@ -121,7 +122,25 @@ curl --fail http://127.0.0.1:8081/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"generate_image","arguments":{"prompt":"A red fox in a snowy forest","width":512,"height":512,"steps":4,"seed":42}}}'
 ```
 
-MCP returns an image content block in the requested format and JSON metadata. Its width, height,
+MCP returns a compact structured result containing `id`, `url`, `expires_at`,
+format, size and checksum. It never embeds image bytes or base64 in the tool
+result. **Download the image immediately** to your own storage: downloads expire
+within 15 minutes, and the server deletes the temporary image files and in-memory
+tracking metadata even with `BONSAI_IMAGE_SAVE_OUTPUTS=1`. Image bytes are not
+cached in MCP memory; the in-memory index holds only file names and deadlines.
+A background sweeper
+runs without further requests. Expired URLs return 404; downloads use
+`Cache-Control: no-store`. Restarting the MCP invalidates outstanding links and
+removes orphaned temporary files. Other REST output files are unaffected.
+
+Download URLs use the MCP request's host, scheme and port (including IPv6), under
+`/images/{id}.{format}`. A client UI may download/render them separately; only
+explicit visual inspection should add the image to the agent's model context.
+Client-owned downloads are outside the server's retention policy. Deletion
+releases application references and unlinks files; it is not secure erasure of
+storage media or client/network caches.
+
+Its width, height,
 steps and seed arguments are translated into the shared REST request. REST and
 MCP with the same settings produce identical comparison images.
 

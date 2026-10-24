@@ -2,25 +2,82 @@
 import sys
 sys.dont_write_bytecode = True
 import base64
-import json
+import atexit
+from contextlib import asynccontextmanager
+import datetime
 import time
 from typing import Annotated, Literal
-from pydantic import Field
+from pydantic import Field, BaseModel
 from contract import MAX_REFERENCE_IMAGES
 import httpx
-from mcp.server.fastmcp import FastMCP, Image
-from mcp.types import ImageContent, TextContent
+from mcp.server.fastmcp import FastMCP, Context
+from starlette.responses import FileResponse, JSONResponse
+from artifacts import Artifacts
+from contract import OUTPUT_TYPES
 from settings import Settings
 
 settings = Settings.read()
+
+
 mcp = FastMCP('Bonsai Ternary Image 4B', host='0.0.0.0', port=settings.port,
               stateless_http=True, json_response=True)
+
+
+class ImageArtifact(BaseModel):
+    id: str
+    url: str
+    output_format: str
+    size: str
+    sha256: str | None
+    expires_at: str
+    download_immediately: bool
+    warning: str
+
+
+_artifacts = None
+
+
+def artifacts():
+    global _artifacts
+    if _artifacts is None:
+        _artifacts = Artifacts(settings.output_dir / 'mcp-temporary')
+        atexit.register(_artifacts.close)
+    return _artifacts
+
+
+def http_app():
+    app = mcp.streamable_http_app()
+    original_lifespan = app.router.lifespan_context
+
+    @asynccontextmanager
+    async def lifespan(app):
+        artifacts()
+        try:
+            async with original_lifespan(app) as state:
+                yield state
+        finally:
+            _artifacts.close()
+
+    app.router.lifespan_context = lifespan
+    return app
+
+
+@mcp.custom_route('/images/{name}', methods=['GET'])
+async def download_image(request):
+    name = request.path_params['name']
+    path = artifacts().get(name)
+    if path is None:
+        return JSONResponse({'error': 'Image expired or not found'}, status_code=404,
+                            headers={'Cache-Control': 'no-store'})
+    return FileResponse(path, media_type=OUTPUT_TYPES[path.suffix[1:]],
+                        headers={'Cache-Control': 'no-store'})
 
 
 def rest(method, path, body=None):
     with httpx.Client(base_url='http://127.0.0.1:8080', trust_env=False,
                       timeout=settings.request_timeout) as client:
-        response = client.request(method, path, json=body)
+        response = client.request(method, path, json=body,
+            headers={'X-Bonsai-Transient': '1'})
         if response.is_error:
             raise ValueError(response.json()['error']['message'])
         return response.json()
@@ -36,8 +93,16 @@ def image_status() -> dict:
 def generate_image(prompt: str, width: int | None = None, height: int | None = None,
                    steps: int | None = None, seed: int | None = None, output_format: Literal['png', 'jpeg', 'webp'] = 'png',
                    reference_images: Annotated[list[str] | None, Field(max_length=MAX_REFERENCE_IMAGES,
-                       description='One or two PNG/JPEG/WebP base64 data URLs, in source image order; omit for text-to-image.')] = None) -> list[ImageContent | TextContent]:
+                       description='One or two PNG/JPEG/WebP base64 data URLs, in source image order; omit for text-to-image.')] = None,
+                   ctx: Context = None) -> ImageArtifact:
     """Generate one PNG, JPEG or lossless WebP through POST /v1/images/generations.
+
+    Returns only image ID, download URL, expiration time and compact metadata;
+    no embedded image or base64 is returned to the agent context.
+    DOWNLOAD THE IMAGE IMMEDIATELY. The server deletes image data from disk and
+    releases its metadata within at most 15 minutes; expired links return 404.
+    Download to the caller's own storage to preserve it. Do not fetch image bytes
+    into the agent context unless visual inspection is explicitly needed.
 
     Reference-image input: supply one or two base64 image data URLs in
     reference_images. MCP sends them to POST /v1/images/edits. More than two
@@ -57,9 +122,8 @@ def generate_image(prompt: str, width: int | None = None, height: int | None = N
     output_format: png (default), jpeg or webp. REST converts the model PNG;
     PNG bytes are unchanged. WebP preserves existing transparency exactly;
     JPEG uses quality 95, 4:4:4 and white behind transparent pixels. Encoding
-    does not add transparency. Returns an image with matching MIME type plus
-    JSON metadata (output/source checksums, model timing and CPU encoding time).
-    Base64/MCP responses save no server files unless persistence is enabled.
+    does not add transparency. MCP downloads are always temporary, even when
+    BONSAI_IMAGE_SAVE_OUTPUTS=1; no permanent MCP image or metadata is saved.
     Dimensions: multiples of 32 in 256..2048; recommendations are not restrictions.
     Omitted width, height, steps and seed use server env settings; shipped defaults
     are 512 square, four steps,
@@ -74,11 +138,21 @@ def generate_image(prompt: str, width: int | None = None, height: int | None = N
         body['images'] = [dict(image_url=image) for image in reference_images]
         path = '/v1/images/edits'
     result = rest('POST', path, body)
-    return [Image(data=base64.b64decode(result['data'][0]['b64_json']), format=result['output_format']).to_image_content(),
-            TextContent(type='text', text=json.dumps(result['bonsai'][0]))]
+    record = result['bonsai'][0]
+    request = ctx.request_context.request if ctx is not None else None
+    if request is None:
+        raise ValueError('MCP HTTP request context is required for a reachable download URL')
+    identity, expires = artifacts().put(base64.b64decode(result['data'][0]['b64_json']), output_format)
+    url = str(request.base_url).rstrip('/') + '/images/' + identity + '.' + output_format
+    return ImageArtifact(id=identity, url=url, output_format=output_format,
+                size=body['size'], sha256=record.get('sha256'),
+                expires_at=datetime.datetime.fromtimestamp(expires, datetime.timezone.utc).isoformat(),
+                download_immediately=True,
+                warning='Download immediately: image data is deleted within 15 minutes.')
 
 
 if __name__ == '__main__':
+    artifacts()
     # Do not advertise MCP readiness before its single REST backend is ready.
     for attempt in range(120):
         try:
@@ -89,4 +163,4 @@ if __name__ == '__main__':
     else:
         raise SystemExit('Shared image REST service did not become ready')
     from listen import serve
-    serve(mcp.streamable_http_app(), settings.port, log_level=mcp.settings.log_level.lower())
+    serve(http_app(), settings.port, log_level=mcp.settings.log_level.lower())
