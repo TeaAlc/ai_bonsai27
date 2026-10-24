@@ -23,6 +23,7 @@ from starlette.routing import Route
 from starlette.exceptions import HTTPException
 from settings import Settings
 from model_cache import model_view
+from vlm_images import normalize_chat_images
 from contract import OUTPUT_TYPES, MAX_REFERENCE_IMAGES, capabilities, validate_reference_input
 from inputs import MAX_EDIT_BODY_BYTES, MAX_IMAGE_BYTES, decode_image, json_references
 
@@ -314,9 +315,26 @@ def create_app(settings, service_factory=ImageService, transport=None):
         url = httpx.URL(f'http://127.0.0.1:{settings.llm_port}').copy_with(
             raw_path=request.scope['raw_path'] + (b'?' + request.scope['query_string']
                                                 if request.scope['query_string'] else b''))
+        headers = forwarded_headers(request.headers)
+        content = request.stream()
+        if (request.method == 'POST' and request.url.path in ('/v1/chat/completions', '/chat/completions')
+                and request.headers.get('content-type', '').split(';')[0].strip().lower() == 'application/json'
+                and not request.headers.get('content-encoding')):
+            # Image decoding is CPU work. Bound the upload before buffering,
+            # preserve response streaming, and recalculate changed body length.
+            upload = bytearray()
+            async for chunk in content:
+                upload.extend(chunk)
+                if len(upload) > MAX_EDIT_BODY_BYTES:
+                    return error('Chat request exceeds 30 MiB', 413)
+            try:
+                content = await anyio.to_thread.run_sync(lambda: normalize_chat_images(bytes(upload)))
+            except ValueError as exc:
+                return error(str(exc), param='messages')
+            headers = [(key, value) for key, value in headers if key.lower() != 'content-length']
         try:
             outbound = request.app.state.client.build_request(request.method, url,
-                headers=forwarded_headers(request.headers), content=request.stream())
+                headers=headers, content=content)
             response = await request.app.state.client.send(outbound, stream=True)
         except httpx.TimeoutException:
             return error('LLM backend timed out', 504, code='backend_timeout')

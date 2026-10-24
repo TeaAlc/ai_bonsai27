@@ -352,6 +352,72 @@ class ImageAPI(unittest.TestCase):
                      '576x1024', '1024x576', '768x1024', '1024x768'):
             self.assertIn(size, server.generate_image.__doc__)
 
+    def test_vlm_proxy_converts_webp_preserving_alpha_and_request_fields(self):
+        from io import BytesIO
+        from PIL import Image
+        original = Image.new('RGBA', (16, 16))
+        original.putdata([(x * 7, y * 9, 137, (x + 16*y) % 256)
+                          for y in range(16) for x in range(16)])
+        encoded = BytesIO()
+        original.save(encoded, format='WEBP', lossless=True, exact=True)
+        webp = encoded.getvalue()
+        expected = Image.open(BytesIO(webp)).convert('RGBA').tobytes()
+        webp_url = 'data:image/webp;base64,' + base64.b64encode(webp).decode()
+        png_url = 'data:image/png;base64,' + base64.b64encode(PNG).decode()
+        seen = []
+        async def upstream(request):
+            raw = await request.aread()
+            self.assertEqual(int(request.headers['content-length']), len(raw))
+            self.assertEqual(request.headers['authorization'], 'Bearer fixture')
+            seen.append(json.loads(raw))
+            return httpx.Response(200, stream=RawStream([b'data: [DONE]\n\n']),
+                                  headers={'content-type': 'text/event-stream'})
+        settings = replace(self.settings, llm_enabled=True)
+        body = {'model': 'bonsai2-27b', 'stream': True, 'max_tokens': 64,
+                'messages': [{'role': 'user', 'content': [
+                    {'type': 'text', 'text': 'Describe these images'},
+                    {'type': 'image_url', 'image_url': {'url': webp_url, 'detail': 'high'}},
+                    {'type': 'image_url', 'image_url': {'url': png_url}},
+                    {'type': 'image_url', 'image_url': {'url': webp_url}}]}]}
+        with TestClient(create_app(settings, lambda s:self.service, httpx.MockTransport(upstream))) as client:
+            response = client.post('/v1/chat/completions', json=body,
+                                   headers={'authorization': 'Bearer fixture'})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.content, b'data: [DONE]\n\n')
+        forwarded = seen[0]
+        parts = forwarded['messages'][0]['content']
+        for index in (1, 3):
+            url = parts[index]['image_url']['url']
+            self.assertTrue(url.startswith('data:image/png;base64,'))
+            with Image.open(BytesIO(base64.b64decode(url.split(',', 1)[1]))) as decoded:
+                self.assertEqual(decoded.format, 'PNG')
+                self.assertEqual(decoded.size, original.size)
+                self.assertEqual(decoded.mode, 'RGBA')
+                self.assertEqual(decoded.tobytes(), expected)
+                self.assertEqual(decoded.getchannel('A').tobytes(), original.getchannel('A').tobytes())
+            parts[index]['image_url']['url'] = webp_url
+        self.assertEqual(forwarded, body)
+
+    def test_vlm_proxy_rejects_invalid_webp_without_forwarding(self):
+        async def upstream(request):
+            self.fail('Invalid WebP must not reach llama-server')
+        settings = replace(self.settings, llm_enabled=True)
+        values = ['data:image/webp;base64,invalid!',
+                  'data:image/webp;base64,' + base64.b64encode(PNG).decode()]
+        with TestClient(create_app(settings, lambda s:self.service, httpx.MockTransport(upstream))) as client:
+            for value in values:
+                response = client.post('/v1/chat/completions', json={'messages': [
+                    {'role': 'user', 'content': [{'type': 'image_url', 'image_url': {'url': value}}]}]})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json()['error']['param'], 'messages')
+
+    def test_vlm_proxy_leaves_non_webp_json_byte_identical(self):
+        from vlm_images import normalize_chat_images
+        for raw in (b'{"messages": [{"role":"user", "content":"hello"}]}',
+                    b'{"messages":[{"content":[{"type":"image_url","image_url":{"url":"https://example.test/a.webp"}}]}]}',
+                    b'{invalid json', b'[]'):
+            self.assertEqual(normalize_chat_images(raw), raw)
+
     def test_proxy_headers_errors_raw_compression_and_stream(self):
         seen = []
         streams = []

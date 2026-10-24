@@ -16,6 +16,35 @@ CUDA peak warmed, 3.43 GB including cold preparation; about 7.25 GB process RAM.
 All ten comparison images match the accepted native reference byte-for-byte.
 The older tables below remain historical measurements.
 
+## Automatic WebP-to-PNG VLM gateway — October 24, 2026
+
+The shared gateway now adapts inline base64 WebP images in JSON chat-completion
+requests before forwarding to llama-server. Pillow runs on CPU, applies EXIF
+orientation and writes an RGBA PNG without resizing or background compositing.
+The first frame is used for animated WebP. PNG/JPEG and non-image request
+fields are preserved; response streaming and authorization forwarding remain
+intact. Invalid WebP returns HTTP 400 before reaching the backend. Conversion
+uses existing 10 MiB image / 16,777,216-pixel bounds and a 30 MiB buffered chat
+request limit. No remote image URLs are fetched. Direct LLM-only mode bypasses
+the shared gateway and retains its native PNG/JPEG input limitation.
+
+New image `7da698b8c89010abdf4ad602eb62700ade6d610b61e70c96cff7ac3856ffea7a`
+(version 1.6.1) passed all eight identified codec requests on the existing WSL2
+Blackwell host: PNG, JPEG, lossless WebP and lossy WebP each recognized both
+the red square and blue circle with normal `stop` completion. Two additional
+transparent WebP requests (lossless/lossy) correctly recognized the red square.
+The installed converter's decoded RGBA bytes matched the WebP decoder exactly;
+alpha checksums also matched the original fixture, including transparent and
+half-transparent pixels (alpha extrema 0 and 128). The offline API suite passed
+19 tests, including every alpha value 0..255, mixed PNG/WebP images, exact
+Content-Length, request preservation, invalid inputs and streaming responses.
+Real MCP `image_status` calls also passed over IPv4 and IPv6.
+
+Evidence, fixture/request/response checksums and image/model/container identity
+are retained under `results/vlm-webp-proxy-20261024/`. These are functional
+checks, not comparative timing benchmarks. The earlier native-backend failures
+below remain historical evidence of why gateway adaptation is necessary.
+
 ## VLM input codecs — October 24, 2026
 
 Eight actual `/v1/chat/completions` requests tested a red square and a blue

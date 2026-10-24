@@ -250,6 +250,10 @@ models, bytecode caches, credentials, and local test outputs.
 - With image generation enabled, public port 8080 is the shared gateway and
   llama-server uses an internal loopback port (BONSAI_IMAGE_LLM_PORT, 8082).
   LLM-only operation preserves its direct llama-server path and defaults.
+- The shared VLM gateway converts inline base64 WebP chat images to PNG on
+  CPU, retaining decoded RGBA/alpha, orientation and dimensions without
+  background compositing or resizing. Preserve PNG/JPEG inputs, request
+  settings, and streamed upstream responses. Direct LLM-only mode bypasses it.
 - Model artifacts use unique flat filenames in `/models`. Outputs and generation
   metadata belong in `/outputs`, mounted from the caller's `./outputs`. Base64
   responses do not save files by default. Never write image outputs to models.

@@ -108,3 +108,14 @@ ports, loopback and detected routable interface addresses. Startup may still
 be in progress. Remote access requires host routing and firewall permission;
 WSL2 additionally depends on Windows networking. Request clients prefer IPv4
 for hostnames and fall back to IPv6; explicit IPv6 URLs connect directly.
+
+The shared gateway automatically converts inline base64 WebP image content in
+JSON chat-completion requests to PNG before forwarding to the LLM. The CPU
+conversion preserves decoded RGBA pixels and alpha without flattening or
+resizing, applies EXIF orientation, and uses the first frame of animated WebP.
+It does not fetch remote image URLs. Existing image upload bounds apply:
+30 MiB per JSON chat request, 10 MiB per WebP file, and at most 16,777,216
+pixels per converted image. Invalid WebP returns an OpenAI-style HTTP 400;
+oversized chat bodies return HTTP 413. The proxy recalculates Content-Length
+and continues streaming upstream responses. Direct LLM-only mode bypasses
+this gateway and still accepts PNG/JPEG rather than native WebP.
