@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from reasoning_policy import POLICIES, apply_policy
-from strategic_reasoning import CONTROLLERS, run as run_controller, replay as replay_controller
+from reasoning_experiments import CONTROLLERS, VARIANTS, EXPERIMENTS, run as run_controller, replay as replay_controller
 from reasoning_confidence import inspect_windows
 from api_http import urlopen
 from benchmark_evidence import atomic_json, capture, digest
@@ -42,6 +42,14 @@ STRICT_GRADER_SOURCE = '9a0d7b43a7c140ba1002c37fcd59dcdf889bef717bfae5322c6ee3a5
 
 def utc():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+
+def known_usage(response):
+    """Only complete nonnegative, reconciled API counters may be charged."""
+    usage = response.get('usage', {})
+    keys = ('prompt_tokens', 'completion_tokens', 'total_tokens')
+    return (all(type(usage.get(key)) is int and usage[key] >= 0 for key in keys)
+            and usage['prompt_tokens'] + usage['completion_tokens'] == usage['total_tokens'])
 
 
 def telemetry(stop, samples):
@@ -221,6 +229,8 @@ def audit(directory):
             identity['image_id'].removeprefix('sha256:') != identity['container']['Image'].removeprefix('sha256:')):
         raise ValueError('Mixed container/image identity')
     report = json.loads((directory / 'report.json').read_text())
+    if type(report.get('max_tokens', 4096)) is not int or report.get('max_tokens', 4096) not in (4096, 8192):
+        raise ValueError('Invalid recorded completion cap')
     if report['status'] != 'completed' or len(report['rows']) != report['expected_requests']:
         raise ValueError('Missing planned requests')
     plan = json.loads((directory / 'plan.json').read_text())
@@ -275,7 +285,7 @@ def audit(directory):
             raise ValueError('Escaped request artifact')
         request = json.loads((artifact / 'request.json').read_text())
         expected_request = apply_policy({'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
-                                         'reasoning_effort': 'medium', 'max_tokens': 4096, 'temperature': 0,
+                                         'reasoning_effort': 'medium', 'max_tokens': report.get('max_tokens', 4096), 'temperature': 0,
                                          'seed': 4711, 'cache_prompt': False},
                                         'baseline' if row['policy'] in CONTROLLERS else row['policy'], report['budget'])
         if report.get('observe_confidence'):
@@ -284,7 +294,7 @@ def audit(directory):
             expected_request.update(logprobs=True, top_logprobs=20)
         if request != expected_request:
             raise ValueError('Request policy mismatch')
-        if (request['reasoning_effort'] != 'medium' or request['max_tokens'] != 4096 or
+        if (request['reasoning_effort'] != 'medium' or request['max_tokens'] != report.get('max_tokens', 4096) or
                 request['temperature'] != 0 or request['seed'] != 4711 or request['cache_prompt'] is not False):
             raise ValueError('Changed inference contract')
         if row['warmup'] != (case['split'] == 'warmup') or row['family'] != case['family']:
@@ -300,6 +310,10 @@ def audit(directory):
             replay_controller(request, row['policy'], raw, report['budget'])
             if 'tools/strategic_reasoning.py' not in sources:
                 raise ValueError('Missing controller source identity')
+            if row['policy'] in VARIANTS and 'tools/reasoning_variants.py' not in sources:
+                raise ValueError('Missing variant source identity')
+            if row['policy'] in EXPERIMENTS and 'tools/reasoning_experiments.py' not in sources:
+                raise ValueError('Missing experiment source identity')
             for i, attempt in enumerate(raw['bonsai_controller']['attempts']):
                 for name in ('request', 'response'):
                     path = artifact / f'attempt-{i:02d}' / (name + '.json')
@@ -384,6 +398,8 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--deadline-seconds', type=int, default=1200)
     parser.add_argument('--request-timeout', type=int, default=90)
+    parser.add_argument('--max-tokens', type=int, choices=(4096, 8192), default=4096,
+                        help='Combined reasoning and visible-answer completion cap')
     parser.add_argument('--audit', type=Path)
     args = parser.parse_args()
     if args.single_policy:
@@ -397,8 +413,8 @@ def main():
         parser.error('--observe-confidence requires --single-policy baseline')
     if not args.container or not args.output:
         parser.error('--container and --output are required for identified measurements')
-    if not 60 <= args.deadline_seconds <= 1200 or not 1 <= args.request_timeout <= 120:
-        parser.error('Deadline must be 60–1200 seconds; request timeout 1–120 seconds')
+    if not 60 <= args.deadline_seconds <= 1200 or not 1 <= args.request_timeout <= 240:
+        parser.error('Deadline must be 60–1200 seconds; request timeout 1–240 seconds')
     directory = args.output.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
@@ -421,7 +437,7 @@ def main():
               'fixture_source': str(fixture_path.relative_to(ROOT)),
               'controller_priming': args.candidate in CONTROLLERS,
               'controller_priming_version': 2,
-              'candidate': args.candidate, 'budget': args.budget, 'cases_per_policy': len(cases),
+              'candidate': args.candidate, 'budget': args.budget, 'max_tokens': args.max_tokens, 'cases_per_policy': len(cases),
               'single_policy': args.single_policy,
               'observe_confidence': args.observe_confidence,
               'expected_requests': len(plan), 'deadline_seconds': args.deadline_seconds,
@@ -429,6 +445,7 @@ def main():
     atomic_json(directory / 'plan.json', [{'case_id': x['id'], 'policy': p, 'warmup': w} for x, p, w in plan])
     source_paths = [Path(__file__), ROOT / 'tools/reasoning_policy.py', fixture_path,
                     ROOT / 'tools/reasoning_confidence.py', ROOT / 'tools/strategic_reasoning.py',
+                    ROOT / 'tools/reasoning_variants.py', ROOT / 'tools/reasoning_experiments.py',
                     ROOT / 'tests/api_http.py', ROOT / 'tests/coding_runner.py', ROOT / 'tests/benchmark_evidence.py',
                     ROOT / 'tests/run-reasoning-benchmark.sh']
     if args.candidate in CONTROLLERS:
@@ -470,7 +487,7 @@ def main():
             artifact = directory / f'{index:02d}-{policy}'
             artifact.mkdir()
             request = apply_policy({'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
-                                    'reasoning_effort': 'medium', 'max_tokens': 4096,
+                                    'reasoning_effort': 'medium', 'max_tokens': args.max_tokens,
                                     'temperature': 0, 'seed': 4711, 'cache_prompt': False},
                                    'baseline' if policy in CONTROLLERS else policy, args.budget)
             if args.observe_confidence:
@@ -501,8 +518,30 @@ def main():
                            'cached_tokens': None, 'error': f'{type(error).__name__}: {error}'}
                 if 'difficulty' in case:
                     failure['difficulty'] = case['difficulty']
+                # A fully returned length-limited attempt is a known failure,
+                # not an in-flight transport error. Charge every saved attempt
+                # and continue the fixed suite only after confirming idle state.
+                # The controller still never starts a fallback after truncation.
+                retained = [json.loads(path.read_text()) for path in sorted(artifact.glob('attempt-*/response.json'))]
+                requests = list(artifact.glob('attempt-*/request.json'))
+                recoverable = (isinstance(error, ValueError) and
+                    str(error) == 'Incomplete attempt; do not start overlapping fallback' and
+                    bool(retained) and len(retained) == len(requests) and
+                    retained[-1].get('choices', [{}])[0].get('finish_reason') == 'length' and
+                    all(known_usage(raw) for raw in retained))
+                if recoverable:
+                    state = slots(args.base_url)
+                    recoverable = bool(state) and not any(slot.get('is_processing', True) for slot in state)
+                if recoverable:
+                    for key in ('prompt_tokens', 'completion_tokens', 'total_tokens'):
+                        failure[key] = sum(raw['usage'][key] for raw in retained)
+                    failure['failure_cost_source'] = 'all_returned_raw_attempt_usage'
                 report['rows'].append(failure)
                 atomic_json(artifact / 'error.json', failure)
+                if recoverable:
+                    atomic_json(directory / 'report.json', report)
+                    print(f"{index + 1}/{len(plan)} {case['id']} {policy} truncated; retained cost and continuing", flush=True)
+                    continue
                 raise
             elapsed = time.monotonic() - before
             atomic_json(artifact / 'response.json', response)

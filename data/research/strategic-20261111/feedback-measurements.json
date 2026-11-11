@@ -1,0 +1,366 @@
+{
+  "kind": "Recorded auxiliary diagnostics; synthetic or retrospective probes, not benchmark acceptance or router training data.",
+  "runtime_image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f",
+  "runs": [
+    {
+      "run": "judge-binary-synthetic-v1",
+      "evidence_index_sha256": "60eb2b4a440b87a124db6acd4cefd793ff6a1333362a63f788d47523e20bebdb",
+      "kind": "Independent synthetic local-error diagnostic; no pruning, repair or benchmark grading",
+      "status": "completed",
+      "summary": {
+        "measured": 66,
+        "valid": 66,
+        "invalid": 0,
+        "correct_local_classifications": 38,
+        "false_alarms": 0,
+        "valid_error_free_prefixes": 36,
+        "detected_errors": 2,
+        "valid_wrong_prefixes": 30,
+        "pairs_both_classified_correctly": 2,
+        "pairs": 30,
+        "measured_request_seconds": 37.678840249049244,
+        "measured_usage": {
+          "prompt_tokens": 11018,
+          "completion_tokens": 132,
+          "total_tokens": 11150
+        },
+        "usage_including_excluded_warmups": {
+          "prompt_tokens": 11629,
+          "completion_tokens": 140,
+          "total_tokens": 11769
+        }
+      },
+      "server_idle_after_run": true,
+      "total_usage_known": true,
+      "elapsed_seconds": 47.26737344999856,
+      "limitations": [
+        "Artificial error prevalence and narrow generators do not establish deployment precision.",
+        "Local errors may be repaired later; detecting one does not justify abandoning a path.",
+        "No-thinking is requested explicitly and visible reasoning must be empty; no hidden-state claim.",
+        "These are fresh synthetic diagnostic cases, not benchmark tasks or router training labels."
+      ]
+    },
+    {
+      "run": "judge-binary-panel-v1",
+      "evidence_index_sha256": "2827d26dc7b25f95e29d610be52383feafd09332de05fef921d217df6db2a00d",
+      "kind": "Fixed synthetic prompt/coding diagnostic; no benchmark grading or active routing",
+      "status": "completed",
+      "summary": {
+        "short": {
+          "measured": 66,
+          "valid": 66,
+          "invalid": 0,
+          "raw_digit_counts": {
+            "0": 21,
+            "1": 45
+          },
+          "correct_local_classifications": 49,
+          "detected_errors": 29,
+          "valid_wrong_prefixes": 30,
+          "false_alarms": 16,
+          "valid_error_free_prefixes": 36,
+          "pairs_both_correct": 13,
+          "pairs": 30,
+          "request_seconds": 34.19705989706563,
+          "usage": {
+            "prompt_tokens": 6202,
+            "completion_tokens": 132,
+            "total_tokens": 6334
+          }
+        },
+        "reversed": {
+          "measured": 66,
+          "valid": 66,
+          "invalid": 0,
+          "raw_digit_counts": {
+            "0": 66,
+            "1": 0
+          },
+          "correct_local_classifications": 30,
+          "detected_errors": 30,
+          "valid_wrong_prefixes": 30,
+          "false_alarms": 36,
+          "valid_error_free_prefixes": 36,
+          "pairs_both_correct": 0,
+          "pairs": 30,
+          "request_seconds": 33.98973064594611,
+          "usage": {
+            "prompt_tokens": 6202,
+            "completion_tokens": 132,
+            "total_tokens": 6334
+          }
+        },
+        "fewshot": {
+          "measured": 66,
+          "valid": 66,
+          "invalid": 0,
+          "raw_digit_counts": {
+            "0": 36,
+            "1": 30
+          },
+          "correct_local_classifications": 64,
+          "detected_errors": 29,
+          "valid_wrong_prefixes": 30,
+          "false_alarms": 1,
+          "valid_error_free_prefixes": 36,
+          "pairs_both_correct": 28,
+          "pairs": 30,
+          "request_seconds": 71.8210144520126,
+          "usage": {
+            "prompt_tokens": 18808,
+            "completion_tokens": 132,
+            "total_tokens": 18940
+          }
+        }
+      },
+      "usage_including_excluded_warmups": {
+        "prompt_tokens": 33110,
+        "completion_tokens": 420,
+        "total_tokens": 33530
+      },
+      "server_idle_after_run": true,
+      "total_usage_known": true,
+      "elapsed_seconds": 155.5933756459999,
+      "limitations": [
+        "Diagnostic prompt development on narrow artificial families, not population validation.",
+        "New RNG seed reuses family templates; logical forms can recur from J1.",
+        "Synthetic demonstration examples are fixed before inference and not benchmark-derived.",
+        "No pruning or repair; detecting a local error does not prove continuation should stop.",
+        "Reversed coding has fixed semantic remapping and cannot be reinterpreted after results."
+      ]
+    },
+    {
+      "run": "success-task-prefix-v1",
+      "evidence_index_sha256": "5e254c1ab4b7e5d932e65add5ce1c5e0ecd880aa170cd0c9a12c795931f5880f",
+      "kind": "Passive archived first-attempt probability diagnostic; no active routing or threshold fitting",
+      "status": "completed",
+      "summary": {
+        "task": {
+          "measured": 60,
+          "valid": 60,
+          "invalid": 0,
+          "correct_attempts": 54,
+          "incorrect_or_capped_attempts": 6,
+          "score_counts": {
+            "0": 9,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0,
+            "10": 51
+          },
+          "auroc_higher_predicts_success": 0.6018518518518519,
+          "brier": 0.18333333333333332,
+          "retrospective_constant_prevalence_brier": 0.08999999999999998,
+          "request_seconds": 47.602795701051946,
+          "usage": {
+            "prompt_tokens": 16913,
+            "completion_tokens": 171,
+            "total_tokens": 17084
+          }
+        },
+        "prefix": {
+          "measured": 60,
+          "valid": 60,
+          "invalid": 0,
+          "correct_attempts": 54,
+          "incorrect_or_capped_attempts": 6,
+          "score_counts": {
+            "0": 2,
+            "1": 0,
+            "2": 0,
+            "3": 0,
+            "4": 0,
+            "5": 0,
+            "6": 0,
+            "7": 0,
+            "8": 0,
+            "9": 0,
+            "10": 58
+          },
+          "auroc_higher_predicts_success": 0.5740740740740741,
+          "brier": 0.1,
+          "retrospective_constant_prevalence_brier": 0.08999999999999998,
+          "request_seconds": 60.02226086601149,
+          "usage": {
+            "prompt_tokens": 25000,
+            "completion_tokens": 178,
+            "total_tokens": 25178
+          }
+        }
+      },
+      "usage_including_excluded_warmups": {
+        "prompt_tokens": 45170,
+        "completion_tokens": 378,
+        "total_tokens": 45548
+      },
+      "common_valid_tasks": 60,
+      "server_idle_after_run": true,
+      "total_usage_known": true,
+      "elapsed_seconds": 120.86193799199827,
+      "limitations": [
+        "Known development screen with six negative outcomes; not independent calibration or population validation.",
+        "Prefix uses Unicode code points, never native token boundaries; it may contain the entire reasoning field.",
+        "Labels apply only to selected first attempts; no fallback outcome labels an unseen initial attempt.",
+        "Brier prevalence reference is retrospective, not an available calibrated routing prediction.",
+        "All judge costs are additional; no saved tokens or faster controller is established."
+      ]
+    },
+    {
+      "run": "repair-native-prefill-v1",
+      "evidence_index_sha256": "a8a1592da45904a65af7a19dcbc71a27c85b862c555bc90e2e6aecf0943842ed",
+      "kind": "Synthetic three-arm replay repair; all costs charged; no benchmark grading",
+      "status": "completed",
+      "summary": {
+        "unchanged": {
+          "tasks": 15,
+          "correct": 10,
+          "normal": 15,
+          "answer_contract_met": 10,
+          "charged_request_seconds": 12.79708447502344,
+          "charged_usage": {
+            "prompt_tokens": 1446,
+            "completion_tokens": 295,
+            "total_tokens": 1741
+          }
+        },
+        "generic": {
+          "tasks": 15,
+          "correct": 8,
+          "normal": 15,
+          "answer_contract_met": 8,
+          "charged_request_seconds": 10.210911155038048,
+          "charged_usage": {
+            "prompt_tokens": 1731,
+            "completion_tokens": 151,
+            "total_tokens": 1882
+          }
+        },
+        "specific": {
+          "tasks": 15,
+          "correct": 13,
+          "normal": 15,
+          "answer_contract_met": 13,
+          "charged_request_seconds": 32.60445375303971,
+          "charged_usage": {
+            "prompt_tokens": 6372,
+            "completion_tokens": 335,
+            "total_tokens": 6707
+          }
+        }
+      },
+      "paired": {
+        "generic": {
+          "improved": 0,
+          "damaged": 2,
+          "by_prefix_state": {
+            "wrong": {
+              "tasks": 6,
+              "improved": 0,
+              "damaged": 0
+            },
+            "correct": {
+              "tasks": 6,
+              "improved": 0,
+              "damaged": 2
+            },
+            "tentative": {
+              "tasks": 3,
+              "improved": 0,
+              "damaged": 0
+            }
+          },
+          "by_prefix_kind": {
+            "arithmetic": {
+              "tasks": 4,
+              "correct": 0
+            },
+            "logic": {
+              "tasks": 4,
+              "correct": 3
+            },
+            "constraint": {
+              "tasks": 4,
+              "correct": 2
+            },
+            "tentative": {
+              "tasks": 3,
+              "correct": 3
+            }
+          }
+        },
+        "specific": {
+          "improved": 3,
+          "damaged": 0,
+          "by_prefix_state": {
+            "wrong": {
+              "tasks": 6,
+              "improved": 3,
+              "damaged": 0
+            },
+            "correct": {
+              "tasks": 6,
+              "improved": 0,
+              "damaged": 0
+            },
+            "tentative": {
+              "tasks": 3,
+              "improved": 0,
+              "damaged": 0
+            }
+          },
+          "by_prefix_kind": {
+            "arithmetic": {
+              "tasks": 4,
+              "correct": 2
+            },
+            "logic": {
+              "tasks": 4,
+              "correct": 4
+            },
+            "constraint": {
+              "tasks": 4,
+              "correct": 4
+            },
+            "tentative": {
+              "tasks": 3,
+              "correct": 3
+            }
+          }
+        }
+      },
+      "judge": {
+        "flagged": 4,
+        "invalid": 0,
+        "false_alarms": 0
+      },
+      "critique": {
+        "calls": 4,
+        "format_valid_nonempty_notes": 4,
+        "invalid": 0
+      },
+      "usage_including_excluded_warmups": {
+        "prompt_tokens": 12430,
+        "completion_tokens": 1008,
+        "total_tokens": 13438
+      },
+      "server_idle_after_run": true,
+      "total_usage_known": true,
+      "elapsed_seconds": 77.45896132400958,
+      "limitations": [
+        "Six matched correct/wrong pairs plus three tentative cases, not 15 independent problems or population quality evidence.",
+        "All arms share a verification-oriented replay prompt; unchanged is not unperturbed native continuation.",
+        "All continuations use manually authored prefixes; assistant-prefill mode is not live KV resumption. Prefix generation cost is not measured.",
+        "Specific policy cost includes detector and conditional critic; total experiment cost also includes control arms.",
+        "A local error may self-correct. Correct and tentative prefixes are included to detect intervention harm.",
+        "Fewshot detector was selected using preceding synthetic development results; this is not blind validation.",
+        "Sequential warmed request times do not establish production speedup."
+      ]
+    }
+  ]
+}

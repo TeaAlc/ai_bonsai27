@@ -24,6 +24,18 @@ def response(answer='False', prompt=10, completion=20):
 
 
 class StrategicTests(unittest.TestCase):
+    def test_explicit_completion_caps_preserved(self):
+        for cap in (4096, 8192):
+            body = request('Return Python code: def solve(x):')
+            body['max_tokens'] = cap
+            first, _, _ = controller.plan(body, 'routed-short', 128)
+            self.assertEqual(first['max_tokens'], cap)
+            self.assertEqual(first['reasoning_budget_tokens'], 128)
+        for cap in (4097, True, '8192'):
+            body['max_tokens'] = cap
+            with self.assertRaises(ValueError):
+                controller.plan(body, 'routed-short', 128)
+
     def test_confidence_requires_actual_complete_top_k(self):
         raw = response()
         raw['usage']['completion_tokens'] = 2

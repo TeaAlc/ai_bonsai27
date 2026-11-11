@@ -109,9 +109,9 @@ def plan(request, policy, budget):
     # tool calls, multimodal/streaming requests, or an existing reasoning budget.
     if (not isinstance(request, dict) or set(request) - REQUEST_KEYS or
             request.get('stream') or request.get('n', 1) != 1 or
-            request.get('reasoning_effort') != 'medium' or request.get('max_tokens') != 4096 or
+            request.get('reasoning_effort') != 'medium' or type(request.get('max_tokens')) is not int or request.get('max_tokens') not in (4096, 8192) or
             any(key in request for key in ('reasoning_budget_tokens', 'thinking_budget_tokens', 'response_format'))):
-        raise ValueError('Controller requires one nonstreamed medium/4096 text completion without tools or an existing budget')
+        raise ValueError('Controller requires one nonstreamed medium text completion capped at 4096 or 8192 tokens without tools or an existing budget')
     messages = request.get('messages')
     if not isinstance(messages, list) or not messages or any(
             not isinstance(m, dict) or set(m) != {'role', 'content'} or

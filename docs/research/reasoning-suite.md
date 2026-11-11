@@ -83,11 +83,25 @@ Cross-run comparisons need matching model/runtime identities and protocol;
 separate runs lose the interleaved AB/BA timing control. The request timeout
 defaults to 90 seconds; the overall deadline still takes precedence.
 
+For the separately authorized 8192-token repeat, pass `--max-tokens 8192
+--request-timeout 240` to both baseline and candidate invocations. The default
+completion cap remains 4096. This cap includes reasoning and visible answer;
+`--budget` separately controls the candidate's early reasoning transition.
+Compare only configurations with the same recorded cap. Old reports without
+`max_tokens` retain their original 4096 contract.
+
+A fully returned first controller attempt that hits its length cap can now be
+counted as a failed task while the remaining fixed suite proceeds, provided
+every issued attempt has a saved response and the server is confirmed idle.
+Actual raw attempt usage is charged; no fallback follows this truncation.
+Transport errors or unknown costs still stop the invocation. Any incomplete
+answer keeps acceptance status incomplete, even if all 60 tasks are retained.
+
 For observation without changing generation, add `--observe-confidence` to
 `--single-policy baseline`. It requests real target top-20 log probabilities
 and saves passive window statistics; the patched Blackwell backend is required
 for complete MTP coverage. The flag is rejected for candidate policies. This
-mode never enables pruning or alters the 4096-token cap. See the
+mode never enables pruning or alters the selected completion cap. See the
 [instrumentation protocol](mtp-confidence-gap.md) for the fixed exploratory
 score and its missing-data limits.
 
@@ -118,7 +132,8 @@ python3 -B tests/build-reasoning-strata.py /tmp/bonsai27/reasoning-research \
   --exclude-fixtures tests/reasoning-data/strategic-fresh.json
 ```
 
-All comparisons retain medium thinking and a 4096-token completion cap. The
+All comparisons retain medium thinking and a matched completion cap (4096 by
+default, optionally 8192 for the separately authorized repeat). The
 hard process supervisor stops at 19m50s and force-stops five seconds later;
 client finalization starts earlier. This bounds local execution, not remote
 cancellation. Larger difficult tasks can still cause an incomplete comparison.

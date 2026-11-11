@@ -1,0 +1,35 @@
+{
+  "kind": "Exploratory one-factor Dev amendment after existing negative screens; not confirmatory tuning",
+  "created_at": "2026-11-11T18:57:40.056177+00:00",
+  "policy": "compact-delimiter",
+  "budget": 128,
+  "max_tokens": 8192,
+  "reasoning_effort": "medium",
+  "temperature": 0,
+  "seed": 4711,
+  "cache_prompt": false,
+  "tasks": 60,
+  "warmups": 16,
+  "maximum_invocation_seconds": 1190,
+  "request_timeout_seconds": 240,
+  "baseline_run": "stratified60-baseline8192-ready-dev",
+  "one_factor_reference_run": "stratified60-routed-delimiter128-8192-dev",
+  "change": "Existing fixed COMPACT instruction only on first eligible request; unchanged route, empty transition, checks and baseline fallback.",
+  "sources": {
+    "tools/reasoning_experiments.py": "c848217f46fd52982707327838bcc3bc8205ed52b2f6143a08fbe8554f179b7a",
+    "tools/reasoning_variants.py": "249e0a91e2d91a66651fd87b773dc3e84f3ec7b5d3185586a720e8c5ece94757",
+    "tools/reasoning_policy.py": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+    "tools/strategic_reasoning.py": "59ac98649f68719f6d8889add4363f3b39b1e317807a3539918b576927f0978a"
+  },
+  "screen_gate": {
+    "correct_at_least": 56,
+    "normal_completions": 60,
+    "actual_total_prompt_plus_completion_tokens_at_most": 27890,
+    "all_attempt_costs_required": true
+  },
+  "limitations": [
+    "Passing this Dev screen would not establish <=0.5pp population noninferiority.",
+    "No new prompt revisions based on individual failures in this ablation.",
+    "Original graders and extraction are unchanged; no holdout or full original benchmark is opened."
+  ]
+}

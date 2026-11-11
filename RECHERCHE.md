@@ -1,5 +1,20 @@
 # Bonsai 2 research and measurement index
 
+The ongoing [experiment journal](RESEARCH.md) records every followup experiment
+and negative result after the user lifted the November 11 deadline. A matched
+8192-cap baseline retained all 60 development tasks and 15 excluded warmups in
+1,006.974 seconds: 56/60 correct, 55,781 actual total tokens and 911.464 summed
+measured request seconds. One capped answer keeps acceptance incomplete.
+The larger cap rescued one MATH task; it did not fix the capped coding task.
+The expanded matched series is complete: routed32 used 29,858 tokens with
+52/60 correct; delimiter128 used 32,058 with 54/60; adding the fixed compact
+instruction used 34,833 with 51/60 and a capped answer. No candidate met the
+joint savings/quality target. Auxiliary append-only specific error notes helped
+three controlled synthetic cases but cost 3.85 times unchanged continuation;
+numeric success judgements were weak and costly. No production policy is
+promoted. See the journal and checksum-bound aggregate measurement records for
+all negative, incomplete and descriptive timing results.
+
 The [November 11 reasoning efficiency study](docs/research/reasoning-efficiency.md)
 examines DeepConf, compact reasoning, native budgets and calibrated early exits
 without weight training. It adds opt-in request policies and a warmed,

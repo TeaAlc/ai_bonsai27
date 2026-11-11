@@ -284,6 +284,21 @@ fixes missing per-token target probabilities for observation. Build it with
 adds measurement overhead, and does not itself reduce reasoning tokens. Its raw
 records include UTF-8 fragments and suppressed stop bytes. Probability requests
 require non-streaming responses; ordinary streaming remains supported.
+For a matched larger-cap comparison, pass `--max-tokens 8192
+--request-timeout 240` to both baseline and candidate; the default stays 4096.
+The completion cap includes reasoning and the visible answer. A fully returned
+length-capped first controller attempt is counted as a failure with its raw
+costs, then the suite continues only after confirming the server is idle.
+The [experiment journal](RESEARCH.md) is updated after each experiment, including
+failed and incomplete runs. Passive trace diagnostics and checksum-bound
+comparisons live in `tools/reasoning_diagnostics.py` and
+`tools/compare_reasoning_runs.py`; neither issues model requests.
+The append-only trace adapter and its separate synthetic repair probe are
+experimental. Specific short error notes improved 3 of 15 controlled cases
+without observed damage, but cost 3.85 times as many tokens as unchanged
+continuation. This does not establish benchmark savings or a safe pruning gate.
+See the journal for numeric self-estimation failures and all charged probe costs.
+
 Use `--single-policy baseline` to run the full 60-task suite once per
 configuration; each invocation keeps the 20-minute supervisor.
 Add `--observe-confidence` to that baseline command for passive, checksum-bound

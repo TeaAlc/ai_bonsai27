@@ -1,0 +1,79 @@
+{
+  "accessed_at": "2026-11-11T17:45:08.314166+00:00",
+  "pinned_revision": "f13265492743209a0fbedc2a2781af3f5f0eab13",
+  "source_inputs": [
+    {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-common.cpp",
+      "sha256": "8ac51e75cd9d4a7fa18410394a615c7ac32213eb790a42d6ade659f1b5db9983"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-schema.cpp",
+      "sha256": "c3d2899d2a078adae6c4971b3da825bad1aab9cda6b2af652e41e6aef1665274"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/common/reasoning-budget.cpp",
+      "sha256": "55c730c85e7e2353d44542b5582a0046ffc503aa828cbd58f2bc6a7d957b48b2"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/common/sampling.cpp",
+      "sha256": "919da9f7142422140c6cb2cb7d6eafcd1d19c42f245a7ed8618b92a7a46ddd1b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/common/chat.cpp",
+      "sha256": "aff2acfff3ac8ca8a931c25626cf7461e07f8ace6fb112c94a30d4d8751199d6",
+      "finding": "Explicit reasoning_content continuation plus add_generation_prompt=false; pinned Qwen prefill path inspected and native-prefill R0 completed: all45 measured continuations normal with new reasoning. This does not establish exact native-token or KV-state preservation."
+    }
+  ],
+  "finding": "Pinned schema prepends the transition message before the native ending tag. Delimiter128 measured on all60 Dev tasks: 54correct,32058total tokens, two visible literal closing-think tags with multi-code-block output; see RESEARCH.md. Exact native forcing positions remain unavailable.",
+  "primary_followup_sources": [
+    "https://arxiv.org/abs/2611.00166",
+    "https://aclanthology.org/2026.findings-acl.299/",
+    "https://aclanthology.org/2025.emnlp-main.904/",
+    "https://arxiv.org/abs/2604.22266",
+    "https://arxiv.org/abs/2502.18600",
+    "https://arxiv.org/abs/2610.18862",
+    "https://arxiv.org/abs/2606.23181v4",
+    "https://arxiv.org/abs/2610.26383",
+    "https://machinelearning.apple.com/research/conformal-thinking-risk-control",
+    "https://arxiv.org/abs/2610.05976",
+    "https://arxiv.org/abs/2606.21724",
+    "https://arxiv.org/abs/2602.03485",
+    "https://arxiv.org/abs/2608.21265",
+    "https://arxiv.org/abs/2311.08516",
+    "https://arxiv.org/abs/2310.01798",
+    "https://arxiv.org/abs/2604.22273",
+    "https://arxiv.org/abs/2412.19513",
+    "https://aclanthology.org/2026.acl-long.1080/"
+  ],
+  "priority": [
+    "complete fixed draft8192 full60 screen",
+    "task-only vs observed-prefix0..10 diagnostic, no routing fitted",
+    "independent synthetic three-arm append-only repair",
+    "consider lightweight native phase/MTP early counters only if existing diagnostics support it"
+  ],
+  "not_claimed": [
+    "External results are not Bonsai measurements",
+    "Thinking-token savings do not imply total-token savings",
+    "Agreement is not correctness",
+    "60 development tasks cannot demonstrate0.5pp population noninferiority"
+  ],
+  "additional_budget_research": [
+    {
+      "url": "https://aclanthology.org/2025.findings-acl.1274/",
+      "finding": "TALE includes training-free prompt-based budgets; budget choice matters. Training-based TALE-PT is excluded."
+    },
+    {
+      "url": "https://arxiv.org/html/2505.16122v3",
+      "finding": "Plan-and-Budget uses an additional planner and local schedules. It includes planning in completion costs but our contract additionally charges prompt tokens. Extra model cannot be assumed available on this GPU."
+    },
+    {
+      "url": "https://arxiv.org/html/2509.07820v2",
+      "finding": "CGR probes answer-token probabilities; published standardized comparisons use post-hoc simulation. Probe overhead can erase savings. These are not measured Bonsai speedups."
+    },
+    {
+      "url": "https://arxiv.org/html/2504.15895v3",
+      "finding": "DEER monitors transition points and induces trial answers; branch-parallel acceleration relies on prefix sharing. This differs from ranking raw reasoning-window confidence and requires native state integration."
+    }
+  ],
+  "priority_status": "Draft8192, S1, R0 and fixed Compact-C0 completed. No candidate meets joint saving/quality gate; simple-policy search closed with defaults unchanged. Future native instrumentation requires a new preregistered decision hypothesis."
+}

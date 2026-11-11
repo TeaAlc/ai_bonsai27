@@ -1,0 +1,16 @@
+{
+  "declared_at": "2026-11-11T18:10:04.243728+00:00",
+  "policy": "routed-delimiter",
+  "budget": 128,
+  "max_tokens": 8192,
+  "split": "dev",
+  "measured_tasks": 60,
+  "single_change": "Explicit empty reasoning_budget_message; same routing and all other generation settings as routed-short128. No grader modifications.",
+  "next_separate_arm": "routed-short256; no outcome-dependent task-specific rules",
+  "source_sha256": {
+    "tests/reasoning_benchmark.py": "3d588f1d5ccfa0c514d5002e1cfe5eafd225a82f1ea10eb1254f5367739dae92",
+    "tools/strategic_reasoning.py": "59ac98649f68719f6d8889add4363f3b39b1e317807a3539918b576927f0978a",
+    "tools/reasoning_variants.py": "249e0a91e2d91a66651fd87b773dc3e84f3ec7b5d3185586a720e8c5ece94757",
+    "tests/reasoning-data/stratified60.json": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7"
+  }
+}

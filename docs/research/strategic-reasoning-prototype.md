@@ -27,7 +27,8 @@ Its first tested base budget is 16 (therefore 32 for Python function contracts).
 
 The native budget transitions from reasoning to an answer; it is not a hard
 completion cap. Each attempt retains explicit `reasoning_effort=medium` and
-`max_tokens=4096`. The experimental transition asks for the requested answer
+`max_tokens=4096` by default; the authorized larger-cap repeat preserves 8192
+in both the first attempt and any baseline replay. The experimental transition asks for the requested answer
 without unrequested explanation. It does not suppress explanations explicitly
 requested by the user.
 
@@ -301,3 +302,85 @@ token reduction with at most 0.5 percentage points quality loss is unestablished
 See `data/research/strategic-20261111/exploratory128-plan.json` and the bound
 measurement record; raw evidence is under
 `results/strategic-20261111/stratified60-routed-short128-dev/`.
+
+## Subsequent 8192-token development series and feedback probes
+
+The user subsequently lifted the deadline, authorized more experiments and
+raised the completion cap to 8192. These are new exploratory development runs,
+not a reopening of holdout or a successful production policy. The earlier
+4096-token measurements above remain unchanged. The English
+[experiment journal](../../RESEARCH.md) records every subsequent experiment,
+preregistration amendment, actual token ledger and failure.
+
+On all 60 Dev tasks, the matched 8192 baseline produced 56 correct answers and
+59 normal completions, using 55,781 actual prompt-plus-completion tokens. The
+32-token routed screen used 29,858 tokens but scored 52/60; routed128 used 33,120
+and scored 54/60. An empty-transition delimiter128 ablation produced 60 normal
+completions and 54 correct with 32,058 tokens. These tradeoffs fail the requested
+quality/savings gate. The delimiter run also exposed visible analysis and two
+Python blocks in two failed coding answers; original extraction and grades
+remain unchanged. See the journal for sequential-timing limitations and hashes.
+
+Passive review tools do not send requests or regrade code:
+
+```bash
+python3 -B tools/reasoning_diagnostics.py --help
+python3 -B tools/compare_reasoning_runs.py --help
+```
+
+Auxiliary no-thinking probes are separate diagnostics, not replacements for
+any of the60 tasks. `tests/probe-reasoning-judge-panel.py` compares fixed binary
+prompts on independent generated prefixes. Its `--success-probe-run` mode
+compares task-only and first 256-Unicode-character probability predictions on
+checksum-verified observed first attempts; benchmark labels are never included
+in judge prompts, and no routing threshold is fitted by that tool.
+
+`tests/probe-reasoning-repair.py` compares unchanged, generic-check and specific
+append-only notes on six matched synthetic correct/wrong pairs plus three
+unchecked hypotheses. Specific charges a fixed fewshot detector, conditional
+brief critic and its continuation. All arms run on correct prefixes too;
+paired improvements and damage are reported separately. Critique format
+validity does not establish that its claim is true. The synthetic graders are
+independent of the original benchmark graders, which are unchanged.
+
+```bash
+timeout --signal=TERM --kill-after=5s 1190s \
+  python3 -B tests/probe-reasoning-repair.py \
+  --base-url http://127.0.0.1:8090 \
+  --container bonsai-mtp-probabilities-v2 \
+  --native-prefill \
+  --output results/repair-example
+```
+
+Run only against the identified idle LLM-only server, with no concurrent GPU
+benchmark. The driver retains excluded family/shape warmups, raw requests and
+responses, source snapshots, runtime identity, actual costs and unknown issued
+requests. `--native-prefill` uses the pinned backend's explicit assistant
+`reasoning_content` continuation with `add_generation_prompt=false`. Without
+that flag, it uses user-JSON replay: these are different experimental protocols.
+The small adapter `tools/reasoning_trace.py` preserves the prefix and task,
+appends a maximum 15-word unverified note, and rejects closed spans instead of
+rewriting them. Neither mode promises live KV resumption, identical token
+prefixes, safe state forks or net production savings. Newly returned reasoning
+may be empty after a supplied prefix; strict diagnostic passes and visible
+answer-contract correctness remain separate reported fields.
+
+The completed native-prefill screen returned new reasoning in all 45 measured
+continuations. Unchanged scored 10/15 with 1,741 actual tokens, generic checking
+8/15 with 1,882, and specific notes 13/15 with 6,707 including detector and
+critic costs. Specific gained three cases and damaged none; one erroneous
+prefix already self-corrected without a note. This small paired synthetic test
+validates the integration and recovery mechanism, not production efficiency.
+
+The separate 60-task success-score probe cost 17,084 tokens for task-only
+predictions and 25,178 with the prefix, before generating any answers. Fixed
+score AUROCs were 0.602 and 0.574, respectively, with only six observed failures.
+Scores were almost exclusively zero or ten. No score threshold is deployed;
+real-path pruning and general quality preservation remain unvalidated.
+
+The final one-factor full60 ablation added only the existing compact instruction
+to delimiter128. It scored 51/60 with 34,833 tokens and one capped answer,
+compared with 54/60 and 32,058 for delimiter128. The combination is rejected.
+The capped output contained 443 reasoning characters but 29,433 visible-answer
+characters: hidden-reasoning control alone does not prevent runaway output.
+No full benchmark or holdout is opened and no policy is promoted.

@@ -17,6 +17,13 @@ TEMP_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 class ReasoningTests(unittest.TestCase):
+    def test_failed_attempt_usage_must_reconcile(self):
+        self.assertTrue(bench.known_usage({'usage': {'prompt_tokens': 2, 'completion_tokens': 3, 'total_tokens': 5}}))
+        for usage in ({}, {'prompt_tokens': -1, 'completion_tokens': 3, 'total_tokens': 2},
+                      {'prompt_tokens': True, 'completion_tokens': 3, 'total_tokens': 4},
+                      {'prompt_tokens': 2, 'completion_tokens': 3, 'total_tokens': 6}):
+            self.assertFalse(bench.known_usage({'usage': usage}))
+
     def test_single_configuration_keeps_all_cases_and_warmups(self):
         fixture = json.loads((bench.ROOT / 'tests/reasoning-data/stratified60.json').read_text())
         cases = [x for x in fixture['cases'] if x['split'] == 'dev']

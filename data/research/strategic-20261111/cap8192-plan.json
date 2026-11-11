@@ -1,0 +1,33 @@
+{
+  "frozen_at": "2026-11-11T17:31:39.071696+00:00",
+  "authorization": "User requested new60-task runs and doubled hard cap to8192 after reviewing prior failures. Supersedes prior no-further-run amendment.",
+  "scope": [
+    "baseline dev60",
+    "routed-short128 dev60",
+    "routed-short32 only if time before deadline permits"
+  ],
+  "max_tokens": 8192,
+  "reasoning_effort": "medium",
+  "request_timeout_seconds": 240,
+  "per_invocation_deadline_seconds": 1180,
+  "deadline": "2026-11-11T19:00:00+01:00",
+  "failure_handling": "Fully returned length-capped controller attempts: charge all known raw usage, confirm server idle, count failed task and continue. Transport/unknown costs stop. Run with any nonnormal answer remains incomplete acceptance status.",
+  "warmups": "15 excluded shape/family/tier warmups; controllers add excluded formal priming",
+  "comparison": "Compare only against newly measured same8192 baseline; no old4096 substitution. Report all60 successes/failures and actual total API costs. No holdout promotion or quality-margin claim.",
+  "sources": {
+    "tests/reasoning_benchmark.py": "95a85b470bc2fd743b2f92f9e578b44efb78bd93ed0d06095b5b378fd24a2b6b",
+    "tools/strategic_reasoning.py": "59ac98649f68719f6d8889add4363f3b39b1e317807a3539918b576927f0978a",
+    "tests/reasoning-data/stratified60.json": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7"
+  },
+  "deadline_amendment": {
+    "at": "2026-11-11T17:36:27.691176+00:00",
+    "authorization": "User lifted19:00 hard deadline; continue while promising approaches remain, update RESEARCH.md after every experiment.",
+    "scope": [
+      "complete baseline dev60",
+      "complete routed-short128 dev60",
+      "complete routed-short32 dev60",
+      "then diagnostic logging and separately declared simple ablations"
+    ],
+    "per_invocation_limit": "Existing <=20minute ceiling remains. No inference that the quality target is achieved."
+  }
+}
