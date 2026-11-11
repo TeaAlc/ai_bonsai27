@@ -11,6 +11,17 @@ HTTP time, but lost one of 20 tasks and saved only 45.2% of total tokens.
 The compact candidate timed out in its frozen holdout; no policy met the full
 objective, and runtime defaults remain in place.
 
+The follow-up [strategic reasoning design](docs/research/strategic-reasoning.md)
+develops adaptive chunk scheduling, retained alternative paths, task-derived
+checks and calibrated exit/search gates, with Miraculix (Astra medium) review.
+It compares Parallel-Probe and BOSS with the single-path baseline and specifies
+the GPU-only recurrent/MTP state contract required for real continuation.
+This is a design proposal, not new inference evidence or an implemented policy.
+A retrospective cost-floor analysis of the existing dev baseline is retained
+separately: even ideal removal of all estimated reasoning from the ten longest
+cases would save only 44.9% of total tokens. This is a feasibility bound, not an
+achieved optimization or a serving-time routing rule.
+
 MCP artifact delivery (2026-10-24): `generate_image` now returns a typed,
 compact download reference instead of embedded image content. The server holds
 no image-byte cache in MCP memory; temporary files and their in-memory index

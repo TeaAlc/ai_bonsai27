@@ -269,6 +269,9 @@ actual usage, latency, paired quality regressions and identified evidence.
 Its small sample cannot prove a quality loss below 0.5 percentage points.
 Run it against an LLM-only container (`BONSAI_IMAGE_ENABLED=0`); production
 reasoning and GPU defaults are unchanged.
+The [strategic reasoning proposal](docs/research/strategic-reasoning.md)
+describes adaptive exits and retained alternative paths; it is a reviewed
+design, with no implemented controller or new performance claim.
 
 ## Stop, restart or change settings
 

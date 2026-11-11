@@ -1,0 +1,196 @@
+{
+  "status": "retrospective_feasibility_only_not_controller_measurement",
+  "source_report": "results/reasoning-20261111/compact-dev/report.json",
+  "source_report_sha256": "12c62e4db7693b2333c04c6844f81b0872733ea199bce8bc292718a3efc43ab9",
+  "source_run": "compact-dev",
+  "excluded_warmups": true,
+  "measured_baseline_cases": 20,
+  "target_total_reduction": 0.5,
+  "assumptions": [
+    "Prompt and completion-minus-estimated-reasoning remain unchanged.",
+    "Every removed reasoning token is assumed free to remove without loss; not established.",
+    "No probe, search, verification or restore overhead; idealized bound.",
+    "Longest-case ranking is retrospective, not a validated serving-time router."
+  ],
+  "reasoning_counter_source": "server_retokenization_estimate",
+  "totals": {
+    "prompt_tokens": 2123,
+    "completion_tokens": 7627,
+    "total_tokens": 9750,
+    "reasoning_tokens": 5513
+  },
+  "means": {
+    "prompt_tokens": 106.15,
+    "completion_tokens": 381.35,
+    "total_tokens": 487.5,
+    "reasoning_tokens": 275.65
+  },
+  "remaining_mean_reasoning_allowance_at_target": 31.9,
+  "required_estimated_reasoning_reduction": 0.8842735352802467,
+  "total_savings_ceilings_if_all_reasoning_removed_from_longest_cases": [
+    {
+      "case_count": 5,
+      "estimated_reasoning_tokens_removed": 3147,
+      "fraction_of_baseline_total": 0.32276923076923075
+    },
+    {
+      "case_count": 10,
+      "estimated_reasoning_tokens_removed": 4378,
+      "fraction_of_baseline_total": 0.449025641025641
+    },
+    {
+      "case_count": 13,
+      "estimated_reasoning_tokens_removed": 4894,
+      "fraction_of_baseline_total": 0.501948717948718
+    },
+    {
+      "case_count": 20,
+      "estimated_reasoning_tokens_removed": 5513,
+      "fraction_of_baseline_total": 0.5654358974358974
+    }
+  ],
+  "cases_where_unchanged_prompt_and_other_completion_already_exceed_half_case_total": 7,
+  "ranked_case_inputs": [
+    {
+      "case_id": "HumanEval/113",
+      "prompt_tokens": 210,
+      "completion_tokens": 1569,
+      "total_tokens": 1779,
+      "reasoning_tokens": 1309
+    },
+    {
+      "case_id": "HumanEval/156",
+      "prompt_tokens": 136,
+      "completion_tokens": 807,
+      "total_tokens": 943,
+      "reasoning_tokens": 525
+    },
+    {
+      "case_id": "HumanEval/84",
+      "prompt_tokens": 175,
+      "completion_tokens": 650,
+      "total_tokens": 825,
+      "reasoning_tokens": 468
+    },
+    {
+      "case_id": "HumanEval/56",
+      "prompt_tokens": 119,
+      "completion_tokens": 586,
+      "total_tokens": 705,
+      "reasoning_tokens": 427
+    },
+    {
+      "case_id": "gsm8k/test/139",
+      "prompt_tokens": 78,
+      "completion_tokens": 514,
+      "total_tokens": 592,
+      "reasoning_tokens": 418
+    },
+    {
+      "case_id": "arc/Mercury_404132",
+      "prompt_tokens": 124,
+      "completion_tokens": 548,
+      "total_tokens": 672,
+      "reasoning_tokens": 314
+    },
+    {
+      "case_id": "HumanEval/51",
+      "prompt_tokens": 158,
+      "completion_tokens": 434,
+      "total_tokens": 592,
+      "reasoning_tokens": 267
+    },
+    {
+      "case_id": "bbh/date_understanding/144",
+      "prompt_tokens": 147,
+      "completion_tokens": 337,
+      "total_tokens": 484,
+      "reasoning_tokens": 244
+    },
+    {
+      "case_id": "gsm8k/test/76",
+      "prompt_tokens": 118,
+      "completion_tokens": 317,
+      "total_tokens": 435,
+      "reasoning_tokens": 207
+    },
+    {
+      "case_id": "arc/Mercury_7071523",
+      "prompt_tokens": 81,
+      "completion_tokens": 239,
+      "total_tokens": 320,
+      "reasoning_tokens": 199
+    },
+    {
+      "case_id": "arc/NAEP_2005_8_S11+1",
+      "prompt_tokens": 100,
+      "completion_tokens": 279,
+      "total_tokens": 379,
+      "reasoning_tokens": 191
+    },
+    {
+      "case_id": "arc/Mercury_7082023",
+      "prompt_tokens": 61,
+      "completion_tokens": 222,
+      "total_tokens": 283,
+      "reasoning_tokens": 180
+    },
+    {
+      "case_id": "gsm8k/test/465",
+      "prompt_tokens": 105,
+      "completion_tokens": 241,
+      "total_tokens": 346,
+      "reasoning_tokens": 145
+    },
+    {
+      "case_id": "gsm8k/test/657",
+      "prompt_tokens": 102,
+      "completion_tokens": 251,
+      "total_tokens": 353,
+      "reasoning_tokens": 135
+    },
+    {
+      "case_id": "arc/Mercury_SC_401168",
+      "prompt_tokens": 61,
+      "completion_tokens": 156,
+      "total_tokens": 217,
+      "reasoning_tokens": 115
+    },
+    {
+      "case_id": "gsm8k/test/278",
+      "prompt_tokens": 71,
+      "completion_tokens": 143,
+      "total_tokens": 214,
+      "reasoning_tokens": 101
+    },
+    {
+      "case_id": "bbh/date_understanding/120",
+      "prompt_tokens": 154,
+      "completion_tokens": 141,
+      "total_tokens": 295,
+      "reasoning_tokens": 87
+    },
+    {
+      "case_id": "bbh/boolean_expressions/146",
+      "prompt_tokens": 41,
+      "completion_tokens": 85,
+      "total_tokens": 126,
+      "reasoning_tokens": 81
+    },
+    {
+      "case_id": "bbh/boolean_expressions/153",
+      "prompt_tokens": 41,
+      "completion_tokens": 54,
+      "total_tokens": 95,
+      "reasoning_tokens": 50
+    },
+    {
+      "case_id": "bbh/boolean_expressions/6",
+      "prompt_tokens": 41,
+      "completion_tokens": 54,
+      "total_tokens": 95,
+      "reasoning_tokens": 50
+    }
+  ],
+  "minimum_cases_touched_even_with_ideal_reasoning_removal": 13
+}

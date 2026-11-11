@@ -10,6 +10,11 @@ No policy is accepted for a production default change. The deliverable is a
 reproducible screening suite, opt-in experimental controls, measured failure
 cases, and a risk-calibrated follow-up plan.
 
+The follow-up [strategic reasoning proposal](strategic-reasoning.md) develops
+the user's adaptive multi-path idea with Astra review. It specifies cheap exits,
+optional targeted rescue, complete state retention and shared cost accounting;
+it has no new performance measurements.
+
 ## Objective and acceptance
 
 Reduce average token consumption by 50% and actual request latency, without

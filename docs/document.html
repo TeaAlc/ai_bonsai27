@@ -126,8 +126,21 @@ remote reference; Enter accepts <code>ghcr.io/teaalc/ai_bonsai27:latest</code>. 
 select the image explicitly as above for unattended startup. Pull errors or
 closed stdin stop startup. The container name and published ports must be free.</p>
 <p>The API is available at <code>http://localhost:8080/v1</code>, with model ID <code>bonsai2-27b</code>.
-By default the host port binds to <strong>all IPv4 interfaces</strong>. Set
-<code>BONSAI_BIND_ADDRESS=127.0.0.1</code> when starting for local-only access.
+By default, <code>BONSAI_BIND_ADDRESS=all</code> publishes the API and MCP on <strong>all IPv4
+and IPv6 interfaces</strong>, on Linux and WSL2. Public container listeners accept both
+families; the supervised LLM behind the gateway remains on private loopback.
+Set <code>BONSAI_BIND_ADDRESS=127.0.0.1</code> for IPv4 local-only access, <code>::1</code> for IPv6
+local-only access, or a specific IPv4/IPv6 host address to select an interface.
+Explicit <code>0.0.0.0</code> selects all IPv4 interfaces; explicit <code>::</code> selects all IPv6 interfaces.
+After container creation, <code>run.sh</code> prints the OpenAI-compatible <code>/v1</code> and MCP
+<code>/mcp</code> URLs, their configured ports, and detected host addresses. Services may
+still be loading. Remote clients need a routable server address and an open
+host firewall; WSL2 also depends on Windows networking and forwarding settings.
+For example, use <code>./simple_request.sh &lt;server-ipv4&gt;:8080</code> or an IPv6 URL
+such as <code>./simple_request.sh &#39;[2001:db8::10]:8080&#39;</code>. Request clients prefer IPv4 for hostnames
+and retain IPv6 fallback; explicit IPv6 URLs exercise IPv6 directly.
+For diagnostics, test both <code>curl --noproxy &#39;*&#39; -4 http://localhost:8080/health</code>
+and <code>curl --noproxy &#39;*&#39; -6 http://localhost:8080/health</code>, then the server&#39;s LAN address.
 Both models are enabled by default. Other defaults are 32,000 context tokens,
 medium reasoning, MTP depth 2, Flash Attention and q8_0 main/draft KV caches.</p>
 <h2 id="select-the-services">Select the services</h2><p>Both the LLM and image generation are enabled by default (<code>BONSAI_IMAGE_LLM_ENABLED=1</code>,
@@ -159,7 +172,12 @@ in detail. Full examples and recommended resolutions are in the
 <a href="document.html?doc=image-generation.md#reference-image-policy">image guide</a>.</p>
 <p>Models belong in <code>./models</code>. Saved images and metadata belong in <code>./outputs</code>.
 Local test reports stay in <code>./results</code>; development history lives in <code>docs/history/</code>.
-Base64/MCP responses do not persist generated files by default; the example
+For development checks, run only the service being changed: image-only with
+<code>BONSAI_IMAGE_LLM_ENABLED=0</code>, LLM-only with <code>BONSAI_IMAGE_ENABLED=0</code>; enable both
+only for work spanning both services.</p>
+<p>MCP returns only a download URL and compact metadata: download immediately;
+its temporary files are deleted within 15 minutes, even with persistence enabled.
+REST base64 responses do not persist generated files by default; the example
 scripts save the images they receive. Image-only memory figures do not describe
 the combined LLM/image working set.</p>
 <h2 id="important-startup-variables">Important startup variables</h2><p>Set these before <code>./run.sh</code>; its container command lists each supported setting
@@ -195,8 +213,8 @@ explicitly with its fallback. Empty image settings use the container defaults;
 </tr>
 <tr>
 <td><code>BONSAI_BIND_ADDRESS</code></td>
-<td><code>0.0.0.0</code></td>
-<td>Host IPv4 bind address; <code>127.0.0.1</code> restricts access to this host</td>
+<td><code>all</code></td>
+<td>All IPv4/IPv6 interfaces; an explicit IPv4/IPv6 address restricts the host binding</td>
 </tr>
 <tr>
 <td><code>BONSAI_CTX_SIZE</code></td>
@@ -241,7 +259,7 @@ explicitly with its fallback. Empty image settings use the container defaults;
 <tr>
 <td><code>BONSAI_IMAGE_SAVE_OUTPUTS</code></td>
 <td><code>0</code></td>
-<td><code>1</code> saves base64/MCP generation outputs server-side too</td>
+<td><code>1</code> saves REST base64 generation outputs server-side too; MCP always expires</td>
 </tr>
 </tbody></table>
 <p>Boolean settings accept <code>0</code> or <code>1</code>; disabling both services is invalid.
@@ -259,7 +277,16 @@ curl --fail http://localhost:8080/v1/models
 </code></pre>
 <p>This short smoke test disables thinking. For normal reasoning requests allow
 more completion tokens. Test vision with <code>./simple_request.sh</code>; it sends the
-included image and prints JSON, without generating an image.</p>
+included image and prints JSON, without generating an image.
+The shared gateway (enabled by default) accepts PNG, JPEG and WebP inputs for
+<code>/v1/chat/completions</code>. Inline <code>data:image/webp;base64,...</code> images are automatically
+converted to PNG on CPU before forwarding to the VLM. Dimensions and decoded
+RGBA pixels, including full and partial transparency, are preserved without
+resizing or background compositing; EXIF orientation is applied. No client
+changes are required. PNG/JPEG inputs and streamed responses retain their
+existing behavior. Direct LLM-only mode bypasses this gateway and still requires
+PNG/JPEG. This is separate from image-generation REST/MCP output and reference
+codecs. See the measured checks in <code>RECHERCHE.md</code>.</p>
 <p>For image generation:</p>
 <pre><code class="language-bash">curl --fail http://localhost:8080/v1/images/status
 ./simple_image_request.sh
@@ -274,6 +301,17 @@ the client command with <code>BONSAI_BASE_URL=http://HOST:PORT</code>. Image/scr
 are in the <a href="document.html?doc=image-generation.md">image guide</a>; text benchmark behavior and
 reports are in <a href="document.html?doc=testing.md">testing</a>. More text/vision request examples are
 in <a href="document.html?doc=api-examples.md">API examples</a>.</p>
+<p>For training-free reasoning experiments, use the opt-in
+<a href="document.html?doc=research%2Freasoning-efficiency.md">request policies and paired mini benchmark</a>.
+The suite compares 20 tasks per policy from GSM8K, BBH, ARC-Challenge and
+HumanEval, with excluded warmups and a hard 20-minute supervisor. It records
+actual usage, latency, paired quality regressions and identified evidence.
+Its small sample cannot prove a quality loss below 0.5 percentage points.
+Run it against an LLM-only container (<code>BONSAI_IMAGE_ENABLED=0</code>); production
+reasoning and GPU defaults are unchanged.
+The <a href="document.html?doc=research%2Fstrategic-reasoning.md">strategic reasoning proposal</a>
+describes adaptive exits and retained alternative paths; it is a reviewed
+design, with no implemented controller or new performance claim.</p>
 <h2 id="stop-restart-or-change-settings">Stop, restart or change settings</h2><pre><code class="language-bash">podman stop bonsai2-27b
 podman start bonsai2-27b
 podman logs -f bonsai2-27b
@@ -336,6 +374,11 @@ The API is ready only when <code>/health</code> returns HTTP 200.</p>
 access. Host drivers supply actual CUDA driver libraries; a backend override
 cannot fix missing GPU access. See <a href="document.html?doc=host-setup.md">host diagnostics</a> and
 <a href="document.html?doc=desktop.md">Desktop setup</a> for deeper checks.</p>
+<p>Image builds retain the Ampere, Ada and Blackwell backends, including prepared
+specialized Ada/Blackwell runtimes. A separate packing stage stores byte-identical
+backend libraries once and preserves each backend path with relative symlinks.
+Different library versions, upstream checksums and license files are preserved;
+verified host bundles are unchanged. See <a href="document.html?doc=building.md">building</a>.</p>
 <h2 id="further-documentation">Further documentation</h2><ul>
 <li><a href="document.html?doc=image-generation.md">Image generation, REST, MCP and references</a></li>
 <li><a href="document.html?doc=configuration.md">Complete configuration reference</a></li>
@@ -350,7 +393,42 @@ cannot fix missing GPU access. See <a href="document.html?doc=host-setup.md">hos
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
-<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><p><a href="document.html?doc=research%2FREADME.md">Research and decision index</a> ·
+<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><p>The <a href="document.html?doc=research%2Freasoning-efficiency.md">November 11 reasoning efficiency study</a>
+examines DeepConf, compact reasoning, native budgets and calibrated early exits
+without weight training. It adds opt-in request policies and a warmed,
+checksum-bound 20-task paired screen with separate development/holdout splits.
+Research claims, historical traces and new GPU measurements are distinguished;
+the small suite does not establish the requested 0.5-percentage-point quality
+margin. The 32-token budget saved 57.8% of completion tokens and 52.5% of
+HTTP time, but lost one of 20 tasks and saved only 45.2% of total tokens.
+The compact candidate timed out in its frozen holdout; no policy met the full
+objective, and runtime defaults remain in place.</p>
+<p>The follow-up <a href="document.html?doc=research%2Fstrategic-reasoning.md">strategic reasoning design</a>
+develops adaptive chunk scheduling, retained alternative paths, task-derived
+checks and calibrated exit/search gates, with Miraculix (Astra medium) review.
+It compares Parallel-Probe and BOSS with the single-path baseline and specifies
+the GPU-only recurrent/MTP state contract required for real continuation.
+This is a design proposal, not new inference evidence or an implemented policy.
+A retrospective cost-floor analysis of the existing dev baseline is retained
+separately: even ideal removal of all estimated reasoning from the ten longest
+cases would save only 44.9% of total tokens. This is a feasibility bound, not an
+achieved optimization or a serving-time routing rule.</p>
+<p>MCP artifact delivery (2026-10-24): <code>generate_image</code> now returns a typed,
+compact download reference instead of embedded image content. The server holds
+no image-byte cache in MCP memory; temporary files and their in-memory index
+expire within 15 minutes, independently of REST persistence. Expiration and
+restart/shutdown cleanup are covered by the image API fixtures, including real
+MCP HTTP serialization. The retention test accelerates the clock interval; it
+is not a measured 15-minute wall-clock run. Live PNG/JPEG/WebP checks and their
+raw responses are retained under <code>results/mcp-links-image-only-20261024/</code>; tool
+responses were 940–958 bytes and downloads matched the advertised SHA256 checksums
+over IPv4, IPv6 and the non-loopback host NIC. All 22 targeted API/MCP fixtures
+and six real-CUDA residency tests passed. The full offline regression runner
+still fails the pre-existing <code>test-image-service.py::test_modes</code> assertion that
+image generation defaults to disabled; the current default is enabled.
+Development now enables only the service under active work to avoid loading
+unused models.</p>
+<p><a href="document.html?doc=research%2FREADME.md">Research and decision index</a> ·
 <a href="document.html?doc=architecture.md">Current container architecture</a></p>
 <p><a href="document.html?doc=research%2Fimage-formats.md">Resolution/aspect-ratio screening</a> adds 225 successful
 renders across 22 new formats plus three controls, with 100 reviewed complex
@@ -363,6 +441,68 @@ Warmed medians: 3.69 s at 512 square, 8.60 s at 1024 square; 3.01 GB reserved
 CUDA peak warmed, 3.43 GB including cold preparation; about 7.25 GB process RAM.
 All ten comparison images match the accepted native reference byte-for-byte.
 The older tables below remain historical measurements.</p>
+<h2 id="automatic-webp-to-png-vlm-gateway--october-24-2026">Automatic WebP-to-PNG VLM gateway — October 24, 2026</h2><p>The shared gateway now adapts inline base64 WebP images in JSON chat-completion
+requests before forwarding to llama-server. Pillow runs on CPU, applies EXIF
+orientation and writes an RGBA PNG without resizing or background compositing.
+The first frame is used for animated WebP. PNG/JPEG and non-image request
+fields are preserved; response streaming and authorization forwarding remain
+intact. Invalid WebP returns HTTP 400 before reaching the backend. Conversion
+uses existing 10 MiB image / 16,777,216-pixel bounds and a 30 MiB buffered chat
+request limit. No remote image URLs are fetched. Direct LLM-only mode bypasses
+the shared gateway and retains its native PNG/JPEG input limitation.</p>
+<p>New image <code>7da698b8c89010abdf4ad602eb62700ade6d610b61e70c96cff7ac3856ffea7a</code>
+(version 1.6.1) passed all eight identified codec requests on the existing WSL2
+Blackwell host: PNG, JPEG, lossless WebP and lossy WebP each recognized both
+the red square and blue circle with normal <code>stop</code> completion. Two additional
+transparent WebP requests (lossless/lossy) correctly recognized the red square.
+The installed converter&#39;s decoded RGBA bytes matched the WebP decoder exactly;
+alpha checksums also matched the original fixture, including transparent and
+half-transparent pixels (alpha extrema 0 and 128). The offline API suite passed
+19 tests, including every alpha value 0..255, mixed PNG/WebP images, exact
+Content-Length, request preservation, invalid inputs and streaming responses.
+Real MCP <code>image_status</code> calls also passed over IPv4 and IPv6.</p>
+<p>Evidence, fixture/request/response checksums and image/model/container identity
+are retained under <code>results/vlm-webp-proxy-20261024/</code>. These are functional
+checks, not comparative timing benchmarks. The earlier native-backend failures
+below remain historical evidence of why gateway adaptation is necessary.</p>
+<h2 id="vlm-input-codecs--october-24-2026">VLM input codecs — October 24, 2026</h2><p>Eight actual <code>/v1/chat/completions</code> requests tested a red square and a blue
+circle, each encoded as PNG, JPEG quality 95, lossless WebP and lossy WebP
+quality 90, with matching MIME types in base64 data URLs. Both PNG and both
+JPEG requests correctly identified color and shape and finished with <code>stop</code>.
+All four WebP requests returned HTTP 400, <code>Failed to load image or audio file</code>.
+Thus WebP decoding is unsupported in this tested VLM backend; convert to PNG
+or JPEG first. Image-generation REST/MCP codecs are a separate capability.</p>
+<p>Measurements used the running Blackwell source backend on RTX 5070 Ti Laptop
+under WSL2, image <code>41db916f19e8ee07b379343d4f8c833fd996086a10bf57b3427270bce66e1f1c</code>
+(version 1.6.1). Evidence under <code>results/vlm-codecs-20261024/</code> includes identified
+container/image/model hashes, checksum-bound fixture files, requests, successful
+responses, failed response bodies in the summary, and the server log. These
+are functional codec checks, not speed benchmarks. Other GPU backend builds
+were not runtime-tested for this codec check.</p>
+<h2 id="public-ipv4ipv6-listeners--october-23-2026">Public IPv4/IPv6 listeners — October 23, 2026</h2><p>A reproduced WSL2 failure accepted localhost IPv6 TCP connections but reset
+HTTP because the public applications listened only on IPv4. Public REST and
+MCP now share an explicitly dual-stack socket (<code>IPV6_V6ONLY=0</code>), and direct
+llama-server uses <code>--host ::</code>. The supervised LLM remains on private IPv4
+loopback. <code>run.sh</code> defaults to <code>BONSAI_BIND_ADDRESS=all</code>, omitting the host IP
+in both port publications; explicit IPv4/IPv6 addresses select a host binding.
+This follows <a href="https://docs.podman.io/en/latest/markdown/podman-run.1.html#publish-p-hostip-hostport-containerport-protocol">Podman&#39;s port publication contract</a>.</p>
+<p>New measurements used image <code>41db916f19e8ee07b379343d4f8c833fd996086a10bf57b3427270bce66e1f1c</code>
+on the existing RTX 5070 Ti Laptop / WSL2 host with Podman 5.7.0. Real vision
+responses completed normally over IPv6 loopback, localhost and host IPv4;
+REST health/model discovery and MCP <code>image_status</code> passed through all three
+addresses. LLM-only completions also passed all three. Six fresh HTTP-only
+containers checked Pasta and Bridge with default dual-stack publication,
+a specific host IPv4 NIC, and IPv6 loopback binding: all 18 positive/negative
+HTTP reachability checks passed. These network checks use the image&#39;s public
+listener without loading a second CUDA runtime. Linux/WSL startup fixtures
+also verify CDI versus dxg selection with identical default public ports.
+The bundled API suite passed 16 tests, including actual IPv4/IPv6 socket use.</p>
+<p>Evidence is retained under <code>results/network-binding-20261023/</code>. The host has
+no globally routed IPv6 address, so remote routed IPv6 and a full native-Linux
+NVIDIA CDI GPU run were not measured. The offline regression runner still
+stops at the pre-existing image-service fixture expecting images to be disabled
+by default, contrary to the enabled runtime default. Targeted network, request,
+configuration, API client, benchmark and supervisor checks passed.</p>
 <h2 id="ternary-image-generation-and-4-gb-experiments--october-23-2026">Ternary image generation and 4 GB experiments — October 23, 2026</h2><p>See <a href="document.html?doc=research%2Fimage-memory.md">image memory study</a> for the source review, pinned model
 and adapter revisions, original six-image baseline, optimization sequence and
 per-image measurements. The CUDA GemLite diffusion model needs a separate image runtime; it cannot
@@ -885,6 +1025,44 @@ blue pot; this functional smoke test does not replace the earlier complex-prompt
 quality comparison. Local evidence: <code>results/small-cpu-container-20261023/</code>.
 REST and MCP reject more than two references. The experimental reference-v1
 path rejects any reference input with an explicit REST error propagated by MCP.</p>
+<h3 id="image-library-deduplication-2026-10-23">Image library deduplication (2026-10-23)</h3><p>A separate Containerfile packing stage now groups backend shared libraries by
+size, permissions and SHA256. Identical files are stored once under
+<code>/opt/bonsai/shared-libs/&lt;sha256&gt;/</code>; relative links preserve each backend&#39;s
+library search path. Different library versions remain separate. Original
+published/source runtime bundles, manifests and license files are unchanged.
+Only the packed backend tree enters the final image; removing duplicates after
+copying them into final-image layers would not reduce the distributed bytes.
+The packing helper is checksum-recorded in the build receipt.</p>
+<p>Local Podman image metadata reports 12,148,944,780 bytes before optimization
+(image <code>97e52cb94c00</code>) and 10,027,225,293 bytes afterward (<code>917bbdac57db</code>):
+2,121,719,487 bytes saved, or 17.46% of the uncompressed image size. The packing
+step itself removed 2,121,714,592 duplicate bytes, primarily three identical
+cuBLAS/cuBLASLt copies and two identical NCCL copies. Registry transfer sizes
+were not measured. All four backends remain packaged: Ampere/Ada published,
+Blackwell published, specialized SM89 Ada and specialized SM120 Blackwell.</p>
+<p>All original SHA256 inventories pass inside the packed image. Full dependency
+checks pass with the actual WSL CUDA driver for all four backends, including
+the missing-driver-before-download negative checks. Real inference was tested
+on the RTX 5070 Ti Laptop (SM120); no new physical RTX 30xx/40xx measurements
+were made. The identified 16k/8k QA suite passed text, long context, BF16 CPU
+vision, MTP and three sandboxed coding tasks. The bundled Python passed all 15
+image API contract tests and all six real-CUDA image residency tests.
+Evidence: <code>results/image-size-20261023/</code> and
+<code>results/runs/20261023T184427Z-634284/</code>.</p>
+<p>The broader offline fixture run retains two unrelated failures:
+<code>test-image-service.py</code> expects image generation disabled by default, although
+current shared defaults enable it; <code>test-backend-prepare.py</code> omits the image
+model-cache helper from its temporary repository. Socket-dependent fixtures
+passed when rerun outside the restricted sandbox. These failures do not affect
+the successful runtime checks above. Multi-stage Podman layer spooling exceeded
+the host&#39;s RAM-backed <code>/tmp</code>; the successful build used the supported <code>TMPDIR</code>
+override with a disk-backed directory under ignored <code>results/</code>.</p>
+<p>The default staged/native image engine also passed live 256x256, four-step REST
+and MCP generation. Both returned the identical PNG with SHA256
+<code>9e80c99e5029b47265eea0894538cfed8b5ef9d527c0876a710ca0e47fd17e0a</code>.
+Visual inspection confirmed a red fox, bonsai in a blue pot, and snowy trees in
+a watercolor style. This was a functional smoke test, not a timing or quality
+benchmark. The original running service was restored afterward.</p>
 </article>
 <article data-doc="api-examples.md" data-title="Text and vision API examples" hidden>
 <p class="source"><a href="api-examples.md">Markdown source</a></p>
@@ -967,6 +1145,11 @@ Native backend compiler tools run separately; publication is explicit through
 explicitly save received images. Neither references nor generations belong in
 the model cache. Temporary model views supply upstream directory layouts
 without changing the flat persistent artifact names.</p>
+<p>Public REST and MCP use IPv4/IPv6 dual-stack sockets; direct LLM-only mode
+binds <code>::</code>. Host <code>run.sh</code> publishes both families without a host-IP restriction
+by default (<code>BONSAI_BIND_ADDRESS=all</code>). An explicit IPv4/IPv6 bind selects a
+host NIC/address. The supervised LLM stays on private loopback behind the
+public gateway. Network publication is identical for Linux CDI and WSL2 dxg.</p>
 <h2 id="startup-and-process-ownership">Startup and process ownership</h2><ol>
 <li>Host <code>run.sh</code> validates settings, resolves persistent paths relative to the
 caller, selects a locally available or explicitly confirmed/pulled image,
@@ -1109,7 +1292,15 @@ implicitly. See <a href="document.html?doc=releases.md">release and publication 
 <p>The build entry point is now <code>image_build.sh</code> (formerly <code>build.sh</code>). Local
 repository copies under <code>other_repo/</code> are excluded from Git and build snapshots.
 Preparation, build, release, tag, and push share a checkout lock. Temporary build
-files use <code>/tmp/bonsai27/</code>, or the standard <code>TMPDIR</code> override.</p>
+files use <code>/tmp/bonsai27/</code>, or the standard <code>TMPDIR</code> override.
+Podman may spool complete multi-stage image layers there. On hosts with a small
+RAM-backed <code>/tmp</code>, select a disk-backed directory, for example
+<code>mkdir -p results/build-tmp &amp;&amp; TMPDIR=&quot;$PWD/results/build-tmp&quot; ./image_build.sh</code>.</p>
+<p>A separate packing stage replaces SHA256-identical backend libraries with
+relative links to a shared copy before copying runtimes into the final image.
+All selected backends, distinct library versions, licenses and original checksum
+manifests remain available. Verified host bundles are never rewritten. The
+packing tool identity is included in the build receipt.</p>
 <h3 id="optional-pq2_0-mtp-image">Optional PQ2_0 MTP image</h3><p>The default remains PTQ1_0 MTP Lean. The optional PQ2_0 model is
 <a href="https://huggingface.co/decent-jawfish/bonsai-2-27b-mtp">decent-jawfish/Bonsai-2-27B-PQ2_0-MTP.gguf</a>,
 revision <code>5edf5f552d45e40b81f0255a8bb443af35850722</code>, SHA256
@@ -1226,8 +1417,8 @@ variables are listed separately below and forwarded by the script.</p>
 </tr>
 <tr>
 <td><code>BONSAI_BIND_ADDRESS</code></td>
-<td><code>0.0.0.0</code></td>
-<td>Host IPv4 bind address: all interfaces by default; <code>127.0.0.1</code> for local-only access, or a specific host IPv4 address</td>
+<td><code>all</code></td>
+<td>All IPv4/IPv6 interfaces; explicit IPv4/IPv6 address selects a host binding (<code>127.0.0.1</code> or <code>::1</code> for local-only access)</td>
 </tr>
 <tr>
 <td><code>BONSAI_IMAGE</code></td>
@@ -1434,7 +1625,7 @@ Internal supervisor variables are not forwarded from the host.</p>
 <tr>
 <td><code>BONSAI_IMAGE_SAVE_OUTPUTS</code></td>
 <td><code>0</code></td>
-<td>Save generated images and metadata when 1; URL responses always save their files</td>
+<td>Save REST generated images and metadata when 1; REST URL responses always save; MCP downloads always expire within 15 minutes</td>
 </tr>
 </tbody></table>
 <p>Boolean values are <code>0</code> or <code>1</code>. Disabling both services is rejected.
@@ -1454,6 +1645,25 @@ weight download. A temporary symlink view supplies upstream&#39;s directory layo
 Image models are included as a runtime capability, not baked as weight blobs
 into the published image. Build and publication use the regular <code>image_build.sh</code>
 and <code>image_push.sh</code> workflows; a build never pushes to the registry.</p>
+<p>On Linux and WSL2, <code>run.sh</code> publishes REST and MCP on all IPv4 and IPv6
+interfaces by default. Public container sockets accept both families. The
+supervised LLM remains private on loopback port 8082. Explicit host bindings
+accept IPv4 or IPv6, without URL brackets. The script prints concrete <code>/v1</code>
+and <code>/mcp</code> URLs after creation, including IPv6 bracket notation, configured
+ports, loopback and detected routable interface addresses. Startup may still
+be in progress. Remote access requires host routing and firewall permission;
+WSL2 additionally depends on Windows networking. Request clients prefer IPv4
+for hostnames and fall back to IPv6; explicit IPv6 URLs connect directly.</p>
+<p>The shared gateway automatically converts inline base64 WebP image content in
+JSON chat-completion requests to PNG before forwarding to the LLM. The CPU
+conversion preserves decoded RGBA pixels and alpha without flattening or
+resizing, applies EXIF orientation, and uses the first frame of animated WebP.
+It does not fetch remote image URLs. Existing image upload bounds apply:
+30 MiB per JSON chat request, 10 MiB per WebP file, and at most 16,777,216
+pixels per converted image. Invalid WebP returns an OpenAI-style HTTP 400;
+oversized chat bodies return HTTP 413. The proxy recalculates Content-Length
+and continues streaming upstream responses. Direct LLM-only mode bypasses
+this gateway and still accepts PNG/JPEG rather than native WebP.</p>
 </article>
 <article data-doc="desktop.md" data-title="Desktop and direct-engine setup" hidden>
 <p class="source"><a href="desktop.md">Markdown source</a></p>
@@ -1811,9 +2021,10 @@ container side of the port mapping must match it. Do not publish the internal
 loopback LLM port (<code>BONSAI_IMAGE_LLM_PORT</code>, default 8082).</p>
 <p>Keep the writable <code>/models</code> volume for model artifacts. For generated-file
 persistence, add a separate writable host <code>./outputs</code> directory or named volume
-mounted at <code>/outputs</code>. Set <code>BONSAI_IMAGE_SAVE_OUTPUTS=1</code> to save normal base64/MCP
-results; the default <code>0</code> leaves them only in responses. URL responses always
-save their generated files. With direct Desktop/engine startup, configure this
+mounted at <code>/outputs</code>. Set <code>BONSAI_IMAGE_SAVE_OUTPUTS=1</code> to save REST base64
+results; the default <code>0</code> leaves them only in responses. REST URL responses always
+save their generated files. MCP returns temporary download links and deletes
+the corresponding files within 15 minutes regardless of this setting. With direct Desktop/engine startup, configure this
 output mount explicitly: <code>BONSAI_IMAGE_HOST_OUTPUT_DIR</code> is interpreted by the
 host <code>run.sh</code> helper, not by a container engine&#39;s environment settings.</p>
 <p>Missing image artifacts are downloaded automatically into <code>/models</code> after CUDA
@@ -4406,9 +4617,10 @@ Verified older nested image-model files are reused through hard links.</p>
 <code>./outputs</code> in the caller&#39;s directory. They do not belong in <code>/models</code>.</p>
 <p>Set persistence and host/container directories using the
 <a href="document.html?doc=configuration.md#image-service-variables">image-service configuration reference</a>.
-Base64 and MCP responses do not save generated files by default.</p>
-<p>URL responses always save the image and metadata needed for retrieval. Files have
-no automatic expiration. The two example scripts explicitly save images received
+REST base64 responses do not save generated files by default. MCP always saves
+only a temporary download, deleted within 15 minutes.</p>
+<p>REST URL responses always save the image and metadata needed for retrieval.
+Those REST files have no automatic expiration. The two example scripts explicitly save images received
 from the API, even when service-side persistence is disabled. Their raw request/
 response files accompany those images under their output run directory; benchmark
 summary reports default to <code>results/</code>.</p>
@@ -4477,7 +4689,23 @@ using a placeholder API key; no OpenAI-hosted model is contacted.</p>
   -H &#39;Accept: application/json, text/event-stream&#39; \
   -d &#39;{&quot;jsonrpc&quot;:&quot;2.0&quot;,&quot;id&quot;:1,&quot;method&quot;:&quot;tools/call&quot;,&quot;params&quot;:{&quot;name&quot;:&quot;generate_image&quot;,&quot;arguments&quot;:{&quot;prompt&quot;:&quot;A red fox in a snowy forest&quot;,&quot;width&quot;:512,&quot;height&quot;:512,&quot;steps&quot;:4,&quot;seed&quot;:42}}}&#39;
 </code></pre>
-<p>MCP returns an image content block in the requested format and JSON metadata. Its width, height,
+<p>MCP returns a compact structured result containing <code>id</code>, <code>url</code>, <code>expires_at</code>,
+format, size and checksum. It never embeds image bytes or base64 in the tool
+result. <strong>Download the image immediately</strong> to your own storage: downloads expire
+within 15 minutes, and the server deletes the temporary image files and in-memory
+tracking metadata even with <code>BONSAI_IMAGE_SAVE_OUTPUTS=1</code>. Image bytes are not
+cached in MCP memory; the in-memory index holds only file names and deadlines.
+A background sweeper
+runs without further requests. Expired URLs return 404; downloads use
+<code>Cache-Control: no-store</code>. Restarting the MCP invalidates outstanding links and
+removes orphaned temporary files. Other REST output files are unaffected.</p>
+<p>Download URLs use the MCP request&#39;s host, scheme and port (including IPv6), under
+<code>/images/{id}.{format}</code>. A client UI may download/render them separately; only
+explicit visual inspection should add the image to the agent&#39;s model context.
+Client-owned downloads are outside the server&#39;s retention policy. Deletion
+releases application references and unlinks files; it is not secure erasure of
+storage media or client/network caches.</p>
+<p>Its width, height,
 steps and seed arguments are translated into the shared REST request. REST and
 MCP with the same settings produce identical comparison images.</p>
 <h2 id="run-the-two-example-scripts">Run the two example scripts</h2><p>With the service already running:</p>
@@ -6932,6 +7160,8 @@ measure declared prompt compliance, not aesthetic quality or statistical model
 rankings. Raw local images/reports live in ignored <code>outputs/</code> and <code>results/</code>;
 retained metadata under <code>data/research/</code> binds evidence to checksums and identities.</p>
 <h2 id="llm-studies-and-historical-measurements">LLM studies and historical measurements</h2><ul>
+<li><a href="document.html?doc=research%2Freasoning-efficiency.md">Training-free reasoning efficiency</a>: DeepConf and related research, opt-in request policies, a bounded paired mini suite and new measurements.</li>
+<li><a href="document.html?doc=research%2Fstrategic-reasoning.md">Strategic reasoning with retained paths</a>: Astra-reviewed proposal for calibrated early exits and optional targeted search; not implemented or measured.</li>
 <li><a href="document.html?doc=..%2FRECHERCHE.md">Main research index</a>: current LLM decisions and dated evidence.</li>
 <li><a href="document.html?doc=research%2Fmodel-and-runtime.md">Model and runtime</a>: pins and deployment constraints.</li>
 <li><a href="document.html?doc=research%2F20261002-performance-and-integration.md">October 2 performance/integration</a>.</li>
@@ -8671,9 +8901,10 @@ symlink view recreates upstream&#39;s directories. Existing verified nested file
 are hard-linked into the flat cache without copying/redownloading weights.
 Locks, resumable downloads and SHA256 verification remain driver-first.</p>
 <p>Generated files and per-generation metadata belong in <code>/outputs</code>, mounted from
-the caller&#39;s <code>./outputs</code>. <code>BONSAI_IMAGE_SAVE_OUTPUTS=0</code> leaves ordinary base64/MCP
-responses in memory only. Explicit persistence or URL responses save atomically;
-URL files have no automatic expiration. The example request and benchmark
+the caller&#39;s <code>./outputs</code>. <code>BONSAI_IMAGE_SAVE_OUTPUTS=0</code> leaves ordinary REST base64
+responses in memory only. Explicit persistence or REST URL responses save atomically;
+REST URL files have no automatic expiration. MCP now returns temporary download
+links whose image files and tracking metadata expire within 15 minutes. The example request and benchmark
 scripts save their received images/raw responses in their own output run folders.
 Old locally generated <code>/models/image-output</code> files were moved to
 <code>outputs/legacy-image-output-20261023</code>; model files were preserved.</p>
@@ -9069,6 +9300,1032 @@ including the base-package option for machines using CDI exclusively.</p>
 in <code>/tmp/bonsai27/</code>. The host specification has not been replaced and inference
 has not been tested. The installer now offers <code>--repair-cdi</code> and persists that
 flag for Podman 4 refreshes. Existing APT sources offer only Podman 4.9.3.</p>
+</article>
+<article data-doc="research/reasoning-efficiency.md" data-title="Training-free reasoning efficiency study — November 11, 2026" hidden>
+<p class="source"><a href="research/reasoning-efficiency.md">Markdown source</a></p>
+<h1 id="training-free-reasoning-efficiency-study--november-11-2026">Training-free reasoning efficiency study — November 11, 2026</h1><h2 id="result">Result</h2><p><strong>The requested 50% token reduction with at most 0.5pp quality loss was not
+achieved.</strong> Aggressive native budgets reduced generation and latency but
+introduced observed mistakes. The compact instruction passed development with
+a smaller benefit, then failed the single frozen holdout through a timeout.
+No policy is accepted for a production default change. The deliverable is a
+reproducible screening suite, opt-in experimental controls, measured failure
+cases, and a risk-calibrated follow-up plan.</p>
+<p>The follow-up <a href="document.html?doc=research%2Fstrategic-reasoning.md">strategic reasoning proposal</a> develops
+the user&#39;s adaptive multi-path idea with Astra review. It specifies cheap exits,
+optional targeted rescue, complete state retention and shared cost accounting;
+it has no new performance measurements.</p>
+<h2 id="objective-and-acceptance">Objective and acceptance</h2><p>Reduce average token consumption by 50% and actual request latency, without
+changing weights, while losing at most 0.5 percentage points of quality. The
+conservative primary token metric is the ratio of summed <strong>prompt + completion</strong>
+usage on identical tasks. Generated-token reduction is reported separately,
+because it is the quantity most directly affected by shorter reasoning. Added
+instructions, retries, trial answers, verifiers and routing calls belong in the
+cost. A policy that saves thinking tokens but increases total cost does not pass.</p>
+<p>The small suite is an iteration screen, not evidence of 0.5pp noninferiority.
+Twenty paired tasks have five-percentage-point score steps. Equal aggregate
+accuracy can hide a regression offset by a win, so paired losses are reported
+separately. Even zero losses in twenty independent representative tasks gives a
+one-sided 95% binomial loss-probability upper bound of about 13.9%. About 598
+independent representative zero-loss tasks would be needed to put that bound
+below 0.5%; this is still not a complete paired noninferiority design. Repeated
+seeds on the same questions do not supply 598 independent tasks.</p>
+<p>For long inputs, 50% total-token reduction can be impossible through decode
+optimization alone: if unchanged prompt tokens exceed half of baseline total
+usage, eliminating every output token still misses the goal. Cache hits reduce
+prefill work, but are not a reduction in the reported prompt-token count.</p>
+<h2 id="schedule-and-decision-rules">Schedule and decision rules</h2><p>The requested deadline is November 11, 19:00 Europe/Berlin (18:00 UTC).
+Work began around 14:01 local time. The reserved schedule is:</p>
+<table>
+<thead>
+<tr>
+<th>Latest local time</th>
+<th>Deliverable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>15:00</td>
+<td>Inspect local traces, official model guidance and pinned server support; research alternatives</td>
+</tr>
+<tr>
+<td>16:00</td>
+<td>Implement opt-in policies and a reproducible comparison of at most 20 minutes</td>
+</tr>
+<tr>
+<td>17:30</td>
+<td>Finish warmed development comparisons on the actual GPU</td>
+</tr>
+<tr>
+<td>18:15</td>
+<td>Freeze one candidate; run untouched holdout; obtain Miraculix review</td>
+</tr>
+<tr>
+<td>19:00</td>
+<td>Complete checks, document evidence and limitations, commit</td>
+</tr>
+</tbody></table>
+<p>Do not change the default medium effort, MTP2, CUDA placement, cache types or
+32,000-token context on the strength of a small screen. Prefer an opt-in policy
+until the quality margin is supported. If the development screen fails, retain
+the failure and report that the target was not established. Never tune on
+holdout answers or count incomplete runs as successful comparisons.</p>
+<h2 id="what-the-local-traces-show">What the local traces show</h2><p>The historical <code>results/reasoning-default-validation/</code> responses include repeated
+answer drafting and individual word counting for approximately 70-word answers.
+Completion usage varies from 230 to 2,753 tokens across those ten exchanges.
+These are historical diagnostic traces, not new timing measurements. The
+opportunity is to remove repeated polishing and overly exact interpretation of
+approximate length requests while retaining necessary calculations and checks.</p>
+<p>Initial one-request feasibility probes also showed that a strict five-word
+thinking-step instruction could increase generation length. Those probes had no
+excluded warmup and are not accepted performance comparisons. The warmed suite
+below determines whether that observation transfers to useful improvements.</p>
+<h2 id="research-findings-and-applicability">Research findings and applicability</h2><p>All results reported by the following papers are external results, not
+measurements of Bonsai or this host. None establishes the requested quality
+margin for this deployment.</p>
+<table>
+<thead>
+<tr>
+<th>Approach and primary source</th>
+<th>Mechanism</th>
+<th>Assessment for this deployment</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://arxiv.org/html/2508.15260v1">DeepConf</a>, <a href="https://github.com/facebookresearch/deepconf">official implementation</a></td>
+<td>Local confidence windows filter reasoning traces; online generation terminates low-confidence samples before confidence-weighted voting.</td>
+<td>Valuable when replacing an expensive many-sample ensemble. Its headline savings are relative to full parallel thinking, not the existing single Bonsai trajectory. Adding multiple samples here could increase both tokens and latency.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2502.18600v1">Chain of Draft</a></td>
+<td>Short notes, often a five-word target per intermediate step.</td>
+<td>Cheap client-side experiment; no additional inference calls. Strict word constraints can themselves induce counting and restarts. Test a flexible compact instruction first.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2412.18547v2">TALE</a></td>
+<td>Reasoning prompts with estimated token budgets; budget elasticity means excessively small budgets can backfire.</td>
+<td>A request-local budget is already supported by the pinned server. A separate LLM budget estimator would add latency and tokens; avoid it initially. Training-based variants are outside scope.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2505.15684v2">ThinkLess</a></td>
+<td>Insert an earlier end-of-reasoning token and regulate final-answer formatting.</td>
+<td>Existing server budget transition is the lowest-cost available approximation. A fixed cutoff can interrupt an essential calculation. Keep the visible-answer completion allowance intact.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2504.15895">DEER</a></td>
+<td>At reasoning transitions, score a trial answer and exit when confidence is sufficient.</td>
+<td>More adaptive than a fixed budget, but trial decodes, cache branching and confidence computation must all be charged. Needs backend integration and calibration before a quality claim.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2510.10103v1">REFRAIN</a></td>
+<td>Detect reflection plus semantic redundancy; adapt thresholds with a sliding-window UCB controller and answer-only likelihood.</td>
+<td>Promising follow-up for repeated self-check loops. Lexical triggers alone are unsafe: “wait” may mark a necessary correction. Semantic scoring and controller exploration introduce overhead and distribution dependence.</td>
+</tr>
+<tr>
+<td><a href="https://aclanthology.org/2025.emnlp-main.904/">Answer Convergence</a></td>
+<td>Stop when answers stabilize; alternatively increase end-of-reasoning probability.</td>
+<td>Requires charging repeated answer probes. Stable wrong answers remain possible. The supervised stopping component is excluded by the no-training requirement.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2407.19825">Concise Thoughts / Constrained-CoT</a></td>
+<td>Prompt-level output constraints and correct-conciseness evaluation.</td>
+<td>Supports separating brevity from correctness. Constraints should apply to redundant notes, not remove required explanations or output fields.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2503.05179">Sketch-of-Thought</a></td>
+<td>Conceptual chaining, symbolic chunks or expert lexicons, selected by a router.</td>
+<td>Symbolic arithmetic notes are an inexpensive prompt experiment. Its trained routing component is not a drop-in training-free implementation. Avoid using benchmark family labels as a privileged production router.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2610.13570v1">OTBench / Pareto frontiers</a></td>
+<td>Probe truncated prefixes to construct oracle stopping frontiers and compare routing, budgets and dynamic exits.</td>
+<td>A useful evaluation framework and warning that overthinking is model/task dependent. Oracle knowledge of the earliest correct prefix is unavailable in production.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2602.03814v2">Conformal Thinking</a></td>
+<td>Calibrate confidence-based upper and lower exit thresholds against a selected risk loss, with finite-sample corrections.</td>
+<td>The closest fit to an explicit quality budget. Requires a separate labeled calibration set, correction for threshold search, and a deployment distribution compatible with calibration. Its error-risk definitions must be adapted to paired quality loss; the paper is not a universal 0.5pp guarantee.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2608.27963v1">SABER</a></td>
+<td>Probe neutral and adversarial reasoning branches; combine answer agreement and confidence stability before exit.</td>
+<td>More robust than confidence alone in principle, but several short branch probes may cost more than the short Bonsai traces they replace. Needs reusable prefix state and complete probe accounting.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2604.17304v1">TRACE</a></td>
+<td>Aggregate induced-answer consistency and confidence trajectories across several reasoning steps.</td>
+<td>A useful signal design for future dynamic exits. Its reported accuracy differences of 1–2 points do not meet the requested 0.5pp margin. Repeated auxiliary answer probes add work.</td>
+</tr>
+<tr>
+<td><a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/ae8d4084f418bb51575c2ca6c658a05b-Abstract-Conference.html">Plan-and-Budget</a></td>
+<td>Decompose a query and schedule budgets over subquestions.</td>
+<td>Potentially useful for long composite work; planning overhead is unlikely to amortize on a short boolean task. All planning calls must be included.</td>
+</tr>
+<tr>
+<td><a href="https://proceedings.mlr.press/v306/scalena26a.html">EAGer</a></td>
+<td>Branch only at high-entropy tokens and reallocate sampling compute.</td>
+<td>Like DeepConf, savings against full parallel sampling do not imply savings against one existing trajectory. Label-aware RLVR results are not deployment results.</td>
+</tr>
+<tr>
+<td><a href="https://machinelearning.apple.com/research/adaptive-thinking">Sonata / Adaptive Thinking</a></td>
+<td>Predict thinking necessity from prefill hidden states using an offline-trained adapter.</td>
+<td>Excluded from today&#39;s implementation because it requires adapter training, even though the backbone weights can remain frozen.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/abs/2503.24377">Reasoning Economy survey</a>, <a href="https://arxiv.org/abs/2504.10903">Efficient Reasoning Models survey</a></td>
+<td>Organize shorter reasoning, model compression and faster decoding methods.</td>
+<td>Used to broaden the search. Distillation, RL, learned stopping heads, activation steering fitted on labels and weight changes are excluded here.</td>
+</tr>
+</tbody></table>
+<h3 id="deepconf-in-more-detail">DeepConf in more detail</h3><p>DeepConf&#39;s token confidence is the <strong>negative mean of the top-k log
+probabilities</strong>, not simply the probability of the selected token and not
+Shannon entropy. Windowed confidence measures include group confidence,
+bottom-ten-percent groups, lowest group and tail confidence. Offline filtering
+cannot recover tokens already generated. Online filtering uses completed warmup
+traces to set a threshold, stops weak samples and aggregates surviving answers.</p>
+<p>A possible single-trajectory adaptation would request an early answer when
+calibrated confidence and redundancy signals agree. It requires independent
+validation, actual top-k reasoning-token probabilities and overhead accounting.
+The pinned server warns of incomplete OpenAI logprobs compatibility.
+Self-reported confidence and another model&#39;s thresholds are unsuitable
+substitutes.</p>
+<h3 id="other-latency-improvements">Other latency improvements</h3><p>Keep visible-answer history but avoid replaying old <code>reasoning_content</code> in
+multi-turn requests, as the official model guidance recommends. Reusing an
+unchanged system prefix and prompt cache can improve prefill latency. Measure
+prefill and decode separately. Neither is proof that generated tokens fell.
+Streaming improves time to first displayed output, not the time to a completed
+answer. MTP is already enabled; speculative draft acceptance can change with
+more compact reasoning, so output tokens/s and server timing counters must be
+reported rather than assuming token savings translate one-for-one to latency.
+The repository&#39;s prior DFlash experiments are workload-specific; do not mix a
+new draft backend into the prompt-policy comparison.</p>
+<h2 id="verified-model-and-backend-behavior">Verified model and backend behavior</h2><p>The <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf">official model card</a>
+and <a href="https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/blob/main/KNOWN_ISSUES.md">known issues</a>
+recommend medium effort for shorter reasoning. <code>low</code> is not reliably shorter;
+<code>high</code> is invalid. Small completion limits may consume the entire allowance
+before any visible answer. The suite therefore keeps medium and 4,096 output
+tokens for both policies, marks truncated replies as unsuccessful and never
+disables thinking.</p>
+<p>Pinned Prism revision <code>f13265492743209a0fbedc2a2781af3f5f0eab13</code>
+<a href="https://github.com/PrismML-Eng/llama.cpp/blob/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-common.cpp#L1353">server-common.cpp</a>
+accepts top-level <code>reasoning_budget_tokens</code> (also <code>thinking_budget_tokens</code>) and
+<code>reasoning_budget_message</code>. A budget nested in <code>chat_template_kwargs</code> is ignored.
+The runtime binary&#39;s <code>--help</code> confirms reasoning-budget support. The opt-in
+policy uses a positive budget; zero is not treated as a supported way to turn
+thinking off. Source URLs and downloaded-content checksums are retained in
+<code>data/research/reasoning-20261111/source-inventory.json</code>.</p>
+<h2 id="implementation-and-comparison-protocol">Implementation and comparison protocol</h2><p><code>tools/reasoning_policy.py</code> transforms an API request read from stdin. It copies
+the input, preserves existing system instructions and adds a compact reasoning
+instruction. Policies are <code>baseline</code>, <code>compact</code>, <code>draft</code>, <code>compact-budget</code>, and
+<code>budget</code>, <code>concise</code>, and <code>checked-budget</code>. The budget-only policies add no system prompt;
+<code>concise</code> uses a shorter instruction to reduce prompt overhead.
+The checked variant changes the injected transition to request result and format
+verification before a concise answer. This is a development-informed experiment,
+not a demonstrated quality safeguard. Budget policies use the existing top-level
+backend control; the utility
+does not alter weights or server defaults. It does not retry automatically.
+These are experimental policies, not a list of accepted optimizations; <code>draft</code>
+and <code>compact-budget</code> have no completed warmed comparison in this study.</p>
+<pre><code class="language-bash">python3 -B tools/reasoning_policy.py --policy compact &lt; request.json &gt; compact.json
+curl --fail-with-body http://127.0.0.1:8080/v1/chat/completions \
+  -H &#39;Content-Type: application/json&#39; --data-binary @compact.json
+</code></pre>
+<p>Run LLM-only experiments with the existing prepared image:</p>
+<pre><code class="language-bash">BONSAI_IMAGE_ENABLED=0 BONSAI_CONTAINER_NAME=bonsai-reasoning-study \
+  BONSAI_PORT=8090 BONSAI_BIND_ADDRESS=127.0.0.1 ./run.sh
+bash tests/run-reasoning-benchmark.sh \
+  --container bonsai-reasoning-study --base-url http://127.0.0.1:8090 \
+  --candidate compact --split dev --output results/reasoning-study/compact-dev
+</code></pre>
+<p>Each comparison contains 20 tasks per policy: five each from GSM8K test,
+BBH boolean expressions/date understanding, ARC-Challenge test and HumanEval.
+One separate warmup per family and policy precedes the 40 measured calls (48
+calls total). AB/BA order alternates, temperature is zero, seed is 4711 and
+<code>cache_prompt</code> is false to avoid favoring the second policy. Cache counters are
+still saved. Model, executable, image, container, arguments, CUDA capability,
+raw request/response, server logs, code assertions and UTC GPU telemetry are
+bound by SHA256 evidence. Run the audit with:</p>
+<pre><code class="language-bash">python3 -B tests/reasoning_benchmark.py --audit results/reasoning-study/compact-dev
+</code></pre>
+<p>For reproducible audits after future code changes, run the saved runner with
+its saved imports (available in later runs):</p>
+<pre><code class="language-bash">python3 -B results/reasoning-study/compact-dev/source-snapshot/tests/reasoning_benchmark.py \
+  --audit results/reasoning-study/compact-dev
+</code></pre>
+<p>This checks historical request policies and grading with the captured code.
+HumanEval audit reconciles the recorded restricted-container assertion result;
+it does not execute generated code again or claim a fresh inference pass.</p>
+<p>The shell supervisor stops the owned process group at 1,190 seconds and forces
+termination five seconds later. The client&#39;s cooperative deadline is 1,180
+seconds through that wrapper (<code>--deadline-seconds</code> cannot exceed 1,200).
+This outer ceiling covers the client process group, including hung identity
+capture, HTTP trickle responses, grading and finalization. It does not guarantee
+that a remote server cancels a non-streaming decode after client disconnect.
+The runner checks <code>/slots</code> before starting and records final slot state; a new
+comparison requires an idle server. After an interrupted run, inspect remote
+work and owned coding-container cleanup before continuing. A per-request
+timeout defaults to 60 seconds.
+Interrupted, timed-out, truncated or source-mutated runs
+remain incomplete; no successful performance claim is made from their subset.
+Standard-answer mistakes still count as quality failures, not infrastructure
+exclusions. A native reasoning cutoff can move unfinished work into the visible
+answer; reduced reasoning-token counts alone do not establish saved compute.
+Injected budget-transition text and all visible continuation tokens count in
+actual API completion usage. The configured budget is not identical to the
+retokenized reasoning count, which can include transition text and different
+tokenization boundaries. HumanEval code executes only in the existing
+restricted Python container with its trusted assertion harness. The Python grading image must
+already exist locally; its identity is captured before inference. No generated
+Python executes on the host. The Python runner itself creates no bytecode caches.</p>
+<p>Selection is deterministic SHA256 ordering of dataset IDs using a fixed seed,
+without inspecting model outcomes. The development split is reused while
+comparing policies, so it is not an unbiased final score. Forty-four selected
+cases contain separate warmup, development and holdout splits. Source revisions, full source-download
+checksums and licenses are included. The builder verifies a separate pinned
+<code>sources.json</code> manifest before parsing inputs or overwriting a fixture. Rebuild
+from the files named in
+<code>tests/reasoning-data/cases.json</code> using <code>tests/build-reasoning-cases.py</code>.
+These are benchmark-derived subsets with zero-shot format instructions, not
+official full benchmark scores. They do not cover vision, long-context tasks,
+tool use, multilingual production traffic or unconstrained writing quality.</p>
+<p>Reports separate actual prompt, completion and total usage. Reasoning counts
+prefer actual API counters and otherwise use explicitly labeled server
+retokenization estimates. They are a subset of completion usage and are never
+added on top. Unknown cache/memory counters remain unknown. Wall throughput is
+completion tokens divided by HTTP elapsed time; raw server decode timings stay
+separate. The small-sample p95 is descriptive and unstable.
+<code>screen_gate_passed</code> means
+a complete paired screen, zero observed regressions, at least 50% total-token
+savings and lower summed HTTP latency; it does not certify the 0.5pp margin or
+authorize a production default change.</p>
+<h2 id="miraculix-feedback">Miraculix feedback</h2><p>Miraculix reviewed the developed concept using Astra at medium reasoning. The
+review recommended two principal candidates (compact notes; compact notes plus
+a budget), accounting for all prompt/scoring/retry costs, and a frozen untouched
+holdout. It emphasized paired regressions, the inability of a tiny suite to
+prove a 0.5pp margin, and measuring latency rather than inferring it from tokens.
+A second review of the implementation identified missing hard timeout coverage,
+failed-request accounting, plan/grade reconciliation and source-pin verification.
+The shell supervisor, explicit incomplete-run gate, failed-request records,
+expanded evidence audit and separate source manifest address those findings.
+The reviewer also recommended a budget-only development comparison to isolate
+prompt overhead. The final feedback round identified percentage-unit ambiguity,
+archived audit versioning and remote request cleanup. The final runner records
+a grader version and idle boundaries. The candidate is frozen before a single
+holdout comparison. No holdout responses were supplied to Miraculix.</p>
+<h2 id="new-measurements-and-decision">New measurements and decision</h2><p>No paper&#39;s reported reduction is a prediction for this model. The original
+<code>compact</code> development comparison completed all 48 requests: 20/20 correct for
+both policies, 7,627 → 5,514 completion tokens (27.7% saved), 9,750 → 8,797 total
+tokens (9.8% saved), and 135.50 → 117.10 summed HTTP seconds (13.6% saved).
+The additional instruction cost 1,160 prompt tokens across the 20 measured
+requests. These are warmed WSL2 RTX 5070 Ti Laptop measurements, not an
+extrapolation to Linux or other GPUs.</p>
+<p>The first budget-64 run was interrupted by a daemon restart after 43 requests.
+It remains incomplete, with no accepted performance comparison. One retained
+development response nevertheless exposes a concrete failure: BBH date task
+120 computes October 16, 1924 correctly but emits choice C rather than A.
+The unforced baseline emits A. This motivated a generic verification transition
+for a separate development candidate, not a special-case answer correction.</p>
+<p>The complete checked-budget-32 comparison retained the full 48-call evidence:
+20/20 baseline versus 19/20 candidate; 7,627 → 3,219 completion tokens (57.8%
+saved), 9,750 → 5,342 total tokens (45.2% saved), and 135.50 → 64.41 summed
+HTTP seconds (52.5% saved). The native cutoff made BBH boolean task 6 incorrect.
+This five-percentage-point observed loss rejects the candidate despite its
+generation and latency improvements. The 50% total-token criterion also fails.</p>
+<p>The complete checked-budget-128 development comparison also lost one task:
+20/20 → 19/20, with HumanEval/113 failing its trusted assertions. It saved 40.0%
+of completion tokens, 31.3% of total tokens, and 35.7% of HTTP time. It is rejected
+for quality. The generous budget preserved the earlier short boolean/date
+answers but still interrupted a needed code interpretation.</p>
+<p>The shorter <code>concise</code> instruction also failed the full development screen: its
+last HumanEval task exceeded the 60-second request timeout. The entire run is
+incomplete, including an explicit failed-request row with unknown usage. Its
+apparently good partial reductions are not accepted results.</p>
+<p>The excluded compact GSM warmup answered “50%” for a percentage question whose
+reference is “50”. The first strict numeric grader rejected that representation.
+Before later comparisons, normalization was narrowed to permit a trailing <code>%</code>
+only when the question asks about percentages. The original report and raw
+artifacts are unchanged; the audit reproduces the original grading rule.
+Miraculix then found that merely mentioning a percentage in a story was too
+broad a unit test. Grader version 2 accepts <code>%</code> only for explicit “what/how
+percentage/percent” questions. Regrading measured non-code responses from all
+three complete development runs with version 2 changed no pass/fail outcomes.
+<code>development-regrade-v2.json</code> records this separate check; archived reports are
+not rewritten.</p>
+<p>The selection rule was frozen before opening holdout responses: eligible
+policies must complete development without paired regressions and with lower
+HTTP latency; compare their total tokens, then test one candidate once. Only
+<code>compact</code> qualified. The frozen holdout failed on HumanEval/163 at the 60-second
+request timeout, after 43 of 48 planned requests. It is incomplete and has no
+accepted token, latency or final accuracy comparison. There is no second
+holdout attempt or post-holdout policy tuning in this study. The original
+development benefit therefore does not establish a reliable general speedup.</p>
+<p>The final slot check correctly reported remaining server work after client
+timeout. The owned <code>bonsai-reasoning-study</code> container was stopped at 14:49 local
+time, and no containers remained running. Three complete comparisons took
+329.3, 247.7 and 281.0 seconds including their excluded warmups and evidence
+collection. Both timeout runs also returned within six minutes; the daemon
+interruption is a separate infrastructure failure.</p>
+<p>Compact measurement metadata, report/index hashes, image/model identities,
+freeze decision and cleanup are retained in
+<a href="../data/research/reasoning-20261111/measurements.json"><code>measurements.json</code></a>.
+The raw local evidence is under <code>results/reasoning-20261111/</code> and is excluded
+from Git. These metadata preserve recorded measurements; their presence does
+not imply a fresh runtime pass on another machine.</p>
+<h2 id="validation-and-scope">Validation and scope</h2><p>Seven new unit tests cover request preservation, native budget controls, strict
+answer grading, paired totals, incomplete-run gates, source-pin rejection and
+evidence reconciliation. All pass. The fixture builder reproduces the committed
+selection byte for byte. Python AST parsing, shell syntax and diff whitespace
+checks pass. The three complete runs pass the expanded evidence audit; both
+available archived source runners also audit their own complete evidence.
+All three incomplete runs are rejected by the audit.</p>
+<p>The full offline regression invocation stops on the previously documented
+<code>test-image-service.py::test_modes</code> mismatch: it expects image generation to be
+disabled while shared defaults enable it. All remaining fixture programs were
+then run individually. The other previously documented failure remains
+<code>test-backend-prepare.py</code>, whose temporary repository lacks
+<code>data/image/model_cache.py</code>. Across the regression list, 36 fixture programs
+passed and those two failed. Shared native/package/configuration/evidence/
+comparison and worker-supervision checks passed. No unrelated default or fixture
+was changed to hide these failures. Logs are retained with the local evidence.</p>
+<p>There are no runtime, image, weight, GPU placement or default-setting changes.
+Experiments used the existing image
+<code>sha256:38466d302ebaf04761d38df0c3a7bd700642e836778ca2c634f83e55692241af</code>;
+no new image build, publication or release tag is claimed.</p>
+<h2 id="next-stage-if-todays-screen-misses-the-target">Next stage if today&#39;s screen misses the target</h2><ol>
+<li>Collect a separate representative calibration set, including long reasoning,
+option mapping, code, multilingual prompts and the historical drafting loop.
+Keep task-level dependence separate from repeated seeds. Predeclare paired
+regression loss, latency and total cost, then reserve a final evaluation set.</li>
+<li>Instrument the pinned backend to expose normalized top-k reasoning-token
+probabilities and cheap rolling-window summaries. Check these against a
+small reference implementation. Measure the overhead with confidence logging
+enabled and disabled before interpreting savings. This requires a new image
+build and actual CUDA API validation; it is not part of today&#39;s client utility.</li>
+<li>Add a single-trajectory early-answer transition at semantic checkpoints, with
+a minimum useful reasoning prefix, answer-consistency evidence and a maximum
+budget. Preserve branch state so probes do not repeatedly prefill the prompt.
+Confidence alone cannot distinguish confident mistakes. Redundancy alone can
+confuse a necessary correction with wasted work.</li>
+<li>Calibrate thresholds using a risk-control procedure inspired by Conformal
+Thinking, including finite-sample correction for threshold search. Charge all
+answer probes, confidence scoring and fallback work. Do not use gold answers
+to select exits at serving time. No weights or stopping adapters are trained.</li>
+<li>Evaluate the frozen controller on untouched tasks and production-shaped
+prompts. Accept only if paired quality loss is supported within 0.5pp and
+complete-request latency improves. A 50% reduction in reasoning alone does
+not meet a 50% total-token objective. If no feasible operating point exists,
+report that tradeoff rather than claim a guarantee.</li>
+</ol>
+</article>
+<article data-doc="research/strategic-reasoning.md" data-title="Adaptive reasoning with retained alternative paths" hidden>
+<p class="source"><a href="research/strategic-reasoning.md">Markdown source</a></p>
+<h1 id="adaptive-reasoning-with-retained-alternative-paths">Adaptive reasoning with retained alternative paths</h1><p>Design proposal, November 11, 2026. This extends the
+<a href="document.html?doc=research%2Freasoning-efficiency.md">measured reasoning study</a>. It incorporates a dedicated
+brainstorming round with Miraculix (Astra, medium). <strong>This controller has not
+been implemented or measured.</strong> No runtime defaults, weights or benchmark
+results change. Numeric scheduling values below are experimental starting
+points, not calibrated quality thresholds.</p>
+<h2 id="recommendation">Recommendation</h2><p>Start one unchanged baseline trajectory. Observe it cheaply. Return early only
+when a separately calibrated exit rule supports that decision. Open one
+alternative when there is a specific unresolved assumption and evidence that
+exploring it is worth more than continuing the incumbent. Keep the other path
+paused, with its complete state intact. Allocate the next short chunk to the
+most useful action; do not advance every retained path on every round.</p>
+<p>The alternatives are <strong>continue, probe, branch, switch, return, or fall back</strong>.
+The controller must distinguish answer readiness from relative path ranking.
+Being better than another incomplete path is not sufficient to answer.</p>
+<p>The central hypothesis is that cheap exits on many requests can finance rare
+search on difficult requests. Search itself is not the main source of token
+savings against one baseline trajectory. It may preserve quality when an
+aggressive early-exit policy would otherwise make a mistake.</p>
+<pre><code class="language-mermaid">flowchart TD
+    A[One baseline path] --&gt; B[Observe confirmed tokens from the start]
+    B --&gt; C{Completed candidate with sufficient evidence?}
+    C --&gt;|Yes: calibrated exit| D[Return required answer]
+    C --&gt;|No| E{Concrete unresolved alternative worth exploring?}
+    E --&gt;|No| F[Continue the same path]
+    E --&gt;|Yes and resources fit| G[Pause incumbent and open one challenger]
+    G --&gt; H[Check evidence and allocate one short chunk]
+    H --&gt; C
+    F --&gt; B
+    H --&gt;|Insufficient evidence or failed search| I[Resume untouched baseline]
+</code></pre>
+<h2 id="cost-feasibility-before-search">Cost feasibility before search</h2><p>The user&#39;s illustrative schedule spends <code>3*256 + 2*128 + 256 = 1280</code> generated
+tokens before final answers or scoring. That can be sensible for a problem
+whose normal trajectory costs several thousand tokens. It is already much more
+expensive than the observed mean baseline completion in the current mini suite.</p>
+<p>The completed <code>compact-dev</code> baseline in
+<a href="../data/research/reasoning-20261111/measurements.json"><code>measurements.json</code></a>
+has these per-task means across 20 measured requests:</p>
+<table>
+<thead>
+<tr>
+<th>Quantity</th>
+<th align="right">Tokens</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Prompt, actual API usage</td>
+<td align="right">106.15</td>
+</tr>
+<tr>
+<td>Completion, actual API usage</td>
+<td align="right">381.35</td>
+</tr>
+<tr>
+<td>Total, actual API usage</td>
+<td align="right">487.50</td>
+</tr>
+<tr>
+<td>Reasoning, server-retokenization estimate</td>
+<td align="right">275.65</td>
+</tr>
+<tr>
+<td>Completion minus estimated reasoning</td>
+<td align="right">105.70</td>
+</tr>
+</tbody></table>
+<p>Halving the measured total gives 243.75 tokens per task on average. With the
+same prompt, only 137.60 tokens remain for <strong>all</strong> completions: successful and
+discarded reasoning, probes, judges, and the final answer. If the non-reasoning
+completion portion also stays unchanged, only about 31.90 tokens remain for
+reasoning, an estimated <strong>88.4% reasoning reduction</strong>. The decomposition is an
+estimate, includes tokenization/boundary effects, and is not an exact visible
+answer token counter. The actual total-token arithmetic does not depend on it.</p>
+<p>This is a feasibility calculation on the existing small screen, not a universal
+length limit. A production distribution with longer redundant reasoning could
+have much more headroom. We must also measure completion savings and latency
+separately; neither silently replaces the total-token objective.</p>
+<p>The same historical data give a second idealized bound: removing <strong>every</strong>
+estimated reasoning token from only the five longest reasoning cases saves at
+most 32.3% of total usage; doing so for the ten longest saves at most 44.9%.
+Even deleting all estimated reasoning from the twelve longest cases is
+insufficient; at least 13 cases would have to be affected in the idealized
+scenario. Seven individual cases
+already have an estimated unchanged prompt/non-reasoning floor above half of
+their own total. Thus a blanket per-request half-cost cap is unsuitable, and
+trimming only a few extreme loops cannot meet the aggregate target here.
+These generous bounds assume zero quality loss and zero controller overhead;
+they are not achieved savings. The checksum-bound inputs and calculations are
+retained in
+<a href="../data/research/reasoning-20261111/strategic-feasibility.json"><code>strategic-feasibility.json</code></a>.</p>
+<p>For a simple illustrative population with identical baseline costs, let <code>q</code> be
+the early-success fraction, <code>r</code> its relative complete cost and <code>h</code> the extra cost
+before a full fallback. Then:</p>
+<pre><code class="language-text">expected cost / baseline cost = q*r + (1-q)*(1+h)
+</code></pre>
+<p>With <code>r=0.30</code> and <code>h=0.10</code>, at least 75% early successes are needed to halve cost.
+This is algebra, not a forecast. Real reporting must use sums of actual costs
+on all tasks, because easy and difficult baseline costs differ. No request can
+observe its counterfactual full-baseline length at serving time.</p>
+<h2 id="research-that-directly-informs-the-design">Research that directly informs the design</h2><p>These are external methods, not measured improvements on this deployment:</p>
+<table>
+<thead>
+<tr>
+<th>Primary source</th>
+<th>Relevant mechanism and limitation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://arxiv.org/html/2602.03845v1">Parallel-Probe, February 2026</a>, <a href="https://github.com/zhengkid/Parallel-Probe">code</a></td>
+<td>Training-free control of width and depth using periodic intermediate answers, stable consensus and deviation-based pruning. Its savings are against majority-voting parallel thinking. Our narrow search borrows the control problem, but would not discard a dissenting path merely for disagreeing with correlated siblings.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2610.26383v1">BOSS, October 2026</a></td>
+<td>A shared prompt-plus-completion ledger governs returning, generating candidates, and adjudicating existing answers. Generation and judging compete for remaining budget. Its fixed-cap results are not proof of minimum mean cost or a 0.5pp quality bound for Bonsai.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2505.18149v1">First Finish Search</a></td>
+<td>Training-free parallel sampling that returns the first completed trajectory. Useful as a latency-oriented comparison, but launching several samples costs tokens and fastest completion is not a correctness certificate.</td>
+</tr>
+<tr>
+<td><a href="https://disc-search.github.io/">DISC</a></td>
+<td>Adaptive decomposition changes reasoning segment sizes and prioritizes uncertain parts. A motivation for local assumption-level branching rather than restarting every solution from the beginning. Its search results do not establish our single-baseline target.</td>
+</tr>
+<tr>
+<td><a href="https://arxiv.org/html/2603.08659v1">CODA</a></td>
+<td>Difficulty-dependent compute allocation is relevant conceptually, but this method uses group-based reinforcement learning. Excluded as a deployable technique under the no-weight-training requirement.</td>
+</tr>
+</tbody></table>
+<p>The original study documents the confidence and early-exit references, including
+<a href="https://arxiv.org/abs/2508.15260">DeepConf</a>,
+<a href="https://arxiv.org/abs/2504.15895">DEER</a> and
+<a href="https://arxiv.org/abs/2602.03814">Conformal Thinking</a>.
+They motivate candidate signals and calibration; none supplies a universal
+probability that a Bonsai prefix is correct. No additional learned verifier,
+router, embedding model or stopping head is assumed here.</p>
+<h2 id="controller-state-and-actions">Controller state and actions</h2><p>For each request retain the incumbent path, optional challenger, best completed
+candidate, shared ancestry, exact costs and deadline. Maintain an untouched
+continuation state for the main path until a calibrated decision commits to a
+different answer. Observational checkpoints must not inject prompts into it.</p>
+<p>Each path records its parent checkpoint, unresolved assumption, confirmed token
+position, complete backend state, candidate answer if available, verification
+results, last progress event, confidence summaries, and resources consumed.
+An answer probe runs from a disposable copy. A probe that has been forced into
+answer mode must not replace the original thinking state after a failed check.</p>
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>When to consider it</th>
+<th>What must be charged</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Continue one path</td>
+<td>New useful work is occurring, or neither exit nor branch is justified</td>
+<td>Confirmed new reasoning and actual compute</td>
+</tr>
+<tr>
+<td>Probe an answer</td>
+<td>There is an answer candidate or a semantic completion point, and a probe could change the next decision</td>
+<td>Probe tokens, transition tokens, forward work and state copies</td>
+</tr>
+<tr>
+<td>Open one challenger</td>
+<td>A concrete alternative exists and a calibrated gate favors it over spending the same budget on the incumbent</td>
+<td>Alternative instructions, new tokens, replay if required, extra state</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td>New evidence favors the paused path enough to justify restore and another chunk</td>
+<td>Restore, any recomputation, new tokens</td>
+</tr>
+<tr>
+<td>Return</td>
+<td>A completed candidate satisfies the exit and output-contract gates</td>
+<td>The complete final response, including any required explanation</td>
+</tr>
+<tr>
+<td>Resume baseline</td>
+<td>Evidence is insufficient, search fails, or the controller is out of its calibrated domain</td>
+<td>All exploration already spent plus the remaining baseline work</td>
+</tr>
+</tbody></table>
+<p>Do not force a baseline that is naturally finishing to consume its remaining
+chunk. Do not interpret an observation checkpoint as <code>reasoning_budget_tokens</code>:
+the existing native budget changes generation by asking for an answer; a true
+pause must preserve unfinished reasoning without that transition.</p>
+<h2 id="initial-scheduling-policy">Initial scheduling policy</h2><p>The following is a deliberately small first experimental configuration:</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Starting proposal</th>
+<th>Adaptation</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Initial width</td>
+<td>One path</td>
+<td>Increase to two only through the branch gate</td>
+</tr>
+<tr>
+<td>Retained width</td>
+<td>At most two reasoning paths</td>
+<td>Includes the fallback state; reserve state for a disposable probe separately</td>
+</tr>
+<tr>
+<td>Passive observation</td>
+<td>From the first confirmed token</td>
+<td>Detect directly checkable candidate/contract events without an extra model call</td>
+</tr>
+<tr>
+<td>Scheduled reconsideration</td>
+<td>At 64 confirmed reasoning tokens, then 128 and 256</td>
+<td>These are fallback scheduling points; never delay a supported earlier exit until 64</td>
+</tr>
+<tr>
+<td>Chunk sizes</td>
+<td>32, 64, 128 or 256 tokens</td>
+<td>Smaller near a disputed decision or possible completion; larger during useful uninterrupted work</td>
+</tr>
+<tr>
+<td>Semantic alignment</td>
+<td>Prefer the next completed step within 16 additional tokens</td>
+<td>At the hard resource limit, pause safely even in mid-step; never exceed the ledger to seek a boundary</td>
+</tr>
+<tr>
+<td>Challenger seed length</td>
+<td>One 64-token chunk</td>
+<td>Extend only if useful; no compulsory equal-length round</td>
+</tr>
+<tr>
+<td>Answer probes</td>
+<td>At most two before fallback in the first experiment</td>
+<td>At most 32 generated tokens each for short-answer tasks; otherwise disable this probe form</td>
+</tr>
+<tr>
+<td>Switching stages</td>
+<td>First experiment: choose once after the challenger seed; later variant: at most two additional path changes</td>
+<td>Every physical restore, including initial challenger evaluation and final fallback, is charged; fallback disables further search</td>
+</tr>
+<tr>
+<td>Third reasoning path</td>
+<td>Disabled</td>
+<td>Evaluate later only if two-path rescue has demonstrated value</td>
+</tr>
+<tr>
+<td>Answer allowance</td>
+<td>Retain the benchmark&#39;s 4096-token per-response completion cap</td>
+<td>Internal scheduling limits do not permit truncating required output; aggregate request cost is separate</td>
+</tr>
+</tbody></table>
+<p>Waiting for 64 reasoning tokens on every task would already exceed the estimated
+31.90-token mean reasoning allowance above, before any probes. Event-driven
+recognition before the first scheduled checkpoint is therefore essential to the
+50%-total hypothesis on this suite. The event detector itself must be profiled.</p>
+<p>The numbers are scheduling hypotheses, not instructions to shorten all answers.
+A 32-token answer probe is inappropriate for a function implementation or a long
+requested explanation. Such requests need output-aware scheduling; a failing
+short probe cannot be counted as a complete valid answer. Required checks and
+answer content take priority over apparent savings.</p>
+<p>An easy request can finish naturally before 64 tokens, or pass an early-answer
+gate on a directly available, checkable candidate without a probe or challenger.
+If a candidate needs a short probe, that cost remains included. A productive
+request can keep extending
+the same trajectory in 128/256-token chunks. An uncertain request gets one
+focused challenger, while the incumbent stays paused. Only the chosen path is
+extended next. A failed challenger triggers a return to the preserved baseline,
+not a fresh uncharged baseline request.</p>
+<p>Growing chunks reduces scheduling overhead; shrinking them near a real decision
+reduces wasted work. Repeated low-confidence windows alone do not justify smaller
+chunks forever. Charge every switch and use hysteresis: require new evidence
+and a meaningful expected advantage before switching, then let at least one
+chunk finish. Retention is not an obligation to spend more on a path.</p>
+<p>An illustrative <strong>later switching variant</strong>, not a measured or recommended
+fixed schedule, makes the user&#39;s proposal concrete:</p>
+<table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Action</th>
+<th align="right">Aggregate reasoning generated so far</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No supported candidate yet</td>
+<td>Advance A by 64, then another 64 while it makes progress</td>
+<td align="right">128</td>
+</tr>
+<tr>
+<td>A exposes a specific unresolved premise</td>
+<td>Keep A at 128; construct B from an available earlier checkpoint and advance B by 64</td>
+<td align="right">192</td>
+</tr>
+<tr>
+<td>B is inconclusive; A has a more useful next step</td>
+<td>Restore A and advance it by 64</td>
+<td align="right">256</td>
+</tr>
+<tr>
+<td>New evidence changes which assumption is plausible</td>
+<td>Restore B and advance it by 128</td>
+<td align="right">384</td>
+</tr>
+<tr>
+<td>B now has an answer candidate</td>
+<td>Verify that claim; exit only if the separate exit gate passes</td>
+<td align="right">At least 384, plus any generated check/answer tokens</td>
+</tr>
+</tbody></table>
+<p>The two post-seed changes here are B-to-A and A-to-B. If new evidence never
+appears, keep the productive path rather than follow the example mechanically.
+Any alternative-prompt tokens, rebuilt prefix, probes and final answer are
+additional cost. With the currently observed mean baseline completion this
+example is already too expensive to be a general savings policy. It could be
+worth testing only where calibrated evidence predicts a long expensive path
+or rescues an otherwise unreliable early exit. No such predictor is currently
+validated. The first experiment uses only the once-after-seed selection; the
+two-switch variant must earn its complexity in a separate comparison.</p>
+<h2 id="which-evidence-selects-the-next-action">Which evidence selects the next action?</h2><p>Use evidence in layers rather than an arbitrary weighted truth score:</p>
+<ol>
+<li><strong>Output contract.</strong> Are requested fields present? Does the selected option
+label match the result the solution itself computed? Is generated code
+syntactically valid? These checks detect specific errors, not general truth.</li>
+<li><strong>Task-derived verification.</strong> Check a calculation by substitution, a date by
+an appropriate calendar library, or code against supplied examples. Only
+constraints available in the request may inform runtime selection. Hidden
+benchmark tests and gold answers are evaluation-only. Untrusted code keeps
+the repository&#39;s restricted execution environment.</li>
+<li><strong>Specific contradiction.</strong> Ask whether one disputed assumption survives a
+counterexample or an alternative derivation. Prefer a targeted check over
+“rate this reasoning from 1 to 10.” A failed partial test can refute a
+candidate; passing examples cannot certify arbitrary code or a whole proof.</li>
+<li><strong>Answer stability and diversity.</strong> Record whether distinct methods agree,
+whether a candidate changes after relevant work, and whether two candidates
+merely inherit the same premise. Agreement is supporting evidence, not an
+independent-sample confidence bound.</li>
+<li><strong>Cheap model signals.</strong> Track normalized top-k probability summaries,
+window trends, repetitive structure, unresolved corrections and progress.
+These inform continuation/branch scheduling only after calibration. A
+temporary confidence decrease can mark a useful discovery rather than an
+unpromising path. Mathematical notation, rare names and verbosity confound
+naive likelihood comparisons.</li>
+</ol>
+<p>For the cheapest maturity decision, look for a <strong>specific witness</strong>, not a
+universal confidence score: for example a candidate for a directly parseable
+arithmetic expression that a restricted evaluator can independently verify,
+or an output-schema obligation that can be checked exactly. Only checks that
+cover the relevant requested claim can support that claim. Format compliance,
+valid code syntax or matching a few examples alone cannot certify correctness.
+If a complete answer candidate is already present and satisfies the calibrated
+exit gate, reuse it; do not generate it a second time solely for scoring.
+Open-ended semantic adequacy often has no such cheap witness and must stay on
+the baseline unless another exit rule has been validated.</p>
+<p>The natural end-of-reasoning token&#39;s probability, when available from the
+existing target-model forward pass, is a candidate passive signal. It is not
+the probability that the task has been solved. Validate it with actual early
+answers before using it to exit. Computing full top-k summaries, sorting logits,
+transferring them to the host or serializing them can be expensive; prefer small
+backend summaries and measure the overhead. If additional forward passes are
+needed to score accepted MTP tokens, charge them rather than calling the signal
+free. Fix whether probabilities are taken before or after sampling transforms
+and calibrate on exactly that definition.</p>
+<p>For an initial confidence instrumentation experiment, collect the statistic
+defined in the original study with <code>k=20</code>, plus short 32-token and longer
+128-token windows, only where sufficient confirmed tokens exist. These are
+measurement settings, not validated stop thresholds. Compare a path with
+calibration examples at similar progress points and output regimes, rather
+than rank a 64-token challenger against a 512-token derivation by one raw mean.
+Look for persistent changes across windows; do not react to one unusual token.
+Early witness-based exits do not wait for these windows. Token n-gram repetition
+is a cheap redundancy flag, but semantic equivalence is a harder question; an
+extra LLM equivalence judgment must be explicitly costed.</p>
+<p>“I am confident” is not an early-exit gate. Neither is high likelihood by itself.
+Raw sequence log probability unfairly penalizes long paths; a short confident
+mistake may beat a correct derivation under that score. Normalize and calibrate
+signals against the actual action, not against a general claim of correctness.</p>
+<p>A main trajectory at temperature zero and a clone with the same state need not
+diverge. A challenger must explore a named alternative, or use a separately
+evaluated sampling configuration. Different seeds do not matter for a fully
+greedy continuation. Branch at the earliest disputed assumption; spawning two
+descendants after a wrong assumption mostly repeats that error. Shared ancestry
+must be logged, and correlated siblings must not become independent votes.</p>
+<p>Branch only from an actually available state checkpoint. If the disputed premise
+precedes the oldest retained checkpoint, either charge its complete rebuild or
+decline to branch. Token history is not a retained GPU state. Two retained
+reasoning states mean <strong>the unchanged main trajectory and one challenger</strong>;
+recursive branching from a new incumbent is disabled in the first experiment.
+Any earlier checkpoint retained to enable a fork is another GPU allocation and
+belongs in the capacity ledger until it is released.</p>
+<p>Do not destroy the weaker path simply because its current score is lower.
+Pause it. Destructive pruning needs a concrete disqualifying result, or a
+separately calibrated dominance rule. If the fallback path still has to be
+retained, opening another branch requires spare GPU state; it cannot silently
+evict the fallback or spill it to CPU.</p>
+<h2 id="separate-the-decision-gates">Separate the decision gates</h2><p><strong>Exit gate:</strong> Is returning this completed candidate now supported within the
+allowed regression risk? A format pass alone is insufficient. Unknown or
+out-of-domain evidence means no optimization-induced exit.</p>
+<p><strong>Branch gate:</strong> Is there a concrete alternative and evidence that investigating
+it is preferable to continuing the incumbent? A low confidence value without a
+useful alternative is not enough. Branching also needs cost and GPU capacity.</p>
+<p><strong>Allocation gate:</strong> Which path, probe or check offers the largest plausible
+improvement per incremental cost? Conceptually:</p>
+<pre><code class="language-text">action value = expected improvement in final correctness
+               - token_price * incremental tokens
+               - latency_price * incremental time
+</code></pre>
+<p>The expectation is unknown initially. Obtain conservative action-conditioned
+estimates from a separate calibration set with actual counterfactual rollouts.
+Use a few predeclared evidence buckets and threshold choices; do not train a
+reward model or invent numerical success probabilities from logprobs. Sparse
+or unobserved states use the baseline action. Include switching and probe cost
+in the action comparison. The formula is an objective, not an implemented
+optimal policy or a bandit guarantee for correlated nonstationary paths.</p>
+<p><strong>Budget gate:</strong> Before an action, reserve its worst-case token cost, bounded
+runtime and required answer/fallback capacity. A soft target for mean savings
+is distinct from a hard emergency limit. A 50% mean target does not require
+every hard request to cost half its baseline. Conversely, restoring the
+baseline after failed exploration can exceed baseline cost; account for that
+explicitly. If a quality-preserving fallback and a strict hard savings cap
+cannot both fit, record the conflict rather than claim both guarantees.</p>
+<p><strong>Pruning/switch gate:</strong> A wrong parse or verified contradiction may reject the
+specific candidate. Other pruning requires calibrated evidence and preserves
+the fallback contract. Switching compares incremental opportunities and is
+subject to hysteresis; never alternate just because noisy scores trade places.</p>
+<p>These gates are calibrated and evaluated as one policy. Separately safe-looking
+decisions do not automatically make their adaptive composition safe.</p>
+<h2 id="backend-requirements-verified-against-the-pinned-source">Backend requirements verified against the pinned source</h2><p>The local deployment is a hybrid-attention model with recurrent state and MTP,
+not a plain text-prefix tree. The current measured runtime exposes one slot.
+The pinned source is Prism
+<code>f13265492743209a0fbedc2a2781af3f5f0eab13</code>:</p>
+<ul>
+<li><a href="https://github.com/PrismML-Eng/llama.cpp/blob/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-context.cpp#L2467"><code>SLOT_SAVE</code>/<code>SLOT_RESTORE</code></a>
+defer busy slots and serialize/load target-model sequence state and tokens.
+This is not a live pause/resume contract for an unfinished request, nor a
+complete snapshot of all request/sampler/MTP state.</li>
+<li><a href="https://github.com/PrismML-Eng/llama.cpp/blob/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-context.cpp#L2247">Internal checkpoints</a>
+contain target/draft partial state and speculative state. Their existence
+does not establish a complete externally resumable branch implementation.</li>
+<li>Slot context size is obtained with <code>llama_n_ctx_seq</code> in initialization.
+Increasing parallel slots requires verifying actual context capacity per
+sequence and memory allocation, rather than assuming each keeps 32000 tokens.</li>
+</ul>
+<p>A proper private backend extension would expose <strong>pause, clone, advance,
+answer-probe, restore and release</strong> operations on opaque request-owned handles.
+Keep these operations private behind the supervisor; public clients receive a
+single ordinary answer. It must snapshot:</p>
+<ul>
+<li>Main-model KV, recurrent state, positions and tokens.</li>
+<li>Draft/MTP state, accepted position and any required speculative buffers.</li>
+<li>Sampler RNG, repetition history, grammar, reasoning parser/mode, budget
+counters, stop conditions and pending final token/logits as required.</li>
+<li>Controller accounting, ancestry and the distinction between thinking and
+disposable answer-probe state.</li>
+</ul>
+<p>Pause only at confirmed target-token boundaries after reconciling draft work.
+Tokens proposed and rejected by MTP are not committed semantic path tokens.
+They still consume compute and must be reflected in telemetry and wall time.
+Restoring a probe must not contaminate a reasoning path. Cancellation must
+acknowledge that all owned backend work has stopped; closing a client socket
+alone was insufficient in the previous study.</p>
+<p>All retained KV, recurrent and draft states remain on CUDA0. No CPU/disk spill
+is introduced. Preflight enough VRAM for the fallback, challenger, probe state
+and working buffers, or disable branching and use the single path. A GPU-local
+copy can itself be expensive. Shared prefix ownership must be immutable or
+copy-on-write, with correct recurrent-state isolation. Do not promise a 2x/3x
+memory factor without measuring actual state representation.</p>
+<p>The existing REST API can replay a partial prefix only as a <strong>costed feasibility
+prototype</strong>, after verifying exact template/token boundaries. Repeated chat
+messages or saved reasoning strings do not provide exact state continuation.
+This prototype cannot establish the latency of the proposed stateful controller.</p>
+<h2 id="three-ledgers-one-complete-request">Three ledgers, one complete request</h2><ol>
+<li><strong>API token usage:</strong> actual prompt and completion counters from all calls.
+Replayed prompts, judges and discarded answers remain included. A cache hit
+may reduce compute; it does not erase reported prompt tokens.</li>
+<li><strong>Backend work:</strong> unique and replayed prefill tokens, committed generated
+tokens per path, discarded probes, scored-only forwards, MTP attempts and
+acceptance, copies/restores, GPU memory and controller time. Score-only
+forwards with no generated tokens still count as work.</li>
+<li><strong>User latency:</strong> end-to-end time to a complete usable response, including
+queueing, probing, selection, cleanup and fallback; report server timing,
+median/p95 and timeouts separately.</li>
+</ol>
+<p>For an internal implementation that prefills once, report that fact and count
+every generated branch/probe token in aggregate completion usage. Define and
+version this accounting before comparison. Do not hide extra internal work
+because the public response contains only the chosen answer. Only the final
+usable answer is streamed publicly; early speculative answer bytes cannot be
+retracted safely. Existing declared reasoning-output behavior needs an explicit
+compatibility decision before implementation.</p>
+<p>On one GPU, two active sequences may improve batching or slow each other down.
+Compare serial scheduling with two-sequence batching only after checking VRAM
+and effective context. Neither token savings nor concurrent launch proves a
+latency improvement.</p>
+<h2 id="quality-risk-and-evaluation">Quality risk and evaluation</h2><p>Let <code>L=1</code> when the baseline answer is correct and the controller answer is
+incorrect. A conservative target is <code>E[L] &lt;= 0.005</code>, which does not offset a
+regression with an unrelated win. If optimization changes answers on a fraction
+<code>r</code> of requests and its conditional paired-regression probability is <code>e</code>, then
+<code>r*e &lt;= 0.005</code> is the population accounting requirement, not a confidence
+estimate. For example, changing 20% permits at most 2.5% conditional regression
+under those assumptions. Unknown <code>r</code> and <code>e</code> still require estimation with
+uncertainty. Repeated exit opportunities need whole-policy evaluation, not a
+fresh 0.5% allowance at every checkpoint.</p>
+<p>Whether the baseline would have answered differently is counterfactual at
+serving time. For operational monitoring, use the observable fraction of
+<strong>intervened requests</strong>, with the corresponding conditional regression risk;
+the decomposition applies if all non-intervened continuations are equivalent
+to baseline. For final validation estimate the joint loss directly on all
+paired tasks. Multiplying two uncertain point estimates is not a risk bound.</p>
+<p>The baseline fallback is quality-preserving only if continuation equivalence
+has been established: same inputs, model, confirmed state and applicable
+sampler state. Numerical differences from batching and speculative execution
+must be tested. A fallback after a forced-answer intervention is not the
+unchanged baseline. Selection can still favor a confidently wrong challenger;
+keeping a correct path in memory does not guarantee selecting it.</p>
+<p>The previous dev and inspected holdout cases are now development evidence for
+this new design. They cannot certify its final quality. Keep the mini suite for
+fast regression screens, then reserve a new untouched evaluation sample.
+Calibration needs labels, but they are used only offline to choose controller
+thresholds. No gold answers, benchmark IDs, hidden tests or future continuation
+outcomes enter serving-time decisions.</p>
+<p>For a 20-minute screen, compare baseline with <strong>one frozen controller</strong> on the
+existing 20 dev tasks, with the suite&#39;s excluded family/policy warmups. All
+internal exploration, verification, telemetry and fallback must fit the
+supervised run deadline; fewer tasks or an incomplete run must not be reported
+as a successful 20-task comparison. Do not run a large parameter sweep inside
+one nominal comparison. Preserve medium reasoning, MTP2, q8_0 caches, 32000
+context and the 4096 completion-cap contract. A long required response can
+exhaust the screen deadline; that is a failure to complete, not an excuse to
+truncate it or remove the case.</p>
+<p>Record each decision with the available evidence, action, all cost ledgers,
+candidate/parent hashes, state identity, checker provenance and final outcome.
+At minimum compare:</p>
+<ul>
+<li>Observation-only baseline versus ordinary baseline: instrumentation overhead
+and continuation equivalence.</li>
+<li>Adaptive early exit without branching versus baseline: whether easy exits
+supply the expected savings.</li>
+<li>The same exit policy with one optional challenger: whether rescue recovers
+losses sufficiently to justify its complete cost.</li>
+</ul>
+<p>An offline replay may simulate choices only where the corresponding prefix,
+probe and continuation were actually collected. Missing branches are missing
+data. The eventual correct final answer does not show what an earlier forced
+answer would have been. An oracle upper bound can guide research but must be
+labeled separately and never used as an achieved controller result.</p>
+<p>The small screen can reject obvious regressions; it cannot establish 0.5pp.
+Select thresholds on separate calibration data with correction for policy
+search, then evaluate the frozen complete policy on fresh representative tasks.
+An untouched final sample evaluating one already frozen policy does not itself
+require a multiple-policy correction merely because calibration happened
+earlier. Reusing that final sample to select or retune policies would invalidate
+its role and require a different analysis or new sample.
+About 598 independent zero-loss pairs are needed even for the simple one-sided
+95% binomial upper bound below 0.5%; this ignores the additional issues of
+adaptive selection and distribution shift. Repeated seeds are not independent
+new tasks. Track task-family and open-ended quality separately where exact
+answer grading does not represent user value.</p>
+<h2 id="development-order-and-decision-points">Development order and decision points</h2><ol>
+<li><strong>Feasibility first:</strong> retain the calculations above, profile longer natural
+requests separately, and ask whether the workload has enough removable cost.
+On saved dev traces inspect when a directly extractable, request-relevant
+candidate and adequate witness first exist. This is a cheap feasibility
+filter, not an achieved early exit or counterfactual latency measurement.
+Do not restrict the acceptance sample to expensive successes.</li>
+<li><strong>Exit-only proof:</strong> implement passive candidate detection for a narrow
+explicitly supported answer contract before building general search. Try a
+targeted refutation or deterministic label/constraint check before another
+derivation. Validate instrumentation overhead, final answer completeness and
+actual early-return behavior. If it cannot save enough, do not assume adding
+search will create the missing cost headroom.</li>
+<li><strong>Backend proof:</strong> implement the private state contract in an isolated
+experimental backend. Verify uninterrupted versus pause/resume output,
+branch/probe isolation, MTP restoration, cancellation and GPU-only memory.
+Build through <code>image_build.sh</code>; run actual LLM-only CUDA/API checks before
+making performance claims. Fail closed to the baseline on capacity issues.</li>
+<li><strong>Identification:</strong> collect a small separate set of genuine checkpoints,
+counterfactual early answers, targeted alternatives and checks. Measure
+probability-summary and snapshot overhead. Use those observations to decide
+whether to pursue exit-only first; do not assume search adds value.</li>
+<li><strong>Calibration:</strong> start with one-path exits, then add one challenger and a
+single selection after its seed. Test the bounded-switch variant separately.
+Fix a few evidence buckets and total budgets; reject unsupported
+states. No third path, broad beam, generic multi-agent debate or repeated
+LLM jury until the narrower version is useful.</li>
+<li><strong>Frozen screen and fresh validation:</strong> evaluate all requests and failures,
+charge fallbacks, and keep the final quality claim separate from the mini
+screen. Reject if cost falls only by truncating required answers, if the
+correct path is often retained but not selected, or if restore/verification
+overhead erases latency savings.</li>
+</ol>
+<p>This follow-up design and its two Astra review passes were completed before
+the original 19:00 deadline. Exact stateful branching is a backend feature with
+separate CUDA and quality validation requirements; it is not declared
+implemented by a documentation change or REST wrapper. The existing measured
+study remains the only performance evidence.</p>
+<h2 id="astra-review-incorporated">Astra review incorporated</h2><p>Miraculix independently recommended a one-path default, a concrete assumption
+before branching, a paused second path, and cheap task-derived checks before
+LLM adjudication. The review emphasized correlated branches, whole-policy
+calibration, fallback selection bias, complete recurrent/MTP snapshots and the
+cost of failed exploration. A second critical pass caught the conflict between
+a 64-token first checkpoint and the estimated 31.90-token allowance, and the
+missing-state risk when branching before the oldest retained checkpoint. This
+led to passive observation from the first token, directly verified candidates,
+an exit-only feasibility stage and explicit checkpoint availability rules.</p>
+<p>The recommended next experiment is therefore <strong>early exit plus optional
+targeted rescue</strong>, compared with early exit alone and the unchanged baseline.
+It is a plausible research direction, not a promise that the requested joint
+50%/0.5pp operating point exists for this model and workload.</p>
 </article>
 <article data-doc="testing.md" data-title="User tests and benchmarks" hidden>
 <p class="source"><a href="testing.md">Markdown source</a></p>
