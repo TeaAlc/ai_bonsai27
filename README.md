@@ -261,6 +261,15 @@ are in the [image guide](docs/image-generation.md); text benchmark behavior and
 reports are in [testing](docs/testing.md). More text/vision request examples are
 in [API examples](docs/api-examples.md).
 
+For training-free reasoning experiments, use the opt-in
+[request policies and paired mini benchmark](docs/research/reasoning-efficiency.md).
+The suite compares 20 tasks per policy from GSM8K, BBH, ARC-Challenge and
+HumanEval, with excluded warmups and a hard 20-minute supervisor. It records
+actual usage, latency, paired quality regressions and identified evidence.
+Its small sample cannot prove a quality loss below 0.5 percentage points.
+Run it against an LLM-only container (`BONSAI_IMAGE_ENABLED=0`); production
+reasoning and GPU defaults are unchanged.
+
 ## Stop, restart or change settings
 
 ```bash

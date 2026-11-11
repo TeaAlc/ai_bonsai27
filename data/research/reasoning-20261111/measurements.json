@@ -1,0 +1,398 @@
+{
+  "recorded_at": "2026-11-11T13:50:25.320931+00:00",
+  "evidence_root": "results/reasoning-20261111",
+  "measurement_scope": "Warmed local WSL2 RTX 5070 Ti Laptop GPU; not external paper results.",
+  "image_id": "sha256:38466d302ebaf04761d38df0c3a7bd700642e836778ca2c634f83e55692241af",
+  "compute_capability": "12.0",
+  "model": {
+    "--model": {
+      "path": "/models/Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf",
+      "sha256": "1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685"
+    },
+    "--mmproj": {
+      "path": "/models/Ternary-Bonsai-2-27B-mmproj-BF16.gguf",
+      "sha256": "e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7"
+    }
+  },
+  "runs": [
+    {
+      "status": "completed",
+      "candidate": "compact",
+      "budget": 512,
+      "split": "dev",
+      "started_at": "2026-11-11T13:11:35.751000+00:00",
+      "finished_at": "2026-11-11T13:17:05.035894+00:00",
+      "elapsed_seconds": 329.2852271469892,
+      "error": null,
+      "grader_version": null,
+      "server_idle_after_run": null,
+      "name": "compact-dev",
+      "observed_requests": 48,
+      "planned_requests": 48,
+      "report_sha256": "12c62e4db7693b2333c04c6844f81b0872733ea199bce8bc292718a3efc43ab9",
+      "evidence_index_sha256": "dc77a391609ebdedd07603590b7d0304bad2ac5a91602683ca7583b7bdeb3bf9",
+      "source_hashes": {
+        "tests/reasoning_benchmark.py": "9a0d7b43a7c140ba1002c37fcd59dcdf889bef717bfae5322c6ee3a545fa1084",
+        "tools/reasoning_policy.py": "68a00e24ba3112fd18cc48f19e8a1b7b487f8bd9f0ee9aa3dd3a23ca6c71dcdc",
+        "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+        "tests/api_http.py": "23bf3a9fd358247a59ab820430fbbbe8116606d76d57e4e89f394b12b9c28cea",
+        "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1",
+        "tests/benchmark_evidence.py": "0ee05c72b4829bae2ae903f30bcf41266c8ba5b3b3350a726e7088f10e836279"
+      },
+      "summary": {
+        "totals": {
+          "baseline": {
+            "cases": 20,
+            "correct": 20,
+            "prompt_tokens": 2123,
+            "completion_tokens": 7627,
+            "total_tokens": 9750,
+            "cached_tokens": 0,
+            "reasoning_tokens": 5513,
+            "wall_seconds": 135.50485364302585,
+            "median_seconds": 5.429750686504121,
+            "p95_seconds": 13.380592913992587,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 100.0,
+            "wall_output_tokens_per_second": 56.28580670691382,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ]
+          },
+          "compact": {
+            "cases": 20,
+            "correct": 20,
+            "prompt_tokens": 3283,
+            "completion_tokens": 5514,
+            "total_tokens": 8797,
+            "cached_tokens": 0,
+            "reasoning_tokens": 4383,
+            "wall_seconds": 117.1033399260341,
+            "median_seconds": 4.126063617499312,
+            "p95_seconds": 10.732307896003476,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 100.0,
+            "wall_output_tokens_per_second": 47.086616004998696,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ]
+          }
+        },
+        "comparison": {
+          "paired_cases": 20,
+          "regressions": 0,
+          "wins": 0,
+          "common_failures": 0,
+          "quality_claim": "Development screen only; 0.5 percentage point noninferiority is unproven.",
+          "zero_loss_one_sided_95pct_upper": 0.13910834066826516,
+          "completion_tokens_reduction": 0.2770420873213584,
+          "total_tokens_reduction": 0.09774358974358976,
+          "seconds_reduction": 0.13579966489959638,
+          "screen_gate_passed": false
+        }
+      },
+      "audit": {
+        "status": "passed",
+        "requests": 48
+      }
+    },
+    {
+      "status": "incomplete",
+      "candidate": "budget",
+      "budget": 64,
+      "split": "dev",
+      "started_at": "2026-11-11T13:17:57.548582+00:00",
+      "finished_at": "2026-11-11T13:25:30.092820+00:00",
+      "elapsed_seconds": null,
+      "error": "Daemon restart interrupted the worker; partial observations are excluded from comparisons.",
+      "grader_version": null,
+      "server_idle_after_run": null,
+      "name": "budget64-dev",
+      "observed_requests": 43,
+      "planned_requests": 48,
+      "report_sha256": "bca792174edf90496d4299dad5d684c85bcba7d79c2f5481b7d385de88e3d434",
+      "evidence_index_sha256": "f41dd5cc2de5705d19cd9531ddea7e5dda77e9112661010bd3c003dcf26008af",
+      "source_hashes": {
+        "tests/reasoning_benchmark.py": "3406c9b4c72ec0b7b94d40fd03c312c83754552b00283b886b33b7ae2b2fe068",
+        "tools/reasoning_policy.py": "92c1f40575f16504249d3de7f9b83437e6adc162b8f88c3a492e1d8a7b4e1725",
+        "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+        "tests/api_http.py": "23bf3a9fd358247a59ab820430fbbbe8116606d76d57e4e89f394b12b9c28cea",
+        "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1",
+        "tests/benchmark_evidence.py": "0ee05c72b4829bae2ae903f30bcf41266c8ba5b3b3350a726e7088f10e836279"
+      },
+      "performance_comparison_accepted": false
+    },
+    {
+      "status": "incomplete",
+      "candidate": "concise",
+      "budget": 512,
+      "split": "dev",
+      "started_at": "2026-11-11T13:25:45.361181+00:00",
+      "finished_at": "2026-11-11T13:31:04.506491+00:00",
+      "elapsed_seconds": 319.1457697270089,
+      "error": "TimeoutError: timed out",
+      "grader_version": null,
+      "server_idle_after_run": null,
+      "name": "concise-dev",
+      "observed_requests": 47,
+      "planned_requests": 48,
+      "report_sha256": "acb76e3c17b4ebf137cc12edb851a14c202ee4230624d3241e952bf23c13beea",
+      "evidence_index_sha256": "49f44f032007548cffeb2c220e15a6872ab1fcd21ba33225145b63321e50de56",
+      "source_hashes": {
+        "tests/reasoning_benchmark.py": "b116e60567765f036b116dfbc09a81881a9f37919e181f9d66cb9007910daf55",
+        "tools/reasoning_policy.py": "89b5dca2cfbd2111ee6d3b36ee418e90ec26646b820f5c4d849368fa27fd3418",
+        "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+        "tests/api_http.py": "23bf3a9fd358247a59ab820430fbbbe8116606d76d57e4e89f394b12b9c28cea",
+        "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1",
+        "tests/benchmark_evidence.py": "0ee05c72b4829bae2ae903f30bcf41266c8ba5b3b3350a726e7088f10e836279"
+      },
+      "performance_comparison_accepted": false
+    },
+    {
+      "status": "completed",
+      "candidate": "checked-budget",
+      "budget": 32,
+      "split": "dev",
+      "started_at": "2026-11-11T13:31:32.632740+00:00",
+      "finished_at": "2026-11-11T13:35:40.330747+00:00",
+      "elapsed_seconds": 247.69831620399782,
+      "error": null,
+      "grader_version": null,
+      "server_idle_after_run": null,
+      "name": "checked32-dev",
+      "observed_requests": 48,
+      "planned_requests": 48,
+      "report_sha256": "f0112b34dc6e4c85ae0f209fffd841175c9c375415fb9651bf7365a6160aa1c4",
+      "evidence_index_sha256": "6e4a718bac08d6c7a2589e542c001d0124857559a4264ace6d252ac0e03cc8f6",
+      "source_hashes": {
+        "tests/reasoning_benchmark.py": "004f294df23c33fc913a5fe9d6e59936f4db24ab2525b62a6bd3ca79bf795ac0",
+        "tools/reasoning_policy.py": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+        "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+        "tests/api_http.py": "23bf3a9fd358247a59ab820430fbbbe8116606d76d57e4e89f394b12b9c28cea",
+        "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1",
+        "tests/benchmark_evidence.py": "0ee05c72b4829bae2ae903f30bcf41266c8ba5b3b3350a726e7088f10e836279"
+      },
+      "summary": {
+        "totals": {
+          "baseline": {
+            "cases": 20,
+            "correct": 20,
+            "prompt_tokens": 2123,
+            "completion_tokens": 7627,
+            "total_tokens": 9750,
+            "cached_tokens": 0,
+            "reasoning_tokens": 5513,
+            "wall_seconds": 135.4969541560422,
+            "median_seconds": 5.420326319006563,
+            "p95_seconds": 13.201284656999633,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 100.0,
+            "wall_output_tokens_per_second": 56.289088175491585,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": 59.221445235273286,
+            "draft_acceptance_rate": 0.8256258692628651
+          },
+          "checked-budget": {
+            "cases": 20,
+            "correct": 19,
+            "prompt_tokens": 2123,
+            "completion_tokens": 3219,
+            "total_tokens": 5342,
+            "cached_tokens": 0,
+            "reasoning_tokens": 938,
+            "wall_seconds": 64.40779864999058,
+            "median_seconds": 3.2179474824952194,
+            "p95_seconds": 5.659768040000927,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 95.0,
+            "wall_output_tokens_per_second": 49.97841981050956,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": 55.79602581496127,
+            "draft_acceptance_rate": 0.7382782475019216
+          }
+        },
+        "comparison": {
+          "paired_cases": 20,
+          "regressions": 1,
+          "wins": 0,
+          "common_failures": 0,
+          "quality_claim": "Development screen only; 0.5 percentage point noninferiority is unproven.",
+          "zero_loss_one_sided_95pct_upper": null,
+          "completion_tokens_reduction": 0.5779467680608366,
+          "total_tokens_reduction": 0.4521025641025641,
+          "seconds_reduction": 0.5246550075522973,
+          "screen_gate_passed": false
+        }
+      },
+      "audit": {
+        "status": "passed",
+        "requests": 48
+      }
+    },
+    {
+      "status": "completed",
+      "candidate": "checked-budget",
+      "budget": 128,
+      "split": "dev",
+      "started_at": "2026-11-11T13:36:29.502151+00:00",
+      "finished_at": "2026-11-11T13:41:10.531245+00:00",
+      "elapsed_seconds": 281.0294285449927,
+      "error": null,
+      "grader_version": null,
+      "server_idle_after_run": null,
+      "name": "checked128-dev",
+      "observed_requests": 48,
+      "planned_requests": 48,
+      "report_sha256": "b760fe1b9bed48f6309211b6f9553ea94674513c2701aa0d692fc6ad46242798",
+      "evidence_index_sha256": "42a46c1b1f8bbf831beca044216df5fecdf1ebc220b08044dcbbe06fd0b8a6d5",
+      "source_hashes": {
+        "tests/reasoning_benchmark.py": "a5ff2cc878054695244f9b1381388b547e25649c36a1904b56553880b198b45a",
+        "tools/reasoning_policy.py": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+        "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+        "tests/api_http.py": "23bf3a9fd358247a59ab820430fbbbe8116606d76d57e4e89f394b12b9c28cea",
+        "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1",
+        "tests/benchmark_evidence.py": "0ee05c72b4829bae2ae903f30bcf41266c8ba5b3b3350a726e7088f10e836279"
+      },
+      "summary": {
+        "totals": {
+          "baseline": {
+            "cases": 20,
+            "correct": 20,
+            "prompt_tokens": 2123,
+            "completion_tokens": 7627,
+            "total_tokens": 9750,
+            "cached_tokens": 0,
+            "reasoning_tokens": 5513,
+            "wall_seconds": 135.85742381300952,
+            "median_seconds": 5.241597644002468,
+            "p95_seconds": 13.254147804997046,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 100.0,
+            "wall_output_tokens_per_second": 56.139736688203335,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": 59.130492732992685,
+            "draft_acceptance_rate": 0.8251651025373653
+          },
+          "checked-budget": {
+            "cases": 20,
+            "correct": 19,
+            "prompt_tokens": 2123,
+            "completion_tokens": 4580,
+            "total_tokens": 6703,
+            "cached_tokens": 0,
+            "reasoning_tokens": 2486,
+            "wall_seconds": 87.30690527502156,
+            "median_seconds": 4.563027677504579,
+            "p95_seconds": 7.526992354003596,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 95.0,
+            "wall_output_tokens_per_second": 52.45862266647463,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": 56.89989494639483,
+            "draft_acceptance_rate": 0.7726514730405781
+          }
+        },
+        "comparison": {
+          "paired_cases": 20,
+          "regressions": 1,
+          "wins": 0,
+          "common_failures": 0,
+          "quality_claim": "Small-sample screen only; 0.5 percentage point noninferiority is unproven.",
+          "zero_loss_one_sided_95pct_upper": null,
+          "completion_tokens_reduction": 0.39950177002753373,
+          "total_tokens_reduction": 0.3125128205128205,
+          "seconds_reduction": 0.3573637507274654,
+          "screen_gate_passed": false
+        }
+      },
+      "audit": {
+        "status": "passed",
+        "requests": 48
+      }
+    },
+    {
+      "status": "incomplete",
+      "candidate": "compact",
+      "budget": 512,
+      "split": "holdout",
+      "started_at": "2026-11-11T13:42:48.431192+00:00",
+      "finished_at": "2026-11-11T13:48:29.430357+00:00",
+      "elapsed_seconds": 340.99951211699226,
+      "error": "TimeoutError: timed out",
+      "grader_version": 2,
+      "server_idle_after_run": false,
+      "name": "compact-holdout",
+      "observed_requests": 43,
+      "planned_requests": 48,
+      "report_sha256": "56af2bf4c33444ff5e5e2e9f42477842a2716829d60b94c4145c9d34dcb75388",
+      "evidence_index_sha256": "b913d6c823faff49d11275b0b6e81a3db585993255eb98c69efabc930836fa0f",
+      "source_hashes": {
+        "tests/reasoning_benchmark.py": "cb7748c68b7124186c0a2ec84df643ceccd7555d7c1132750b1e08eef7571780",
+        "tools/reasoning_policy.py": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+        "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+        "tests/api_http.py": "23bf3a9fd358247a59ab820430fbbbe8116606d76d57e4e89f394b12b9c28cea",
+        "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1",
+        "tests/benchmark_evidence.py": "0ee05c72b4829bae2ae903f30bcf41266c8ba5b3b3350a726e7088f10e836279",
+        "tests/run-reasoning-benchmark.sh": "e800d78753590a5b1e48e117b7b532f4758504bbcf8cfbab8c67bbabcac8f708"
+      },
+      "performance_comparison_accepted": false
+    }
+  ],
+  "acceptance": {
+    "fifty_percent_total_token_saving_with_quality_margin_established": false,
+    "production_defaults_changed": false,
+    "requested_max_quality_loss_pp": 0.5
+  },
+  "holdout_freeze": {
+    "at": "2026-11-11T13:42:44.973920+00:00",
+    "policy": "compact",
+    "split": "holdout",
+    "budget": 512,
+    "reason": "Only completed development candidate with zero paired regressions and lower latency; test smaller benefit, not a 50% claim.",
+    "grader_version": 2,
+    "policy_sha256": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+    "runner_sha256": "cb7748c68b7124186c0a2ec84df643ceccd7555d7c1132750b1e08eef7571780",
+    "fixtures_sha256": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485",
+    "additional_holdout_tuning_allowed": false
+  },
+  "development_regrade": {
+    "at": "2026-11-11T13:42:44.973586+00:00",
+    "grader_version": 2,
+    "measured_noncode_changes": []
+  },
+  "cleanup": {
+    "at": "2026-11-11T13:49:23.814543+00:00",
+    "container": "bonsai-reasoning-study",
+    "last_run_status": "incomplete",
+    "last_run_idle": false,
+    "stop_exit_status": 0,
+    "stop_stdout": "bonsai-reasoning-study\n",
+    "stop_stderr": "",
+    "container_state": {
+      "OciVersion": "1.2.1",
+      "Status": "exited",
+      "Running": false,
+      "Paused": false,
+      "Restarting": false,
+      "OOMKilled": false,
+      "Dead": false,
+      "Pid": 0,
+      "ExitCode": 0,
+      "Error": "",
+      "StartedAt": "2026-11-11T14:03:18.685486252+01:00",
+      "FinishedAt": "2026-11-11T14:49:24.372036486+01:00",
+      "CheckpointedAt": "0001-01-01T00:00:00Z",
+      "RestoredAt": "0001-01-01T00:00:00Z",
+      "StoppedByUser": true
+    },
+    "remaining_containers": []
+  }
+}

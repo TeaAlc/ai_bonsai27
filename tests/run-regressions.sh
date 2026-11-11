@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
+python3 -B tests/test-reasoning-benchmark.py
 # Fixtures never publish images or modify this checkout's Git refs.
 for test in test-logging test-version test-create-release test-release-tag test-model-download test-gpu-backend test-cuda-probe test-settings test-simple-request test-run-image; do
     bash "tests/$test.sh"

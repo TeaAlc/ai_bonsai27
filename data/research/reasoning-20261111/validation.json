@@ -1,0 +1,170 @@
+{
+  "recorded_at": "2026-11-11T13:53:05.049053+00:00",
+  "new_unit_tests_passed": 7,
+  "regression_programs_passed": 36,
+  "regression_programs_failed": 2,
+  "known_failures": {
+    "test-image-service.py::test_modes": "Unchanged test expects disabled image default; current defaults enable it.",
+    "test-backend-prepare.py": "Unchanged temporary fixture omits data/image/model_cache.py."
+  },
+  "full_regression_log_sha256": "9a484b6641450bef40e30476b36ffb32ff24022ef8ede0f9c4bc41a80401726b",
+  "remaining_fixture_statuses": [
+    {
+      "test": "test-image-clients",
+      "exit_status": 0,
+      "seconds": 0.855645199000719
+    },
+    {
+      "test": "test-image-supervisor",
+      "exit_status": 0,
+      "seconds": 1.0772081169998273
+    },
+    {
+      "test": "test-image-download",
+      "exit_status": 0,
+      "seconds": 1.8351588930090657
+    },
+    {
+      "test": "test-image-push",
+      "exit_status": 0,
+      "seconds": 2.4979549330018926
+    },
+    {
+      "test": "test-registry",
+      "exit_status": 0,
+      "seconds": 0.08551755399093963
+    },
+    {
+      "test": "test-published-release",
+      "exit_status": 0,
+      "seconds": 0.11757523700362071
+    },
+    {
+      "test": "test-download-signals",
+      "exit_status": 0,
+      "seconds": 0.1686246399913216
+    },
+    {
+      "test": "test-backend-prepare",
+      "exit_status": 1,
+      "seconds": 0.20838233399263117
+    },
+    {
+      "test": "test-ada-source",
+      "exit_status": 0,
+      "seconds": 0.10125466700992547
+    },
+    {
+      "test": "test-blackwell-source",
+      "exit_status": 0,
+      "seconds": 0.09497580101015046
+    },
+    {
+      "test": "test-build-snapshot",
+      "exit_status": 0,
+      "seconds": 1.3262699170009
+    },
+    {
+      "test": "test-qa-evidence",
+      "exit_status": 0,
+      "seconds": 0.09688402399478946
+    },
+    {
+      "test": "test-api-support",
+      "exit_status": 0,
+      "seconds": 0.06571259700285736
+    },
+    {
+      "test": "test-api-http",
+      "exit_status": 0,
+      "seconds": 1.271076135992189
+    },
+    {
+      "test": "test-text-benchmark",
+      "exit_status": 0,
+      "seconds": 11.85505940800067
+    },
+    {
+      "test": "test-gpu-memory-summary",
+      "exit_status": 0,
+      "seconds": 0.08880979599780403
+    },
+    {
+      "test": "test-nvidia-setup",
+      "exit_status": 0,
+      "seconds": 7.869938593998086
+    },
+    {
+      "test": "test-config",
+      "exit_status": 0,
+      "seconds": 0.08888323600695003
+    },
+    {
+      "test": "test-benchmark-evidence",
+      "exit_status": 0,
+      "seconds": 0.20851839099486824
+    },
+    {
+      "test": "test-native-build",
+      "exit_status": 0,
+      "seconds": 0.9522977129963692
+    },
+    {
+      "test": "test-compare-benchmarks",
+      "exit_status": 0,
+      "seconds": 0.24773152799753007
+    },
+    {
+      "test": "test-package-backend",
+      "exit_status": 0,
+      "seconds": 0.10780179400171619
+    },
+    {
+      "test": "test-runtime-deduplication",
+      "exit_status": 0,
+      "seconds": 0.03515855399018619
+    },
+    {
+      "test": "test-benchmark-worker",
+      "exit_status": 0,
+      "seconds": 0.26711013200110756
+    }
+  ],
+  "remaining_fixture_log_hashes": {
+    "test-ada-source.log": "ba8dd02bb7437942124041e01665b154f224dfbcb0a07cdebc0a6802f7ac9c74",
+    "test-api-http.log": "c313f9772dd59c9a8ad04840f6135106f522acbfabcf9957468528819d8f81db",
+    "test-api-support.log": "8aa43c6a55ea59c5e2126ead7b5b16843c1c7f7286075f0e73c65b6eb3f5138b",
+    "test-backend-prepare.log": "cddf3ed9ae0acfe8df6ebfff0e679ea7cd5837d17b7a3ad3bea3a712d4f36dd8",
+    "test-benchmark-evidence.log": "dc7b8f43cd03d7df7608e5236293d6bdf0affb9e660b376bbd898e1bf48e0270",
+    "test-benchmark-worker.log": "181a3a87efe6f647089f97233eb1048bd525b9710198a756af0ac1b20fbfb13b",
+    "test-blackwell-source.log": "46f2d84bfe093b26b7bcf5ac58897d67f9784fc95a0494869930d59b5496eced",
+    "test-build-snapshot.log": "c397fe3a739e8aeacf948c8cfc1540059e4e419106dad9994ef7aa62c53446d6",
+    "test-compare-benchmarks.log": "b11e0d4ebe8389781b273361e59028ac82d77938c71f5b1cc06bd7fca48289c9",
+    "test-config.log": "06a10fc397b89f8da0b62cbf508d60fb2d1e82b8452df83b43509d97f6c9b208",
+    "test-download-signals.log": "2dd5e03ac843e7b3b1a03df26121a162d69ca4dae13d8183e1f7f99da049d602",
+    "test-gpu-memory-summary.log": "e586fc0f3bb2a05f4c80f07d1b4c6171e830592f6c7aaf70d4af3b0aa3ebd072",
+    "test-image-clients.log": "7363a517bd383f4a7b2b802213afe386552069a15c9d3fe853d85dd8313a9931",
+    "test-image-download.log": "51a56cbc9d60b005abebae275facb126d2d477841b4291d14d94913e19a8fc30",
+    "test-image-push.log": "d22794165df79613e408992a05a9a67c172e3f9c1ddbdecdc08de544cd4eb233",
+    "test-image-supervisor.log": "2a3ab72eec7ed2e81e0aff231ca7150d3c7c76de92c1e9febc0fc2d68d17dcab",
+    "test-native-build.log": "8c25bb3c748ff61ef434f494ee50eaf19a2cd3bbe1755be2a83098c2fe582ce2",
+    "test-nvidia-setup.log": "8bdb778d8bd8cd0973dfabc72dda20bf25ce38fe585e61c3638eb96b2e90aba1",
+    "test-package-backend.log": "484b0ed78f1e964c5e15a7ec8d8d065904ad547041c75e1a9494dc0558e5141f",
+    "test-published-release.log": "24adda79e21044fef19cdc7f0606a9cd7770fc9a99c705a8622ee923c13bce5d",
+    "test-qa-evidence.log": "5bf704d6a53aa11c1f6f50fb3fc51ff163320afad0127d3e61ca37f2c382b6f0",
+    "test-registry.log": "698d16d7b93c4bd9707d3cfacda6fb1e0fea99ed0cda6e69bedc42772940540a",
+    "test-runtime-deduplication.log": "a76fa12b97c0e31d75c633453aff474289740c8308c682ee29bfaf0075f5582d",
+    "test-text-benchmark.log": "a1bc7e0ca750e40d821e1fbaeaf9db09ce6ab4c69b2eef2afaf6eebd671dd79c"
+  },
+  "fixture_rebuild_byte_identical": true,
+  "python_ast_and_bash_syntax_passed": true,
+  "incomplete_runs_rejected_by_audit": [
+    "budget64-dev",
+    "concise-dev",
+    "compact-holdout"
+  ],
+  "archived_source_audits_passed": [
+    "checked32-dev",
+    "checked128-dev"
+  ]
+}

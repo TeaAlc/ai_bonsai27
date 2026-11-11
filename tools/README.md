@@ -1,5 +1,11 @@
 # Local build tools
 
+`reasoning_policy.py` is a client-side research utility rather than a build tool.
+It applies an opt-in reasoning policy to a chat request on stdin and writes JSON
+to stdout, without issuing inference calls or changing server defaults. See the
+[reasoning study](../docs/research/reasoning-efficiency.md) for measured effects,
+native budget support and the paired mini benchmark.
+
 `install.sh` installs the pinned Linux x86-64 binary of
 [greatliontech/semrel](https://github.com/greatliontech/semrel) **0.7.0** into
 `semrel/bin/semrel`. It verifies both the official archive and the extracted

@@ -1,0 +1,7 @@
+ARC Challenge excerpts from the AI2 Reasoning Challenge (Clark et al., 2018).
+Original release: ARC-V1-Feb2018, https://allenai.org/data/arc
+Dataset license: Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+These selected questions and appended answer-format instructions remain under
+CC BY-SA 4.0. Selection and formatting changes are described in cases.json.
+This notice does not relicense the independently licensed benchmark code.

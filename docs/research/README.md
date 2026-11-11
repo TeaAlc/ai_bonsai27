@@ -36,6 +36,7 @@ retained metadata under `data/research/` binds evidence to checksums and identit
 
 ## LLM studies and historical measurements
 
+- [Training-free reasoning efficiency](reasoning-efficiency.md): DeepConf and related research, opt-in request policies, a bounded paired mini suite and new measurements.
 - [Main research index](../../RECHERCHE.md): current LLM decisions and dated evidence.
 - [Model and runtime](model-and-runtime.md): pins and deployment constraints.
 - [October 2 performance/integration](20261002-performance-and-integration.md).

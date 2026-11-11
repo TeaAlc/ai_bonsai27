@@ -1,0 +1,35 @@
+{
+  "accessed_at": "2026-11-11T13:12:39.359853+00:00",
+  "files": {
+    "prism-model": {
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/raw/main/README.md",
+      "sha256": "57fa037cfa812c9e6872e970c963d5227904eade7dda064019ae2a3fd140b500",
+      "bytes": 24367
+    },
+    "prism-issues": {
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/raw/main/KNOWN_ISSUES.md",
+      "sha256": "67e1fb62e200971868bbdb864786d229134c1e446f430b4ad776fe0158924824",
+      "bytes": 17941
+    },
+    "backend-utils-cpp": {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-common.cpp",
+      "sha256": "8ac51e75cd9d4a7fa18410394a615c7ac32213eb790a42d6ade659f1b5db9983",
+      "bytes": 65109
+    },
+    "backend-context": {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-context.cpp",
+      "sha256": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
+      "bytes": 222181
+    },
+    "backend-task": {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-task.cpp",
+      "sha256": "0fd5c8df2525e61214986e8abe3fc4edbb92f5dd652c9c2bfd1bc2712218a585",
+      "bytes": 67361
+    },
+    "backend-task-header": {
+      "url": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-task.h",
+      "sha256": "413733f2c47897e9a531dbc382a72e7676d46164d92996da1f008185f059bcf2",
+      "bytes": 18433
+    }
+  }
+}

@@ -1,5 +1,16 @@
 # Bonsai 2 research and measurement index
 
+The [November 11 reasoning efficiency study](docs/research/reasoning-efficiency.md)
+examines DeepConf, compact reasoning, native budgets and calibrated early exits
+without weight training. It adds opt-in request policies and a warmed,
+checksum-bound 20-task paired screen with separate development/holdout splits.
+Research claims, historical traces and new GPU measurements are distinguished;
+the small suite does not establish the requested 0.5-percentage-point quality
+margin. The 32-token budget saved 57.8% of completion tokens and 52.5% of
+HTTP time, but lost one of 20 tasks and saved only 45.2% of total tokens.
+The compact candidate timed out in its frozen holdout; no policy met the full
+objective, and runtime defaults remain in place.
+
 MCP artifact delivery (2026-10-24): `generate_image` now returns a typed,
 compact download reference instead of embedded image content. The server holds
 no image-byte cache in MCP memory; temporary files and their in-memory index
