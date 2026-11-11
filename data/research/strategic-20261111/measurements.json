@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-11-11T17:13:59.629953+00:00",
+  "recorded_at": "2026-11-11T17:26:19.655721+00:00",
   "kind": "Actual GPU/API evidence, including failed checks; no deployed optimization or <=0.5pp proof",
   "runs": [
     {
@@ -7886,6 +7886,327 @@
         "compute_capability": "12.0",
         "host_gpu_inventory": "name, uuid, driver_version, memory.total [MiB], memory.used [MiB], temperature.gpu, utilization.gpu [%]\nNVIDIA GeForce RTX 5070 Ti Laptop GPU, GPU-532e2737-ff8e-cf77-841b-13304665cb71, 617.14, 12227 MiB, 10246 MiB, 68, 1 %\n"
       }
+    },
+    {
+      "run": "results/strategic-20261111/stratified60-routed-short128-dev",
+      "kind": "New exploratory budget128 amendment after known development outcomes; incomplete, no complete-suite savings claim",
+      "report_sha256": "784728fe67455d7eceebb266559291e4a517f921efa3111759f7ce4f5533d0fe",
+      "evidence-index_sha256": "6c411d7b55107d0a44c821f1a18919c4eadd23b704b56f6086906c5b4c070a82",
+      "identity_sha256": "ba9d90b7d26022cfa355bd47fcbea12264eedff2f19bac672115b260114eee2d",
+      "sources_sha256": "7b70328080b3d25e88b7bd3f6cb81640846af397da439e179be8fe404faecd44",
+      "image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f",
+      "container_id": "c6d05b06548c02dcc2c275cfba200974f197fa9d1c38de4f171b9a22de284cb0",
+      "status": "incomplete",
+      "error": "ValueError: Incomplete attempt; do not start overlapping fallback",
+      "elapsed_seconds": 290.24731531,
+      "analysis": {
+        "kind": "Exploratory incomplete development run; not a complete-suite savings or acceptance result",
+        "baseline_run": "results/strategic-20261111/stratified60-baseline-native-v2-dev",
+        "candidate_run": "results/strategic-20261111/stratified60-routed-short128-dev",
+        "baseline_index_sha256": "274efe18eb84874b1fbf8928c13da89f7cadd53f20327ff2873e3333c3079fe8",
+        "candidate_index_sha256": "6c411d7b55107d0a44c821f1a18919c4eadd23b704b56f6086906c5b4c070a82",
+        "analysis_source_sha256": "ebbcfbec5cfe9260d85a4bcc1ff40b3de8945f2d3d51480346feb6f8af5e32cb",
+        "image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f",
+        "grader_fingerprint": "7fc574fcb8ecc412174b217c0cef9d0cd23255eca67d5f9eaad19c2830a5c6dc",
+        "candidate_status": "incomplete",
+        "candidate_elapsed_seconds": 290.24731531,
+        "planned_measured_tasks": 60,
+        "retained_measured_rows": 24,
+        "complete_retained_pairs": 23,
+        "baseline_correct_on_complete_pairs": 22,
+        "candidate_correct_on_complete_pairs": 21,
+        "paired_losses": [
+          "HumanEval/130",
+          "HumanEval/59"
+        ],
+        "paired_wins": [
+          "HumanEval/39"
+        ],
+        "whole_suite_token_reduction": null,
+        "whole_suite_time_reduction": null,
+        "incomplete_rows": [
+          {
+            "case_id": "math500/test/intermediate_algebra/345.json",
+            "error": "ValueError: Incomplete attempt; do not start overlapping fallback",
+            "retained_attempts": [
+              {
+                "path": "results/strategic-20261111/stratified60-routed-short128-dev/39-routed-short/attempt-00/response.json",
+                "sha256": "05a2f03e2457816cdd50d97ef6caf8787a1a3c9099e715319c2c355266b7ab8c",
+                "usage": {
+                  "completion_tokens": 4096,
+                  "prompt_tokens": 142,
+                  "total_tokens": 4238,
+                  "prompt_tokens_details": {
+                    "cached_tokens": 0
+                  }
+                },
+                "finish_reason": "length"
+              }
+            ]
+          }
+        ],
+        "pairs": [
+          {
+            "case_id": "HumanEval/58",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 651,
+            "candidate_tokens": 426,
+            "baseline_seconds": 7.5800874150008895,
+            "candidate_seconds": 4.483534638988203
+          },
+          {
+            "case_id": "HumanEval/43",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 859,
+            "candidate_tokens": 522,
+            "baseline_seconds": 10.858079996003653,
+            "candidate_seconds": 5.820692128996598
+          },
+          {
+            "case_id": "HumanEval/32",
+            "difficulty": "hard",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 3819,
+            "candidate_tokens": 1071,
+            "baseline_seconds": 62.29003784300585,
+            "candidate_seconds": 14.229353543007164
+          },
+          {
+            "case_id": "HumanEval/136",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 761,
+            "candidate_tokens": 514,
+            "baseline_seconds": 9.333345007995376,
+            "candidate_seconds": 6.133433941999101
+          },
+          {
+            "case_id": "HumanEval/126",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 1264,
+            "candidate_tokens": 759,
+            "baseline_seconds": 16.97089635899465,
+            "candidate_seconds": 8.577892847009934
+          },
+          {
+            "case_id": "HumanEval/39",
+            "difficulty": "hard",
+            "baseline_correct": false,
+            "candidate_correct": true,
+            "baseline_normal": false,
+            "baseline_tokens": 4223,
+            "candidate_tokens": 513,
+            "baseline_seconds": 83.81084802400437,
+            "candidate_seconds": 6.636888860986801
+          },
+          {
+            "case_id": "HumanEval/85",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 485,
+            "candidate_tokens": 300,
+            "baseline_seconds": 6.920376412002952,
+            "candidate_seconds": 4.0908066679985495
+          },
+          {
+            "case_id": "HumanEval/107",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 1058,
+            "candidate_tokens": 692,
+            "baseline_seconds": 12.95045484500588,
+            "candidate_seconds": 7.914394043997163
+          },
+          {
+            "case_id": "HumanEval/130",
+            "difficulty": "hard",
+            "baseline_correct": true,
+            "candidate_correct": false,
+            "baseline_normal": true,
+            "baseline_tokens": 3132,
+            "candidate_tokens": 800,
+            "baseline_seconds": 47.7243352150108,
+            "candidate_seconds": 9.531602482995368
+          },
+          {
+            "case_id": "HumanEval/101",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 595,
+            "candidate_tokens": 409,
+            "baseline_seconds": 7.80332341499161,
+            "candidate_seconds": 5.074866298993584
+          },
+          {
+            "case_id": "HumanEval/64",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 691,
+            "candidate_tokens": 461,
+            "baseline_seconds": 9.56581927499792,
+            "candidate_seconds": 5.484151153010316
+          },
+          {
+            "case_id": "HumanEval/119",
+            "difficulty": "hard",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 1023,
+            "candidate_tokens": 619,
+            "baseline_seconds": 13.881900980995852,
+            "candidate_seconds": 8.152893970007426
+          },
+          {
+            "case_id": "HumanEval/155",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 624,
+            "candidate_tokens": 372,
+            "baseline_seconds": 8.952028040002915,
+            "candidate_seconds": 5.558968575001927
+          },
+          {
+            "case_id": "HumanEval/127",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 1209,
+            "candidate_tokens": 853,
+            "baseline_seconds": 14.715523097998812,
+            "candidate_seconds": 10.183999237997341
+          },
+          {
+            "case_id": "HumanEval/75",
+            "difficulty": "hard",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 1952,
+            "candidate_tokens": 478,
+            "baseline_seconds": 31.761571809998713,
+            "candidate_seconds": 6.6636381779972
+          },
+          {
+            "case_id": "HumanEval/28",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 256,
+            "candidate_tokens": 256,
+            "baseline_seconds": 2.9920407430035993,
+            "candidate_seconds": 3.061144080988015
+          },
+          {
+            "case_id": "HumanEval/37",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 930,
+            "candidate_tokens": 473,
+            "baseline_seconds": 12.227024531995994,
+            "candidate_seconds": 5.871540270003607
+          },
+          {
+            "case_id": "HumanEval/59",
+            "difficulty": "hard",
+            "baseline_correct": true,
+            "candidate_correct": false,
+            "baseline_normal": true,
+            "baseline_tokens": 1227,
+            "candidate_tokens": 341,
+            "baseline_seconds": 18.55996774599771,
+            "candidate_seconds": 4.576176328002475
+          },
+          {
+            "case_id": "math500/test/number_theory/612.json",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 245,
+            "candidate_tokens": 245,
+            "baseline_seconds": 2.8846736720006447,
+            "candidate_seconds": 3.0834219419921283
+          },
+          {
+            "case_id": "math500/test/number_theory/572.json",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 305,
+            "candidate_tokens": 298,
+            "baseline_seconds": 4.46831082899007,
+            "candidate_seconds": 4.554367375007132
+          },
+          {
+            "case_id": "math500/test/prealgebra/1233.json",
+            "difficulty": "hard",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 477,
+            "candidate_tokens": 392,
+            "baseline_seconds": 6.207470330002252,
+            "candidate_seconds": 5.656398203995195
+          },
+          {
+            "case_id": "math500/test/number_theory/132.json",
+            "difficulty": "easy",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 166,
+            "candidate_tokens": 166,
+            "baseline_seconds": 2.0602441800001543,
+            "candidate_seconds": 2.256466342994827
+          },
+          {
+            "case_id": "math500/test/intermediate_algebra/1422.json",
+            "difficulty": "medium",
+            "baseline_correct": true,
+            "candidate_correct": true,
+            "baseline_normal": true,
+            "baseline_tokens": 1448,
+            "candidate_tokens": 368,
+            "baseline_seconds": 21.14229456600151,
+            "candidate_seconds": 5.46527934599726
+          }
+        ],
+        "decision": "Reject production promotion. No further tuning or holdout opening before deadline."
+      },
+      "analysis_path": "results/strategic-20261111/exploratory128-analysis.json",
+      "analysis_sha256": "f68b993c95d77c3b00b12847862354394bb087664da19c00025cec7a2758d7a3",
+      "analysis_source": "results/strategic-20261111/analyze-exploratory128.py",
+      "analysis_source_sha256": "ebbcfbec5cfe9260d85a4bcc1ff40b3de8945f2d3d51480346feb6f8af5e32cb",
+      "screen_result": "Failed: two paired regressions and incomplete plan; holdout unopened."
     }
   ],
   "additional_artifacts": [

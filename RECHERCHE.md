@@ -60,6 +60,16 @@ separately: even ideal removal of all estimated reasoning from the ten longest
 cases would save only 41.1% of total tokens. This is a feasibility bound, not an
 achieved optimization or a serving-time routing rule.
 
+A separately declared exploratory routed-short128 amendment also failed. It
+ended after 290.25 seconds with 23 complete measured pairs: baseline 22 correct,
+candidate 21, with two paired coding losses and one win. The next MATH task
+again capped at 4096 completion tokens; its retained raw attempt cost 4238 total
+tokens. Outer aggregate usage remains unknown, and no full-suite savings or
+latency claim is made. Identity, source hashes and successful controller replays
+were checked. Miraculix's final review recommends no promotion or further
+outcome-tuned budgets; holdout model outcomes remain unseen. See the
+[exploratory amendment](docs/research/strategic-reasoning-prototype.md#separate-exploratory-128-token-amendment).
+
 MCP artifact delivery (2026-10-24): `generate_image` now returns a typed,
 compact download reference instead of embedded image content. The server holds
 no image-byte cache in MCP memory; temporary files and their in-memory index

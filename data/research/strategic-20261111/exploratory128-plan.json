@@ -1,0 +1,20 @@
+{
+  "frozen_at": "2026-11-11T17:18:39.502856+00:00",
+  "kind": "New exploratory development amendment after completed instrumentation study; not a confirmatory continuation.",
+  "deadline": "2026-11-11T19:00:00+01:00",
+  "policy": "routed-short",
+  "budget": 128,
+  "scope": "One unchanged existing policy, one full dev60 single-configuration invocation with excluded warmups; no new routing or confidence threshold.",
+  "prior_information": "All dev60 baseline and routed-short32 outcomes are known.32-token run had4 losses and1win among23complete pairs before another truncation. This motivated128; selection is adaptive development.",
+  "baseline": "results/strategic-20261111/stratified60-baseline-native-v2-dev",
+  "review": "Miraculix (Astra medium) cautions this departs from the prior frozen tuning plan and time does not safely support development plus independent holdout. Preserve explicit exploratory status.",
+  "decision": "No further budget tuning, no holdout opening before deadline and no production promotion. Report all requests, failures, costs and complete-plan limitations. A promising result may only motivate later independent validation.",
+  "screen": "If full dev retained, compare all outputs/grades against the same-image baseline. A useful lead needs zero baseline-correct/policy-wrong events, <=50% actual total usage and lower descriptive request time; these do not prove0.5pp.",
+  "image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f",
+  "sources": {
+    "tools/strategic_reasoning.py": "b7dcc226e61847ba741645c58a186761f3486c240921e9ba66f92d6a7fc19f23",
+    "tools/reasoning_policy.py": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+    "tests/reasoning_benchmark.py": "7336848c06b2ff87bae983b0c1bf03a5e19a8c27cbaea9d555880a78b791deae",
+    "tests/reasoning-data/stratified60.json": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7"
+  }
+}

@@ -80,5 +80,17 @@
     "decision": "No active pruning or stop rule.",
     "evidence": "Complete raw coverage 60/60; all 75 outputs invariant; primary 58 available, 55 correct, 3 wrong; AUROC 0.569697, hard 0.4375, medium undefined. Two capped errors systematically missing.",
     "limits": "Three eligible errors; no online short-answer calibration; sequential descriptive 9.49% timing increase. No holdout opened or policy released; 50%/0.5pp target unmet."
+  },
+  "exploratory128_final_review": {
+    "at": "2026-11-11T17:26:19.655721+00:00",
+    "reviewer": "Miraculix (Astra medium), final user-requested review after implementation",
+    "decision": "No promotion, further budget tuning or holdout opening. The target remains unestablished.",
+    "findings": [
+      "23 complete pairs: baseline22 correct, candidate21; two paired losses and one win.",
+      "Fewer losses than32 on the same known prefix is exploratory adaptive development, not independent improvement evidence.",
+      "Reasoning budget128 does not prevent overlong visible answers; the next MATH task capped4096 completion tokens.",
+      "Retain known4238 total tokens of the failed raw attempt; unknown outer aggregate remains null. Do not extrapolate whole-suite savings or latency.",
+      "Identity/replay/hash checks strengthen traceability, not effectiveness. Weak passive confidence does not justify active pruning."
+    ]
   }
 }

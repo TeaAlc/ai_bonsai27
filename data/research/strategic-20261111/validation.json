@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-11-11T17:16:05.997932+00:00",
+  "recorded_at": "2026-11-11T17:26:19.655721+00:00",
   "completed": [
     {
       "check": "bash tests/run-regressions.sh",
@@ -110,6 +110,30 @@
       "check": "Final staged git diff --cached --check",
       "exit_code": 0,
       "note": "Narrow .gitattributes rule preserves legal blank unified-diff context lines in the two checksum-pinned patches; patch bytes unchanged."
+    },
+    {
+      "check": "Exploratory128 retained-evidence validation",
+      "index_hashes": "all matched",
+      "source_snapshots": "all matched",
+      "same_baseline_identity": [
+        "image_id",
+        "container_id",
+        "argv",
+        "executable",
+        "models"
+      ],
+      "same_fixture_and_grader": true,
+      "successful_controller_replay": 23,
+      "run_status": "incomplete",
+      "acceptance": "failed",
+      "analysis_path": "results/strategic-20261111/exploratory128-analysis.json",
+      "analysis_sha256": "f68b993c95d77c3b00b12847862354394bb087664da19c00025cec7a2758d7a3"
+    },
+    {
+      "check": "Stop owned exploratory128 container after run",
+      "exit_code": 0,
+      "log": "results/strategic-20261111/cleanup-exploratory128.log",
+      "sha256": "50597b04e635e4e7cd3e469717b0fb57a104050c06d904cfc7174381276510b1"
     }
   ],
   "pending": [],

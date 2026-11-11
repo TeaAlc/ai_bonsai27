@@ -269,3 +269,35 @@ The user then authorized the separate native MTP probability hook. This
 observation work does not reopen the failed policy gate. Single-configuration
 suite mode was added to keep all 60 tasks available within an independent
 20-minute ceiling per configuration; paired mode remains available.
+
+## Separate exploratory 128-token amendment
+
+After the instrumentation study, a new explicitly exploratory plan allowed one
+existing routed-short policy run with budget 128. This departed from the earlier
+frozen tuning plan after development outcomes were known. It allowed no further
+budget tuning, holdout opening or production promotion before the deadline.
+
+The invocation ended incomplete after 290.25 seconds: 16 excluded warmups,
+23 complete measured responses and one capped measured attempt. On the same
+23 task IDs, baseline scored 22/23 and the candidate 21/23. Two paired losses
+were HumanEval/130 (IndexError) and HumanEval/59 (assertion failure); the win
+was HumanEval/39, which had hit the baseline completion cap. Fewer losses than
+the 32-token candidate on this known prefix is an adaptive development finding,
+not an independent confirmation.
+
+MATH intermediate_algebra/345 again exhausted 4096 completion tokens. Its raw
+attempt used 142 prompt plus 4096 completion tokens, or 4238 total. The model
+continued working in the visible answer after the short reasoning transition:
+a reasoning budget alone does not bound total answer cost. The controller
+stopped without starting an overlapping fallback. The outer aggregate remains
+unknown, so no complete-suite token or time reduction is reported.
+
+The retained evidence matches the v2 baseline image, container, executable,
+arguments, models, fixtures and grader fingerprint. Indexed hashes and source
+snapshots were checked, and successful controller attempts replayed. Miraculix
+(Astra medium) reviewed the final negative result: no promotion, further tuning
+or confidence pruning; keep holdout outcomes unseen. The requested 50% total
+token reduction with at most 0.5 percentage points quality loss is unestablished.
+See `data/research/strategic-20261111/exploratory128-plan.json` and the bound
+measurement record; raw evidence is under
+`results/strategic-20261111/stratified60-routed-short128-dev/`.
