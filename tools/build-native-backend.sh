@@ -13,7 +13,7 @@ bonsai_step project-lock "Waiting for the checkout lock."
 lock_project
 # Snapshot every consumed compiler helper before reading profile inputs.
 profile_snapshot=$(mktemp -d "$TMPDIR/backend-tools.XXXXXX")
-cp tools/compile-backend.sh tools/package-backend.py tools/backend_profile.py tools/backend-profiles.json tools/check-build-cuda.py tools/verify-source.py tools/verify-backend.py "$profile_snapshot/"
+cp tools/compile-backend.sh tools/package-backend.py tools/backend_profile.py tools/backend-profiles.json tools/check-build-cuda.py tools/verify-source.py tools/verify-backend.py tools/apply-backend-patches.py tools/blackwell-mtp-probabilities.patch tools/blackwell-mtp-probabilities-utf8.patch tools/native-build-mode.py "$profile_snapshot/"
 trap 'rm -rf -- "$profile_snapshot"' EXIT
 # Load fixed inputs from the shared, allowlisted profile.
 revision=$(python3 -B "$profile_snapshot/backend_profile.py" "$profile" source_revision)
@@ -23,6 +23,11 @@ jobs=${BONSAI_BUILD_JOBS:-8}
 [[ "$jobs" =~ ^([1-9]|[1-5][0-9]|6[0-4])$ ]] || { echo 'Error: BONSAI_BUILD_JOBS must be 1–64.' >&2; exit 2; }
 # A retained failed build can be resumed without recompiling finished kernels.
 resume=false
+mtp_probabilities=false
+if [[ "${1:-}" == --mtp-probabilities && "$profile" == blackwell ]]; then
+    mtp_probabilities=true
+    shift
+fi
 if (( $# == 0 )); then
     work=$(mktemp -d "$TMPDIR/$profile-source.XXXXXX")
 elif [[ "$profile" == blackwell ]] && (( $# == 2 )) && [[ "$1" == --resume ]]; then
@@ -33,7 +38,7 @@ elif [[ "$profile" == blackwell ]] && (( $# == 2 )) && [[ "$1" == --resume ]]; t
         || { echo 'Error: resume requires a retained build directory under TMPDIR.' >&2; exit 2; }
 else
     if [[ "$profile" == blackwell ]]; then
-        echo 'Usage: build-blackwell-backend.sh [--resume <temporary-build-directory>]' >&2
+        echo 'Usage: build-blackwell-backend.sh [--mtp-probabilities] [--resume <temporary-build-directory>]' >&2
     else
         echo 'Usage: build-ada-backend.sh' >&2
     fi
@@ -49,6 +54,16 @@ cleanup() {
     fi
 }
 trap cleanup EXIT
+# Object reuse is safe only for identical frozen compiler and patch inputs.
+# In particular, never label a previously patched object as an unpatched build.
+mode_args=("$work" "$profile")
+if [[ "$mtp_probabilities" == true ]]; then
+    mode_args+=(--patch mtp-probabilities-utf8)
+fi
+if [[ "$resume" == true ]]; then
+    mode_args+=(--resume)
+fi
+python3 -B "$profile_snapshot/native-build-mode.py" "${mode_args[@]}"
 if [[ "$resume" == false ]]; then
     bonsai_step source-download "Downloading the pinned Prism source archive."
     curl --fail --location --retry 3 \
@@ -63,6 +78,11 @@ printf '%s  %s\n' "$source_sha" "$work/source.tar.gz" | sha256sum --check --stat
 rm -rf -- "$work/source"
 mkdir -p "$work/source"
 tar -xzf "$work/source.tar.gz" --strip-components=1 -C "$work/source"
+rm -f -- "$work/applied-patches.json"
+if [[ "$mtp_probabilities" == true ]]; then
+    bonsai_step source-patch "Applying the pinned MTP target probability instrumentation."
+    python3 -B "$profile_snapshot/apply-backend-patches.py" "$work" "$profile" mtp-probabilities-utf8
+fi
 # GPU injection supplies the real driver for preflight and linker dependency
 # resolution. CUDA SDK import stubs are never packaged in the runtime.
 # This command compiles only; image creation stays in image_build.sh.

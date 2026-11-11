@@ -53,6 +53,28 @@
       "cuda-cudart-copyright.txt",
       "cublas-copyright.txt",
       "NCCL-copyright.txt"
-    ]
+    ],
+    "optional_source_patches": {
+      "mtp-probabilities": {
+        "file": "blackwell-mtp-probabilities.patch",
+        "sha256": "6e0a97758d02ad2ff894434db954ccd511bbce77c3b9bd4a778d523339695cfd",
+        "source_files": {
+          "tools/server/server-context.cpp": {
+            "before": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
+            "after": "803d6942a883fe7dd44000a29afa94891efad93874c22cf0f99f38afc961e2f8"
+          }
+        }
+      },
+      "mtp-probabilities-utf8": {
+        "file": "blackwell-mtp-probabilities-utf8.patch",
+        "sha256": "290a9dca9ff3d821b1f87f0dee7f1e8b9581f78f1b7044a2bf1e2ac4ebba56ee",
+        "source_files": {
+          "tools/server/server-context.cpp": {
+            "before": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
+            "after": "140a12aaf88d7912f348daa3b1d221849e880a8e51697a06844f5b04c094c7a9"
+          }
+        }
+      }
+    }
   }
 }

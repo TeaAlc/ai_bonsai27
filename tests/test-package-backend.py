@@ -16,6 +16,29 @@ from backend_profile import load
 
 
 class PackageTests(unittest.TestCase):
+    def test_patched_receipt_requires_exact_source(self):
+        with tempfile.TemporaryDirectory(dir='/tmp/bonsai27') as temporary:
+            work = Path(temporary)
+            source = work / 'source/tools/server/server-context.cpp'
+            source.parent.mkdir(parents=True)
+            source.write_text('tampered source')
+            declaration = load('blackwell')['optional_source_patches']['mtp-probabilities']
+            (work / 'applied-patches.json').write_text(json.dumps([{'name': 'mtp-probabilities', **declaration}]))
+            with patch.object(sys, 'argv', ['package-backend.py', str(work), 'blackwell']):
+                with self.assertRaisesRegex(ValueError, 'does not match patch receipt'):
+                    runpy.run_path(str(TOOLS / 'package-backend.py'), run_name='__main__')
+
+    def test_missing_patch_receipt_cannot_override_source_mode(self):
+        with tempfile.TemporaryDirectory(dir='/tmp/bonsai27') as temporary:
+            work = Path(temporary)
+            profile = load('blackwell')
+            declaration = profile['optional_source_patches']['mtp-probabilities']
+            (work / 'source-mode.json').write_text(json.dumps({'inputs': profile, 'profile': 'blackwell',
+                'source_patches': [{'name': 'mtp-probabilities', **declaration}]}))
+            with patch.object(sys, 'argv', ['package-backend.py', str(work), 'blackwell']):
+                with self.assertRaisesRegex(ValueError, 'receipts differ'):
+                    runpy.run_path(str(TOOLS / 'package-backend.py'), run_name='__main__')
+
     def test_both_profiles_keep_pins_flags_libraries_and_licenses(self):
         for name in ('ada', 'blackwell'):
             with self.subTest(profile=name), tempfile.TemporaryDirectory(dir='/tmp/bonsai27') as temporary:

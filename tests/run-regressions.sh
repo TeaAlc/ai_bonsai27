@@ -2,6 +2,10 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 python3 -B tests/test-reasoning-benchmark.py
+python3 -B tests/test-strategic-reasoning.py
+python3 -B tests/test-reasoning-confidence.py
+python3 -B tests/test-confidence-analysis.py
+python3 -B tests/test-backend-patches.py
 # Fixtures never publish images or modify this checkout's Git refs.
 for test in test-logging test-version test-create-release test-release-tag test-model-download test-gpu-backend test-cuda-probe test-settings test-simple-request test-run-image; do
     bash "tests/$test.sh"

@@ -1,0 +1,84 @@
+{
+  "recorded_at": "2026-11-11T16:17:13.683295+00:00",
+  "reviewer": "Miraculix, Astra medium; user-requested brainstorming and critical review",
+  "scope": "Design, API implementation, accounting, suite construction, and final interpretation; no independent numerical replication",
+  "incorporated": [
+    "One baseline path by default, optional focused challenger only after a specific unresolved premise.",
+    "One checked early API attempt and pristine baseline replay; no unsupported intermediate retry.",
+    "Whole-task Boolean grammar and whole-answer witness; no partial-expression certificates.",
+    "Strict request-shape contract, actual per-attempt usage including discarded work, mixed actual/estimated reasoning counters.",
+    "Short transition tried once as a combined development policy; no claim of an isolated ablation.",
+    "Published MATH levels balanced within tiers; plain integer final-line grading; overlong numeric strings rejected without aborting.",
+    "Pre-inference input review moved HumanEval/10,40,110,154 out of the hard tier.",
+    "Keep the sixty-task run frozen; observed paired losses block holdout promotion and further outcome-tuned variants.",
+    "Prioritize audited negative evidence; defer complete recurrent/MTP state clones. Top-k coverage correction is a separate observation-only prerequisite."
+  ],
+  "limitations_retained": [
+    "HumanEval/41 closed-form collision count and /147 direct bounded enumeration weaken the hard coding boundary. No replacements after observations.",
+    "HumanEval/149 has contradictory list-length prose; HumanEval/64 retains an upstream FIX note. Original prompts remain unchanged.",
+    "Non-MATH tiers are family-relative structural proxies, not published or calibrated model difficulty.",
+    "Holdout inputs were reviewed for suite construction; holdout model outcomes remain unseen.",
+    "Small screens cannot establish a population quality-loss margin of 0.5 percentage points."
+  ],
+  "native_and_observer_review": {
+    "at": "2026-11-11T16:17:13.683273+00:00",
+    "reviewer": "Miraculix (Astra medium), user-requested subsequent review rounds",
+    "findings": [
+      "Prediction-row probabilities must be captured after replay can return, before state/logit lifetime changes; full-vocabulary selected probability lookup is required. Implemented.",
+      "Resume must bind complete frozen helper bytes, profile and patch set before reusing an extracted/build tree. Implemented.",
+      "Exact106-token MTP-off control is strong independent alignment evidence; preserve all strict prefix-reference failures rather than widening tolerances.",
+      "Require sorted top-k logprobs and unique actual vocabulary IDs; decoded strings are not unique. Implemented with tests.",
+      "One passive60-task development run is reasonable; primary first complete32-token reasoning window and higher=>correct direction fixed before observation. No threshold selection or pruning.",
+      "Bind suite SHA and baseline run; exclude warmups from AUROC, count ties as one half and leave single-class AUROC undefined. Implemented.",
+      "Retrospective complete-coverage/closed-boundary requirements create selection bias, especially for truncations; report missingness by family/difficulty/length/correctness."
+    ],
+    "remaining": [
+      "Streaming/cancellation/Unicode and multislot/replay coverage are separate runtime conditions; no universal coverage claim.",
+      "Online strategic path search requires consistent recurrent/MTP/KV/sampler state; observation hook alone is not that controller.",
+      "A sixty-task exploratory screen cannot establish a0.5percentage-point population noninferiority margin."
+    ],
+    "scope": "Critical review of source/design and retained evidence, not independent numerical replication"
+  },
+  "utf8_revision_review": {
+    "at": "2026-11-11T16:33:32.253438+00:00",
+    "reviewer": "Miraculix (Astra medium)",
+    "findings": [
+      "No new blocking correctness issue found in the combined v2 patch.",
+      "Record before UTF-8 buffering exactly once; preserve raw stop bytes; reject probability streams explicitly.",
+      "Patch revisions remain separately pinned; reject overlapping receipts and changed resume fingerprints.",
+      "Require actual token ID order, top-k coverage, unchanged visible text and usage in Unicode, stop and EOS probes.",
+      "AUROC0.5969 on43 correct and3 incorrect available observations with14 missing does not justify pruning."
+    ],
+    "limitation": "Conservative post-sampling guard can also reject a configured NONE speculative type."
+  },
+  "final_evidence_review": {
+    "at": "2026-11-11T16:45:38.164857+00:00",
+    "reviewer": "Miraculix (Astra medium)",
+    "findings": [
+      "No new blocker in cascade accounting or the v2 baseline/observer protocol.",
+      "Do not compare request-time sums for unequal or partial task plans. Analysis now returns null timing totals unless both complete plans are retained and requires identical frozen order.",
+      "Confirm identical recorded grading logic and coding runner. Analysis now compares an AST fingerprint plus coding-runner hash; it still does not independently regrade.",
+      "All60 responses retained is distinct from successful normally completed benchmark; keep truncations and missing primary scores.",
+      "Difficulty strata meet counts but only MATH has published levels.",
+      "Do not enable pruning or spend the reserved holdout after failed development candidates."
+    ]
+  },
+  "final_policy_decision": {
+    "reviewer": "Miraculix (Astra medium)",
+    "decision": "Complete v2 passive evidence; do not enable confidence pruning or new active search before deadline.",
+    "next_step": "Calibrate a prompt-only entry gate for independently verifiable early answers; one fully charged pristine baseline fallback. Existing conservative policy has no measured aggregate savings.",
+    "requirements": [
+      "End-to-end probe plus fallback and instrumentation cost, not accepted-only cost.",
+      "Fresh paired quality-loss events, not accepted-answer accuracy.",
+      "Confidence must be tested against short-answer errors; early baseline-window correlation does not establish this.",
+      "Predeclare behavior for truncations and unavailable scores."
+    ],
+    "stateful_search": "Future research; checkpoint/restore evidence and separate cost justification remain required."
+  },
+  "v2_results_review": {
+    "reviewer": "Miraculix (Astra medium)",
+    "decision": "No active pruning or stop rule.",
+    "evidence": "Complete raw coverage 60/60; all 75 outputs invariant; primary 58 available, 55 correct, 3 wrong; AUROC 0.569697, hard 0.4375, medium undefined. Two capped errors systematically missing.",
+    "limits": "Three eligible errors; no online short-answer calibration; sequential descriptive 9.49% timing increase. No holdout opened or policy released; 50%/0.5pp target unmet."
+  }
+}

@@ -16,10 +16,48 @@ develops adaptive chunk scheduling, retained alternative paths, task-derived
 checks and calibrated exit/search gates, with Miraculix (Astra medium) review.
 It compares Parallel-Probe and BOSS with the single-path baseline and specifies
 the GPU-only recurrent/MTP state contract required for real continuation.
-This is a design proposal, not new inference evidence or an implemented policy.
+The retained GPU-state search remains a design proposal. A separate
+[executable API cascade study](docs/research/strategic-reasoning-prototype.md)
+implements opt-in checked early answers, charged baseline replays and
+development-derived task routing. Its broad 32-token dev candidate saved
+52.38% of actual total API tokens and 61.17% of summed request time, but lost
+one of 20 tasks; it fails the quality goal. The warmed conservative cascade
+preserved all 20 answers but increased total tokens by 1.29%. An identified
+MTP logprob diagnostic found real top-20 probabilities for only one of 118
+completion tokens. The optional native Blackwell patch subsequently restored
+118/118 valid target top-20 entries on the same request, with unchanged text
+and usage in that diagnostic. It adds observation overhead; it is not a
+reasoning optimization. The expanded sixty-task development attempt was
+incomplete with four paired losses among 23 complete pairs, blocking holdout
+promotion. See the [instrumentation and validation contract](docs/research/mtp-confidence-gap.md).
+On three diagnostic paths, all 106 running token/probability records matched
+ordinary decoding exactly. A stricter full-prefix comparison failed with the
+same discrepancies in both modes and remains a failed check. Passive rolling
+confidence windows are implemented; active pruning and the complete requested
+quality/savings target remain unvalidated.
+The first full passive run matched all 75 baseline outputs and usage counters.
+It exposed 12 UTF-8 coverage gaps: only 46/60 tasks had an exact first-32 reasoning
+score, with fixed-direction AUROC 0.596899 on 43 correct and 3 incorrect answers.
+No pruning threshold was fitted. A separately pinned v2 native build records
+UTF-8 fragments and suppressed stop bytes and rejects probability streams.
+Actual Unicode/stop/raw-ID/cancellation checks passed that raw-record contract;
+the strict ordinary-stream check retains its failure for a pre-existing
+truncated-UTF-8 text difference, reproduced with the v1 image.
+The completed v2 repeat retained all 60 measured tasks with full probability
+coverage and identical outputs/usage. Both arms scored 55/60 with two capped
+answers. The fixed first-32 score was available for 58 tasks (55 correct,
+3 incorrect), AUROC 0.569697; the missing scores were the truncated tasks.
+Measured request time increased from 740.010 to 810.218 seconds (9.49%), a
+sequential descriptive comparison. Total tokens stayed 49,818; observation
+alone saves none. The v2 passive invocation including warmups took 919.46
+seconds. No confidence pruning or holdout promotion follows this weak signal.
+The native single-configuration baseline retained all sixty responses and
+fifteen excluded warmups in 830.94 seconds: 55/60 correct, 49,818 measured API
+tokens, 739.53 summed measured request seconds. Two capped responses keep its
+acceptance status incomplete; the frozen suite was not shortened or retuned.
 A retrospective cost-floor analysis of the existing dev baseline is retained
 separately: even ideal removal of all estimated reasoning from the ten longest
-cases would save only 44.9% of total tokens. This is a feasibility bound, not an
+cases would save only 41.1% of total tokens. This is a feasibility bound, not an
 achieved optimization or a serving-time routing rule.
 
 MCP artifact delivery (2026-10-24): `generate_image` now returns a typed,
@@ -32,9 +70,10 @@ is not a measured 15-minute wall-clock run. Live PNG/JPEG/WebP checks and their
 raw responses are retained under `results/mcp-links-image-only-20261024/`; tool
 responses were 940–958 bytes and downloads matched the advertised SHA256 checksums
 over IPv4, IPv6 and the non-loopback host NIC. All 22 targeted API/MCP fixtures
-and six real-CUDA residency tests passed. The full offline regression runner
-still fails the pre-existing `test-image-service.py::test_modes` assertion that
-image generation defaults to disabled; the current default is enabled.
+and six real-CUDA residency tests passed. That recorded full offline run failed an obsolete image-service fixture
+expecting images disabled by default. On November 11 the fixture was corrected
+to the enabled default and explicit disable behavior; the full offline runner
+then passed. The LLM-only preparation fixture now explicitly disables images.
 Development now enables only the service under active work to avoid loading
 unused models.
 
@@ -125,9 +164,8 @@ The bundled API suite passed 16 tests, including actual IPv4/IPv6 socket use.
 
 Evidence is retained under `results/network-binding-20261023/`. The host has
 no globally routed IPv6 address, so remote routed IPv6 and a full native-Linux
-NVIDIA CDI GPU run were not measured. The offline regression runner still
-stops at the pre-existing image-service fixture expecting images to be disabled
-by default, contrary to the enabled runtime default. Targeted network, request,
+NVIDIA CDI GPU run were not measured. That historical offline run stopped at the obsolete image-service default
+fixture; it was corrected and the full runner passed on November 11. Targeted network, request,
 configuration, API client, benchmark and supervisor checks passed.
 
 ## Ternary image generation and 4 GB experiments — October 23, 2026

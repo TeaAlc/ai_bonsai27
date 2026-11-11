@@ -7,7 +7,7 @@ import json
 import re
 from pathlib import Path
 
-from backend_profile import load
+from backend_profile import load, validate_source_patches
 
 
 def verify(root, name):
@@ -20,6 +20,7 @@ def verify(root, name):
     spec.loader.exec_module(module)
     manifest = module.verify(root)
     record = json.loads((root / 'build.json').read_text())
+    validate_source_patches(profile, record.get('source_patches', []))
     expected = {key: profile[key] for key in ('source_revision', 'source_sha256', 'compiler_image', 'architectures')}
     for key, value in expected.items():
         if record.get(key) != value:

@@ -1,0 +1,77 @@
+{
+  "frozen_at": "2026-11-11T15:15:07.627978+00:00",
+  "user_requirement": "60 measured tasks per comparison,20easy20medium20hard,minimum6codingperTier;20minuteoverallceiling",
+  "fixture": "tests/reasoning-data/stratified60.json",
+  "sha256": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7",
+  "selection": "Frozen input-only family-relative tiers; SHA256(seed:id) within tier/family, excluded warmup then disjoint dev/holdout; MATH level-balanced.",
+  "difficulty_caveat": "Tiers are relative within each family. MATH uses published levels; other tiers are structural rubrics, not calibrated model difficulty or competition-level coding.",
+  "math_subset": "Only published answer fields matching -?[0-9]+; not the full MATH-500 benchmark.",
+  "sources": {
+    "gsm-test.jsonl": {
+      "url": "https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/test.jsonl",
+      "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14"
+    },
+    "bbh-boolean_expressions.json": {
+      "url": "https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/9ee07bd481feebf959a6b59d61ea57bdcf30964d/bbh/boolean_expressions.json",
+      "sha256": "ea6c754ec005e2d3f2d085d349a740f593b5764f32ea4638ffed4cfc0061b12a"
+    },
+    "bbh-date_understanding.json": {
+      "url": "https://raw.githubusercontent.com/suzgunmirac/BIG-Bench-Hard/9ee07bd481feebf959a6b59d61ea57bdcf30964d/bbh/date_understanding.json",
+      "sha256": "0148d4ac5fca05b2f82373e5fef7208e15363b9c6079493034d77b3dab496bf5"
+    },
+    "humaneval.jsonl.gz": {
+      "url": "https://raw.githubusercontent.com/openai/human-eval/b9453e8f1865df0a0057a1383767caa400acfbcf/data/HumanEval.jsonl.gz",
+      "sha256": "b796127e635a67f93fb35c04f4cb03cf06f38c8072ee7cee8833d7bee06979ef"
+    },
+    "arc.zip": {
+      "url": "https://ai2-public-datasets.s3.amazonaws.com/arc/ARC-V1-Feb2018.zip",
+      "sha256": "6d2d5ab50b2ceec6ba5f79c921be77cf2de712ea25a2b3f4fff3acc101cecfa0"
+    },
+    "math-test.jsonl": {
+      "url": "https://huggingface.co/datasets/HuggingFaceH4/MATH-500/resolve/6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be/test.jsonl",
+      "sha256": "35dc41080a3680858b27fa7e0533d2d547825316fc5dafe5d316f4ccc5a06132"
+    }
+  },
+  "counts": {
+    "warmup": {
+      "easy": 5,
+      "medium": 5,
+      "hard": 5
+    },
+    "dev": {
+      "easy": 20,
+      "medium": 20,
+      "hard": 20
+    },
+    "holdout": {
+      "easy": 20,
+      "medium": 20,
+      "hard": 20
+    }
+  },
+  "coding_counts": {
+    "warmup": {
+      "easy": 1,
+      "medium": 1,
+      "hard": 1
+    },
+    "dev": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 6
+    },
+    "holdout": {
+      "easy": 6,
+      "medium": 6,
+      "hard": 6
+    }
+  },
+  "inference_status_at_freeze": "Neither60-task split has been run. The disjoint legacy20screen was also never run; retain it as an unused superseded artifact.",
+  "review": "Astra medium input-only review moved HumanEval10,40,110,154 to medium;13eligiblehardcodingtasksremainbeforehashselection. No60-taskmodeloutcomesobserved. Inputs reviewed for suite construction, holdout outcomes unseen.",
+  "sources_implementation": {
+    "tests/build-reasoning-strata.py": "4734dcf33a68e55e0e88f90a3598422547b3ccdac18741d439363bc503704e0d",
+    "tests/build-reasoning-cases.py": "1bd99ac641888d057a6d2227827d9e7f6f1dd03c561ab195a0b3d491fc643847",
+    "tests/reasoning_benchmark.py": "9077b3d7b2b3faa949eebacc56aaf6e42c9342f6dc350e117c2c299d703e2e0b",
+    "tools/strategic_reasoning.py": "b7dcc226e61847ba741645c58a186761f3486c240921e9ba66f92d6a7fc19f23"
+  }
+}

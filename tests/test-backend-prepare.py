@@ -42,7 +42,9 @@ backend=blackwell
 cp "$FIXTURE_ARCHIVES/$backend.tar.gz" "$output"
 echo called >> "$FIXTURE_CALLS"
 ''');curl.chmod(0o755)
-    environment=dict(os.environ,PATH=str(binaries)+':'+os.environ['PATH'],TMPDIR=str(root/'tmp'),BONSAI_MODEL_DIR=str(cache),FIXTURE_ARCHIVES=str(archive_dir),FIXTURE_CALLS=str(root/'calls'))
+    # This fixture prepares only language-model backends. Do not select image
+    # artifacts through the production default that enables both services.
+    environment=dict(os.environ,PATH=str(binaries)+':'+os.environ['PATH'],TMPDIR=str(root/'tmp'),BONSAI_MODEL_DIR=str(cache),BONSAI_IMAGE_ENABLED='0',BONSAI_IMAGE_LLM_ENABLED='1',FIXTURE_ARCHIVES=str(archive_dir),FIXTURE_CALLS=str(root/'calls'))
     def prepare():return subprocess.run([str(repo/'prepare.sh')],env=environment,capture_output=True,text=True)
     first=prepare();assert first.returncode==0,first.stderr
     runtime=repo/'data/backends/blackwell/runtime'

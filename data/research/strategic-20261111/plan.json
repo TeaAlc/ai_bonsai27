@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-11T14:40:55.277822+00:00",
+  "deadline": "2026-11-11T19:00:00+01:00",
+  "scope": "Opt-in API early-answer cascade; no live GPU-state path search",
+  "development": {
+    "split": "existing inspected dev",
+    "policies": [
+      {
+        "policy": "verified-adaptive",
+        "budget": 32
+      },
+      {
+        "policy": "experimental-adaptive",
+        "budget": 32
+      },
+      {
+        "policy": "experimental-adaptive",
+        "budget": 16
+      }
+    ],
+    "maximum_comparisons": 3
+  },
+  "selection": "Among complete experimental comparisons with zero paired regressions and lower aggregate HTTP/controller time, choose the lowest aggregate actual API total-token usage. No per-case oracle selection. If none qualify, do not claim or promote a winning policy.",
+  "fresh_screen": {
+    "seed": "bonsai-strategic-frozen-screen-v1-20261111",
+    "exclude": "all44 IDs in tests/reasoning-data/cases.json",
+    "per_family": {
+      "warmup": 1,
+      "holdout": 5
+    },
+    "once_only": true,
+    "retuning_after_results": false,
+    "condition": "At least one complete experimental policy passes the development selection; otherwise no acceptance holdout."
+  },
+  "acceptance": "At least50% aggregate total-token reduction, lower measured end-to-end request time, complete normally terminated answers, zero paired regressions on screen. All are small-sample screening conditions, not proof of <=0.5pp population quality loss.",
+  "sources": {
+    "tools/strategic_reasoning.py": "c777ab04e56267e2414687340e15bc6811346c7aaeed4d5e8c30f33882f29329",
+    "tests/reasoning_benchmark.py": "2c5f032aa98e0d68fd4d122d226b925d54e89b3900eba47d691f8e9f65acc8a0",
+    "tools/reasoning_policy.py": "a135d53979191ac20c7440c1fc90211f00c307721564e97702f960eda59faf6c",
+    "tests/reasoning-data/cases.json": "d8351f0b5312901e0fdd9d151a42a31d53e674f3f9e97a992b7390a8dc0c4485"
+  },
+  "verified_run_status_at_freeze": "Already running diagnostic; not preregistered before its first observations.",
+  "pre_experimental_freeze": {
+    "at": "2026-11-11T14:44:32.754777+00:00",
+    "change": "Add alternate fixture snapshots, disjoint fresh selection and transcript-audit tests; controller unchanged. No experimental candidate has been executed.",
+    "sources": {
+      "tools/strategic_reasoning.py": "c777ab04e56267e2414687340e15bc6811346c7aaeed4d5e8c30f33882f29329",
+      "tests/reasoning_benchmark.py": "c87c253c8a8e0cc6746e30470bcc27d8e37aed5b5ff6799c76dc04e0c15ebb85",
+      "tests/build-reasoning-cases.py": "d557ee8435cf0b7213cb43da27c73b0e64feb2d4c71100e6dc1f84ca003a42b4",
+      "tests/reasoning-data/strategic-fresh.json": "4f1eed9857139a9e029c29617f2a872c63d6e8b4b28ad3bfe04de7ff36fe1b7e"
+    }
+  },
+  "development_amendment": {
+    "at": "2026-11-11T14:50:54.868137+00:00",
+    "observed_before_amendment": "experimental32-dev completed:19/20 versus20/20, calendar error;52.38% total-token savings. verified32 diagnostic lacked an excluded fast-route warmup.",
+    "change": "Add explicit excluded boolean priming to controller comparisons; repeat verified32. Add routed-adaptive budget16 with twice the base budget for Python function contracts and direct baseline for multiple date options. These are development-derived input rules, not independent validation.",
+    "additional_comparisons": [
+      {
+        "policy": "verified-adaptive",
+        "budget": 32,
+        "name": "verified32-warmed-dev"
+      },
+      {
+        "policy": "experimental-adaptive",
+        "budget": 16
+      },
+      {
+        "policy": "routed-adaptive",
+        "budget": 16
+      }
+    ],
+    "selection": "Use original zero-paired-loss/lower-time/minimum-total selection across broad policies; no per-case oracle choices. Known warmup quality regressions remain reported and prevent a production quality claim.",
+    "sources": {
+      "tools/strategic_reasoning.py": "94f1725fcb343c0ab5ce0259e3b15a2ff7986b1e280500b83b6b44bcfea19eb5",
+      "tests/reasoning_benchmark.py": "ba265b398ff45f11ddc63bf336b81eaf60ff87aebdccd1e5ec80cbe97d349c06",
+      "tests/reasoning-data/strategic-fresh.json": "4f1eed9857139a9e029c29617f2a872c63d6e8b4b28ad3bfe04de7ff36fe1b7e"
+    }
+  },
+  "transition_amendment": {
+    "at": "2026-11-11T15:09:31.472913+00:00",
+    "observed": "experimental16 lost3/20; routed16 lost2/20 despite52.16% total savings; no broad zero-loss candidate yet.",
+    "policy": "routed-short",
+    "budget": 32,
+    "transition": "\nAnswer as requested.\n",
+    "routing": "multiple MM/DD/YYYY options to pristine baseline; all other eligible text budget32 including Python",
+    "development_limit": "Exactly one new transition formulation, one complete legacy20 dev comparison. Combined routing/budget/transition policy, not an isolated transition ablation.",
+    "user_suite_change": "New request:60 tasks,20easy20medium20hard,atleast6codingeach. Defaultsuiteexpandedbeforeanynew60inference. Eachsplit60,15excludedfamily/tierwarmups+formalpriming.",
+    "new_selection": "Only complete zero-paired-loss and lower-time candidates may advance; lowest actual TOTAL tokens. Frozen disjoint60 dev/follow-up screen replaces planned20 acceptance screen; holdout60 stays untouched until a qualifying60 dev result. No retuning on holdout. If none qualify, retain failed evidence and no promotion.",
+    "sources": {
+      "tools/strategic_reasoning.py": "b7dcc226e61847ba741645c58a186761f3486c240921e9ba66f92d6a7fc19f23",
+      "tests/reasoning_benchmark.py": "c00856b1105db29ade52281876e96f82a05eb9184161b82687614194d2afcd7e",
+      "tests/build-reasoning-strata.py": "5142bbb7704d4609f893761ae40033a56b09eb470fb82d9a7348d81a0e2892fd",
+      "tests/reasoning-data/stratified60.json": "2d48ea3f7a30b9eeb6feef5c0aacf83b2321812c5aab40a06540031cd1fa9469"
+    }
+  },
+  "sixty_task_selection": {
+    "at": "2026-11-11T15:15:07.628964+00:00",
+    "policy": "routed-short",
+    "budget": 32,
+    "why": "Only broad candidate with zero paired losses and lower summed HTTP time on complete legacy dev; minimum total among eligible experimental candidates. Legacy total5432vs9750 (-44.29%) does not meet50% target.",
+    "suite": "tests/reasoning-data/stratified60.json",
+    "request_timeout": 90,
+    "condition": "Run60dev once as the user-requested expanded development screen. Advance to60holdout only if complete, zero paired losses, at least50% actual TOTAL savings and lower summed HTTP/controller time. Otherwise no outcome-tuned variants or promotion.",
+    "frozen_fixture_sha256": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7",
+    "review_corrections_before_inference": "All reviewed grading/rubric changes completed before first60-task inference. No slow/errorcase substitution."
+  },
+  "native_observation_amendment": {
+    "at": "2026-11-11T15:40:00.537349+00:00",
+    "authorization": "User: Dann weiter und baue ein was n\u00f6tig; target probability hook between MTP verification and target model emission",
+    "scope": "Optional pinned Blackwell patch; preserve MTP2 and all GPU/runtime defaults; no active branch pruning or quality claim",
+    "prior_result": "Expanded dev screen incomplete after23 complete pairs;4 paired losses block holdout/policy promotion. Frozen cases unchanged.",
+    "implementation": "Capture pre-sampling target full-vocabulary-softmax probabilities per emitted speculative prediction row; discard checkpoint replay attempts; explicit unsupported post-sampling and nonzero sub-batch offset",
+    "validation": "Integrity/provenance fixtures; native CUDA build; image_build.sh; identified warmed coverage/equivalence diagnostic and single-token prefix references; report uncovered branches",
+    "deadline_utc": "2026-11-11T18:00:00Z",
+    "schedule": "15:35 UTC native build started. Allow up to17:00 for build/image/instrumentation tests,17:00\u201317:30 for60-task single-policy validation if feasible,17:30\u201318:00 evidence/docs/checks/commit. All benchmark runs individually capped below20minutes.",
+    "single_policy_mode": "Added to run all frozen60 cases once per configuration without requiring120 paired measured calls under one20-minute ceiling. Historical AB/BA mode retained. Request default90sec."
+  }
+}

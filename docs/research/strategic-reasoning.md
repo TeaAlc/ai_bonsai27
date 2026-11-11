@@ -2,9 +2,11 @@
 
 Design proposal, November 11, 2026. This extends the
 [measured reasoning study](reasoning-efficiency.md). It incorporates a dedicated
-brainstorming round with Miraculix (Astra, medium). **This controller has not
-been implemented or measured.** No runtime defaults, weights or benchmark
-results change. Numeric scheduling values below are experimental starting
+brainstorming round with Miraculix (Astra, medium). **The stateful controller
+below has not been implemented or measured.** The separate
+[API cascade prototype](strategic-reasoning-prototype.md) implements a narrower
+first step with charged independent requests. No runtime defaults or weights
+change. Numeric scheduling values below are experimental starting
 points, not calibrated quality thresholds.
 
 ## Recommendation
@@ -71,7 +73,19 @@ length limit. A production distribution with longer redundant reasoning could
 have much more headroom. We must also measure completion savings and latency
 separately; neither silently replaces the total-token objective.
 
-The same historical data give a second idealized bound: removing **every**
+The later frozen sixty-task native baseline changes the measured distribution:
+830.30 mean actual total tokens, 114.27 prompt, 716.03 completion, and 561.35
+estimated reasoning tokens. Even there, halving total usage while preserving
+the other costs requires about **74.0% less reasoning**, before any search
+overhead. Ideal deletion of all estimated reasoning in the ten longest cases
+would save only 41.1%; at least eighteen cases would need to change in that
+unrealistically generous scenario. These are retrospective bounds, not a
+length predictor or achieved savings. The baseline includes two capped failures
+and three other incorrect answers; it is not a correct-answer efficiency
+frontier. Inputs and arithmetic are checksum-bound in
+[`stratified-feasibility.json`](../../data/research/strategic-20261111/stratified-feasibility.json).
+
+The earlier twenty-task data give a separate idealized bound: removing **every**
 estimated reasoning token from only the five longest reasoning cases saves at
 most 32.3% of total usage; doing so for the ten longest saves at most 44.9%.
 Even deleting all estimated reasoning from the twelve longest cases is
@@ -523,8 +537,9 @@ answer grading does not represent user value.
 This follow-up design and its two Astra review passes were completed before
 the original 19:00 deadline. Exact stateful branching is a backend feature with
 separate CUDA and quality validation requirements; it is not declared
-implemented by a documentation change or REST wrapper. The existing measured
-study remains the only performance evidence.
+implemented by a documentation change or REST wrapper. The original study and
+the separately identified API-prototype experiments are distinct from stateful
+search measurements.
 
 ## Astra review incorporated
 
@@ -542,3 +557,24 @@ The recommended next experiment is therefore **early exit plus optional
 targeted rescue**, compared with early exit alone and the unchanged baseline.
 It is a plausible research direction, not a promise that the requested joint
 50%/0.5pp operating point exists for this model and workload.
+
+
+## Final implementation decision before the November 11 deadline
+
+Miraculix's final Astra-medium review recommends completing the passive v2
+study before adding another active policy. The first full passive run's weak
+first-window association does not support pruning, and the conservative
+verified cascade has not saved aggregate tokens. The next defensible controller
+extension is a prompt-only entry gate for independently verifiable early
+answers, calibrated on separate development data. It must charge the probe,
+any original-baseline replay, observation and verification work. Measure paired
+baseline-correct/policy-wrong events on fresh tasks; accepted-answer accuracy
+alone cannot establish the quality requirement. An early window's correlation
+with a later full-baseline answer does not show that a short answer is safe.
+
+This is a next experiment, not a deployed optimization. The implemented native
+hook and passive observer provide missing measurements. Stateful chunk
+continuation, GPU checkpoint/restore and retained alternative paths remain
+separate backend work, and must demonstrate useful savings before increasing
+search width. The requested 50% total-token and 0.5-point quality operating
+point remains unestablished.

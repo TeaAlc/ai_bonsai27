@@ -303,15 +303,31 @@ reports are in <a href="document.html?doc=testing.md">testing</a>. More text/vis
 in <a href="document.html?doc=api-examples.md">API examples</a>.</p>
 <p>For training-free reasoning experiments, use the opt-in
 <a href="document.html?doc=research%2Freasoning-efficiency.md">request policies and paired mini benchmark</a>.
-The suite compares 20 tasks per policy from GSM8K, BBH, ARC-Challenge and
-HumanEval, with excluded warmups and a hard 20-minute supervisor. It records
+The default suite compares <strong>60 tasks per policy</strong>: 20 easy, 20 medium and
+20 hard, each with six coding tasks. It draws from GSM8K, BBH, ARC-Challenge,
+HumanEval and the integer-answer subset of MATH-500, with excluded warmups
+and a hard 20-minute supervisor. See the <a href="document.html?doc=research%2Freasoning-suite.md">difficulty protocol</a>. It records
 actual usage, latency, paired quality regressions and identified evidence.
 Its small sample cannot prove a quality loss below 0.5 percentage points.
 Run it against an LLM-only container (<code>BONSAI_IMAGE_ENABLED=0</code>); production
 reasoning and GPU defaults are unchanged.
 The <a href="document.html?doc=research%2Fstrategic-reasoning.md">strategic reasoning proposal</a>
-describes adaptive exits and retained alternative paths; it is a reviewed
-design, with no implemented controller or new performance claim.</p>
+describes adaptive exits and retained alternative paths. Its
+<a href="document.html?doc=research%2Fstrategic-reasoning-prototype.md">executable API prototype</a>
+adds opt-in checked early answers, input-dependent budgets, charged baseline
+replays and a confidence-coverage diagnostic. GPU-state branching remains a
+design; broad early acceptance is experimental and has no quality guarantee.
+The optional <a href="document.html?doc=research%2Fmtp-confidence-gap.md">Blackwell MTP probability hook</a>
+fixes missing per-token target probabilities for observation. Build it with
+<code>./tools/build-blackwell-backend.sh --mtp-probabilities</code>, then
+<code>./image_build.sh --blackwell-source</code>. It preserves MTP2 and GPU placement,
+adds measurement overhead, and does not itself reduce reasoning tokens. Its raw
+records include UTF-8 fragments and suppressed stop bytes. Probability requests
+require non-streaming responses; ordinary streaming remains supported.
+Use <code>--single-policy baseline</code> to run the full 60-task suite once per
+configuration; each invocation keeps the 20-minute supervisor.
+Add <code>--observe-confidence</code> to that baseline command for passive, checksum-bound
+top-20 window measurements. It does not change stopping or enable pruning.</p>
 <h2 id="stop-restart-or-change-settings">Stop, restart or change settings</h2><pre><code class="language-bash">podman stop bonsai2-27b
 podman start bonsai2-27b
 podman logs -f bonsai2-27b
@@ -408,10 +424,48 @@ develops adaptive chunk scheduling, retained alternative paths, task-derived
 checks and calibrated exit/search gates, with Miraculix (Astra medium) review.
 It compares Parallel-Probe and BOSS with the single-path baseline and specifies
 the GPU-only recurrent/MTP state contract required for real continuation.
-This is a design proposal, not new inference evidence or an implemented policy.
+The retained GPU-state search remains a design proposal. A separate
+<a href="document.html?doc=research%2Fstrategic-reasoning-prototype.md">executable API cascade study</a>
+implements opt-in checked early answers, charged baseline replays and
+development-derived task routing. Its broad 32-token dev candidate saved
+52.38% of actual total API tokens and 61.17% of summed request time, but lost
+one of 20 tasks; it fails the quality goal. The warmed conservative cascade
+preserved all 20 answers but increased total tokens by 1.29%. An identified
+MTP logprob diagnostic found real top-20 probabilities for only one of 118
+completion tokens. The optional native Blackwell patch subsequently restored
+118/118 valid target top-20 entries on the same request, with unchanged text
+and usage in that diagnostic. It adds observation overhead; it is not a
+reasoning optimization. The expanded sixty-task development attempt was
+incomplete with four paired losses among 23 complete pairs, blocking holdout
+promotion. See the <a href="document.html?doc=research%2Fmtp-confidence-gap.md">instrumentation and validation contract</a>.
+On three diagnostic paths, all 106 running token/probability records matched
+ordinary decoding exactly. A stricter full-prefix comparison failed with the
+same discrepancies in both modes and remains a failed check. Passive rolling
+confidence windows are implemented; active pruning and the complete requested
+quality/savings target remain unvalidated.
+The first full passive run matched all 75 baseline outputs and usage counters.
+It exposed 12 UTF-8 coverage gaps: only 46/60 tasks had an exact first-32 reasoning
+score, with fixed-direction AUROC 0.596899 on 43 correct and 3 incorrect answers.
+No pruning threshold was fitted. A separately pinned v2 native build records
+UTF-8 fragments and suppressed stop bytes and rejects probability streams.
+Actual Unicode/stop/raw-ID/cancellation checks passed that raw-record contract;
+the strict ordinary-stream check retains its failure for a pre-existing
+truncated-UTF-8 text difference, reproduced with the v1 image.
+The completed v2 repeat retained all 60 measured tasks with full probability
+coverage and identical outputs/usage. Both arms scored 55/60 with two capped
+answers. The fixed first-32 score was available for 58 tasks (55 correct,
+3 incorrect), AUROC 0.569697; the missing scores were the truncated tasks.
+Measured request time increased from 740.010 to 810.218 seconds (9.49%), a
+sequential descriptive comparison. Total tokens stayed 49,818; observation
+alone saves none. The v2 passive invocation including warmups took 919.46
+seconds. No confidence pruning or holdout promotion follows this weak signal.
+The native single-configuration baseline retained all sixty responses and
+fifteen excluded warmups in 830.94 seconds: 55/60 correct, 49,818 measured API
+tokens, 739.53 summed measured request seconds. Two capped responses keep its
+acceptance status incomplete; the frozen suite was not shortened or retuned.
 A retrospective cost-floor analysis of the existing dev baseline is retained
 separately: even ideal removal of all estimated reasoning from the ten longest
-cases would save only 44.9% of total tokens. This is a feasibility bound, not an
+cases would save only 41.1% of total tokens. This is a feasibility bound, not an
 achieved optimization or a serving-time routing rule.</p>
 <p>MCP artifact delivery (2026-10-24): <code>generate_image</code> now returns a typed,
 compact download reference instead of embedded image content. The server holds
@@ -423,9 +477,10 @@ is not a measured 15-minute wall-clock run. Live PNG/JPEG/WebP checks and their
 raw responses are retained under <code>results/mcp-links-image-only-20261024/</code>; tool
 responses were 940–958 bytes and downloads matched the advertised SHA256 checksums
 over IPv4, IPv6 and the non-loopback host NIC. All 22 targeted API/MCP fixtures
-and six real-CUDA residency tests passed. The full offline regression runner
-still fails the pre-existing <code>test-image-service.py::test_modes</code> assertion that
-image generation defaults to disabled; the current default is enabled.
+and six real-CUDA residency tests passed. That recorded full offline run failed an obsolete image-service fixture
+expecting images disabled by default. On November 11 the fixture was corrected
+to the enabled default and explicit disable behavior; the full offline runner
+then passed. The LLM-only preparation fixture now explicitly disables images.
 Development now enables only the service under active work to avoid loading
 unused models.</p>
 <p><a href="document.html?doc=research%2FREADME.md">Research and decision index</a> ·
@@ -499,9 +554,8 @@ also verify CDI versus dxg selection with identical default public ports.
 The bundled API suite passed 16 tests, including actual IPv4/IPv6 socket use.</p>
 <p>Evidence is retained under <code>results/network-binding-20261023/</code>. The host has
 no globally routed IPv6 address, so remote routed IPv6 and a full native-Linux
-NVIDIA CDI GPU run were not measured. The offline regression runner still
-stops at the pre-existing image-service fixture expecting images to be disabled
-by default, contrary to the enabled runtime default. Targeted network, request,
+NVIDIA CDI GPU run were not measured. That historical offline run stopped at the obsolete image-service default
+fixture; it was corrected and the full runner passed on November 11. Targeted network, request,
 configuration, API client, benchmark and supervisor checks passed.</p>
 <h2 id="ternary-image-generation-and-4-gb-experiments--october-23-2026">Ternary image generation and 4 GB experiments — October 23, 2026</h2><p>See <a href="document.html?doc=research%2Fimage-memory.md">image memory study</a> for the source review, pinned model
 and adapter revisions, original six-image baseline, optimization sequence and
@@ -7162,6 +7216,9 @@ retained metadata under <code>data/research/</code> binds evidence to checksums 
 <h2 id="llm-studies-and-historical-measurements">LLM studies and historical measurements</h2><ul>
 <li><a href="document.html?doc=research%2Freasoning-efficiency.md">Training-free reasoning efficiency</a>: DeepConf and related research, opt-in request policies, a bounded paired mini suite and new measurements.</li>
 <li><a href="document.html?doc=research%2Fstrategic-reasoning.md">Strategic reasoning with retained paths</a>: Astra-reviewed proposal for calibrated early exits and optional targeted search; not implemented or measured.</li>
+<li><a href="document.html?doc=research%2Fstrategic-reasoning-prototype.md">Adaptive API prototype</a>: executable checked early answers, experimental routing, charged replay and MTP confidence coverage; separate from the proposed stateful search.</li>
+<li><a href="document.html?doc=research%2Fmtp-confidence-gap.md">MTP confidence prerequisite</a>: optional pinned backend patch, actual CUDA coverage/alignment controls, and passive confidence windows; no active pruning.</li>
+<li><a href="document.html?doc=research%2Freasoning-suite.md">Stratified reasoning suite</a>: 60 measured tasks, three difficulty tiers and six coding tasks per tier, with a hard 20-minute ceiling.</li>
 <li><a href="document.html?doc=..%2FRECHERCHE.md">Main research index</a>: current LLM decisions and dated evidence.</li>
 <li><a href="document.html?doc=research%2Fmodel-and-runtime.md">Model and runtime</a>: pins and deployment constraints.</li>
 <li><a href="document.html?doc=research%2F20261002-performance-and-integration.md">October 2 performance/integration</a>.</li>
@@ -9280,6 +9337,310 @@ PNGs in <code>outputs/combined-32k-20261023/</code>.</p>
 <p>Generated code was executed in separate Python containers without networking, with a read-only filesystem and resource limits. All <strong>23 assertions</strong> passed. <code>tests/test-vision.py</code> sent two PNG fixtures through the OpenAI chat endpoint: the red square and blue circle were identified correctly, with 3.00 s and 2.90 s API wall time respectively. A later combined-shape image test correctly identified both colors, shapes, and positions. These are basic function/quality checks, not a broad vision benchmark.</p>
 <p>The saved <code>tests/qa.py</code> audit reported <strong>14/14 checks passed</strong>. It reads recorded results and a saved server log, so it does not replace a fresh runtime test on another host. A GPU snapshot after vision integration showed <strong>9,078/12,227 MiB</strong> in use, including the desktop and other processes; it is not an isolated VRAM benchmark. Results are under the local, Git-ignored <code>results/</code> directory.</p>
 </article>
+<article data-doc="research/mtp-confidence-gap.md" data-title="MTP probability coverage prerequisite" hidden>
+<p class="source"><a href="research/mtp-confidence-gap.md">Markdown source</a></p>
+<h1 id="mtp-probability-coverage-prerequisite">MTP probability coverage prerequisite</h1><p>November 11, 2026. An optional, checksum-pinned Blackwell source patch now
+provides pre-sampling target probabilities with <code>draft-mtp</code>, <code>n_max=2</code>. It was
+compiled in the pinned CUDA container, included through <code>image_build.sh</code>, and
+tested on the actual SM120 GPU. The first revision closes the MTP-specific
+missing-top-k defect; a broader run found an additional UTF-8 recording gap. It
+does not implement calibrated branch pruning or save generated tokens.</p>
+<h2 id="reproduction-and-observed-behavior">Reproduction and observed behavior</h2><p>Use an idle LLM-only Bonsai container with the normal CUDA0 placement, medium
+reasoning, MTP2, q8_0 main/draft caches, Flash Attention and 32,000 context.
+Run the identified diagnostic:</p>
+<pre><code class="language-bash">PYTHONPATH=tools python3 -B tests/probe-reasoning-confidence.py \
+  --base-url http://127.0.0.1:8090 --container bonsai-strategic-study \
+  --output results/confidence-mtp-reproduction
+</code></pre>
+<p>It warms both configurations, then collects two ordinary and two
+<code>logprobs=true, top_logprobs=20</code> requests with identical inputs. The original
+identified run is <code>results/strategic-20261111/confidence-mtp</code>; retained report
+hashes and identities are in
+<a href="../data/research/strategic-20261111/measurements.json"><code>measurements.json</code></a>.
+For the tested <code>17 * 19</code> request, each completion had 118 API completion tokens.
+Every enabled response contained 118 logprob entries, but 117 entries had empty
+top-k lists. Only one token had 20 actual values. Correctness and token counts
+were unchanged in this small diagnostic; this does not establish general
+instrumentation overhead or model quality.</p>
+<p><code>tools/reasoning_confidence.py</code> requires finite, plausible top-k probabilities
+for every completion token and matching API counts. It returns a null aggregate
+score on missing coverage. Even a complete mean negative top-k log probability
+would be an uncalibrated statistic, not a probability that an answer is correct
+or ready to return. Candidate vocabulary IDs must be unique and the reported
+top-k log probabilities must be sorted; decoded token strings are insufficient
+to establish uniqueness.</p>
+<p>The passive observer now also reports complete overlapping windows of 32,
+128 and 512 tokens: first, last, minimum and bottom-ten-percent mean. These
+shorter sizes are exploratory adaptations for this deployment, not the
+paper&#39;s calibrated settings. Windows longer than the trace remain null.
+Reasoning-only statistics require an exact match between raw token bytes,
+<code>reasoning_content</code>, a token boundary and the pinned <code>&lt;/think&gt;</code> marker;
+unknown or partial-token boundaries disable that subset. The final answer and
+control tokens are excluded only when this check succeeds. Run the observer
+offline on a saved response:</p>
+<pre><code class="language-bash">python3 -B tools/reasoning_confidence.py &lt; response.json &gt; confidence.json
+</code></pre>
+<p>For a frozen, passive development run, use the sixty-task benchmark&#39;s
+<code>--single-policy baseline --observe-confidence</code> flags. Only the logprob request
+flags change; generation limits and stopping remain identical. Every response
+has a checksum-bound <code>confidence.json</code>, recomputed during a successful run&#39;s
+audit. A truncated generation still leaves the benchmark incomplete, even if
+all sixty requests returned. The separate
+<code>tests/summarize-reasoning-confidence.py</code> analysis retains that failed status,
+checks paired requests and outputs, and reports the fixed-direction AUROC and
+missingness without converting the run into an acceptance result.</p>
+<p>The preregistered main score is the first complete 32-token reasoning window,
+with higher scores predicting correctness. Ties count one half; AUROC remains
+null when either outcome class is absent. Warmups are excluded. Availability
+requires later complete coverage and a closed, exact reasoning boundary:
+this selects a subset retrospectively and cannot validate an online stopping
+decision. No thresholds, path pruning or holdout promotion follow this study.</p>
+<p>These statistics follow the negative mean top-k log-probability construction
+in <a href="https://arxiv.org/html/2508.15260v1">DeepConf</a>, with higher scores interpreted
+as greater concentration in that paper. They are not Shannon entropy, an
+answer-correctness probability, or an activated stopping rule. Raw pre-sampling
+scores exclude request sampling transformations and must not be mixed with
+post-sampling calibration data.</p>
+<h2 id="source-diagnosis">Source diagnosis</h2><p>The pinned Blackwell runtime uses Prism revision
+<code>f13265492743209a0fbedc2a2781af3f5f0eab13</code>.
+Its <a href="https://github.com/PrismML-Eng/llama.cpp/blob/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-context.cpp#L3813">ordinary token path</a>
+calls <code>populate_token_probs</code> when probabilities are requested. The
+<a href="https://github.com/PrismML-Eng/llama.cpp/blob/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-context.cpp#L3930">speculative accepted-token loop</a>
+sets <code>result.prob = 1.0f</code> and leaves <code>result.probs</code> as a TODO. The target
+verification batch indices are cleared earlier, immediately after sampling.</p>
+<p>Those source observations explain the measured missing coverage. The analysis
+does not establish a safe one-line fix: accepted tokens must be aligned to
+their own target logits, including partial acceptance, rollback and replay.
+The last sampler candidate list cannot simply be reused for all accepted
+tokens. Draft-token probabilities and placeholders must never masquerade as
+target probabilities.</p>
+<p>The instrumentation lives inside the server&#39;s target-verification path. An
+HTTP proxy can consume the resulting records but cannot reconstruct target
+logits that the server never reported. The draft model remains responsible for
+proposals; confidence uses the target model&#39;s distributions for accepted,
+counted tokens only.</p>
+<pre><code class="language-mermaid">flowchart LR
+    A[MTP proposes draft tokens] --&gt; B[Target model verifies batch on CUDA0]
+    B --&gt; C[Accept or reject and resolve replay]
+    C --&gt; D[Copy each emitted token&#39;s own target top 20]
+    D --&gt; E[Record raw token ID and bytes before text buffering]
+    E --&gt; F[Nonstream API response]
+    F --&gt; G[Passive client windows and cost ledger]
+</code></pre>
+<h2 id="implemented-patch-and-reproducible-build">Implemented patch and reproducible build</h2><p><code>tools/blackwell-mtp-probabilities-utf8.patch</code> is the current combined revision;
+the original <code>tools/blackwell-mtp-probabilities.patch</code> remains separately pinned
+for historical build verification. Each modifies only the extracted working
+copy of the pinned server source. The original archive and published runtime
+bundles remain unchanged. Before/after source hashes, the patch hash and the
+exact allowlist declaration are checked before compilation. <code>build.json</code>
+records the applied patch and actual compiler helper hashes; its inventory
+binds the resulting executable. Legacy unpatched runtime receipts remain
+accepted. Resume mode compares the complete profile, selected patches and
+frozen compiler helpers before touching source or reusing objects. Missing
+mode receipts and patched/unpatched transitions are rejected. The first fresh
+validation build predates the resume receipt and is not resumable.</p>
+<pre><code class="language-bash">mkdir -p results/native-build-tmp results/image-build-tmp
+TMPDIR=&quot;$PWD/results/native-build-tmp&quot; ./tools/build-blackwell-backend.sh --mtp-probabilities
+TMPDIR=&quot;$PWD/results/image-build-tmp&quot; ./image_build.sh --blackwell-source
+BONSAI_IMAGE_ENABLED=0 ./run.sh
+</code></pre>
+<p>Use disk-backed temporary directories with enough space for backend snapshots
+and image layers. The opt-in flag is supported only for the pinned Blackwell
+source profile. No Ada runtime validation or automatic patching is claimed.</p>
+<p>The current revision records raw tokens before UTF-8 text buffering and removes
+the stop-string heuristic that retokenized and trimmed probability records.
+The non-streaming probability array describes every counted generation token,
+including incomplete UTF-8 fragments and suppressed stop/control bytes. Its
+concatenated bytes need not equal the visible response. Visible text filtering
+and token accounting retain their existing behavior. Probability streams are
+explicitly rejected because the upstream streaming serializer can omit or
+combine buffered records; ordinary streaming remains supported. The two patch
+revisions cannot be combined, and resume mode rejects revision transitions.</p>
+<p>The hook saves each verification prediction-row index, then materializes its
+probabilities after deciding that no checkpoint replay is needed, before
+subsequent state changes or decode calls. A replay returns without emitting
+records; its later confirmed pass builds new records. The final target bonus
+token is included. The existing helper computes full-vocabulary softmax and
+looks up the selected token even outside the returned top-k. The sampler
+copies raw logits before applying its chain, so these are target model
+probabilities before grammar, bias, penalties, temperature or truncation.</p>
+<p>Post-sampling reports are explicitly rejected when speculative types were
+configured. This conservative guard also rejects configurations containing
+only <code>NONE</code> or unavailable speculative implementations; this is a documented
+compatibility restriction for that optional request shape. Ordinary requests
+and pre-sampling reports are unaffected. Nonzero verification sub-batch
+offsets fail closed for reporting; this patch does not repair the upstream
+speculative sampler&#39;s sub-batch indexing.</p>
+<h2 id="actual-cuda-coverage-result">Actual CUDA coverage result</h2><p>The repeated identified diagnostic used built development image
+<code>sha256:42194585cab253c605a3d612459a21efc5df05786c49c8a019e3a246ddcfbe31</code>
+(version 1.8.0, dirty source snapshot) with the required MTP2/CUDA0/32000 defaults.
+In <code>confidence-mtp-before</code>, every enabled response had 1/118 valid top-20
+entries. In <code>confidence-mtp-after-ready</code>, every enabled response had 118/118.
+Within each run, all six responses had identical visible and reasoning text
+and identical API usage: 29 prompt, 118 completion, 147 total tokens. Warmups
+were excluded. Measured enabled requests took 2.451 and 2.394 seconds; disabled
+requests took 2.225 and 2.274 seconds. This tiny two-repeat diagnostic indicates
+additional observation overhead; it does not establish general throughput or
+model quality. A premature startup-only attempt received HTTP 503 before the
+identified run and is excluded from measurement.</p>
+<h2 id="alignment-controls-on-the-actual-gpu">Alignment controls on the actual GPU</h2><p><code>tests/probe-mtp-alignment.py</code> checks three fixed native completion paths:
+greedy, stochastic (temperature 1.2), and a strongly biased token outside the
+raw top-20. Every emitted token ID must match its probability entry. Trace
+logs establish actual speculative positions, accepted draft tokens and
+correction groups. Selected positions are compared with independent
+one-token predictions from their entire prefixes. Raw requests, responses,
+server trace, image/model identity and source copies are checksum-bound.</p>
+<p>The original absolute log-probability tolerance of 0.1 <strong>failed</strong> and remains
+unchanged. In the complete run, the forced path exceeded that tolerance for
+common top-20 entries at positions 1, 6 and 47, with maxima 0.100195, 0.143445
+and 0.572972. The largest selected-token difference across all tested paths
+was 0.070309. <code>GGML_CUDA_BATCH_INVARIANT=1</code> did not remove the first discrepancy.
+That diagnostic setting is not a runtime-default change.</p>
+<p>An explicit <strong>ordinary-decoding control</strong> used the same built executable and
+arguments except <code>--spec-type none</code>. Its probability-reference discrepancies
+were identical. Appending another <code>--spec-type none</code> to the entrypoint did not
+disable the already configured MTP implementation; that failed setup is
+retained separately. The valid control directly launched the already
+CUDA-validated binary with the established library path. Its arguments and
+absence of speculative counters are recorded.</p>
+<p>The more direct running-distribution comparison passed: all 106 emitted token
+IDs and complete probability records, including every top-20 list, were
+exactly equal between MTP and ordinary decoding. The paths contained 48, 10
+and 48 tokens, with 20, 1 and 29 accepted draft tokens in the MTP arm. Four
+trace-derived speculative positions checked a selected token outside top-20.
+This is strong independent alignment evidence on these three paths. The
+reference discrepancy also exists without the new hook; its precise numerical
+cause remains unproven. It does not turn the prefix-reference test into a pass.</p>
+<pre><code class="language-bash">python3 -B tests/compare-mtp-probabilities.py \
+  --mtp results/strategic-20261111/mtp-alignment-complete \
+  --ordinary results/strategic-20261111/mtp-alignment-no-mtp \
+  --output results/strategic-20261111/mtp-running-comparison.json
+</code></pre>
+<p>The comparator verifies evidence checksums, matching image/model identities,
+controlled server arguments, identical requests, accepted drafts in the MTP
+arm, and exact running probabilities. Miraculix&#39;s final Astra-medium review
+supported this interpretation and kept calibration and full-policy quality as
+separate requirements. No checkpoint-restore trace was observed; replay and
+multi-slot coverage remain unestablished. These alignment results belong to
+the first instrumentation revision.</p>
+<p>The existing actual <code>test-api.py</code>, <code>test-vision.py</code> and <code>test-coding.py</code> checks
+also passed on this image. Their recorded functional contract is separate from
+the thinking benchmark and does not establish the quality margin.</p>
+<h2 id="acceptance-checks-and-remaining-coverage">Acceptance checks and remaining coverage</h2><p>Keep instrumentation separate from controller tuning. The following contract
+also lists checks beyond the initial complete-coverage diagnostic. Describe a
+branch as runtime-tested only when retained logs or counters establish that it
+ran; successful generic generation alone is insufficient.</p>
+<ol>
+<li>Define pre-sampling target probabilities as the first supported observable.
+Preserve each emitted token&#39;s verification-logit index until its probability
+summary is captured, before a new decode can overwrite the logits. Never
+retain a raw pointer beyond its valid lifetime.</li>
+<li>Cover complete acceptance, rejection at every MTP position, and recurrent
+checkpoint replay. Rejected draft tokens must not appear as emitted target
+tokens. Record the target token ID and position alongside every summary.
+Handle sampled tokens outside the requested top-k without reporting a
+default probability of one.</li>
+<li>Test ordinary decoding and MTP with probability reporting enabled/disabled,
+initially using fixed greedy requests. Compare complete emitted token IDs,
+finish reasons and usage for continuation equivalence. Include two slots,
+early EOS, UTF-8 token pieces and streaming boundaries. Match logprob entries
+to emitted tokens explicitly rather than relying on array lengths alone.</li>
+<li>Add tests for partial replay, cancellation and a new request reusing a slot,
+so stale logit indices cannot cross requests. Post-sampling probabilities
+need per-token sampler evidence or an explicit unsupported response; copying
+the final token&#39;s distribution is invalid.</li>
+<li>On the actual CUDA runtime retain raw requests, responses, executable/image
+identity and server logs. Warm each tested configuration and shape before
+repeated timings. Report decode throughput, complete request latency, GPU
+memory and all extra forward work or host transfers. Zero token savings is
+the expected observation-only baseline.</li>
+</ol>
+<p>Only after these checks should a separate calibration study ask whether short
+and long confidence windows predict useful continuation, branch selection or
+safe early answers. Complete probability coverage does not remove the observed
+quality losses from premature reasoning termination.</p>
+<h2 id="first-full-passive-development-run">First full passive development run</h2><p>The first revision retained all 60 measured tasks and 15 excluded warmups.
+All 75 visible answers, reasoning texts, usage counters and finish reasons
+matched the preceding baseline. Both runs remain incomplete because two
+responses reached the fixed 4096-token cap; measured accuracy was 55/60.
+Only 48/60 responses had complete probability coverage. UTF-8 fragment tokens
+were lost by the original text-buffer-dependent recorder. Only 46/60 had an
+exact closed reasoning boundary and a first-32 score: 43 correct, 3 incorrect.
+The preregistered higher-is-correct AUROC was 0.596899. Missingness and all
+family/tier/length breakdowns are retained in the checksum-bound analysis.
+This weak, selectively available association does not justify pruning.</p>
+<p>Measured request time summed to 739.535 seconds without observation and
+775.423 seconds with it, approximately 4.85% more. These sequential runs
+are descriptive instrumentation overhead, not randomized timing evidence.
+The v2 correction and repeated experiment have their own preregistered plan;
+none of these development outcomes promote a policy to the unseen holdout.</p>
+<h2 id="utf-8-complete-revision-actual-build-and-functional-results">UTF-8-complete revision: actual build and functional results</h2><p>The combined v2 patch SHA256 is
+<code>290a9dca9ff3d821b1f87f0dee7f1e8b9581f78f1b7044a2bf1e2ac4ebba56ee</code>.
+Its fresh native build passed source/runtime verification with inventory hash
+<code>6b04bf0d13a3e962d5f0cdcf7906ceaada1414edf7c06b5587f92e28dd71444c</code>.
+<code>image_build.sh --blackwell-source</code> produced image
+<code>sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f</code>.
+The runtime retains CUDA0/MTP2/32,000 context and CPU BF16 vision placement.
+Build logs and receipts are bound in the research metadata.</p>
+<p><code>tests/probe-mtp-streaming.py</code> checks ASCII, the forced multi-token character
+<code>𠮷</code>, a one-token cut inside that UTF-8 character, a stop inside a token and
+a stop across tokens. All non-streaming probability records matched actual
+counted token IDs in order, with 20 candidates per token and no duplicate
+recording. Enabling reports preserved visible text, tokens, counts and stop
+type. Stop bytes remained available in the raw records. Probability streams
+were explicitly rejected for native and OpenAI chat requests. Ordinary full
+ASCII/Unicode/stop streams matched visible text; chat streaming matched text,
+reasoning and usage. Cancellation and subsequent slot reuse passed.</p>
+<p>The strict combined probe nevertheless remains <strong>failed</strong>: ordinary native
+streaming suppresses an incomplete final UTF-8 fragment, whereas a complete
+response renders its replacement character. The first strict attempt and the
+subsequent complete diagnostic are both retained. A separate actual v1-image
+control reproduced the same token, count, replacement character and empty
+stream text. This establishes an unchanged pre-existing difference; it does
+not turn that strict check into a pass. The v2 non-streaming raw-record
+contract passed independently. Replay and multi-slot coverage remain open.</p>
+<p>The actual v2 <code>test-api.py</code>, <code>test-vision.py</code> and <code>test-coding.py</code> checks all
+passed. They include the 32,000-token runtime properties, long-context marker
+recall, CPU-vision input and generated code checked in the restricted Python
+container. This is functional API evidence, not a full related-8k QA audit.</p>
+<p>The repeated v2 baseline retained all 75 calls in 830.52 seconds, including the
+15 excluded warmups. Its 60 measured tasks again scored 55/60 and used 49,818
+actual API tokens, with 740.010 summed measured request seconds. The same two
+4096-token caps keep its acceptance status incomplete. It is the frozen
+same-image reference for the v2 passive run.</p>
+<h2 id="completed-v2-passive-development-results">Completed v2 passive development results</h2><p>Both same-image runs retained all 60 measured tasks and 15 excluded warmups.
+The passive run took <strong>919.46 seconds</strong> including warmups, versus <strong>830.52</strong> for
+the baseline. All 75 visible answers, reasoning texts, finish reasons and usage
+counters matched. Both measured totals remain <strong>55/60 correct, 49,818 actual
+API tokens</strong>, with 33,681 estimated reasoning tokens already included in
+completion usage. The two capped responses keep both reports <code>incomplete</code>;
+retaining the whole plan does not mean the acceptance audit passed.</p>
+<p>V2 provided complete counted-token probability coverage for <strong>60/60</strong> measured
+tasks. Exact closed reasoning boundaries and the primary first-32 score were
+available for <strong>58/60</strong>: 55 correct, 3 incorrect. Both truncated hard tasks lack
+that score. Fixed-direction AUROC was <strong>0.569697</strong>, versus 0.596899 on the
+smaller, selectively available v1 subset. Do not interpret this change as a
+controlled calibration improvement or fit a stopping threshold to it. On the
+hard tier the available-score AUROC was 0.4375; the medium tier had no wrong
+answers, so its AUROC is null. Full family/tier/length missingness is retained.
+This weak association does not support active pruning.</p>
+<p>Summed measured request time increased from <strong>740.010 to 810.218 seconds</strong>
+(<strong>9.49%</strong>). Decode throughput was 59.686 versus 55.224 target tokens/second;
+these are distinct from full-request throughput. The runs are sequential,
+not randomized timing repetitions, so the difference is descriptive and is
+not entirely attributable to instrumentation. Whole-run device-wide telemetry,
+including warmups, recorded peak GPU memory of 10,248 versus 10,399 MiB and
+median temperatures of 76 versus 79 Celsius. These counters include other
+host GPU activity and cannot attribute memory or thermal effects to this
+process. No separate state-copy/search work occurred.</p>
+<p>The checksum-bound <code>confidence-native-analysis-v2.json</code> and
+<code>confidence-native-telemetry-v2.json</code> under the local evidence root are indexed
+in the committed research metadata. The analysis checks both complete frozen
+plans, raw requests and responses, identities, source snapshots and matching
+grader code; it does not independently re-execute all archived graders. No
+holdout outcome was opened or policy promoted. Production reasoning defaults
+remain unchanged, and the 50%/0.5-point target is still unmet.</p>
+</article>
 <article data-doc="research/original-context.md" data-title="Research and implementation: Bonsai 2 27B" hidden>
 <p class="source"><a href="research/original-context.md">Markdown source</a></p>
 <h1 id="research-and-implementation-bonsai-2-27b">Research and implementation: Bonsai 2 27B</h1><p>Research conducted on 28–29 September 2026; local validation updated on 30 September 2026. Published benchmark numbers below are reported by model or fork authors unless identified as measurements from this notebook.</p>
@@ -9535,10 +9896,15 @@ bash tests/run-reasoning-benchmark.sh \
   --container bonsai-reasoning-study --base-url http://127.0.0.1:8090 \
   --candidate compact --split dev --output results/reasoning-study/compact-dev
 </code></pre>
-<p>Each comparison contains 20 tasks per policy: five each from GSM8K test,
-BBH boolean expressions/date understanding, ARC-Challenge test and HumanEval.
-One separate warmup per family and policy precedes the 40 measured calls (48
-calls total). AB/BA order alternates, temperature is zero, seed is 4711 and
+<p>The default comparison now contains 60 tasks per policy: 20 easy, 20 medium
+and 20 hard, each with six coding tasks. The <a href="document.html?doc=research%2Freasoning-suite.md">difficulty protocol</a>
+specifies five source families, MATH levels, structural rubrics, 15 excluded
+family/tier warmups and separate 60-task dev/holdout splits. Request-policy
+comparisons make 150 outer calls; controllers add two explicit formal warmups.
+The historical measurements below used <code>--fixtures tests/reasoning-data/cases.json</code>:
+20 tasks per policy, five each from GSM8K, BBH, ARC-Challenge and HumanEval,
+with four warmups per policy (48 calls). These archived results are not new
+60-task measurements. AB/BA order alternates, temperature is zero, seed is 4711 and
 <code>cache_prompt</code> is false to avoid favoring the second policy. Cache counters are
 still saved. Model, executable, image, container, arguments, CUDA capability,
 raw request/response, server logs, code assertions and UTC GPU telemetry are
@@ -9715,13 +10081,469 @@ not meet a 50% total-token objective. If no feasible operating point exists,
 report that tradeoff rather than claim a guarantee.</li>
 </ol>
 </article>
+<article data-doc="research/reasoning-suite.md" data-title="Sixty-task reasoning screen" hidden>
+<p class="source"><a href="research/reasoning-suite.md">Markdown source</a></p>
+<h1 id="sixty-task-reasoning-screen">Sixty-task reasoning screen</h1><p>The default paired benchmark contains <strong>60 measured tasks per policy</strong>: 20 easy,
+20 medium and 20 hard. Each tier has <strong>six coding tasks</strong>, for 18 coding tasks
+in every complete comparison. These replace the original 20-task default;
+archived 20-task evidence retains its original fixtures and counts.</p>
+<table>
+<thead>
+<tr>
+<th>Source family</th>
+<th align="right">Easy</th>
+<th align="right">Medium</th>
+<th align="right">Hard</th>
+<th>Grading</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>HumanEval</td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td>Original assertions in the existing restricted Python container</td>
+</tr>
+<tr>
+<td>MATH-500 integer-answer subset</td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td align="right">6</td>
+<td>Exact complete final-line integer</td>
+</tr>
+<tr>
+<td>GSM8K</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td>Numeric final answer</td>
+</tr>
+<tr>
+<td>BIG-Bench Hard</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td align="right">4</td>
+<td>Boolean or date-choice final answer</td>
+</tr>
+<tr>
+<td>ARC-Challenge</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td align="right">2</td>
+<td>Final choice label</td>
+</tr>
+<tr>
+<td><strong>Measured tasks</strong></td>
+<td align="right"><strong>20</strong></td>
+<td align="right"><strong>20</strong></td>
+<td align="right"><strong>20</strong></td>
+<td><strong>60 per policy</strong></td>
+</tr>
+</tbody></table>
+<p>Difficulty is <strong>relative within each family</strong>. MATH uses its published levels:
+three level-1 and three level-2 tasks in the easy tier; six level-3 tasks in the
+middle; three level-4 and three level-5 tasks in the hard tier. The
+<a href="https://huggingface.co/datasets/HuggingFaceH4/MATH-500/tree/6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be">pinned MATH-500 dataset</a>
+contains the original <code>level</code> field. Only published answer fields matching
+<code>-?[0-9]+</code> are eligible, to avoid pretending a new symbolic-equivalence grader
+has been validated. This is an explicitly restricted subset, not a full
+MATH-500 score.</p>
+<p>HumanEval uses a reviewed, input-only rubric: direct transformations and local
+aggregation; composed conditions, parsing and state; higher algorithmic or
+invariant requirements. The last tier is relative to this corpus, not a claim
+of competition-level coding. Reference implementations, hidden tests, observed
+correctness, reasoning traces and model token counts do not determine tiers.
+Original test assertions are used only for answer grading.</p>
+<p>The review also found limits in that rubric: HumanEval/41 has a short closed-form
+solution and HumanEval/147 permits direct bounded enumeration, so their hard
+labels are debatable. HumanEval/149 contains conflicting prose about list
+lengths, and HumanEval/64 includes an upstream <code>FIX</code> note. Original prompts are
+retained verbatim. These limitations were recorded during the frozen run;
+tasks are not replaced after observing results. The suite meets the declared
+counts, but its coding tiers are not externally certified difficulty labels.
+Use a corpus with published coding difficulty for stronger difficulty claims.</p>
+<p>The other families use explicit input-structure proxies, recorded per task.
+GSM8K counts quantities and relation terms. BBH counts boolean operations,
+parentheses and temporal relations. ARC counts causal terms and clauses in the
+question stem. Family-relative score thirds define their tiers; deterministic
+hashes break ties. These are weaker proxies than published difficulty labels.
+A longer prompt is not assumed to be harder, and these tiers do not certify
+that this particular LLM will find every hard task harder than every easy one.
+Each selected task retains <code>difficulty</code>, <code>difficulty_method</code>,
+<code>difficulty_reason</code> and, where applicable, its features or published level.</p>
+<h2 id="frozen-selection-and-evidence">Frozen selection and evidence</h2><p><code>tests/reasoning-data/stratified60.json</code> contains separate <strong>60-task dev and
+60-task holdout splits</strong> plus 15 shared excluded warmups. A run selects one
+split, so it never silently measures 120 tasks per policy. Both splits exclude
+all IDs in the original 44-case fixture and the previously generated, unused
+24-case follow-up fixture. SHA256(seed:id) determines selection within the
+frozen tier/family pools. Published MATH levels remain balanced as above.
+Inputs may be reviewed for suite construction; holdout model outcomes must
+remain unseen until policy selection. Suite construction must not produce
+controller rules from holdout tasks.</p>
+<p>Both configurations receive an excluded warmup for every family/tier before
+measurement. There are 120 measured outer calls plus 30 ordinary warmup calls;
+controllers add two excluded formal-route priming calls, making 152. Internal
+baseline replays add API calls and <strong>all their prompt/completion usage counts</strong>.
+Measured task order interleaves the three tiers. AB/BA policy order alternates.</p>
+<pre><code class="language-bash">./tests/run-reasoning-benchmark.sh \
+  --base-url http://127.0.0.1:8090 --container bonsai-strategic-study \
+  --candidate verified-adaptive --budget 32 --split dev \
+  --output results/stratified-verified-dev
+python3 -B tests/reasoning_benchmark.py --audit results/stratified-verified-dev
+</code></pre>
+<p>For one configuration per 20-minute run, use <code>--single-policy baseline</code> or a
+named candidate instead of <code>--candidate</code>. This makes 75 outer calls including
+15 excluded warmups (76 for a controller with formal priming), with exactly 60
+measured tasks. It reports one configuration and no paired acceptance result.
+Cross-run comparisons need matching model/runtime identities and protocol;
+separate runs lose the interleaved AB/BA timing control. The request timeout
+defaults to 90 seconds; the overall deadline still takes precedence.</p>
+<p>For observation without changing generation, add <code>--observe-confidence</code> to
+<code>--single-policy baseline</code>. It requests real target top-20 log probabilities
+and saves passive window statistics; the patched Blackwell backend is required
+for complete MTP coverage. The flag is rejected for candidate policies. This
+mode never enables pruning or alters the 4096-token cap. See the
+<a href="document.html?doc=research%2Fmtp-confidence-gap.md">instrumentation protocol</a> for the fixed exploratory
+score and its missing-data limits.</p>
+<p>The actual native baseline on November 11 retained all 60 measured responses
+and 15 excluded warmups in <strong>830.94 seconds</strong>. It scored 55/60 (easy 19/20,
+medium 20/20, hard 16/20), used 49,818 actual measured API tokens and spent
+739.53 summed measured request seconds. HumanEval/39 and
+MATH intermediate_algebra/345 reached the 4096-token cap; they count as
+failures. The report therefore remains <code>incomplete</code>, rather than passing the
+normal-completion acceptance audit. This demonstrates a full retained
+sixty-task execution under twenty minutes, not a successful optimization.</p>
+<p>The repeated v2 baseline and passive observer also retained all 60 tasks in
+830.52 and 919.46 seconds including their excluded warmups. Both scored 55/60
+and consumed 49,818 measured API tokens; two caps keep both incomplete. These
+are separate invocations under twenty minutes each, not a combined two-arm
+comparison under twenty minutes. All 75 outputs and usage counters matched;
+see the <a href="document.html?doc=research%2Fmtp-confidence-gap.md#completed-v2-passive-development-results">completed passive analysis</a>.</p>
+<p>The runner defaults to this 60-task fixture. <code>--split holdout</code> selects the
+separate 60-task holdout. Use <code>--fixtures tests/reasoning-data/cases.json</code>
+explicitly to reproduce a historical 20-task experiment. Rebuild the new
+selection from the checksum-verified downloaded sources:</p>
+<pre><code class="language-bash">python3 -B tests/build-reasoning-strata.py /tmp/bonsai27/reasoning-research \
+  --exclude-fixtures tests/reasoning-data/cases.json \
+  --exclude-fixtures tests/reasoning-data/strategic-fresh.json
+</code></pre>
+<p>All comparisons retain medium thinking and a 4096-token completion cap. The
+hard process supervisor stops at 19m50s and force-stops five seconds later;
+client finalization starts earlier. This bounds local execution, not remote
+cancellation. Larger difficult tasks can still cause an incomplete comparison.
+Do not remove slow or incorrect cases after observation or report partial
+results as a successful 60-task run. The report includes aggregate and
+per-difficulty paired quality, actual total tokens and request/controller time.
+Warmup results remain visible but excluded from those totals.
+For an incomplete run, the report&#39;s <code>score_percent</code> uses the planned task
+count, so it is a conservative completion-adjusted score, not accuracy on the
+observed subset. Use explicit correct/observed counts when discussing partial
+results, retain missing tasks, and never treat that subset as a full-suite
+quality or savings comparison.</p>
+<p>The integer grader accepts a full final-line signed decimal integer, including
+<code>+7</code> and leading zeros; it does not accept expressions, floating point, commas,
+LaTeX boxing, prose or a convenient number extracted from reasoning. Formatting
+mistakes count against the shared output contract, so recorded failures need
+manual review before attributing them to semantic reasoning quality.</p>
+<p>One loss in 60 pairs is 1.67 percentage points. Zero observed losses still do
+not prove a 0.5-point population margin: under the simple independent binomial
+model, the one-sided 95% upper bound on the loss probability is about 4.87%.
+The suite supports development decisions, not that statistical guarantee.</p>
+</article>
+<article data-doc="research/strategic-reasoning-prototype.md" data-title="Adaptive reasoning API prototype" hidden>
+<p class="source"><a href="research/strategic-reasoning-prototype.md">Markdown source</a></p>
+<h1 id="adaptive-reasoning-api-prototype">Adaptive reasoning API prototype</h1><p>Implementation study, November 11, 2026. This is the first executable step from
+the <a href="document.html?doc=research%2Fstrategic-reasoning.md">strategic reasoning design</a>, not its proposed
+GPU-state search implementation. Production startup, weights, medium reasoning,
+MTP depth two, CUDA placement and context defaults remain unchanged.</p>
+<h2 id="what-is-implemented">What is implemented</h2><p><a href="../tools/strategic_reasoning.py"><code>tools/strategic_reasoning.py</code></a> provides four
+opt-in client policies. All use ordinary independent OpenAI-compatible API
+requests. A second request recomputes the original task; it does not resume,
+clone or preserve a live reasoning state.</p>
+<table>
+<thead>
+<tr>
+<th>Policy</th>
+<th>First request</th>
+<th>Acceptance</th>
+<th>Rejected candidate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>verified-adaptive</code> (CLI default)</td>
+<td>Budget 32 only for a recognized complete boolean task; otherwise unchanged baseline</td>
+<td>Entire visible answer is the exact independently computed canonical <code>True</code> or <code>False</code>; unsupported tasks return the baseline</td>
+<td>One unchanged baseline replay</td>
+</tr>
+<tr>
+<td><code>experimental-adaptive</code></td>
+<td>Budget 32 for all supported text request shapes</td>
+<td>Exact witness when available; otherwise unvalidated acceptance unless cheap observable output risks fire</td>
+<td>One unchanged baseline replay</td>
+</tr>
+<tr>
+<td><code>routed-short</code></td>
+<td>Budget 32 including Python; unchanged baseline for multiple date options; shorter <code>Answer as requested.</code> transition</td>
+<td>Same explicitly unvalidated broad gate</td>
+<td>One unchanged baseline replay</td>
+</tr>
+<tr>
+<td><code>routed-adaptive</code></td>
+<td>Base budget for ordinary text; twice that budget for a Python function contract; unchanged baseline for multiple <code>MM/DD/YYYY</code> options</td>
+<td>Same explicitly unvalidated broad gate as experimental mode</td>
+<td>One unchanged baseline replay</td>
+</tr>
+</tbody></table>
+<p>The routed policy was developed <strong>after</strong> observing the broad 32-token dev
+failure on a calendar question. It uses request text, not benchmark IDs,
+families, gold answers or hidden tests. This is a development-derived heuristic,
+not independent evidence that other date formats or programming tasks are safe.
+Its first tested base budget is 16 (therefore 32 for Python function contracts).</p>
+<p>The native budget transitions from reasoning to an answer; it is not a hard
+completion cap. Each attempt retains explicit <code>reasoning_effort=medium</code> and
+<code>max_tokens=4096</code>. The experimental transition asks for the requested answer
+without unrequested explanation. It does not suppress explanations explicitly
+requested by the user.</p>
+<p>The conservative parser consumes the <strong>entire</strong> supported task: a boolean
+expression followed by <code>is</code>, or <code>Evaluate: &lt;boolean expression&gt;</code>, optionally
+followed by the mini suite&#39;s exact output-format instruction. It accepts only
+boolean literals, parentheses, <code>not</code>, <code>and</code>, and <code>or</code>, using Python&#39;s explicit
+boolean precedence through a restricted AST evaluator. It does not execute
+user code. Extra instructions, additional questions, unknown syntax, previous
+conversation, and system instructions make a task ineligible before the first
+attempt. A correct final line following an unsupported explanation is rejected.</p>
+<p>This checker is a small symbolic solver. Its contribution must not be described
+as a generally reliable learned maturity detector. It does not verify semantic
+word-problem formalization, arbitrary code, dates, or general factual answers.</p>
+<p>The broad experimental mode checks only visible uncertainty phrases, unclosed
+code fences, and the suite&#39;s explicitly requested final-line format. These
+signals can trigger a replay; <strong>their absence is not a correctness certificate</strong>.
+They are not calibrated DeepConf confidence, independent agreement, or a
+0.5-percentage-point quality guarantee. A confidently wrong, well-formatted
+answer can pass. Broad mode remains an experiment regardless of a small-screen
+score.</p>
+<h2 id="cost-and-failure-contract">Cost and failure contract</h2><p>All attempts, including discarded candidates, retain raw requests and responses.
+The returned response contains <code>bonsai_controller</code> metadata with the complete
+transcript, routing evidence, witness and selected attempt. Its <code>usage</code> is a
+controller aggregate, not the selected response&#39;s original server counter:</p>
+<pre><code class="language-text">accepted early: P_fast + C_fast
+baseline replay: P_fast + C_fast + P_baseline + C_baseline
+</code></pre>
+<p>Prompt cache hits never erase API prompt usage. Unknown cache/actual reasoning
+counters remain null. Actual per-attempt reasoning counters take precedence;
+the benchmark retokenizes only missing reasoning counters and labels mixed
+actual/estimated totals. Reasoning is already included in completion usage.
+The synthetic response omits the selected attempt&#39;s <code>timings</code>, because its
+decode rate cannot represent the whole cascade. Raw per-attempt timings remain
+in the transcript.</p>
+<p>Transport errors, missing usage, truncation, empty answers and missing reasoning
+abort the comparison rather than silently returning a successful cost estimate.
+A timed-out first attempt never automatically launches a fallback. Socket
+timeouts do not prove remote cancellation; inspect <code>/slots</code> and stop the owned
+experimental container if the server is still processing. The standalone CLI
+uses a cooperative shared socket-time budget, not a hard remote execution cap.
+The benchmark&#39;s existing process supervisor imposes its local wall-time cap.</p>
+<p>The controller accepts a deliberately limited text request shape. Tools,
+streaming, multiple choices, custom templates, extra message fields, multimodal
+input and existing reasoning budgets are rejected rather than silently changed.
+Unsupported API shapes and unsupported <strong>tasks</strong> differ: the former are errors;
+the latter go directly to baseline in the conservative policy.</p>
+<h2 id="run-and-reproduce">Run and reproduce</h2><p>Start an LLM-only container with <code>BONSAI_IMAGE_ENABLED=0</code>, preserving the standard
+GPU/runtime settings. Use the normal Bonsai request shape, for example:</p>
+<pre><code class="language-bash">python3 -B tools/strategic_reasoning.py \
+  --base-url http://127.0.0.1:8080 \
+  --policy verified-adaptive --budget 32 &lt; request.json &gt; response.json
+</code></pre>
+<pre><code class="language-json">{
+  &quot;model&quot;: &quot;bonsai2-27b&quot;,
+  &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Evaluate: True and not False&quot;}],
+  &quot;reasoning_effort&quot;: &quot;medium&quot;,
+  &quot;max_tokens&quot;: 4096,
+  &quot;temperature&quot;: 0,
+  &quot;seed&quot;: 4711,
+  &quot;cache_prompt&quot;: false
+}
+</code></pre>
+<p>The existing paired suite supports these controllers:</p>
+<pre><code class="language-bash">./tests/run-reasoning-benchmark.sh \
+  --base-url http://127.0.0.1:8080 --container bonsai2-27b \
+  --candidate verified-adaptive --budget 32 --split dev \
+  --output results/strategic-verified-dev
+python3 -B tests/reasoning_benchmark.py \
+  --audit results/strategic-verified-dev
+</code></pre>
+<p>For controller candidates the default budget is 32; request-policy candidates
+retain their previous default of 512. The default comparison uses <a href="document.html?doc=research%2Freasoning-suite.md">60 stratified tasks</a>:
+20 per difficulty and six coding tasks in each tier. Fifteen family/tier
+warmups per policy and two additional formal-route priming requests precede
+the measured pairs, making 152 outer requests. Historical legacy-20 controller
+comparisons contain 50 outer requests. Both use alternating AB/BA order. Internal baseline replays add API calls, not task pairs.
+The process supervisor stops before
+20 minutes. A failure is an incomplete run, not a favorable partial score.
+The audit reconstructs controller decisions from raw attempts, checks original
+request preservation and aggregated usage, and binds artifacts to checksums.
+The default <code>tests/reasoning-data/stratified60.json</code> offers separate 60-task
+dev and holdout splits. Both exclude all original 44 IDs and the 24 IDs in
+the previously generated, unused <code>strategic-fresh.json</code>. Inputs are reviewed
+for suite construction; no model outcomes on the new holdout are inspected.
+The original 20-task follow-up plan was superseded by the user&#39;s explicit
+60-task request. Do not tune on final results.</p>
+<h2 id="review-and-implementation-order">Review and implementation order</h2><p>Several focused implementation brainstorming/review rounds with Miraculix (Astra, medium)
+favored one checked early attempt plus unchanged baseline replay. An intermediate
+128-token retry would pay prompt and completion again without an additional
+reliable checker. It is therefore absent. Review tightened whole-answer witness
+acceptance, request-shape validation, candidate-specific budget defaults, and
+per-attempt actual/estimated reasoning accounting.</p>
+<p>Before the 19:00 Berlin deadline, prioritize executable checks, warmed dev
+comparisons, a frozen follow-up screen if justified, evidence auditing and a
+commit. A new C++ pause/clone/restore API is a later phase: it needs complete
+CUDA target/recurrent/MTP/sampler state equivalence, memory accounting, image
+build and actual GPU/API validation. API replay results cannot establish the
+performance of that future stateful controller.</p>
+<p>Twenty pairs provide screening resolution of five percentage points, not 0.5.
+The original mini suite&#39;s inspected holdout is now development material for
+this new policy. No production promotion follows from this implementation.</p>
+<h2 id="confidence-instrumentation-prerequisite">Confidence instrumentation prerequisite</h2><p>Review of the pinned Prism <code>server-context.cpp</code> found a concrete limitation:
+the ordinary token path calls <code>populate_token_probs</code>, but the speculative
+accepted-token loop creates a token with <code>prob = 1.0f</code> and leaves
+<code>result.probs</code> as a <code>TODO</code>. See the
+<a href="https://github.com/PrismML-Eng/llama.cpp/blob/f13265492743209a0fbedc2a2781af3f5f0eab13/tools/server/server-context.cpp#L3930">pinned implementation</a>.</p>
+<p>Consequently an OpenAI <code>logprobs</code> response must be audited for complete actual
+top-k coverage before it can support a DeepConf-style observer under the
+required MTP configuration. An empty top-k array, missing token probability,
+or placeholder probability is unknown evidence, never perfect confidence.
+Disabling MTP would change the runtime comparison and needs its own explicit
+experimental configuration; the prototype does not do so.</p>
+<p>The identified six-request API diagnostic (two excluded configuration warmups,
+then two requests per configuration) confirmed this on the actual GPU: every
+logprob-enabled completion had 118 probability entries, but only <strong>one</strong> had
+20 real top-k values; 117 had empty lists. Coverage was 0.85%, so the new
+<code>tools/reasoning_confidence.py</code> observer correctly returned a null confidence
+score. This small diagnostic establishes the coverage gap for this tested
+request, not general overhead or a model-quality result. Reproduce using
+<code>tests/probe-reasoning-confidence.py --base-url ... --container ... --output ...</code>.</p>
+<p>The optional native patch subsequently restored full coverage on that request.
+Its three-path control also matched all 106 running target distributions
+exactly against ordinary decoding. The stricter full-prefix reference check
+failed identically in both arms; those failures remain recorded. See the
+<a href="document.html?doc=research%2Fmtp-confidence-gap.md">implemented hook and controls</a>. The passive observer
+now computes local windows and checks raw-byte reasoning boundaries. It still
+does not supply a calibrated exit or pruning gate.</p>
+<h2 id="recorded-development-findings">Recorded development findings</h2><p>These are development comparisons on the historical <strong>20-task</strong> fixture, not
+results from the new 60-task suite. Positive reductions mean savings; each row
+uses its own warmed baseline. Timing is summed complete HTTP/controller time,
+not kernel-only latency or the wall time of the entire benchmark process.</p>
+<table>
+<thead>
+<tr>
+<th>Candidate</th>
+<th>Baseline / candidate correct</th>
+<th>Actual total tokens</th>
+<th align="right">Total-token reduction</th>
+<th align="right">Request-time reduction</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Verified 32, warmed repeat</td>
+<td>20 / 20</td>
+<td>9,750 / 9,876</td>
+<td align="right">-1.29%</td>
+<td align="right">-2.18%</td>
+</tr>
+<tr>
+<td>Experimental 32</td>
+<td>20 / 19</td>
+<td>9,750 / 4,643</td>
+<td align="right">52.38%</td>
+<td align="right">61.17%</td>
+</tr>
+<tr>
+<td>Experimental 16</td>
+<td>20 / 17</td>
+<td>9,750 / 4,185</td>
+<td align="right">57.08%</td>
+<td align="right">66.47%</td>
+</tr>
+<tr>
+<td>Routed 16, Python 32</td>
+<td>20 / 18</td>
+<td>9,750 / 4,664</td>
+<td align="right">52.16%</td>
+<td align="right">61.35%</td>
+</tr>
+<tr>
+<td>Routed short 32</td>
+<td>20 / 20</td>
+<td>9,750 / 5,432</td>
+<td align="right">44.29%</td>
+<td align="right">53.41%</td>
+</tr>
+</tbody></table>
+<p>Reducing the budget to 16 introduced two GSM8K losses as well as the calendar
+loss. Routing calendar options to baseline recovered that loss, but did not
+recover the two word problems. The single tested short-transition policy
+preserved the observed 20 answers and reduced time, while missing the 50%
+<strong>total-token</strong> target. Its completion-token reduction was 56.61%; substituting
+that number for the total-token objective would incorrectly claim success.
+This is a combined routing/budget/transition policy, not an isolated ablation.</p>
+<p>Routed short 32 was therefore frozen for one new 60-task development screen.
+The recorded plan permits a new 60-task holdout only after a complete run with
+zero paired losses, at least 50% actual total-token savings and lower request
+time. A failed screen does not authorize further outcome-tuned variants.</p>
+<p>The first broad 32-token cascade completed the 20-task development screen:
+20/20 baseline answers versus 19/20 candidate answers. Aggregate actual API
+usage fell from 9,750 to 4,643 tokens (52.38%), including the extra prompt and
+completion for a rejected boolean attempt. Summed request/controller time fell
+from 136.59 to 53.04 seconds (61.17%). The lost task was a calendar question;
+the calendar warmup also regressed. These results <strong>fail the quality goal</strong>.
+The identified raw run is <code>results/strategic-20261111/experimental32-dev</code>.</p>
+<p>A repeat of the conservative 32-token policy with an explicit excluded formal
+warmup returned 20/20 answers in both conditions, but consumed 9,876 rather than
+9,750 total tokens (+1.29%) and took 138.85 rather than 135.89 summed request
+seconds (+2.18%). It returned two checked early answers, replayed one rejected
+answer, and sent the other 17 tasks directly to baseline. Conservative
+verification alone did not produce the requested savings on this workload.
+The earlier <code>verified32-dev</code> diagnostic lacked this explicit formal-route
+warmup and is retained separately, not used as a warmed acceptance comparison.</p>
+<p>The initial synthetic formal warmup omitted the suite&#39;s last-line instruction.
+Its baseline answered correctly with explanatory text after the value, so the
+last-line grader marked that <strong>warmup</strong> incorrect. It remains excluded from
+measured quality and timing; raw output is retained. This formatting artifact
+must not be represented as a baseline semantic error or hidden by deleting the
+request. Real task errors and ordinary benchmark warmup regressions remain
+visible separately.</p>
+<p>The <a href="document.html?doc=research%2Fmtp-confidence-gap.md">MTP coverage defect report</a> gives a reproducible
+diagnostic, implemented observation patch and remaining acceptance checks. Miraculix&#39;s review
+prioritized complete evidence and honest rejection over an unvalidated state
+clone implementation. Probability calibration remains the next prerequisite;
+instrumentation has no immediate token-saving claim.</p>
+<h2 id="expanded-screen-outcome">Expanded screen outcome</h2><p>The frozen sixty-task routed-short32 development attempt ended after 798.32
+seconds with an incomplete-attempt exception, before all planned requests
+finished. It retained 23 complete measured pairs, with four paired losses and
+one win. The baseline itself also hit the 4096-token cap on one coding task.
+Three candidate coding losses failed original assertions or execution; the
+number-theory loss returned 3 where the published answer is 2. These are not
+merely final-line formatting differences.</p>
+<p>A further candidate attempt reached its cap during an overlong visible answer
+after the short reasoning transition. Its raw
+response is retained, but the aborted outer controller row has unknown
+aggregate usage. No complete-suite reduction is computed, and this run cannot
+be called a successful sixty-task benchmark. It blocks holdout promotion.
+The fixture and policies were not tuned further on these outcomes.</p>
+<p>The user then authorized the separate native MTP probability hook. This
+observation work does not reopen the failed policy gate. Single-configuration
+suite mode was added to keep all 60 tasks available within an independent
+20-minute ceiling per configuration; paired mode remains available.</p>
+</article>
 <article data-doc="research/strategic-reasoning.md" data-title="Adaptive reasoning with retained alternative paths" hidden>
 <p class="source"><a href="research/strategic-reasoning.md">Markdown source</a></p>
 <h1 id="adaptive-reasoning-with-retained-alternative-paths">Adaptive reasoning with retained alternative paths</h1><p>Design proposal, November 11, 2026. This extends the
 <a href="document.html?doc=research%2Freasoning-efficiency.md">measured reasoning study</a>. It incorporates a dedicated
-brainstorming round with Miraculix (Astra, medium). <strong>This controller has not
-been implemented or measured.</strong> No runtime defaults, weights or benchmark
-results change. Numeric scheduling values below are experimental starting
+brainstorming round with Miraculix (Astra, medium). <strong>The stateful controller
+below has not been implemented or measured.</strong> The separate
+<a href="document.html?doc=research%2Fstrategic-reasoning-prototype.md">API cascade prototype</a> implements a narrower
+first step with charged independent requests. No runtime defaults or weights
+change. Numeric scheduling values below are experimental starting
 points, not calibrated quality thresholds.</p>
 <h2 id="recommendation">Recommendation</h2><p>Start one unchanged baseline trajectory. Observe it cheaply. Return early only
 when a separately calibrated exit rule supports that decision. Open one
@@ -9794,7 +10616,18 @@ answer token counter. The actual total-token arithmetic does not depend on it.</
 length limit. A production distribution with longer redundant reasoning could
 have much more headroom. We must also measure completion savings and latency
 separately; neither silently replaces the total-token objective.</p>
-<p>The same historical data give a second idealized bound: removing <strong>every</strong>
+<p>The later frozen sixty-task native baseline changes the measured distribution:
+830.30 mean actual total tokens, 114.27 prompt, 716.03 completion, and 561.35
+estimated reasoning tokens. Even there, halving total usage while preserving
+the other costs requires about <strong>74.0% less reasoning</strong>, before any search
+overhead. Ideal deletion of all estimated reasoning in the ten longest cases
+would save only 41.1%; at least eighteen cases would need to change in that
+unrealistically generous scenario. These are retrospective bounds, not a
+length predictor or achieved savings. The baseline includes two capped failures
+and three other incorrect answers; it is not a correct-answer efficiency
+frontier. Inputs and arithmetic are checksum-bound in
+<a href="../data/research/strategic-20261111/stratified-feasibility.json"><code>stratified-feasibility.json</code></a>.</p>
+<p>The earlier twenty-task data give a separate idealized bound: removing <strong>every</strong>
 estimated reasoning token from only the five longest reasoning cases saves at
 most 32.3% of total usage; doing so for the ten longest saves at most 44.9%.
 Even deleting all estimated reasoning from the twelve longest cases is
@@ -10311,8 +11144,9 @@ overhead erases latency savings.</li>
 <p>This follow-up design and its two Astra review passes were completed before
 the original 19:00 deadline. Exact stateful branching is a backend feature with
 separate CUDA and quality validation requirements; it is not declared
-implemented by a documentation change or REST wrapper. The existing measured
-study remains the only performance evidence.</p>
+implemented by a documentation change or REST wrapper. The original study and
+the separately identified API-prototype experiments are distinct from stateful
+search measurements.</p>
 <h2 id="astra-review-incorporated">Astra review incorporated</h2><p>Miraculix independently recommended a one-path default, a concrete assumption
 before branching, a paused second path, and cheap task-derived checks before
 LLM adjudication. The review emphasized correlated branches, whole-policy
@@ -10326,6 +11160,22 @@ an exit-only feasibility stage and explicit checkpoint availability rules.</p>
 targeted rescue</strong>, compared with early exit alone and the unchanged baseline.
 It is a plausible research direction, not a promise that the requested joint
 50%/0.5pp operating point exists for this model and workload.</p>
+<h2 id="final-implementation-decision-before-the-november-11-deadline">Final implementation decision before the November 11 deadline</h2><p>Miraculix&#39;s final Astra-medium review recommends completing the passive v2
+study before adding another active policy. The first full passive run&#39;s weak
+first-window association does not support pruning, and the conservative
+verified cascade has not saved aggregate tokens. The next defensible controller
+extension is a prompt-only entry gate for independently verifiable early
+answers, calibrated on separate development data. It must charge the probe,
+any original-baseline replay, observation and verification work. Measure paired
+baseline-correct/policy-wrong events on fresh tasks; accepted-answer accuracy
+alone cannot establish the quality requirement. An early window&#39;s correlation
+with a later full-baseline answer does not show that a short answer is safe.</p>
+<p>This is a next experiment, not a deployed optimization. The implemented native
+hook and passive observer provide missing measurements. Stateful chunk
+continuation, GPU checkpoint/restore and retained alternative paths remain
+separate backend work, and must demonstrate useful savings before increasing
+search width. The requested 50% total-token and 0.5-point quality operating
+point remains unestablished.</p>
 </article>
 <article data-doc="testing.md" data-title="User tests and benchmarks" hidden>
 <p class="source"><a href="testing.md">Markdown source</a></p>

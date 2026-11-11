@@ -8,10 +8,22 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from backend_profile import load
+from backend_profile import load, validate_source_patches
 
 profile = load(sys.argv[2])
 work = Path(sys.argv[1])
+patch_receipt = work / 'applied-patches.json'
+patches = json.loads(patch_receipt.read_text()) if patch_receipt.exists() else []
+validate_source_patches(profile, patches)
+mode_path = work / 'source-mode.json'
+if mode_path.exists():
+    mode = json.loads(mode_path.read_text())
+    if mode.get('inputs') != profile or mode.get('profile') != sys.argv[2] or mode.get('source_patches') != patches:
+        raise ValueError('Source mode and applied patch receipts differ')
+for patch in patches:
+    for relative, hashes in patch['source_files'].items():
+        if hashlib.sha256((work / 'source' / relative).read_bytes()).hexdigest() != hashes['after']:
+            raise ValueError('Packaged source does not match patch receipt')
 root = work / 'runtime'
 for directory in ('bin', 'lib', 'LICENSES'):
     (root / directory).mkdir(parents=True, exist_ok=True)
@@ -35,6 +47,7 @@ licenses = {
 for name, source in licenses.items():
     shutil.copy2(source, root / 'LICENSES' / name)
 record = {
+    'source_patches': patches,
     **{key: profile[key] for key in ('source_revision', 'source_sha256', 'compiler_image', 'architectures')},
     'cmake_cache': (work / 'build/CMakeCache.txt').read_text(),
     'compiler_helpers': {path.name: hashlib.sha256(path.read_bytes()).hexdigest()

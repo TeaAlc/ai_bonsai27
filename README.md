@@ -263,15 +263,31 @@ in [API examples](docs/api-examples.md).
 
 For training-free reasoning experiments, use the opt-in
 [request policies and paired mini benchmark](docs/research/reasoning-efficiency.md).
-The suite compares 20 tasks per policy from GSM8K, BBH, ARC-Challenge and
-HumanEval, with excluded warmups and a hard 20-minute supervisor. It records
+The default suite compares **60 tasks per policy**: 20 easy, 20 medium and
+20 hard, each with six coding tasks. It draws from GSM8K, BBH, ARC-Challenge,
+HumanEval and the integer-answer subset of MATH-500, with excluded warmups
+and a hard 20-minute supervisor. See the [difficulty protocol](docs/research/reasoning-suite.md). It records
 actual usage, latency, paired quality regressions and identified evidence.
 Its small sample cannot prove a quality loss below 0.5 percentage points.
 Run it against an LLM-only container (`BONSAI_IMAGE_ENABLED=0`); production
 reasoning and GPU defaults are unchanged.
 The [strategic reasoning proposal](docs/research/strategic-reasoning.md)
-describes adaptive exits and retained alternative paths; it is a reviewed
-design, with no implemented controller or new performance claim.
+describes adaptive exits and retained alternative paths. Its
+[executable API prototype](docs/research/strategic-reasoning-prototype.md)
+adds opt-in checked early answers, input-dependent budgets, charged baseline
+replays and a confidence-coverage diagnostic. GPU-state branching remains a
+design; broad early acceptance is experimental and has no quality guarantee.
+The optional [Blackwell MTP probability hook](docs/research/mtp-confidence-gap.md)
+fixes missing per-token target probabilities for observation. Build it with
+`./tools/build-blackwell-backend.sh --mtp-probabilities`, then
+`./image_build.sh --blackwell-source`. It preserves MTP2 and GPU placement,
+adds measurement overhead, and does not itself reduce reasoning tokens. Its raw
+records include UTF-8 fragments and suppressed stop bytes. Probability requests
+require non-streaming responses; ordinary streaming remains supported.
+Use `--single-policy baseline` to run the full 60-task suite once per
+configuration; each invocation keeps the 20-minute supervisor.
+Add `--observe-confidence` to that baseline command for passive, checksum-bound
+top-20 window measurements. It does not change stopping or enable pruning.
 
 ## Stop, restart or change settings
 

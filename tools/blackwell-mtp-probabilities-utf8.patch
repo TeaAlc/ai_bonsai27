@@ -1,0 +1,137 @@
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -1650,6 +1650,21 @@
+     }
+ 
+     bool launch_slot_with_task(server_slot & slot, server_task && task) {
++        // Raw per-token records are currently complete only for non-streaming
++        // responses. UTF-8 and chat-delta buffering can suppress stream records.
++        if (task.params.sampling.n_probs > 0 && task.params.stream) {
++            send_error(task, "Token probabilities require non-streaming responses in this instrumented backend", ERROR_TYPE_NOT_SUPPORTED);
++            return false;
++        }
++
++        // Speculative verification visits several prediction rows. A single final
++        // sampler distribution cannot describe all accepted tokens.
++        if (task.params.sampling.n_probs > 0 && task.params.post_sampling_probs &&
++                !params_base.speculative.types.empty()) {
++            send_error(task, "Post-sampling probabilities are unsupported with speculative decoding; request pre-sampling probabilities", ERROR_TYPE_NOT_SUPPORTED);
++            return false;
++        }
++
+         // process per-request lora adapters
+         if (!task.params.lora.empty()) {
+             auto task_loras = construct_lora_list(task.params.lora);
+@@ -1779,6 +1794,12 @@
+         }
+         slot.has_next_token = true;
+ 
++        // Preserve every counted token with its original bytes, including UTF-8
++        // fragments and stop/control tokens. Text buffering below is independent.
++        if (slot.task->params.sampling.n_probs > 0) {
++            slot.add_token(result);
++        }
++
+         // check if there is incomplete UTF-8 character at the end
+         bool incomplete = validate_utf8(slot.generated_text) < slot.generated_text.size();
+ 
+@@ -1810,7 +1831,9 @@
+                 result.text_to_send = "";
+             }
+ 
+-            slot.add_token(result);
++            if (slot.task->params.sampling.n_probs == 0) {
++                slot.add_token(result);
++            }
+             if (slot.task->params.stream) {
+                 send_partial_response(slot, result, false);
+             }
+@@ -2068,18 +2091,9 @@
+ 
+         // populate res.probs_output
+         if (slot.task->params.sampling.n_probs > 0) {
+-            if (!slot.task->params.stream && slot.stop == STOP_TYPE_WORD) {
+-                const llama_tokens stop_word_toks = common_tokenize(ctx_tgt, slot.stopping_word, false);
+-
+-                size_t safe_offset = std::min(slot.generated_token_probs.size(), stop_word_toks.size());
+-                res->probs_output = std::vector<completion_token_output>(
+-                        slot.generated_token_probs.begin(),
+-                        slot.generated_token_probs.end() - safe_offset);
+-            } else {
+-                res->probs_output = std::vector<completion_token_output>(
+-                        slot.generated_token_probs.begin(),
+-                        slot.generated_token_probs.end());
+-            }
++            // Match counted generation, not the text after stop-word filtering.
++            // Retokenizing a stop string cannot establish its generation boundary.
++            res->probs_output = slot.generated_token_probs;
+         }
+ 
+         res->generation_params = slot.task->params; // copy the parameters
+@@ -3835,6 +3849,15 @@
+                 return;
+             }
+ 
++            // The pinned speculative sampler uses absolute batch indices. Reject
++            // probability reporting for sub-batches until that upstream path is fixed.
++            if (off != 0 && slot.task->params.sampling.n_probs > 0) {
++                send_error(slot, "Speculative probabilities require an unsplit verification batch", ERROR_TYPE_NOT_SUPPORTED);
++                slot.release();
++                return;
++            }
++            std::vector<completion_token_output> accepted_token_probs;
++
+             // save the original draft size
+             const size_t n_draft = slot.spec_draft.size();
+ 
+@@ -3845,6 +3868,9 @@
+                 common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));
+ 
+                 GGML_ASSERT(slot.spec_i_batch.size() == n_draft + 1);
++                // Preserve prediction-row indices, not pointers into the logits buffer.
++                const auto probability_indices = slot.task->params.sampling.n_probs > 0
++                    ? slot.spec_i_batch : std::vector<int32_t>{};
+                 auto accepted = common_sampler_sample_and_accept_n(slot.smpl.get(), slot.ctx_tgt, slot.spec_i_batch, slot.spec_draft);
+                 slot.spec_i_batch.clear();
+ 
+@@ -3890,6 +3916,21 @@
+                     SLT_INF(slot, "accepted %2zu/%2zu draft tokens\n", accepted.size() - 1, n_draft);
+                 }
+ 
++                // Capture only the pass that will emit tokens. A checkpoint replay
++                // returned above; its discarded predictions must not enter the API.
++                // set_logits copies raw logits before applying the sampling chain.
++                // Include the target bonus token and use its own prediction row.
++                if (slot.task->params.sampling.n_probs > 0) {
++                    accepted_token_probs.reserve(accepted.size());
++                    for (size_t i = 0; i < accepted.size(); ++i) {
++                        completion_token_output result;
++                        result.tok = accepted[i];
++                        result.prob = 0.0f;
++                        populate_token_probs(slot, result, false, params_base.special, probability_indices.at(i));
++                        accepted_token_probs.push_back(std::move(result));
++                    }
++                }
++
+                 common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
+ 
+                 slot.spec_draft = std::move(accepted);
+@@ -3927,13 +3968,14 @@
+             slot.mem.seq_rm(slot.id, slot.prompt.tokens.pos_next(), -1);
+ 
+             for (size_t i = 0; i < ids.size(); ++i) {
+-                completion_token_output result;
++                completion_token_output result = accepted_token_probs.empty()
++                    ? completion_token_output{} : std::move(accepted_token_probs.at(i));
+ 
+                 result.tok          = ids[i];
+                 result.text_to_send = common_token_to_piece(slot.ctx_tgt, result.tok, accept_special_token(slot, result.tok));
+-                result.prob         = 1.0f; // set later
+-
+-                // TODO: set result.probs
++                if (accepted_token_probs.empty()) {
++                    result.prob = 1.0f; // Probability reporting was not requested.
++                }
+ 
+                 slot.stats.n_gen += 1;
+ 

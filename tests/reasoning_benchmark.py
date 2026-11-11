@@ -21,6 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from reasoning_policy import POLICIES, apply_policy
+from strategic_reasoning import CONTROLLERS, run as run_controller, replay as replay_controller
+from reasoning_confidence import inspect_windows
 from api_http import urlopen
 from benchmark_evidence import atomic_json, capture, digest
 from coding_runner import run_generated
@@ -30,6 +32,10 @@ RUNTIME_FLAGS = {'--ctx-size': '32000', '--device': 'CUDA0', '--override-tensor'
                  '--spec-type': 'draft-mtp', '--spec-draft-n-max': '2',
                  '--spec-draft-device': 'CUDA0', '--spec-draft-type-k': 'q8_0', '--spec-draft-type-v': 'q8_0'}
 GRADER_VERSION = 2
+CONTROLLER_WARMUP_V1 = {'id': 'controller/warmup/boolean', 'family': 'bbh', 'split': 'warmup',
+                     'prompt': 'Evaluate: True and not False', 'answer': 'True'}
+CONTROLLER_WARMUP = dict(CONTROLLER_WARMUP_V1, prompt=CONTROLLER_WARMUP_V1['prompt'] +
+    '\nPut only the final answer (number, choice label, or True/False) on the last line.')
 # The first archived runner used strict numbers, before percentage normalization.
 STRICT_GRADER_SOURCE = '9a0d7b43a7c140ba1002c37fcd59dcdf889bef717bfae5322c6ee3a545fa1084'
 
@@ -76,7 +82,15 @@ def grade(case, answer, directory, timeout=15, version=GRADER_VERSION):
                              directory / 'generated.py', timeout=timeout)
     actual = final_line(answer)
     expected = case['answer']
-    if case['family'] == 'gsm8k':
+    if case['family'] == 'math500':
+        # Exact integer subset only. No expression evaluation, rounding, or
+        # searching reasoning for a matching number; +7 and leading zeros work.
+        actual = answer.strip().splitlines()[-1].strip() if answer.strip() else ''
+        try:
+            passed = bool(re.fullmatch(r'[+-]?[0-9]+', actual)) and int(actual) == int(expected)
+        except ValueError:
+            passed = False
+    elif case['family'] == 'gsm8k':
         try:
             # Parse only a complete numeric final line, never a convenient number
             # somewhere in the reasoning or an unsafe generated expression.
@@ -94,7 +108,7 @@ def grade(case, answer, directory, timeout=15, version=GRADER_VERSION):
     return {'passed': passed, 'actual': actual, 'expected': expected}
 
 
-def summarize(rows, expected_count, run_status='completed'):
+def summarize(rows, expected_count, run_status='completed', include_strata=True):
     measured = [row for row in rows if not row['warmup']]
     policies = list(dict.fromkeys(row['policy'] for row in measured))
     groups = {policy: [row for row in measured if row['policy'] == policy] for policy in policies}
@@ -141,7 +155,42 @@ def summarize(rows, expected_count, run_status='completed'):
             all(row.get('normal_completion', True) for row in measured) and
             comparison.get('total_tokens_reduction') is not None and comparison['total_tokens_reduction'] >= .5 and
             comparison.get('seconds_reduction') is not None and comparison['seconds_reduction'] > 0)
-    return {'totals': totals, 'comparison': comparison}
+    result = {'totals': totals, 'comparison': comparison}
+    if include_strata and any(row.get('difficulty') for row in measured):
+        result['by_difficulty'] = {}
+        for difficulty in ('easy', 'medium', 'hard'):
+            subset = [row for row in rows if row.get('difficulty') == difficulty]
+            count = expected_count // 3
+            result['by_difficulty'][difficulty] = summarize(subset, count, run_status, False)
+    return result
+
+
+def validate_fixtures(fixtures, split):
+    cases = [row for row in fixtures['cases'] if row['split'] == split]
+    warmups = [row for row in fixtures['cases'] if row['split'] == 'warmup']
+    if len({row['id'] for row in fixtures['cases']}) != len(fixtures['cases']):
+        raise ValueError('Duplicate fixture IDs')
+    if set(fixtures.get('excluded_ids', ())).intersection(row['id'] for row in fixtures['cases']):
+        raise ValueError('Excluded historical ID reintroduced')
+    if fixtures.get('schema_version') != 2:
+        if len(cases) != 20 or len(warmups) != 4:
+            raise ValueError('Legacy fixtures require 20 tasks and four warmups')
+        return
+    if len(cases) != 60 or len(warmups) != 15:
+        raise ValueError('Stratified fixtures require 60 tasks and 15 warmups')
+    quotas = {'humaneval': 6, 'math500': 6, 'gsm8k': 2, 'bbh': 4, 'arc': 2}
+    for difficulty in ('easy', 'medium', 'hard'):
+        tier = [row for row in cases if row.get('difficulty') == difficulty]
+        if len(tier) != 20 or any(sum(row['family'] == family for row in tier) != count for family, count in quotas.items()):
+            raise ValueError('Each tier requires 20 tasks with six coding tasks and the frozen family quotas')
+        if any(sum(row['family'] == family and row.get('difficulty') == difficulty for row in warmups) != 1 for family in quotas):
+            raise ValueError('Each tested family and difficulty requires an excluded warmup')
+        math_rows = [row for row in tier if row['family'] == 'math500']
+        expected = {'easy': {1: 3, 2: 3}, 'medium': {3: 6}, 'hard': {4: 3, 5: 3}}[difficulty]
+        if {level: sum(row.get('published_level') == level for row in math_rows) for level in expected} != expected:
+            raise ValueError('Wrong published MATH level balance')
+    if any(not row.get('difficulty_reason') or row.get('difficulty_method') not in ('published_level', 'structural_rubric') for row in cases + warmups):
+        raise ValueError('Missing difficulty provenance')
 
 
 def save_index(directory, status):
@@ -197,12 +246,26 @@ def audit(directory):
                 raise ValueError('Source snapshot mismatch')
     if not fixtures_path.exists():
         fixtures_path = ROOT / 'tests/reasoning-data/cases.json'
-    if digest(fixtures_path) != sources['tests/reasoning-data/cases.json']:
+    if digest(fixtures_path) != sources[report.get('fixture_source', 'tests/reasoning-data/cases.json')]:
         raise ValueError('Fixture source mismatch')
     fixtures = json.loads(fixtures_path.read_text())
+    if fixtures.get('schema_version') == 2:
+        validate_fixtures(fixtures, report['split'])
     cases = {case['id']: case for case in fixtures['cases']}
     selected = [case for case in fixtures['cases'] if case['split'] in ('warmup', report['split'])]
-    expected_pairs = {(case['id'], policy) for case in selected for policy in ('baseline', report['candidate'])}
+    if report.get('controller_priming'):
+        if report['candidate'] not in CONTROLLERS:
+            raise ValueError('Unexpected controller priming')
+        version = report.get('controller_priming_version', 1)
+        if version not in (1, 2):
+            raise ValueError('Unknown controller priming version')
+        priming = CONTROLLER_WARMUP if version == 2 else CONTROLLER_WARMUP_V1
+        cases[priming['id']] = priming
+        selected.append(priming)
+    policies = (report['candidate'],) if report.get('single_policy') else ('baseline', report['candidate'])
+    if report.get('single_policy') and report['single_policy'] != report['candidate']:
+        raise ValueError('Single-policy identity mismatch')
+    expected_pairs = {(case['id'], policy) for case in selected for policy in policies}
     if {(x['case_id'], x['policy']) for x in plan} != expected_pairs:
         raise ValueError('Plan does not cover the frozen split')
     for row in report['rows']:
@@ -213,7 +276,12 @@ def audit(directory):
         request = json.loads((artifact / 'request.json').read_text())
         expected_request = apply_policy({'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
                                          'reasoning_effort': 'medium', 'max_tokens': 4096, 'temperature': 0,
-                                         'seed': 4711, 'cache_prompt': False}, row['policy'], report['budget'])
+                                         'seed': 4711, 'cache_prompt': False},
+                                        'baseline' if row['policy'] in CONTROLLERS else row['policy'], report['budget'])
+        if report.get('observe_confidence'):
+            if report.get('single_policy') != 'baseline' or 'tools/reasoning_confidence.py' not in sources:
+                raise ValueError('Invalid passive observation configuration')
+            expected_request.update(logprobs=True, top_logprobs=20)
         if request != expected_request:
             raise ValueError('Request policy mismatch')
         if (request['reasoning_effort'] != 'medium' or request['max_tokens'] != 4096 or
@@ -221,7 +289,22 @@ def audit(directory):
             raise ValueError('Changed inference contract')
         if row['warmup'] != (case['split'] == 'warmup') or row['family'] != case['family']:
             raise ValueError('Changed case metadata')
+        if row.get('difficulty') != case.get('difficulty'):
+            raise ValueError('Changed difficulty metadata')
         raw = json.loads((directory / row['artifact'] / 'response.json').read_text())
+        if report.get('observe_confidence'):
+            confidence_path = artifact / 'confidence.json'
+            if str(confidence_path.relative_to(directory)) not in index['files'] or json.loads(confidence_path.read_text()) != inspect_windows(raw):
+                raise ValueError('Changed passive confidence observation')
+        if row['policy'] in CONTROLLERS:
+            replay_controller(request, row['policy'], raw, report['budget'])
+            if 'tools/strategic_reasoning.py' not in sources:
+                raise ValueError('Missing controller source identity')
+            for i, attempt in enumerate(raw['bonsai_controller']['attempts']):
+                for name in ('request', 'response'):
+                    path = artifact / f'attempt-{i:02d}' / (name + '.json')
+                    if str(path.relative_to(directory)) not in index['files'] or json.loads(path.read_text()) != attempt[name]:
+                        raise ValueError('Controller raw attempt mismatch')
         for name in ('request.json', 'response.json', 'grade.json'):
             if str(Path(row['artifact']) / name) not in index['files']:
                 raise ValueError('Unindexed request evidence')
@@ -243,9 +326,23 @@ def audit(directory):
             raise ValueError('Usage does not reconcile')
         if row['cached_tokens'] != usage.get('prompt_tokens_details', {}).get('cached_tokens'):
             raise ValueError('Cache counter mismatch')
-        if row['reasoning_tokens_source'] == 'server_retokenization_estimate':
-            tokens = json.loads((artifact / 'reasoning-tokenize.json').read_text())['tokens']
-            if row['reasoning_tokens'] != len(tokens):
+        if row['reasoning_tokens_source'] in ('server_retokenization_estimate', 'api_and_server_retokenization_estimate'):
+            estimate = json.loads((artifact / 'reasoning-tokenize.json').read_text())
+            if 'parts' in estimate:
+                total = sum(part['count'] for part in estimate['parts'])
+                attempts = raw.get('bonsai_controller', {}).get('attempts', [{'response': raw}])
+                if len(attempts) != len(estimate['parts']):
+                    raise ValueError('Reasoning attempt count mismatch')
+                for attempt, part in zip(attempts, estimate['parts']):
+                    actual = attempt['response']['usage'].get('completion_tokens_details', {}).get('reasoning_tokens')
+                    if actual is not None:
+                        if part != {'source': 'api', 'count': actual}:
+                            raise ValueError('Changed actual reasoning counter')
+                    elif part['source'] != 'server_retokenization_estimate' or part['count'] != len(part['tokenization']['tokens']):
+                        raise ValueError('Changed reasoning estimate')
+            else:
+                total = len(estimate['tokens'])
+            if row['reasoning_tokens'] != total:
                 raise ValueError('Reasoning estimate mismatch')
         elif row['reasoning_tokens_source'] == 'api':
             if row['reasoning_tokens'] != usage.get('completion_tokens_details', {}).get('reasoning_tokens'):
@@ -263,21 +360,41 @@ def audit(directory):
     return {'status': 'passed', 'requests': len(report['rows'])}
 
 
+def build_plan(cases, warmups, candidate, single_policy=False):
+    plan = []
+    for warmup, selection in ((True, warmups), (False, cases)):
+        for i, case in enumerate(selection):
+            policies = (candidate,) if single_policy else (('baseline', candidate) if i % 2 == 0 else (candidate, 'baseline'))
+            plan.extend((case, policy, warmup) for policy in policies)
+    return plan
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--base-url', default=os.environ.get('BONSAI_BASE_URL', 'http://127.0.0.1:8080'))
     parser.add_argument('--container', default=os.environ.get('BONSAI_TEST_CONTAINER'))
-    parser.add_argument('--candidate', choices=POLICIES[1:], default='compact')
-    parser.add_argument('--budget', type=int, default=512)
+    parser.add_argument('--candidate', choices=POLICIES[1:] + CONTROLLERS, default='compact')
+    parser.add_argument('--single-policy', choices=POLICIES + CONTROLLERS,
+                        help='Run one configuration on all 60 tasks within its own 20-minute ceiling')
+    parser.add_argument('--observe-confidence', action='store_true',
+                        help='Passive top-20 observation; requires --single-policy baseline; never changes stopping')
+    parser.add_argument('--budget', type=int, help='Default: 32 for controllers; 512 for request policies')
     parser.add_argument('--split', choices=('dev', 'holdout'), default='dev')
+    parser.add_argument('--fixtures', type=Path, default=ROOT / 'tests/reasoning-data/stratified60.json')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--deadline-seconds', type=int, default=1200)
-    parser.add_argument('--request-timeout', type=int, default=60)
+    parser.add_argument('--request-timeout', type=int, default=90)
     parser.add_argument('--audit', type=Path)
     args = parser.parse_args()
+    if args.single_policy:
+        args.candidate = args.single_policy
+    if args.budget is None:
+        args.budget = 32 if args.candidate in CONTROLLERS else 512
     if args.audit:
         print(json.dumps(audit(args.audit)))
         return
+    if args.observe_confidence and args.single_policy != 'baseline':
+        parser.error('--observe-confidence requires --single-policy baseline')
     if not args.container or not args.output:
         parser.error('--container and --output are required for identified measurements')
     if not 60 <= args.deadline_seconds <= 1200 or not 1 <= args.request_timeout <= 120:
@@ -286,27 +403,45 @@ def main():
     directory.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
     deadline = started + args.deadline_seconds
-    fixtures = json.loads((ROOT / 'tests/reasoning-data/cases.json').read_text())
+    fixture_path = args.fixtures.resolve()
+    if not fixture_path.is_relative_to(ROOT):
+        parser.error('--fixtures must be inside this repository for source snapshots')
+    fixtures = json.loads(fixture_path.read_text())
     cases = [row for row in fixtures['cases'] if row['split'] == args.split]
     warmups = [row for row in fixtures['cases'] if row['split'] == 'warmup']
+    validate_fixtures(fixtures, args.split)
+    if args.candidate in CONTROLLERS:
+        # The ordinary BBH warmup can be a date task and bypass the conservative
+        # controller. Explicitly warm the fast boolean route before timings.
+        warmups = [CONTROLLER_WARMUP] + warmups
     # AB/BA order alternates by case. All shape-family warmups precede timings.
-    plan = []
-    for warmup, selection in ((True, warmups), (False, cases)):
-        for i, case in enumerate(selection):
-            policies = ('baseline', args.candidate) if i % 2 == 0 else (args.candidate, 'baseline')
-            plan.extend((case, policy, warmup) for policy in policies)
+    plan = build_plan(cases, warmups, args.candidate, bool(args.single_policy))
     report = {'schema_version': 1, 'started_at': utc(), 'status': 'running', 'split': args.split,
               'grader_version': GRADER_VERSION,
+              'fixture_source': str(fixture_path.relative_to(ROOT)),
+              'controller_priming': args.candidate in CONTROLLERS,
+              'controller_priming_version': 2,
               'candidate': args.candidate, 'budget': args.budget, 'cases_per_policy': len(cases),
+              'single_policy': args.single_policy,
+              'observe_confidence': args.observe_confidence,
               'expected_requests': len(plan), 'deadline_seconds': args.deadline_seconds,
               'cache_prompt': False, 'temperature': 0, 'seed': 4711, 'rows': []}
     atomic_json(directory / 'plan.json', [{'case_id': x['id'], 'policy': p, 'warmup': w} for x, p, w in plan])
-    source_paths = [Path(__file__), ROOT / 'tools/reasoning_policy.py', ROOT / 'tests/reasoning-data/cases.json',
+    source_paths = [Path(__file__), ROOT / 'tools/reasoning_policy.py', fixture_path,
+                    ROOT / 'tools/reasoning_confidence.py', ROOT / 'tools/strategic_reasoning.py',
                     ROOT / 'tests/api_http.py', ROOT / 'tests/coding_runner.py', ROOT / 'tests/benchmark_evidence.py',
                     ROOT / 'tests/run-reasoning-benchmark.sh']
+    if args.candidate in CONTROLLERS:
+        report['controller_notice'] = ('Independent API cascade; all attempts charged. '
+            'Broad experimental policies accept unverified answers and have no calibrated quality guarantee.')
+    if args.observe_confidence:
+        report['confidence_notice'] = 'Passive uncalibrated observation; no pruning, threshold selection or quality guarantee.'
+    if fixtures.get('schema_version') == 2:
+        source_paths.extend([ROOT / 'tests/build-reasoning-strata.py', ROOT / 'tests/build-reasoning-cases.py',
+                             ROOT / 'tests/reasoning-data/sources.json'])
     sources = {str(path.relative_to(ROOT)): digest(path) for path in source_paths}
     atomic_json(directory / 'sources.json', sources)
-    shutil.copyfile(ROOT / 'tests/reasoning-data/cases.json', directory / 'fixtures.json')
+    shutil.copyfile(fixture_path, directory / 'fixtures.json')
     for path in source_paths:
         snapshot = directory / 'source-snapshot' / path.relative_to(ROOT)
         snapshot.parent.mkdir(parents=True, exist_ok=True)
@@ -336,12 +471,27 @@ def main():
             artifact.mkdir()
             request = apply_policy({'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
                                     'reasoning_effort': 'medium', 'max_tokens': 4096,
-                                    'temperature': 0, 'seed': 4711, 'cache_prompt': False}, policy, args.budget)
+                                    'temperature': 0, 'seed': 4711, 'cache_prompt': False},
+                                   'baseline' if policy in CONTROLLERS else policy, args.budget)
+            if args.observe_confidence:
+                request.update(logprobs=True, top_logprobs=20)
             atomic_json(artifact / 'request.json', request)
             before = time.monotonic()
             try:
-                response = post(args.base_url.rstrip('/'), '/v1/chat/completions', request,
-                                min(args.request_timeout, remaining - 25))
+                request_deadline = min(deadline - 25, before + args.request_timeout)
+                def call(body):
+                    available = request_deadline - time.monotonic()
+                    if available <= 0:
+                        raise TimeoutError('Controller request deadline reached')
+                    # Save each request BEFORE issuing it, even if its transport
+                    # fails. No fallback is sent following a timed-out attempt.
+                    attempt_dir = artifact / f'attempt-{len(list(artifact.glob("attempt-*"))):02d}'
+                    attempt_dir.mkdir()
+                    atomic_json(attempt_dir / 'request.json', body)
+                    raw = post(args.base_url.rstrip('/'), '/v1/chat/completions', body, available)
+                    atomic_json(attempt_dir / 'response.json', raw)
+                    return raw
+                response = (run_controller(request, policy, call, args.budget) if policy in CONTROLLERS else call(request))
             except Exception as error:
                 failure = {'case_id': case['id'], 'family': case['family'], 'policy': policy,
                            'warmup': warmup, 'artifact': artifact.name, 'seconds': time.monotonic() - before,
@@ -349,11 +499,15 @@ def main():
                            'reasoning_tokens_source': 'unavailable', 'reasoning_tokens': None,
                            'prompt_tokens': None, 'completion_tokens': None, 'total_tokens': None,
                            'cached_tokens': None, 'error': f'{type(error).__name__}: {error}'}
+                if 'difficulty' in case:
+                    failure['difficulty'] = case['difficulty']
                 report['rows'].append(failure)
                 atomic_json(artifact / 'error.json', failure)
                 raise
             elapsed = time.monotonic() - before
             atomic_json(artifact / 'response.json', response)
+            if args.observe_confidence:
+                atomic_json(artifact / 'confidence.json', inspect_windows(response))
             choice = response['choices'][0]
             message = choice['message']
             reasoning = message.get('reasoning_content', '') or ''
@@ -363,11 +517,23 @@ def main():
             reasoning_tokens = usage.get('completion_tokens_details', {}).get('reasoning_tokens')
             reasoning_source = 'api' if reasoning_tokens is not None else 'unavailable'
             if reasoning and reasoning_tokens is None and deadline - time.monotonic() > 5:
-                tokenized = post(args.base_url.rstrip('/'), '/tokenize', {'content': reasoning, 'add_special': False},
-                                 min(5, deadline - time.monotonic()))
+                attempts = response.get('bonsai_controller', {}).get('attempts')
+                raws = [item['response'] for item in attempts] if attempts else [response]
+                parts = []
+                for raw in raws:
+                    actual = raw['usage'].get('completion_tokens_details', {}).get('reasoning_tokens')
+                    if actual is not None:
+                        parts.append({'source': 'api', 'count': actual})
+                    else:
+                        text = raw['choices'][0]['message']['reasoning_content']
+                        tokens = post(args.base_url.rstrip('/'), '/tokenize', {'content': text, 'add_special': False},
+                                      min(5, deadline - time.monotonic()))
+                        parts.append({'source': 'server_retokenization_estimate', 'count': len(tokens['tokens']), 'tokenization': tokens})
+                tokenized = {'parts': parts}
                 atomic_json(artifact / 'reasoning-tokenize.json', tokenized)
-                reasoning_tokens = len(tokenized['tokens'])
-                reasoning_source = 'server_retokenization_estimate'
+                reasoning_tokens = sum(part['count'] for part in parts)
+                reasoning_source = ('api_and_server_retokenization_estimate' if any(part['source'] == 'api' for part in parts)
+                                    else 'server_retokenization_estimate')
             quality = grade(case, answer, artifact, timeout=max(1, min(15, deadline - time.monotonic() - 20))) if normal else {'passed': False, 'error': 'Incomplete answer or missing reasoning'}
             atomic_json(artifact / 'grade.json', quality)
             row = {'case_id': case['id'], 'family': case['family'], 'policy': policy, 'warmup': warmup,
@@ -377,6 +543,8 @@ def main():
                    'cached_tokens': usage.get('prompt_tokens_details', {}).get('cached_tokens'),
                    **{key: usage[key] for key in ('prompt_tokens', 'completion_tokens', 'total_tokens')},
                    'server_timings': response.get('timings')}
+            if 'difficulty' in case:
+                row['difficulty'] = case['difficulty']
             report['rows'].append(row)
             atomic_json(directory / 'report.json', report)
             print(f"{index + 1}/{len(plan)} {case['id']} {policy} {'warmup' if warmup else 'measured'} "

@@ -21,7 +21,8 @@ class ImageSettings(unittest.TestCase):
             return Settings.read()
 
     def test_modes(self):
-        self.assertFalse(self.read().enabled)
+        self.assertTrue(self.read().enabled)
+        self.assertFalse(self.read(BONSAI_IMAGE_ENABLED='0').enabled)
         self.assertEqual(self.read().engine,'host-cache-hidden')
         self.assertEqual(str(self.read().model_dir),'/models')
         self.assertEqual(self.read(BONSAI_IMAGE_PROFILE='baseline').engine,'reference-v1')
@@ -29,7 +30,7 @@ class ImageSettings(unittest.TestCase):
         self.assertTrue(settings.enabled)
         self.assertFalse(settings.llm_enabled)
         with self.assertRaises(ValueError):
-            self.read(BONSAI_IMAGE_LLM_ENABLED='0')
+            self.read(BONSAI_IMAGE_ENABLED='0', BONSAI_IMAGE_LLM_ENABLED='0')
 
     def test_invalid_values(self):
         for key,value in [('WIDTH','513'),('HEIGHT','999999999999999999'),('STEPS','0'),

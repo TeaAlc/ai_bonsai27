@@ -1,0 +1,122 @@
+{
+  "recorded_at": "2026-11-11T17:16:05.997932+00:00",
+  "completed": [
+    {
+      "check": "bash tests/run-regressions.sh",
+      "exit_code": 0,
+      "log": "results/strategic-20261111/regressions-final.log",
+      "sha256": "cd29d3cd27a502a034f20d588cf771ea72f84ab153bf3fa4f32c7f3145cbece3"
+    },
+    {
+      "check": "python3 -B tests/test-backend-patches.py after v1/v2 transition assertion",
+      "exit_code": 0
+    },
+    {
+      "check": "node tools/build-docs.mjs",
+      "exit_code": 0
+    },
+    {
+      "check": "Changed Python AST and JSON parsing",
+      "exit_code": 0
+    },
+    {
+      "check": "git diff --check",
+      "exit_code": 0
+    },
+    {
+      "check": "Fresh v2 native build with pinned combined patch",
+      "exit_code": 0,
+      "log": "results/mtp-native-build-v2/build.log"
+    },
+    {
+      "check": "image_build.sh --blackwell-source v2",
+      "exit_code": 0,
+      "image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f"
+    },
+    {
+      "check": "Actual v2 test-api.py/test-vision.py/test-coding.py",
+      "exit_code": 0,
+      "checks": [
+        {
+          "script": "test-api.py",
+          "exit_code": 0
+        },
+        {
+          "script": "test-vision.py",
+          "exit_code": 0
+        },
+        {
+          "script": "test-coding.py",
+          "exit_code": 0
+        }
+      ],
+      "directory": "results/strategic-20261111/mtp-runtime-api-v2"
+    },
+    {
+      "check": "v2 Unicode/stop/raw-token records and cancel/reuse",
+      "raw_probability_contract": "passed",
+      "strict_overall_status": "failed",
+      "reason": "Existing ordinary stream suppresses a final incomplete UTF-8 fragment; nonstream shows replacement character."
+    },
+    {
+      "check": "Actual v1 control of truncated ordinary UTF-8 stream",
+      "exit_code": 0,
+      "directory": "results/strategic-20261111/plain-utf8-v1-control",
+      "same_v1_v2_generation_and_stream": true
+    },
+    {
+      "check": "Final bash tests/run-regressions.sh after all code changes",
+      "exit_code": 0,
+      "log": "results/strategic-20261111/regressions-completed-v2.log",
+      "sha256": "c1776f79accb2247d1b33e110a60ad198c8aa0aa1cb7110daa38d5bfd0fe84d5"
+    },
+    {
+      "check": "Final node tools/build-docs.mjs",
+      "exit_code": 0,
+      "documents": 38
+    },
+    {
+      "check": "V2 full baseline and passive60 retained",
+      "baseline_elapsed_seconds": 830.5206337169948,
+      "passive_elapsed_seconds": 919.464030542993,
+      "status": "Both incomplete because two capped answers; not acceptance success.",
+      "same_outputs_usage_finish_all75": true,
+      "probability_coverage_measured": 60,
+      "correct_measured": 55,
+      "total_tokens_per_arm": 49818,
+      "primary_available": 58,
+      "fixed_direction_auroc": 0.5696969696969697
+    },
+    {
+      "check": "Final changed Python AST/JSON parsing, bash syntax and git diff --check",
+      "exit_code": 0
+    },
+    {
+      "check": "Final research artifact checksum audit",
+      "verified_artifacts": 99,
+      "exit_code": 0
+    },
+    {
+      "check": "Project bytecode search excluding ignored model/backend/results copies",
+      "matches": 0
+    },
+    {
+      "check": "Stopped owned idle v2 diagnostic container",
+      "exit_code": 0,
+      "log": "results/strategic-20261111/cleanup-v2.log",
+      "sha256": "ac2cd23a76fd9bb64c0756637cfc71b1a2484cb10e4c37dca82c5d3ff43e71e3"
+    },
+    {
+      "check": "Final staged git diff --cached --check",
+      "exit_code": 0,
+      "note": "Narrow .gitattributes rule preserves legal blank unified-diff context lines in the two checksum-pinned patches; patch bytes unchanged."
+    }
+  ],
+  "pending": [],
+  "limitations": [
+    "No fresh native Linux CDI or Hyper-V runtime test.",
+    "No full related 8k QA acceptance audit.",
+    "Full-prefix probability numeric test remains failed on v1 MTP and ordinary controls.",
+    "No active path search/pruning calibration or 50%/0.5pp success."
+  ]
+}

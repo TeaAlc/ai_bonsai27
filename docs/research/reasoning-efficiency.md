@@ -177,10 +177,15 @@ bash tests/run-reasoning-benchmark.sh \
   --candidate compact --split dev --output results/reasoning-study/compact-dev
 ```
 
-Each comparison contains 20 tasks per policy: five each from GSM8K test,
-BBH boolean expressions/date understanding, ARC-Challenge test and HumanEval.
-One separate warmup per family and policy precedes the 40 measured calls (48
-calls total). AB/BA order alternates, temperature is zero, seed is 4711 and
+The default comparison now contains 60 tasks per policy: 20 easy, 20 medium
+and 20 hard, each with six coding tasks. The [difficulty protocol](reasoning-suite.md)
+specifies five source families, MATH levels, structural rubrics, 15 excluded
+family/tier warmups and separate 60-task dev/holdout splits. Request-policy
+comparisons make 150 outer calls; controllers add two explicit formal warmups.
+The historical measurements below used `--fixtures tests/reasoning-data/cases.json`:
+20 tasks per policy, five each from GSM8K, BBH, ARC-Challenge and HumanEval,
+with four warmups per policy (48 calls). These archived results are not new
+60-task measurements. AB/BA order alternates, temperature is zero, seed is 4711 and
 `cache_prompt` is false to avoid favoring the second policy. Cache counters are
 still saved. Model, executable, image, container, arguments, CUDA capability,
 raw request/response, server logs, code assertions and UTC GPU telemetry are

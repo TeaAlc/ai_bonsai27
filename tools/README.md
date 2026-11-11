@@ -1,5 +1,19 @@
 # Local build tools
 
+`build-blackwell-backend.sh --mtp-probabilities` applies the optional pinned
+pre-sampling target probability patch (current UTF-8-complete revision) before
+native compilation. Probability reporting requires non-streaming requests. Applied
+patches are recorded and verified in the packaged runtime. `--resume` requires
+identical profile, patch set and frozen helper bytes; old directories without
+a mode receipt must start fresh. See the [MTP instrumentation study](../docs/research/mtp-confidence-gap.md).
+
+`strategic_reasoning.py` is an opt-in inference client: checked early answers,
+experimental input-dependent budgets and fully charged baseline replays.
+`reasoning_confidence.py` audits top-k coverage before producing an uncalibrated
+statistic. See the [API prototype study](../docs/research/strategic-reasoning-prototype.md)
+for request limitations, measurements and the distinction from live GPU-state
+branching. Neither tool changes runtime defaults or trains model weights.
+
 `reasoning_policy.py` is a client-side research utility rather than a build tool.
 It applies an opt-in reasoning policy to a chat request on stdin and writes JSON
 to stdout, without issuing inference calls or changing server defaults. See the

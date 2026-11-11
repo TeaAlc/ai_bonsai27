@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-11T16:06:37.381531+00:00",
+  "scope": "Exploratory observation only; no threshold selection, pruning, early exit or holdout promotion",
+  "suite": "tests/reasoning-data/stratified60.json",
+  "split": "dev",
+  "tasks": 60,
+  "runtime": "Same patched image and ordinary MTP2 defaults; no trace logging",
+  "request_change": {
+    "logprobs": true,
+    "top_logprobs": 20
+  },
+  "primary_score": "First complete 32-token reasoning window, negative mean of top-20 log-probabilities; exact raw-byte reasoning boundary required",
+  "direction_before_observation": "Higher primary score predicts correctness; report AUROC in that direction, never max(AUC,1-AUC)",
+  "secondary": "Completion and reasoning first/last/minimum/bottom-ten-percent windows at32,128,512; descriptive only; no individual overlapping-window independence assumption",
+  "missingness": "Report availability by family, difficulty, length and correctness; no shortened windows or imputed values. Truncated reasoning can lack a certified closing boundary.",
+  "comparison": "Pair all observed outputs/usage/finish reasons against the preceding single-policy baseline; retain mismatches. Sequential run timing gives only an approximate overhead estimate.",
+  "quality": "Use observed assertions/answers from this dev run only for exploratory associations. AUROC undefined if no correct or no incorrect examples with available primary score; no 0.5pp claim.",
+  "run_limit": "One observed60-task dev run with excluded15 warmups, hard sub20-minute supervisor. If preceding baseline exhausts deadline, reassess feasibility and document decision before run.",
+  "observer_sha256": "a3884ed7fb8a1fffcaa60b3b4d10de0d1651bc59bf25bc0ba8d289917c08e2f1",
+  "known_prior_evidence": "Earlier expanded candidate screen lost4of23 complete pairs; current single-policy baseline has already shown a coding truncation at4096. These outcomes are development material, not unseen validation.",
+  "suite_sha256": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7",
+  "baseline_run": "results/strategic-20261111/stratified60-baseline-native-dev",
+  "baseline_report_sha256": "a86f3a0d76bf2bfd86967815659ae260957dfe78afbed53c07a18dff61e22460",
+  "baseline_result": "All60 measured tasks returned in830.94s;55/60 correct; two4096-token truncations leave acceptance status incomplete. Same fixed cap retained in passive run.",
+  "benchmark_source_sha256": "43e913fb2a19852c02e866ffbc820f263d20f43f4b2cf00d67bae540741b0568",
+  "execution_bound_at": "2026-11-11T16:13:57.906699+00:00",
+  "selection_bias": "First32 score is available only retrospectively on the subset with complete coverage and a closed exact reasoning boundary. Its AUROC does not validate an online stopping rule."
+}

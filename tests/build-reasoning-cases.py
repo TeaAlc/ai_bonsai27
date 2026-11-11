@@ -19,7 +19,7 @@ SOURCES = {
 }
 
 
-def build(source):
+def load_families(source):
     manifest = json.loads((Path(__file__).parent / 'reasoning-data/sources.json').read_text())
     for name, url in SOURCES.items():
         actual = hashlib.sha256((source / name).read_bytes()).hexdigest()
@@ -44,24 +44,38 @@ def build(source):
         row = json.loads(line)
         families['humaneval'].append({'id': row['task_id'], 'prompt': row['prompt'],
                                      'tests': row['test'], 'entry_point': row['entry_point']})
+    return families
+
+
+def build(source, seed=SEED, excluded=None, holdout_only=False):
+    families = load_families(source)
     cases = []
+    excluded = set(excluded or ())
     for family, rows in families.items():
-        rows.sort(key=lambda row: hashlib.sha256((SEED + ':' + row['id']).encode()).hexdigest())
-        for i, row in enumerate(rows[:11]):
-            row.update(family=family, split='warmup' if i == 0 else 'dev' if i <= 5 else 'holdout')
+        rows = [row for row in rows if row['id'] not in excluded]
+        rows.sort(key=lambda row: hashlib.sha256((seed + ':' + row['id']).encode()).hexdigest())
+        for i, row in enumerate(rows[:6 if holdout_only else 11]):
+            row.update(family=family, split='warmup' if i == 0 else 'holdout' if holdout_only else 'dev' if i <= 5 else 'holdout')
             if family == 'humaneval':
                 row['prompt'] = 'Complete this Python function. Return the complete implementation in one Python code block.\n\n' + row['prompt']
             else:
                 row['prompt'] += '\nPut only the final answer (number, choice label, or True/False) on the last line.'
             cases.append(row)
-    return {'schema_version': 1, 'seed': SEED, 'selection': 'SHA256(seed:id), first 11 per family; no outcome filtering',
+    result = {'schema_version': 1, 'seed': seed, 'selection': f'SHA256(seed:id), first {6 if holdout_only else 11} per family; no outcome filtering',
             'sources': {name: {'url': url, 'sha256': hashlib.sha256((source / name).read_bytes()).hexdigest()}
                         for name, url in SOURCES.items()}, 'cases': cases}
+    if excluded:
+        result['excluded_ids'] = sorted(excluded)
+    return result
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('source_directory', type=Path)
     parser.add_argument('--output', type=Path, default=Path(__file__).parent / 'reasoning-data/cases.json')
+    parser.add_argument('--seed', default=SEED)
+    parser.add_argument('--exclude-fixtures', type=Path)
+    parser.add_argument('--holdout-only', action='store_true')
     args = parser.parse_args()
-    args.output.write_text(json.dumps(build(args.source_directory), indent=2, ensure_ascii=False) + '\n')
+    excluded = [case['id'] for case in json.loads(args.exclude_fixtures.read_text())['cases']] if args.exclude_fixtures else None
+    args.output.write_text(json.dumps(build(args.source_directory, args.seed, excluded, args.holdout_only), indent=2, ensure_ascii=False) + '\n')

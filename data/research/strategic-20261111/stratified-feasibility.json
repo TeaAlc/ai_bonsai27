@@ -1,0 +1,25 @@
+{
+  "kind": "Retrospective feasibility bound on failed-acceptance baseline; not a policy or achieved optimization",
+  "input": "results/strategic-20261111/stratified60-baseline-native-dev/report.json",
+  "report_sha256": "a86f3a0d76bf2bfd86967815659ae260957dfe78afbed53c07a18dff61e22460",
+  "status": "incomplete",
+  "tasks": 60,
+  "total_tokens": 49818,
+  "prompt_tokens": 6856,
+  "reasoning_tokens_estimate": 33681,
+  "completion_minus_estimated_reasoning": 9281,
+  "mean_total": 830.3,
+  "mean_prompt": 114.26666666666667,
+  "mean_completion": 716.0333333333333,
+  "mean_reasoning_estimate": 561.35,
+  "required_reasoning_reduction_if_other_cost_unchanged": 0.7395564264718981,
+  "minimum_affected_cases_under_ideal_full_reasoning_deletion": 18,
+  "ideal_top_5_reasoning_deletion_fraction": 0.30555221004456223,
+  "ideal_top_10_reasoning_deletion_fraction": 0.4106146372796981,
+  "limits": [
+    "Estimated reasoning split; API total counters are actual.",
+    "Includes two capped failures and three other wrong answers; not a reference correct-only frontier.",
+    "Counterfactual full length is unavailable at serving time.",
+    "No controller overhead, discarded paths or answer changes assumed; generous bounds only."
+  ]
+}

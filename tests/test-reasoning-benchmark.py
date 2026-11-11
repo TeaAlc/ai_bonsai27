@@ -17,6 +17,54 @@ TEMP_ROOT.mkdir(parents=True, exist_ok=True)
 
 
 class ReasoningTests(unittest.TestCase):
+    def test_single_configuration_keeps_all_cases_and_warmups(self):
+        fixture = json.loads((bench.ROOT / 'tests/reasoning-data/stratified60.json').read_text())
+        cases = [x for x in fixture['cases'] if x['split'] == 'dev']
+        warmups = [x for x in fixture['cases'] if x['split'] == 'warmup']
+        plan = bench.build_plan(cases, warmups, 'baseline', True)
+        self.assertEqual(len(plan), 75)
+        self.assertEqual(sum(not warmup for _, _, warmup in plan), 60)
+        self.assertTrue(all(policy == 'baseline' for _, policy, _ in plan))
+        self.assertTrue(all(warmup for _, _, warmup in plan[:15]))
+        self.assertEqual(len(bench.build_plan(cases, warmups, 'compact')), 150)
+
+    def test_stratified_sixty_tasks_and_frozen_provenance(self):
+        fixture = json.loads((bench.ROOT / 'tests/reasoning-data/stratified60.json').read_text())
+        legacy_ids = {row['id'] for name in ('cases', 'strategic-fresh') for row in
+                      json.loads((bench.ROOT / f'tests/reasoning-data/{name}.json').read_text())['cases']}
+        self.assertFalse(legacy_ids.intersection(row['id'] for row in fixture['cases']))
+        for split in ('dev', 'holdout'):
+            bench.validate_fixtures(fixture, split)
+        changed = copy.deepcopy(fixture)
+        case = next(row for row in changed['cases'] if row['split'] == 'dev' and row['family'] == 'humaneval')
+        case['family'] = 'gsm8k'
+        with self.assertRaisesRegex(ValueError, 'six coding'):
+            bench.validate_fixtures(changed, 'dev')
+        changed = copy.deepcopy(fixture)
+        changed['excluded_ids'].append(changed['cases'][0]['id'])
+        with self.assertRaisesRegex(ValueError, 'historical ID'):
+            bench.validate_fixtures(changed, 'dev')
+
+    def test_math_integer_contract(self):
+        case = {'family': 'math500', 'answer': '7'}
+        for answer in ('7', '+7', '007', 'Calculation\n7'):
+            self.assertTrue(bench.grade(case, answer, Path('/tmp'))['passed'])
+        for answer in ('7.0', '7/1', '\\boxed{7}', '7 or 8', '7,000', 'seven', '7\n8', '**7**', 'Answer: 7', '7' * 5000):
+            self.assertFalse(bench.grade(case, answer, Path('/tmp'))['passed'])
+
+    def test_difficulty_breakdowns_use_full_expected_denominator(self):
+        rows = []
+        for difficulty in ('easy', 'medium', 'hard'):
+            for policy in ('baseline', 'routed-short'):
+                rows.append({'case_id': difficulty, 'difficulty': difficulty, 'policy': policy,
+                    'warmup': False, 'passed': True, 'seconds': 1, 'prompt_tokens': 10,
+                    'completion_tokens': 10, 'total_tokens': 20, 'cached_tokens': None,
+                    'reasoning_tokens': None, 'reasoning_tokens_source': 'unavailable'})
+        summary = bench.summarize(rows, 60, 'incomplete')
+        for tier in summary['by_difficulty'].values():
+            self.assertEqual(tier['totals']['baseline']['score_percent'], 5)
+            self.assertIsNone(tier['comparison']['total_tokens_reduction'])
+
     def test_policy_preserves_original_and_cap(self):
         request = {'messages': [{'role': 'system', 'content': 'Return JSON.'},
                                 {'role': 'user', 'content': 'Solve this.'}], 'max_tokens': 4096, 'reasoning_effort': 'medium'}
@@ -114,6 +162,38 @@ class ReasoningTests(unittest.TestCase):
             bench.atomic_json(root / 'plan.json', plan)
             bench.save_index(root, 'completed')
             self.assertEqual(bench.audit(root)['status'], 'passed')
+            # Passive observation is independently recomputed, including an
+            # explicit unavailable result when backend coverage is missing.
+            original_report = copy.deepcopy(report)
+            original_sources = json.loads((root / 'sources.json').read_text())
+            observed_request = json.loads((root / 'baseline/request.json').read_text())
+            observed_request.update(logprobs=True, top_logprobs=20)
+            bench.atomic_json(root / 'baseline/request.json', observed_request)
+            observer = bench.ROOT / 'tools/reasoning_confidence.py'
+            snap = root / 'source-snapshot/tools/reasoning_confidence.py'
+            snap.parent.mkdir(parents=True, exist_ok=True)
+            snap.write_bytes(observer.read_bytes())
+            bench.atomic_json(root / 'sources.json', {**original_sources, 'tools/reasoning_confidence.py': bench.digest(observer)})
+            report.update(candidate='baseline', single_policy='baseline', observe_confidence=True,
+                          expected_requests=1, rows=rows[:1], summary=bench.summarize(rows[:1], 1))
+            bench.atomic_json(root / 'report.json', report)
+            bench.atomic_json(root / 'plan.json', plan[:1])
+            observation = bench.inspect_windows(json.loads((root / 'baseline/response.json').read_text()))
+            bench.atomic_json(root / 'baseline/confidence.json', observation)
+            bench.save_index(root, 'completed')
+            self.assertEqual(bench.audit(root)['status'], 'passed')
+            observation['quality_probability'] = 1
+            bench.atomic_json(root / 'baseline/confidence.json', observation)
+            bench.save_index(root, 'completed')
+            with self.assertRaisesRegex(ValueError, 'confidence observation'):
+                bench.audit(root)
+            report = original_report
+            report['rows'] = rows
+            observed_request.pop('logprobs')
+            observed_request.pop('top_logprobs')
+            bench.atomic_json(root / 'baseline/request.json', observed_request)
+            bench.atomic_json(root / 'sources.json', original_sources)
+            bench.atomic_json(root / 'report.json', report)
             plan[1] = plan[0]
             bench.atomic_json(root / 'plan.json', plan)
             bench.save_index(root, 'completed')
@@ -127,6 +207,37 @@ class ReasoningTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'policy mismatch'):
                 bench.audit(root)
 
+            # Controller acceptance must bind the actual attempts, not only a
+            # self-consistent aggregate fabricated after the measurement.
+            request = json.loads((root / 'baseline/request.json').read_text())
+            bench.atomic_json(artifact / 'request.json', request)
+            raw = json.loads((artifact / 'response.json').read_text())
+            combined = bench.run_controller(request, 'verified-adaptive', lambda sent: raw, 32)
+            bench.atomic_json(artifact / 'response.json', combined)
+            attempt = artifact / 'attempt-00'
+            bench.atomic_json(attempt / 'request.json', request)
+            bench.atomic_json(attempt / 'response.json', raw)
+            report.update(candidate='verified-adaptive', budget=32)
+            rows[1]['policy'] = 'verified-adaptive'
+            report['summary'] = bench.summarize(rows, 1)
+            bench.atomic_json(root / 'report.json', report)
+            bench.atomic_json(root / 'plan.json', [{key: row[key] for key in ('case_id', 'policy', 'warmup')} for row in rows])
+            controller_source = bench.ROOT / 'tools/strategic_reasoning.py'
+            snap = root / 'source-snapshot/tools/strategic_reasoning.py'
+            snap.parent.mkdir(parents=True, exist_ok=True)
+            snap.write_bytes(controller_source.read_bytes())
+            bench.atomic_json(root / 'sources.json', {
+                'tests/reasoning-data/cases.json': bench.digest(root / 'fixtures.json'),
+                'tools/strategic_reasoning.py': bench.digest(controller_source)})
+            bench.save_index(root, 'completed')
+            self.assertEqual(bench.audit(root)['status'], 'passed')
+            changed = copy.deepcopy(raw)
+            changed['usage']['completion_tokens'] += 1
+            bench.atomic_json(attempt / 'response.json', changed)
+            bench.save_index(root, 'completed')
+            with self.assertRaisesRegex(ValueError, 'raw attempt mismatch'):
+                bench.audit(root)
+
     def test_split_integrity(self):
         fixture = json.loads((bench.ROOT / 'tests/reasoning-data/cases.json').read_text())
         ids = [row['id'] for row in fixture['cases']]
@@ -134,6 +245,13 @@ class ReasoningTests(unittest.TestCase):
         for split, size in (('warmup', 4), ('dev', 20), ('holdout', 20)):
             self.assertEqual(sum(row['split'] == split for row in fixture['cases']), size)
         self.assertTrue(all(len(source['sha256']) == 64 for source in fixture['sources'].values()))
+        fresh = json.loads((bench.ROOT / 'tests/reasoning-data/strategic-fresh.json').read_text())
+        fresh_ids = [row['id'] for row in fresh['cases']]
+        self.assertEqual(len(fresh_ids), len(set(fresh_ids)))
+        self.assertFalse(set(fresh_ids) & set(ids))
+        self.assertEqual(set(fresh['excluded_ids']), set(ids))
+        self.assertEqual(sum(row['split'] == 'holdout' for row in fresh['cases']), 20)
+        self.assertEqual(sum(row['split'] == 'warmup' for row in fresh['cases']), 4)
 
     def test_audit_rejects_modified_artifact(self):
         with tempfile.TemporaryDirectory(prefix='reasoning-', dir=TEMP_ROOT) as temporary:

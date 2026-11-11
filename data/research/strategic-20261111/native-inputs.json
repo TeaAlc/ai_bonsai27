@@ -1,0 +1,44 @@
+{
+  "recorded_at": "2026-11-11T15:41:40.775415+00:00",
+  "upstream_revision": "f13265492743209a0fbedc2a2781af3f5f0eab13",
+  "sampling_source": "https://raw.githubusercontent.com/PrismML-Eng/llama.cpp/f13265492743209a0fbedc2a2781af3f5f0eab13/common/sampling.cpp",
+  "files": {
+    "tools/blackwell-mtp-probabilities.patch": {
+      "sha256": "6e0a97758d02ad2ff894434db954ccd511bbce77c3b9bd4a778d523339695cfd",
+      "bytes": 4215
+    },
+    "tools/backend-profiles.json": {
+      "sha256": "cb32fe0adfdf3a4b7fe783bd19a4f8bc78d191f40ed72bc9319760f5a92a1106",
+      "bytes": 2248
+    },
+    "/tmp/bonsai27/reasoning-research/backend-sampling.cpp": {
+      "sha256": "919da9f7142422140c6cb2cb7d6eafcd1d19c42f245a7ed8618b92a7a46ddd1b",
+      "bytes": 36102
+    }
+  },
+  "scope": "Target pre-sampling probability coverage; no controller gate or weight changes",
+  "utf8_revision": {
+    "recorded_at": "2026-11-11T16:35:03.248151+00:00",
+    "record": {
+      "file": "blackwell-mtp-probabilities-utf8.patch",
+      "sha256": "290a9dca9ff3d821b1f87f0dee7f1e8b9581f78f1b7044a2bf1e2ac4ebba56ee",
+      "source_files": {
+        "tools/server/server-context.cpp": {
+          "before": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
+          "after": "140a12aaf88d7912f348daa3b1d221849e880a8e51697a06844f5b04c094c7a9"
+        }
+      }
+    },
+    "profile_sha256": "77a3b73ae41096dc23f7a3c44d001b45971bf6713472e031c337d6d2bf7b5d61",
+    "note": "Combined replacement revision; historical v1 inputs above are retained.",
+    "image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f",
+    "artifacts": {
+      "results/mtp-native-build-v2/build.log": "9454d915ea5652ea34cdbd2a3521c0e4ac96089d001e8e8e593a69382788fa54",
+      "results/mtp-native-build-v2/build.json": "fdc009e954179a8b6a3ad2b11ad5a8bc428946ab309f6cf795daa26952f0df17",
+      "results/mtp-native-build-v2/SHA256SUMS": "6b04bf0d13a3e962d5f0cdcf7906ceaada1414edf7c06b5587f92e28dd71444c",
+      "results/mtp-image-build-v2/receipt.json": "29676e430d8ed3488416208b5dfa6353731dc3263575e11ca6cbce38a860ac1f",
+      "results/mtp-image-build-v2/build.log": "2c7b5da14163cfd3bf2cee11b8637d63efa243c000efeddd4b04f54d875c7fda",
+      "results/mtp-image-build-v2/startup.log": "0acb3f67b69753c0a20711baca75667fa0251ef6200c21beea45c939e53ad2e4"
+    }
+  }
+}

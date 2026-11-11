@@ -38,6 +38,9 @@ retained metadata under `data/research/` binds evidence to checksums and identit
 
 - [Training-free reasoning efficiency](reasoning-efficiency.md): DeepConf and related research, opt-in request policies, a bounded paired mini suite and new measurements.
 - [Strategic reasoning with retained paths](strategic-reasoning.md): Astra-reviewed proposal for calibrated early exits and optional targeted search; not implemented or measured.
+- [Adaptive API prototype](strategic-reasoning-prototype.md): executable checked early answers, experimental routing, charged replay and MTP confidence coverage; separate from the proposed stateful search.
+- [MTP confidence prerequisite](mtp-confidence-gap.md): optional pinned backend patch, actual CUDA coverage/alignment controls, and passive confidence windows; no active pruning.
+- [Stratified reasoning suite](reasoning-suite.md): 60 measured tasks, three difficulty tiers and six coding tasks per tier, with a hard 20-minute ceiling.
 - [Main research index](../../RECHERCHE.md): current LLM decisions and dated evidence.
 - [Model and runtime](model-and-runtime.md): pins and deployment constraints.
 - [October 2 performance/integration](20261002-performance-and-integration.md).

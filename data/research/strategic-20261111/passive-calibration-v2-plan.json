@@ -1,0 +1,18 @@
+{
+  "frozen_at": "2026-11-11T16:33:32.253674+00:00",
+  "reason": "V1 lost UTF-8 fragment records; v2 fixes raw recording and rejects incomplete probability streams. Original v1 results and plan are retained.",
+  "scope": "Repeat unchanged dev60 baseline and passive observation on one new v2 image; no policy tuning, thresholds, pruning or holdout outcomes.",
+  "suite_sha256": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7",
+  "observer_sha256": "a3884ed7fb8a1fffcaa60b3b4d10de0d1651bc59bf25bc0ba8d289917c08e2f1",
+  "benchmark_sha256": "7336848c06b2ff87bae983b0c1bf03a5e19a8c27cbaea9d555880a78b791deae",
+  "primary": "First complete32-token reasoning window; higher negative mean top20 logp predicts correct; fixed direction AUROC, ties0.5, absent class null.",
+  "missingness": "Retain missing scores by family/difficulty/length/correctness; no imputation or shortened windows.",
+  "limits": "Each configuration has15 excluded warmups and60 measured requests, hard sub20minute supervisor, medium reasoning and4096 cap unchanged. Truncations leave status incomplete.",
+  "comparison": "Require same new image and exact request equality except probability flags; report all output/usage/finish mismatches. Sequential timing only descriptive.",
+  "source_snapshot_amendment": "Always capture strategic_reasoning.py because it is imported even for baseline; historical v1 unused-import omission is not rewritten.",
+  "prior_information": "V1 outputs/usage identical all75requests;55/60 correct,2truncations; primary46available43correct3incorrect, fixed-direction AUROC0.596899,14missing. Development only; no0.5pp guarantee.",
+  "execution_identity_bound_at": "2026-11-11T16:39:46.549974+00:00",
+  "image_id": "sha256:14864c1b5bbd59b279e26fd27b3508b01aa187c4a7eada8c732f6467b92bc18f",
+  "build_receipt_sha256": "29676e430d8ed3488416208b5dfa6353731dc3263575e11ca6cbce38a860ac1f",
+  "runtime_manifest_sha256": "6b04bf0d13a3e962d5f0cdcf7906ceaada1414edf7c06b5587f92e28dd71444c"
+}
