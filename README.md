@@ -298,6 +298,11 @@ experimental. Specific short error notes improved 3 of 15 controlled cases
 without observed damage, but cost 3.85 times as many tokens as unchanged
 continuation. This does not establish benchmark savings or a safe pruning gate.
 See the journal for numeric self-estimation failures and all charged probe costs.
+The opt-in `--single-policy caveman` tests terse internal notes while retaining
+normal final-answer requirements. Its frozen8192-cap trial was negative and
+incomplete: on23 returned task pairs it used52394 tokens versus31496 baseline,
+with20 versus22 correct. The next request timed out; full-suite cost remains
+unknown. It is an experimental request policy, with no runtime-default change.
 
 Use `--single-policy baseline` to run the full 60-task suite once per
 configuration; each invocation keeps the 20-minute supervisor.

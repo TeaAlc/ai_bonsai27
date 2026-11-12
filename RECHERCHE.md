@@ -15,6 +15,15 @@ numeric success judgements were weak and costly. No production policy is
 promoted. See the journal and checksum-bound aggregate measurement records for
 all negative, incomplete and descriptive timing results.
 
+The November12 Caveman-inspired internal-reasoning instruction also failed.
+Within the20-minute ceiling,23 measured answers returned before the24th
+request timed out. On the same23 tasks, baseline had22 correct and31496
+actual tokens; candidate20 correct and52394 tokens. Missing usage remains
+unknown; this is a partial comparison, not a60-task score or saving claim.
+The upstream skill's response-only savings do not establish thinking savings.
+The frozen prompt, Astra review, source limitations and evidence hashes are
+recorded in the journal and `data/research/strategic-20261112/`.
+
 The [November 11 reasoning efficiency study](docs/research/reasoning-efficiency.md)
 examines DeepConf, compact reasoning, native budgets and calibrated early exits
 without weight training. It adds opt-in request policies and a warmed,

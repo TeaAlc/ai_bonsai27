@@ -1,0 +1,21 @@
+{
+  "retrieved_date": "2026-11-12",
+  "sources": [
+    {
+      "url": "https://github.com/JuliusBrussee/caveman/blob/main/skills/caveman/SKILL.md",
+      "kind": "upstream skill",
+      "relevance": "Preserve semantic payload, negation, exact quantities, normal code and clarity. Response-style instructions are adapted to internal reasoning only; no installation or external executable is needed."
+    },
+    {
+      "url": "https://docs.caveman.so/caveman/benchmarks",
+      "kind": "upstream benchmark limitations",
+      "relevance": "Reported response-style output savings do not establish thinking-token reduction or total-token savings. Historical published numbers are not host measurements."
+    },
+    {
+      "url": "https://arxiv.org/html/2606.24083v1",
+      "kind": "primary research paper",
+      "relevance": "Separates input compression from output constraints. Decoder caps vary by reduction level; optional Qwen thinking disabled; hidden-reasoning accounting limits transfer to this experiment."
+    }
+  ],
+  "scope": "No external quality or reduction figure is treated as a Bonsai measurement. See frozen C1 plan and actual raw evidence."
+}

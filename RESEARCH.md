@@ -1,6 +1,6 @@
 # Reasoning efficiency experiment log
 
-Updated: 2026-11-11. The user lifted the 19:00 Berlin deadline and requested an
+Updated: 2026-11-12. The user lifted the 19:00 Berlin deadline and requested an
 update after every experiment. This file records hypotheses, changes, evidence
 and decisions. Documentation is in English, following repository policy.
 
@@ -20,6 +20,15 @@ full task coverage. Sequential warmed request time is descriptive.
 | Delimiter128 | 54/60 | 60/60 | 32,058 | 42.53% | 449.654 |
 | Routed256 | 54/60 | 59/60 | 37,190 | 33.33% | 535.747 |
 | Compact+delimiter128 | 51/60 | 59/60 | 34,833 | 37.55% | 506.452 |
+
+November12 followup: a frozen Caveman-inspired reasoning-only instruction
+failed its screen. Only23 measured answers returned before the24th request
+hit the remaining deadline;36 were unissued. On those same23 tasks, baseline
+scored22 with31496 tokens, candidate20 with52394. Candidate total usage is
+unknown because of the timeout;52394 is a lower bound, already above the
+50%-saving target. No whole-suite accuracy or saving is claimed. See
+[C1 measurements](data/research/strategic-20261112/caveman-measurements.json)
+and the chronological C1 entry below.
 
 The draft policy did not finish all60 and has unknown transport cost; it cannot
 support a whole-suite saving or accuracy claim. In the separate repair screen,
@@ -1121,3 +1130,102 @@ visible output, plus fresh matched evidence. Native KV branching, an auxiliary
 SLM and active DeepConf pruning are not implemented production capabilities.
 The60-task results remain exploratory and cannot demonstrate a0.5pp population
 margin; original benchmark evaluation is deferred until a candidate is frozen.
+
+
+## 2026-11-12 — C1 preregistration: Caveman-inspired internal reasoning
+
+User requested web research into Caveman and a "Think like a Caveman" trial.
+The local skill and upstream SKILL.md shorten prose while preserving payload;
+the upstream [benchmark documentation](https://docs.caveman.so/caveman/benchmarks)
+explicitly does not demonstrate thinking-token savings. Its response-only
+figures cannot be treated as total-token savings on Bonsai. The primary
+[CAVEWOMAN study](https://arxiv.org/abs/2606.24083) reports output compression
+benefits but input compression regressions on its tested models. These are
+external measurements, not evidence for this host or this reasoning policy.
+
+Astra medium reviewed one proposed instruction and recommended explicitly
+restricting its style to internal reasoning, preserving final explanations and
+necessary uncertainty. That wording is frozen before inference in
+[data/research/strategic-20261112/caveman-plan.json](data/research/strategic-20261112/caveman-plan.json).
+The experimental policy adds only that system instruction. All60 Dev tasks,
+15 excluded warmups, medium effort, completion cap8192, temperature0, seed4711,
+and cache disabled remain fixed. No routing, judges, native reasoning budget,
+repair, or fallback. No hidden labels or tests reach inference. Original
+grading and code execution remain unchanged. Count actual prompt+completion,
+including instruction overhead; reasoning retokenization is supplementary.
+
+Compare against the checksum-bound historical 56/60,55781-token baseline on
+the same runtime. Require all60 normal completions, no paired losses, at least
+56 correct, at most27890 measured tokens and shorter measured request time for
+a promising screen. This does not establish the population quality margin.
+Timing across dates is descriptive, subject to host conditions. No prompt
+variants will be selected using these results. A returned cap is a failure;
+unknown transport usage precludes whole-suite claims.
+
+Additional source audit before interpreting C1: CAVEWOMAN changes decoder
+caps across its compression levels (400/300/200/150/20), leaves optional
+Qwen3.5 thinking off, and describes hidden-reasoning accounting limitations.
+Its percentage savings therefore do not isolate reasoning-style effects under
+our equal8192-cap contract. Its pricing-weighted cost is also distinct from our
+unweighted actual prompt+completion token objective. C1 changes none of these
+controls and uses the original graders and answer-extraction rules.
+
+### C1 result — negative and incomplete within the 20-minute ceiling
+
+Raw immutable evidence: `results/strategic-20261112/stratified60-caveman8192-dev/`. Elapsed 1155.501s,
+15 excluded warmups,23 measured answers returned,24th request timed out,
+36 tasks unissued. The23 returned answers contain20 correct normal answers
+and three8192-token caps (HumanEval32,39,64). Actual returned measured usage
+is **52394 tokens**, only a lower bound: the timed-out MATH345 request has
+unknown usage. No whole-suite accuracy, total cost or saving is reported.
+The overall clock reduced that last request to about41.733s; this was a
+remaining-deadline timeout, not a demonstrated240-second per-task failure.
+
+On the identical23 returned task IDs, historical baseline scored
+22/23 with
+31496 actual tokens; candidate20/23
+with52394. Two known paired losses: HumanEval32 and64; no known wins.
+This subset is descriptive and biased by frozen request order, not a whole
+benchmark comparison. HumanEval39 was capped in both arms. MATH345 remains
+unresolved; its missing result is not imputed or silently assigned a known
+cost. Summed measured request seconds on the23 returned pairs were
+537.377 baseline and
+1007.957 candidate;
+sequential timing across dates is descriptive.
+
+The fixed50% target allows at most27890 measured tokens; the known lower
+bound already exceeds it. Thus the negative cost decision does not depend on
+the missing responses. The strict comparer refused acceptance because the
+server was still busy at finalization; unknown request usage also prevents
+a complete comparison. No audit rule was relaxed, raw evidence rewritten,
+failed task dropped, or grader changed. No fallback was issued after timeout.
+A later idle observation is recorded separately from the original finalizer.
+
+Passive inspection of capped HumanEval32 found294 nonempty reasoning lines,
+227 unique, median5 words per line,67 repeated-line occurrences, and no visible
+answer. Short fragments did not ensure a short reasoning chain. This does not
+prove that repeated lines are invalid or provide a safe pruning signal.
+The candidate preserves correction and necessary checks but fails the joint
+objective. Reject this particular frozen instruction; do not generalize to
+every possible Caveman prompt or select a new wording using these scores.
+Production settings and the independent holdout remain unchanged.
+
+Checksum-bound aggregate: [caveman-measurements.json](data/research/strategic-20261112/caveman-measurements.json).
+
+C1 post-run verification: image, container, launch arguments, executable, model
+identities, fixture hash, grader AST and coding-runner hash all match baseline.
+Every captured source hash still matches the working source. Later read-only
+slot observation at 2026-11-12T06:40:59.464367+00:00 confirms
+server_idle=true; this does not recover the missing API usage
+or change the immutable report's busy finalizer state.
+
+C1 implementation validation: `tests/run-regressions.sh` passed in full with
+local mock-socket access outside the sandbox. Retained log
+`results/strategic-20261112/regressions-caveman.log` SHA256
+`6a129b229729813716fe9911299c61fcac841e2cb65f89e7daa245d8b448e74c`. Changed Python files parse
+without bytecode output; all new research JSON parses. Documentation website
+regenerated through `node tools/build-docs.mjs`. No runtime image rebuild was
+needed because only an opt-in host request instruction changed. No production
+configuration, original grader, hidden tests, benchmark fixtures, or holdout
+was modified. The failed inference screen remains failed independently of
+the passing offline implementation checks.

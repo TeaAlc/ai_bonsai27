@@ -84,6 +84,12 @@ class ReasoningTests(unittest.TestCase):
         self.assertEqual(output['reasoning_budget_tokens'], 256)
         self.assertEqual(apply_policy(request, 'baseline'), request)
         self.assertEqual(apply_policy(request, 'budget', 64)['messages'], request['messages'])
+        caveman = apply_policy(request, 'caveman')
+        self.assertEqual(request, original)
+        self.assertEqual(caveman['messages'][1:], request['messages'][1:])
+        self.assertTrue(caveman['messages'][0]['content'].startswith('Return JSON.\n\n'))
+        self.assertEqual({key: value for key, value in caveman.items() if key != 'messages'},
+                         {key: value for key, value in request.items() if key != 'messages'})
         for value in (0, True, 4097, '512'):
             with self.assertRaises(ValueError):
                 apply_policy(request, 'compact-budget', value)

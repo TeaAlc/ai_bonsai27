@@ -20,7 +20,15 @@ DRAFT = (
     'Approximate length requests do not require counting individual words.'
 )
 CONCISE = 'Think concisely. Avoid redundant checks. Stop once solved. Preserve the requested answer format.'
-POLICIES = ('baseline', 'compact', 'draft', 'compact-budget', 'budget', 'concise', 'checked-budget')
+CAVEMAN = (
+    'Think like a smart caveman in your internal reasoning only: short reasoning '
+    'fragments, no filler or repeated '
+    'narration. Keep exact quantities, negation, assumptions, necessary '
+    'calculations and checks. If a step is wrong, correct it briefly and '
+    'continue. Do not invent abbreviations. Write the final answer normally, '
+    'preserving code, requested explanations, and the requested format.'
+)
+POLICIES = ('baseline', 'compact', 'draft', 'compact-budget', 'budget', 'concise', 'checked-budget', 'caveman')
 
 
 def apply_policy(request, policy, budget=512):
@@ -33,7 +41,8 @@ def apply_policy(request, policy, budget=512):
     messages = result.get('messages')
     if not isinstance(messages, list) or not messages:
         raise ValueError('A nonempty messages array is required')
-    instruction = DRAFT if policy == 'draft' else CONCISE if policy == 'concise' else COMPACT
+    instruction = (CAVEMAN if policy == 'caveman' else DRAFT if policy == 'draft'
+                   else CONCISE if policy == 'concise' else COMPACT)
     # Append to an existing system message without changing its position or role.
     if policy in ('budget', 'checked-budget'):
         pass  # Native transition alone: no prompt-token overhead.

@@ -1,0 +1,37 @@
+{
+  "experiment": "C1-caveman-reasoning-only",
+  "registered_date": "2026-11-12",
+  "hypothesis": "A fixed Caveman-inspired internal-reasoning style reduces actual prompt plus completion usage without losing benchmark correctness.",
+  "instruction": "Think like a smart caveman in your internal reasoning only: short reasoning fragments, no filler or repeated narration. Keep exact quantities, negation, assumptions, necessary calculations and checks. If a step is wrong, correct it briefly and continue. Do not invent abbreviations. Write the final answer normally, preserving code, requested explanations, and the requested format.",
+  "policy_source_sha256": "9b1b3eae48a42cd2f10dc38f05deda53fb0189dcbcb11454a5c242a42bbd8a34",
+  "baseline": "results/strategic-20261111/stratified60-baseline8192-ready-dev",
+  "candidate": "caveman",
+  "tasks": "all 60 fixed dev tasks; unchanged 15 excluded warmups",
+  "controls": {
+    "reasoning_effort": "medium",
+    "max_tokens": 8192,
+    "temperature": 0,
+    "seed": 4711,
+    "cache_prompt": false,
+    "request_timeout_seconds": 240,
+    "supervisor_seconds": 1190
+  },
+  "native_reasoning_budget": null,
+  "routing": null,
+  "fallback": null,
+  "grader_changes": false,
+  "screen_target": {
+    "maximum_actual_measured_tokens": 27890,
+    "minimum_correct": 56,
+    "paired_losses": 0,
+    "normal_completions": 60,
+    "request_seconds_less_than": 911.464126497
+  },
+  "acceptance_limit": "A 60-task development screen cannot establish <=0.5 percentage point population loss; historical sequential timing is descriptive. All failed, capped and unknown-cost requests remain visible. No prompt search on results.",
+  "sources": [
+    "https://github.com/JuliusBrussee/caveman/blob/main/skills/caveman/SKILL.md",
+    "https://docs.caveman.so/caveman/benchmarks",
+    "https://arxiv.org/abs/2606.24083"
+  ],
+  "astra_feedback": "Use internal reasoning only; preserve requested final explanations and uncertainty; no hard reasoning budget, no routing, one unchanged prompt."
+}

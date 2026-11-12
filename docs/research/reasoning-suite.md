@@ -90,6 +90,14 @@ completion cap remains 4096. This cap includes reasoning and visible answer;
 Compare only configurations with the same recorded cap. Old reports without
 `max_tokens` retain their original 4096 contract.
 
+The opt-in `--single-policy caveman` tests a fixed, Caveman-inspired instruction
+for internal reasoning only. It preserves final-answer requirements and adds
+no native reasoning budget, router or fallback. Use the same cap and runtime
+as its baseline and count the added system instruction in actual API usage.
+The upstream response-style skill's reported savings are not evidence of
+thinking-token savings. See the frozen November 12 plan and results in
+[RESEARCH.md](../../RESEARCH.md).
+
 A fully returned first controller attempt that hits its length cap can now be
 counted as a failed task while the remaining fixed suite proceeds, provided
 every issued attempt has a saved response and the server is confirmed idle.

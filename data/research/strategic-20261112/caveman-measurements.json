@@ -1,0 +1,61 @@
+{
+  "experiment": "C1-caveman-reasoning-only",
+  "status": "incomplete",
+  "error": "TimeoutError: timed out",
+  "elapsed_seconds": 1155.5008203069738,
+  "declared_measured_tasks": 60,
+  "returned_measured_answers": 23,
+  "attempted_measured_tasks": 24,
+  "unissued_measured_tasks": 36,
+  "returned_correct": 20,
+  "returned_normal": 20,
+  "known_measured_token_lower_bound": 52394,
+  "known_measured_prompt_tokens": 5153,
+  "known_measured_completion_tokens": 47241,
+  "unknown_usage_tasks": [
+    "math500/test/intermediate_algebra/345.json"
+  ],
+  "whole_suite_total_tokens": null,
+  "whole_suite_accuracy": null,
+  "whole_suite_token_reduction": null,
+  "whole_suite_time_reduction": null,
+  "warmups": {
+    "returned": 15,
+    "tokens": 6651
+  },
+  "matched_returned_pairs": {
+    "tasks": 23,
+    "baseline_correct": 22,
+    "candidate_correct": 20,
+    "baseline_tokens": 31496,
+    "candidate_tokens": 52394,
+    "baseline_request_seconds": 537.3771421829879,
+    "candidate_request_seconds": 1007.9570619499427,
+    "losses": [
+      "HumanEval/32",
+      "HumanEval/64"
+    ],
+    "wins": []
+  },
+  "strict_comparer": "Rejected: server was not confirmed idle; incomplete transport usage also forbids whole-suite comparison. No rule relaxed.",
+  "server_idle_at_finalization": false,
+  "raw_evidence_index_sha256": "f5bc1ec1938c103abfac9873e853abb9e76665a6b8feffdb9b866f38415fe50c",
+  "baseline_evidence_index_sha256": "823c11367d17b27b28fb62552545c7b3a78dade28fc532a4d958cae60e46fc07",
+  "decision": "Reject this frozen candidate: even known token lower bound exceeds 27890; two known paired losses. No full-suite accuracy/saving claim; no policy promotion.",
+  "identity_and_grader_checks": {
+    "image_id": true,
+    "container_id": true,
+    "argv": true,
+    "executable": true,
+    "models": true,
+    "grader_and_coding_runner": true,
+    "fixtures": true,
+    "current_sources_stayed_frozen": true
+  },
+  "later_idle_observation": {
+    "observed_at": "2026-11-12T06:40:59.464367+00:00",
+    "server_idle": true,
+    "notice": "Read-only later observation; does not amend the immutable raw report or recover missing response usage.",
+    "artifact_sha256": "ef9814a7d375d0eb658298c4fcd1746dc288289222bec61ec0a7768b8b79b529"
+  }
+}
