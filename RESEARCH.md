@@ -3344,3 +3344,67 @@ and negative evidence, freeze this candidate for any future independent/full
 benchmark comparison, and leave production defaults unchanged. Dynamic native
 steering and state-correct helper-logit contrast remain concrete future work,
 with no claimed efficacy or ready-to-enable implementation.
+
+### Final metadata-only continuation: text tokenization probe declared
+
+The optimization benchmark batch is closed, but use the remaining deadline
+window to test the next helper prerequisite on freshly authored text strings.
+Load only the already pinned Qwen3.5-0.8B tokenizer JSON with a temporary,
+version-pinned tokenizers0.22.2 wheel under /tmp; no global installation, model
+weights or training. Compare exact ID sequences with the idle Bonsai /tokenize
+endpoint, explicitly disabling automatic added boundaries and enabling special
+-token parsing. Include ordinary multilingual/code/whitespace inputs, common
+chat/thinking markers, and explicitly separate extra audio/padding markers.
+Record every string, request, response, mismatch and tokenizer provenance.
+This finite diagnostic cannot prove complete equivalence or optimization
+quality/speed. No completion/generation requests or benchmark fixtures are used.
+Package source: https://pypi.org/project/tokenizers/0.22.2/.
+
+### Final text-tokenization result, 17:53 UTC
+
+The preregistered diagnostic matches 21/22 ordinary strings, 6/6 common
+thinking/chat/vision-marker strings and 0/3 explicitly separate extra audio
+markers. The ordinary mismatch contains decomposed combining-accent text:
+`café café naïve Straße`. Matching vocabulary IDs and merge lists therefore
+do not guarantee matching text tokenization. The exact cause, such as
+pretokenization versus normalization, is not established. All raw requests,
+responses, fixtures and the exact analysis source are checksum-indexed in
+helper-text-tokenization.json. No weights, training or completion calls occur.
+
+Astra's review agrees that independently re-tokenizing a shared text prefix
+cannot be assumed equivalent. This does not reject all helper contrast:
+a native implementation could feed the exact accepted main token IDs directly
+into the helper, with helper-specific instruction prefixes kept separate.
+Unknown extra IDs remain a distinct requirement. First check whether the two
+ordinary mismatch ID sequences decode to the same original UTF-8 bytes, without
+normalizing input or changing the tokenizer; this is only a diagnostic and
+cannot establish equivalent helper states or predictions.
+
+### Supplementary decoding result, 17:54 UTC
+
+The helper's own IDs decode to NFC-composed `café café naïve Straße`, while
+Bonsai's IDs decoded through the same shared vocabulary preserve the original
+`café café naïve Straße` bytes. Thus the discrepancy is not merely an
+alternative segmentation of identical bytes. The retained helper tokenizer
+JSON explicitly declares an NFC normalizer. The observed Bonsai path preserves
+the decomposed form in this probe. This explains a concrete compatibility
+limit without establishing all other tokenizer behavior.
+
+Direct accepted-ID feeding remains an integration hypothesis: it avoids
+independent helper text normalization, but exposes the helper to a token
+sequence different from its usual encoder output. Its prediction quality and
+all extra-token/state contracts still need testing. Do not normalize Bonsai
+inputs, alter benchmark fixtures, infer efficacy or load helper weights from
+this result. Retain helper-token-decoding.json and the original31-string
+probe. Zero generated tokens and zero new benchmark tasks in both checks.
+
+The metadata-only continuation ends before the user cutoff. Optimization
+rankings and measured baseline/candidate numbers are unchanged; this new
+finding is a future-integration prerequisite, not a successful optimization.
+
+Astra confirms the normalization interpretation after reviewing the decode
+result. Both supplementary evidence indices pass checksum verification. The
+combined final source set parses 54 Python files and 64 JSON files; the earlier
+62-JSON count describes the benchmark-batch checkpoint before these two
+metadata-only additions. The temporary package remains under /tmp, with no
+binaries, model weights or local raw results added to Git.

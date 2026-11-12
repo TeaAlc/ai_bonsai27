@@ -1,0 +1,18 @@
+{
+  "purpose": "Supplementary ordinary mismatch byte decoding; no inference",
+  "input_measurement_sha256": "29c2e858e30163a94246348e62770176c315d3699a3c8b5760358469a6a87668",
+  "rows": [
+    {
+      "original": "café café naïve Straße",
+      "decoded": {
+        "helper": "café café naïve Straße",
+        "bonsai": "café café naïve Straße"
+      },
+      "both_equal_original_utf8": false
+    }
+  ],
+  "generated_tokens": 0,
+  "equivalent_helper_states_proven": false,
+  "artifact": "results/strategic-20261112/helper-token-decoding",
+  "evidence_index_sha256": "1bdf07b988e9917f6577a9ef1d230f5a867afbdca99b1a383b1a53da887440da"
+}

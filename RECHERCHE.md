@@ -1,5 +1,11 @@
 # Bonsai 2 research and measurement index
 
+The final helper prerequisite additionally finds a text-encoding mismatch:
+Qwen3.5-0.8B applies NFC normalization in one independent combining-accent
+probe, while Bonsai preserves its bytes. Exact shared vocabulary/merges do
+not guarantee interchangeable text encoding. No helper weights, completion
+calls or optimization claims follow; see the final RESEARCH.md entries.
+
 Final original-deployment confirmation (one slot, exactly 32,000 context tokens):
 baseline 56/60, 48,925 generated tokens, 941.222 task seconds; unchanged
 bounded-delimiter 57/60, 38,043 tokens, 654.809 seconds. This is 22.24% fewer

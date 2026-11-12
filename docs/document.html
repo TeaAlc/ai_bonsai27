@@ -487,7 +487,12 @@ verified host bundles are unchanged. See <a href="document.html?doc=building.md"
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
-<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><p>Final original-deployment confirmation (one slot, exactly 32,000 context tokens):
+<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><p>The final helper prerequisite additionally finds a text-encoding mismatch:
+Qwen3.5-0.8B applies NFC normalization in one independent combining-accent
+probe, while Bonsai preserves its bytes. Exact shared vocabulary/merges do
+not guarantee interchangeable text encoding. No helper weights, completion
+calls or optimization claims follow; see the final RESEARCH.md entries.</p>
+<p>Final original-deployment confirmation (one slot, exactly 32,000 context tokens):
 baseline 56/60, 48,925 generated tokens, 941.222 task seconds; unchanged
 bounded-delimiter 57/60, 38,043 tokens, 654.809 seconds. This is 22.24% fewer
 generated tokens and 30.43% less measured time, with zero paired losses and
@@ -3947,6 +3952,57 @@ and negative evidence, freeze this candidate for any future independent/full
 benchmark comparison, and leave production defaults unchanged. Dynamic native
 steering and state-correct helper-logit contrast remain concrete future work,
 with no claimed efficacy or ready-to-enable implementation.</p>
+<h3 id="final-metadata-only-continuation-text-tokenization-probe-declared">Final metadata-only continuation: text tokenization probe declared</h3><p>The optimization benchmark batch is closed, but use the remaining deadline
+window to test the next helper prerequisite on freshly authored text strings.
+Load only the already pinned Qwen3.5-0.8B tokenizer JSON with a temporary,
+version-pinned tokenizers0.22.2 wheel under /tmp; no global installation, model
+weights or training. Compare exact ID sequences with the idle Bonsai /tokenize
+endpoint, explicitly disabling automatic added boundaries and enabling special
+-token parsing. Include ordinary multilingual/code/whitespace inputs, common
+chat/thinking markers, and explicitly separate extra audio/padding markers.
+Record every string, request, response, mismatch and tokenizer provenance.
+This finite diagnostic cannot prove complete equivalence or optimization
+quality/speed. No completion/generation requests or benchmark fixtures are used.
+Package source: <a href="https://pypi.org/project/tokenizers/0.22.2/">https://pypi.org/project/tokenizers/0.22.2/</a>.</p>
+<h3 id="final-text-tokenization-result-1753-utc">Final text-tokenization result, 17:53 UTC</h3><p>The preregistered diagnostic matches 21/22 ordinary strings, 6/6 common
+thinking/chat/vision-marker strings and 0/3 explicitly separate extra audio
+markers. The ordinary mismatch contains decomposed combining-accent text:
+<code>café café naïve Straße</code>. Matching vocabulary IDs and merge lists therefore
+do not guarantee matching text tokenization. The exact cause, such as
+pretokenization versus normalization, is not established. All raw requests,
+responses, fixtures and the exact analysis source are checksum-indexed in
+helper-text-tokenization.json. No weights, training or completion calls occur.</p>
+<p>Astra&#39;s review agrees that independently re-tokenizing a shared text prefix
+cannot be assumed equivalent. This does not reject all helper contrast:
+a native implementation could feed the exact accepted main token IDs directly
+into the helper, with helper-specific instruction prefixes kept separate.
+Unknown extra IDs remain a distinct requirement. First check whether the two
+ordinary mismatch ID sequences decode to the same original UTF-8 bytes, without
+normalizing input or changing the tokenizer; this is only a diagnostic and
+cannot establish equivalent helper states or predictions.</p>
+<h3 id="supplementary-decoding-result-1754-utc">Supplementary decoding result, 17:54 UTC</h3><p>The helper&#39;s own IDs decode to NFC-composed <code>café café naïve Straße</code>, while
+Bonsai&#39;s IDs decoded through the same shared vocabulary preserve the original
+<code>café café naïve Straße</code> bytes. Thus the discrepancy is not merely an
+alternative segmentation of identical bytes. The retained helper tokenizer
+JSON explicitly declares an NFC normalizer. The observed Bonsai path preserves
+the decomposed form in this probe. This explains a concrete compatibility
+limit without establishing all other tokenizer behavior.</p>
+<p>Direct accepted-ID feeding remains an integration hypothesis: it avoids
+independent helper text normalization, but exposes the helper to a token
+sequence different from its usual encoder output. Its prediction quality and
+all extra-token/state contracts still need testing. Do not normalize Bonsai
+inputs, alter benchmark fixtures, infer efficacy or load helper weights from
+this result. Retain helper-token-decoding.json and the original31-string
+probe. Zero generated tokens and zero new benchmark tasks in both checks.</p>
+<p>The metadata-only continuation ends before the user cutoff. Optimization
+rankings and measured baseline/candidate numbers are unchanged; this new
+finding is a future-integration prerequisite, not a successful optimization.</p>
+<p>Astra confirms the normalization interpretation after reviewing the decode
+result. Both supplementary evidence indices pass checksum verification. The
+combined final source set parses 54 Python files and 64 JSON files; the earlier
+62-JSON count describes the benchmark-batch checkpoint before these two
+metadata-only additions. The temporary package remains under /tmp, with no
+binaries, model weights or local raw results added to Git.</p>
 </article>
 <article data-doc="api-examples.md" data-title="Text and vision API examples" hidden>
 <p class="source"><a href="api-examples.md">Markdown source</a></p>
@@ -13670,6 +13726,17 @@ reasoning confidence. Without independent calibration, full-distribution
 coverage and paid prefix restoration, a low-entropy prefix such as a code fence
 would not certify a correct solution. No improvised active stopping rule is
 introduced before the cutoff. These remain future research contracts.</p>
+<p>The final metadata-only continuation tests31 freshly authored strings, with
+no completion calls or helper weights. Qwen3.5-0.8B matches21/22 ordinary
+strings and6/6 common special-marker strings;3 extra audio-marker strings
+all differ. In the ordinary mismatch, the helper&#39;s NFC normalizer composes
+a combining accent, while Bonsai preserves the original decomposed bytes.
+Exact shared vocabulary and merges therefore do not imply interchangeable
+text encoding. Directly feeding accepted main token IDs remains a possible
+native integration, with untested helper-state/prediction effects; inputs
+and benchmark fixtures are unchanged. See helper-text-tokenization.json and
+helper-token-decoding.json. This is compatibility evidence, not a measured
+speed or quality improvement.</p>
 </article>
 <article data-doc="research/reasoning-suite.md" data-title="Sixty-task reasoning screen" hidden>
 <p class="source"><a href="research/reasoning-suite.md">Markdown source</a></p>

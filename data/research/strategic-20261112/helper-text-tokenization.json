@@ -1,0 +1,764 @@
+{
+  "recorded_at": "2026-11-12T17:52:59.234733+00:00",
+  "purpose": "Independent authored text tokenization prerequisite; not optimization efficacy",
+  "helper_repository": "Qwen/Qwen3.5-0.8B",
+  "helper_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "tokenizer_json_sha256": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42",
+  "package_version": "0.22.2",
+  "package_extension_sha256": "c116fcf1e80d461ce0a35c332974f25949e8359416f50b3d53371810d2ce1ccc",
+  "groups": {
+    "ordinary": {
+      "cases": 22,
+      "matching": 21
+    },
+    "common_special": {
+      "cases": 6,
+      "matching": 6
+    },
+    "extra_audio": {
+      "cases": 3,
+      "matching": 0
+    }
+  },
+  "rows": [
+    {
+      "group": "ordinary",
+      "text": "",
+      "helper_ids": [],
+      "bonsai_ids": [],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "Hello world.",
+      "helper_ids": [
+        9419,
+        1814,
+        13
+      ],
+      "bonsai_ids": [
+        9419,
+        1814,
+        13
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "  leading and trailing  ",
+      "helper_ids": [
+        220,
+        6187,
+        321,
+        26849,
+        256
+      ],
+      "bonsai_ids": [
+        220,
+        6187,
+        321,
+        26849,
+        256
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "\tspaces\n\nnew lines\r\n",
+      "helper_ids": [
+        1838,
+        26453,
+        271,
+        902,
+        4965,
+        317
+      ],
+      "bonsai_ids": [
+        1838,
+        26453,
+        271,
+        902,
+        4965,
+        317
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "1 12 123 1234 0.001 -17 +2e-8",
+      "helper_ids": [
+        16,
+        220,
+        16,
+        17,
+        220,
+        16,
+        17,
+        18,
+        220,
+        16,
+        17,
+        18,
+        19,
+        220,
+        15,
+        13,
+        15,
+        15,
+        16,
+        471,
+        16,
+        22,
+        478,
+        17,
+        68,
+        12,
+        23
+      ],
+      "bonsai_ids": [
+        16,
+        220,
+        16,
+        17,
+        220,
+        16,
+        17,
+        18,
+        220,
+        16,
+        17,
+        18,
+        19,
+        220,
+        15,
+        13,
+        15,
+        15,
+        16,
+        471,
+        16,
+        22,
+        478,
+        17,
+        68,
+        12,
+        23
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "a+b=(c-d)/7; x<=y != z",
+      "helper_ids": [
+        64,
+        33932,
+        4391,
+        66,
+        1676,
+        5443,
+        22,
+        26,
+        830,
+        7946,
+        88,
+        931,
+        1110
+      ],
+      "bonsai_ids": [
+        64,
+        33932,
+        4391,
+        66,
+        1676,
+        5443,
+        22,
+        26,
+        830,
+        7946,
+        88,
+        931,
+        1110
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "def total(xs):\n    return sum(xs)\n",
+      "helper_ids": [
+        727,
+        2702,
+        51532,
+        1590,
+        198,
+        262,
+        460,
+        2542,
+        51532,
+        8,
+        198
+      ],
+      "bonsai_ids": [
+        727,
+        2702,
+        51532,
+        1590,
+        198,
+        262,
+        460,
+        2542,
+        51532,
+        8,
+        198
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "print(\"\\n\") # comment\n",
+      "helper_ids": [
+        1302,
+        4762,
+        77,
+        871,
+        653,
+        3847,
+        198
+      ],
+      "bonsai_ids": [
+        1302,
+        4762,
+        77,
+        871,
+        653,
+        3847,
+        198
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "The answer is not 42. Verify the sign.",
+      "helper_ids": [
+        760,
+        4087,
+        369,
+        524,
+        220,
+        19,
+        17,
+        13,
+        24624,
+        279,
+        1777,
+        13
+      ],
+      "bonsai_ids": [
+        760,
+        4087,
+        369,
+        524,
+        220,
+        19,
+        17,
+        13,
+        24624,
+        279,
+        1777,
+        13
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "Denke kurz. Prüfe Größe und Vorzeichen.",
+      "helper_ids": [
+        22881,
+        432,
+        68575,
+        13,
+        157041,
+        1795,
+        178297,
+        1962,
+        32225,
+        186012,
+        13
+      ],
+      "bonsai_ids": [
+        22881,
+        432,
+        68575,
+        13,
+        157041,
+        1795,
+        178297,
+        1962,
+        32225,
+        186012,
+        13
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "中文推理：先计算，再验证。",
+      "helper_ids": [
+        99986,
+        111892,
+        4960,
+        96218,
+        97792,
+        3709,
+        96390,
+        103838,
+        1710
+      ],
+      "bonsai_ids": [
+        99986,
+        111892,
+        4960,
+        96218,
+        97792,
+        3709,
+        96390,
+        103838,
+        1710
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "日本語と한국어を混ぜる。",
+      "helper_ids": [
+        247359,
+        18602,
+        174675,
+        30061,
+        28452,
+        214041,
+        28310,
+        1710
+      ],
+      "bonsai_ids": [
+        247359,
+        18602,
+        174675,
+        30061,
+        28452,
+        214041,
+        28310,
+        1710
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "العربية: ١٢٣، نتيجة",
+      "helper_ids": [
+        179415,
+        151479,
+        25,
+        220,
+        149,
+        94,
+        149,
+        95,
+        149,
+        96,
+        66459,
+        179105
+      ],
+      "bonsai_ids": [
+        179415,
+        151479,
+        25,
+        220,
+        149,
+        94,
+        149,
+        95,
+        149,
+        96,
+        66459,
+        179105
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "café café naïve Straße",
+      "helper_ids": [
+        895,
+        56868,
+        50203,
+        91603,
+        571,
+        178965
+      ],
+      "bonsai_ids": [
+        895,
+        56868,
+        39579,
+        52033,
+        91603,
+        571,
+        178965
+      ],
+      "identical": false
+    },
+    {
+      "group": "ordinary",
+      "text": "🙂 🚀 👩‍💻",
+      "helper_ids": [
+        169171,
+        10838,
+        248,
+        222,
+        59720,
+        102,
+        373,
+        235,
+        88995,
+        119
+      ],
+      "bonsai_ids": [
+        169171,
+        10838,
+        248,
+        222,
+        59720,
+        102,
+        373,
+        235,
+        88995,
+        119
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "x y z w",
+      "helper_ids": [
+        87,
+        3966,
+        88,
+        373,
+        231,
+        89,
+        373,
+        107,
+        86
+      ],
+      "bonsai_ids": [
+        87,
+        3966,
+        88,
+        373,
+        231,
+        89,
+        373,
+        107,
+        86
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "\u0000\u0001 control ",
+      "helper_ids": [
+        188,
+        189,
+        2444,
+        220,
+        221
+      ],
+      "bonsai_ids": [
+        188,
+        189,
+        2444,
+        220,
+        221
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "https://example.org/a?x=1&y=-2",
+      "helper_ids": [
+        2349,
+        1074,
+        8422,
+        2572,
+        13780,
+        30,
+        87,
+        28,
+        16,
+        5,
+        88,
+        10512,
+        17
+      ],
+      "bonsai_ids": [
+        2349,
+        1074,
+        8422,
+        2572,
+        13780,
+        30,
+        87,
+        28,
+        16,
+        5,
+        88,
+        10512,
+        17
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "{\"name\":\"Ada\",\"values\":[1,null,true]}",
+      "helper_ids": [
+        4754,
+        591,
+        3147,
+        92055,
+        2129,
+        3535,
+        8631,
+        16,
+        22357,
+        20691,
+        13587
+      ],
+      "bonsai_ids": [
+        4754,
+        591,
+        3147,
+        92055,
+        2129,
+        3535,
+        8631,
+        16,
+        22357,
+        20691,
+        13587
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "Reason short. Keep exact numbers. Check. Answer.",
+      "helper_ids": [
+        24342,
+        2716,
+        13,
+        13262,
+        4581,
+        4947,
+        13,
+        4109,
+        13,
+        21134,
+        13
+      ],
+      "bonsai_ids": [
+        24342,
+        2716,
+        13,
+        13262,
+        4581,
+        4947,
+        13,
+        4109,
+        13,
+        21134,
+        13
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "\n\n\n",
+      "helper_ids": [
+        1358
+      ],
+      "bonsai_ids": [
+        1358
+      ],
+      "identical": true
+    },
+    {
+      "group": "ordinary",
+      "text": "```python\nassert 17 + 25 == 42\n```",
+      "helper_ids": [
+        71093,
+        12305,
+        198,
+        2138,
+        220,
+        16,
+        22,
+        478,
+        220,
+        17,
+        20,
+        606,
+        220,
+        19,
+        17,
+        198,
+        71093
+      ],
+      "bonsai_ids": [
+        71093,
+        12305,
+        198,
+        2138,
+        220,
+        16,
+        22,
+        478,
+        220,
+        17,
+        20,
+        606,
+        220,
+        19,
+        17,
+        198,
+        71093
+      ],
+      "identical": true
+    },
+    {
+      "group": "common_special",
+      "text": "<think>",
+      "helper_ids": [
+        248068
+      ],
+      "bonsai_ids": [
+        248068
+      ],
+      "identical": true
+    },
+    {
+      "group": "common_special",
+      "text": "</think>",
+      "helper_ids": [
+        248069
+      ],
+      "bonsai_ids": [
+        248069
+      ],
+      "identical": true
+    },
+    {
+      "group": "common_special",
+      "text": "<|im_start|>assistant\n<think>",
+      "helper_ids": [
+        248045,
+        74455,
+        198,
+        248068
+      ],
+      "bonsai_ids": [
+        248045,
+        74455,
+        198,
+        248068
+      ],
+      "identical": true
+    },
+    {
+      "group": "common_special",
+      "text": "<|im_end|>",
+      "helper_ids": [
+        248046
+      ],
+      "bonsai_ids": [
+        248046
+      ],
+      "identical": true
+    },
+    {
+      "group": "common_special",
+      "text": "<|endoftext|>",
+      "helper_ids": [
+        248044
+      ],
+      "bonsai_ids": [
+        248044
+      ],
+      "identical": true
+    },
+    {
+      "group": "common_special",
+      "text": "<|vision_start|>image<|vision_end|>",
+      "helper_ids": [
+        248053,
+        1742,
+        248054
+      ],
+      "bonsai_ids": [
+        248053,
+        1742,
+        248054
+      ],
+      "identical": true
+    },
+    {
+      "group": "extra_audio",
+      "text": "<|audio_start|>",
+      "helper_ids": [
+        27,
+        91,
+        16245,
+        4747,
+        91,
+        29
+      ],
+      "bonsai_ids": [
+        248070
+      ],
+      "identical": false
+    },
+    {
+      "group": "extra_audio",
+      "text": "<|audio_end|>",
+      "helper_ids": [
+        27,
+        91,
+        16245,
+        6018,
+        91,
+        29
+      ],
+      "bonsai_ids": [
+        248071
+      ],
+      "identical": false
+    },
+    {
+      "group": "extra_audio",
+      "text": "<tts_pad>",
+      "helper_ids": [
+        60638,
+        2491,
+        29302,
+        29
+      ],
+      "bonsai_ids": [
+        248072
+      ],
+      "identical": false
+    }
+  ],
+  "generated_tokens": 0,
+  "completion_requests": 0,
+  "weights_downloaded": false,
+  "full_equivalence_proven": false,
+  "artifact": "results/strategic-20261112/helper-text-tokenization",
+  "evidence_index_sha256": "252cf5c83226301bd08efa84e9599635c9426ff34b472e005844b5947e6601dc"
+}

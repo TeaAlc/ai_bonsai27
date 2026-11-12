@@ -431,3 +431,16 @@ reasoning confidence. Without independent calibration, full-distribution
 coverage and paid prefix restoration, a low-entropy prefix such as a code fence
 would not certify a correct solution. No improvised active stopping rule is
 introduced before the cutoff. These remain future research contracts.
+
+
+The final metadata-only continuation tests31 freshly authored strings, with
+no completion calls or helper weights. Qwen3.5-0.8B matches21/22 ordinary
+strings and6/6 common special-marker strings;3 extra audio-marker strings
+all differ. In the ordinary mismatch, the helper's NFC normalizer composes
+a combining accent, while Bonsai preserves the original decomposed bytes.
+Exact shared vocabulary and merges therefore do not imply interchangeable
+text encoding. Directly feeding accepted main token IDs remains a possible
+native integration, with untested helper-state/prediction effects; inputs
+and benchmark fixtures are unchanged. See helper-text-tokenization.json and
+helper-token-decoding.json. This is compatibility evidence, not a measured
+speed or quality improvement.
