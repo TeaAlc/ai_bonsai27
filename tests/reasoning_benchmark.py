@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from reasoning_policy import POLICIES, apply_policy
-from reasoning_room import (CONTROLLERS, VARIANTS, EXPERIMENTS, PROFILES, CONTINUATIONS, MARKERS, NATIVE, PLANNING, ROOM,
+from reasoning_fallback import (CONTROLLERS, VARIANTS, EXPERIMENTS, PROFILES, CONTINUATIONS, MARKERS, NATIVE, PLANNING, ROOM,
                                    IDLE_GATED, run as run_controller, replay as replay_controller)
 from reasoning_confidence import inspect_windows
 from api_http import urlopen
@@ -61,7 +61,8 @@ def telemetry(stop, samples):
         try:
             result = subprocess.run([smi, '-i', '0', '--query-gpu=uuid,memory.used,utilization.gpu,temperature.gpu,power.draw',
                                      '--format=csv,noheader,nounits'], capture_output=True, text=True, timeout=2)
-            samples.append({'at': utc(), 'returncode': result.returncode, 'csv': result.stdout.strip()})
+            samples.append({'at': utc(), 'returncode': result.returncode, 'csv': result.stdout.strip(),
+                            'host_load_average_1_5_15_minutes': list(os.getloadavg())})
         except subprocess.TimeoutExpired:
             samples.append({'at': utc(), 'error': 'telemetry timeout'})
         stop.wait(2)
@@ -279,6 +280,8 @@ def audit(directory):
     expected_pairs = {(case['id'], policy) for case in selected for policy in policies}
     if {(x['case_id'], x['policy']) for x in plan} != expected_pairs:
         raise ValueError('Plan does not cover the frozen split')
+    if type(report.get('cache_prompt', False)) is not bool:
+        raise ValueError('Invalid recorded cache setting')
     for row in report['rows']:
         case = cases[row['case_id']]
         artifact = directory / row['artifact']
@@ -287,7 +290,7 @@ def audit(directory):
         request = json.loads((artifact / 'request.json').read_text())
         expected_request = apply_policy({'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
                                          'reasoning_effort': 'medium', 'max_tokens': report.get('max_tokens', 4096), 'temperature': 0,
-                                         'seed': 4711, 'cache_prompt': False},
+                                         'seed': 4711, 'cache_prompt': report.get('cache_prompt', False)},
                                         'baseline' if row['policy'] in CONTROLLERS else row['policy'], report['budget'])
         if report.get('observe_confidence'):
             if report.get('single_policy') != 'baseline' or 'tools/reasoning_confidence.py' not in sources:
@@ -296,7 +299,7 @@ def audit(directory):
         if request != expected_request:
             raise ValueError('Request policy mismatch')
         if (request['reasoning_effort'] != 'medium' or request['max_tokens'] != report.get('max_tokens', 4096) or
-                request['temperature'] != 0 or request['seed'] != 4711 or request['cache_prompt'] is not False):
+                request['temperature'] != 0 or request['seed'] != 4711 or request['cache_prompt'] is not report.get('cache_prompt', False)):
             raise ValueError('Changed inference contract')
         if row['warmup'] != (case['split'] == 'warmup') or row['family'] != case['family']:
             raise ValueError('Changed case metadata')
@@ -414,6 +417,8 @@ def main():
                         help='Run one configuration on all 60 tasks within its own 20-minute ceiling')
     parser.add_argument('--observe-confidence', action='store_true',
                         help='Passive top-20 observation; requires --single-policy baseline; never changes stopping')
+    parser.add_argument('--cache-prompt', action='store_true',
+                        help='Enable native prefix caching consistently for every arm in the cohort')
     parser.add_argument('--budget', type=int, help='Default: 32 for controllers; 512 for request policies')
     parser.add_argument('--split', choices=('dev', 'holdout'), default='dev')
     parser.add_argument('--fixtures', type=Path, default=ROOT / 'tests/reasoning-data/stratified60.json')
@@ -463,7 +468,7 @@ def main():
               'single_policy': args.single_policy,
               'observe_confidence': args.observe_confidence,
               'expected_requests': len(plan), 'deadline_seconds': args.deadline_seconds,
-              'cache_prompt': False, 'temperature': 0, 'seed': 4711, 'rows': []}
+              'cache_prompt': args.cache_prompt, 'temperature': 0, 'seed': 4711, 'rows': []}
     atomic_json(directory / 'plan.json', [{'case_id': x['id'], 'policy': p, 'warmup': w} for x, p, w in plan])
     source_paths = [Path(__file__), ROOT / 'tools/reasoning_policy.py', fixture_path,
                     ROOT / 'tools/reasoning_confidence.py', ROOT / 'tools/strategic_reasoning.py',
@@ -471,6 +476,7 @@ def main():
                     ROOT / 'tools/reasoning_profiles.py', ROOT / 'tools/reasoning_controllers.py',
                     ROOT / 'tools/reasoning_continuation.py', ROOT / 'tools/reasoning_sampling.py', ROOT / 'tools/reasoning_native.py',
                     ROOT / 'tools/reasoning_planning.py', ROOT / 'tools/reasoning_code_exit.py', ROOT / 'tools/reasoning_room.py',
+                    ROOT / 'tools/reasoning_fallback.py',
                     ROOT / 'tests/api_http.py', ROOT / 'tests/coding_runner.py', ROOT / 'tests/benchmark_evidence.py',
                     ROOT / 'tests/run-reasoning-benchmark.sh']
     if args.candidate in CONTROLLERS:
@@ -513,7 +519,7 @@ def main():
             artifact.mkdir()
             request = apply_policy({'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
                                     'reasoning_effort': 'medium', 'max_tokens': args.max_tokens,
-                                    'temperature': 0, 'seed': 4711, 'cache_prompt': False},
+                                    'temperature': 0, 'seed': 4711, 'cache_prompt': args.cache_prompt},
                                    'baseline' if policy in CONTROLLERS else policy, args.budget)
             if args.observe_confidence:
                 request.update(logprobs=True, top_logprobs=20)
@@ -535,8 +541,15 @@ def main():
                         if not state or any(slot.get('is_processing', True) for slot in state):
                             raise ValueError('Retry refused: server not confirmed idle')
                     atomic_json(attempt_dir / 'request.json', body)
+                    attempt_started = time.monotonic()
+                    attempt_utc = utc()
                     raw = post(args.base_url.rstrip('/'), '/v1/chat/completions', body, available)
                     atomic_json(attempt_dir / 'response.json', raw)
+                    atomic_json(attempt_dir / 'client-timing.json', {
+                        'started_at': attempt_utc, 'returned_at': utc(),
+                        'seconds': time.monotonic() - attempt_started,
+                        'scope': 'nonstreaming HTTP call including transport and response parsing',
+                        'time_to_first_token_seconds': None})
                     return raw
                 response = (run_controller(request, policy, call, args.budget) if policy in CONTROLLERS else call(request))
             except Exception as error:

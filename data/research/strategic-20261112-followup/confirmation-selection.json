@@ -1,0 +1,13 @@
+{
+  "selected": "bounded-fallback-margin12-64",
+  "eligible": [
+    "bounded-fallback-margin12",
+    "bounded-fallback-margin12-64",
+    "bounded-fallback-margin12-128"
+  ],
+  "criterion": "Lowest first-cohort summed task time among preregistered eligible arms; fixed no replacement-winner search.",
+  "order": [
+    "bounded-fallback-margin12-64",
+    "bounded-delimiter"
+  ]
+}

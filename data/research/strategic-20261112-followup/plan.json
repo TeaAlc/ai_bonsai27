@@ -1,0 +1,76 @@
+{
+  "created_at": "2026-11-12T18:18:21.453989+00:00",
+  "goal": "Beat bounded-delimiter128 on total generated tokens and end-to-end task time without paired quality losses. Fifty percent is a longer-term goal, not the screening prerequisite.",
+  "cases": 60,
+  "split": "dev",
+  "original_graders_unchanged": true,
+  "fixed_arms": [
+    "baseline",
+    "bounded-delimiter",
+    "bounded-fallback-margin12",
+    "bounded-fallback-margin12-64",
+    "bounded-fallback-margin12-128"
+  ],
+  "budget": 128,
+  "outer_max_tokens": 8192,
+  "first_max_tokens": 512,
+  "sampler": {
+    "temperature": 0,
+    "seed": 4711,
+    "reasoning_effort": "medium"
+  },
+  "warmups": "All existing family/difficulty warmups plus controller warmup; excluded from metrics, retained in evidence.",
+  "runtime": "Single slot exactly32000 context; CUDA0; q8_0; MTP draft2 unchanged. Rewarm every configuration.",
+  "cadence": "0 retains original margin behavior. For 64/128, first check at first valid sentence boundary after interval newly accepted reasoning tokens; subsequent boundary checks after at least interval tokens since preceding due check. No prefill cadence, sampler clone/copy rollback required.",
+  "continuation": "Implement exact live-request state continuation only after independent Unicode, sampler, MTP and recurrent-state correctness gates. Text prefix reconstruction is not a substitute. No efficacy claim if gates fail.",
+  "metrics": [
+    "actual all-attempt completion tokens",
+    "reasoning counters or explicitly marked retokenization estimate",
+    "prompt/cache tokens separate",
+    "task and HTTP attempt seconds",
+    "server prefill/decode/draft timings",
+    "GPU telemetry/energy estimate when complete",
+    "per-case quality and paired changes",
+    "family and difficulty descriptive aggregates",
+    "median p95 maximum latency",
+    "paired bootstrap uncertainty and exact McNemar exploratory comparisons"
+  ],
+  "analysis": "Freeze all arms before results. Full60 always retained. Bootstrap resamples paired tasks, not tokens. Reused development suite, sequential thermal/order effects and multiple comparisons prevent confirmatory claims. Historical original/reference measurements separate from new runtime cohort.",
+  "max_run_seconds": 1200,
+  "continuation_preregistered_before_inference": {
+    "arm": "bounded-live-continuation",
+    "first_native_soft_checkpoint": 512,
+    "first_completion_max": 8192,
+    "risk_replay_max": 8192,
+    "aggregate_completion_ceiling": 16384,
+    "policy": "Same live request continues at512 automatically, preserving native state. Inspect public observable risk/witness after normal completion; unchanged baseline replay if rejected. No answer correctness oracle. Mechanically a longer bounded-reasoning first attempt, not externally decided KV restore.",
+    "known_risk": "Room1024 previously caused paired coding losses; must independently test phase/Unicode/token-prefix equivalence and report full60 quality without suppressing regressions.",
+    "selection": "Fixed before efficacy results; no choice based on task identity or labels."
+  },
+  "final_cohort_protocol": {
+    "runtime": "New native image, single32000slot; build finished before all warmed inference measurements.",
+    "cache_prompt": true,
+    "slot": "Single native slot0; no multi-slot judge.",
+    "request_timeout_seconds": 240,
+    "deadline_seconds": 1180,
+    "excluded_diagnostic_run": "results/strategic-20261112-followup/baseline (cache_prompt=False, 180s request timeout, build overlap); incomplete, one unknown-cost response; not ranked or used as baseline.",
+    "live_cap_policy": "At native first8192 cap no additional replay; retain known-cost failed task. At normally returned public risk rejection, original8192 replay remains.",
+    "fixed_order": [
+      "baseline",
+      "bounded-delimiter",
+      "bounded-fallback-margin12",
+      "bounded-fallback-margin12-64",
+      "bounded-fallback-margin12-128",
+      "bounded-live-continuation"
+    ],
+    "timing_caveat": "Sequential configurations; uncertainty across tasks is not independent repeated timing measurement."
+  },
+  "conditional_timing_confirmation": {
+    "fixed_before_final_measured_results": true,
+    "eligibility": "Full60, all costs known, all answers normal, at least57 correct, zero paired losses vs bounded, fewer completion tokens and lower summed task seconds vs bounded.",
+    "selection": "Lowest summed task seconds among eligible new arms. Selection remains development-only.",
+    "if_eligible": "Repeat selected arm then bounded reference in reverse configuration order, with complete own warmups and same20-minute ceilings. Report both repetitions separately; no population quality or repeated-time CI claimed from only two runs.",
+    "if_none": "No additional efficacy variants or repeats; report all outcomes including regressions.",
+    "interpretation": "A development improvement is repeated only if the selected arm again has lower all-attempt completion tokens and summed task seconds, at least57 correct and zero paired losses against the repeated bounded reference. Otherwise report mixed or unconfirmed evidence; do not search for a replacement winner. Repetition reuses tasks and does not remove selection bias or prove population noninferiority."
+  }
+}

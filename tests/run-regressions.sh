@@ -13,6 +13,8 @@ python3 -B tests/test-reasoning-native.py
 python3 -B tests/test-reasoning-code-exit.py
 python3 -B tests/test-reasoning-planning.py
 python3 -B tests/test-reasoning-room.py
+python3 -B tests/test-reasoning-fallback.py
+python3 -B tests/test-reasoning-statistics.py
 python3 -B tests/test-reasoning-language.py
 python3 -B tests/test-exact-calculator.py
 python3 -B tests/test-calculator-assist.py

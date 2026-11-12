@@ -1,0 +1,10 @@
+{
+  "development_gate_repeated": true,
+  "selected_policy": "bounded-fallback-margin12-64",
+  "completion_reduction_vs_bounded": 0.06072076334673926,
+  "time_reduction_vs_bounded": 0.056966765196677316,
+  "paired_losses": [],
+  "accuracy_tolerance_population_proved": false,
+  "original_50pct_target_achieved": false,
+  "notice": "Two full60 development repetitions; no independent quality sample or established optimal cadence."
+}

@@ -1,5 +1,10 @@
 # Bonsai reasoning optimization: 12 November 2026
 
+A later [complete fallback follow-up](reasoning-followup-20261112.md) beats the
+bounded reference in two full60 development rounds: interval64 repeats 57/60,
+35,733 tokens and 614.563 seconds versus bounded 651.688 seconds. The historical
+cohorts below remain unchanged; the original joint target is still unmet.
+
 Status: the frozen development series and its final deployment-shape
 confirmation are complete. The joint target has not been achieved.
 

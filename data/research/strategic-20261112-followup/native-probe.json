@@ -1,0 +1,10 @@
+{
+  "status": "passed",
+  "issued_calls": 26,
+  "known_returned_calls": 26,
+  "completion_tokens": 6286,
+  "unknown_cost_calls": 0,
+  "evidence_index_sha256": "5787038a6f18da4cddaa4bedbc05080a29206a751b72c9b84998dbc130d1a3ea",
+  "raw_run": "results/strategic-20261112-followup/native-probe",
+  "purpose": "Independent native equivalence/protocol gate, no efficacy claim"
+}

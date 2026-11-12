@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 from reasoning_diagnostics import analyze_run, sha, usage_counts
 from reasoning_policy import apply_policy
-from reasoning_room import (CONTROLLERS, VARIANTS, EXPERIMENTS, PROFILES, CONTINUATIONS, MARKERS, NATIVE, PLANNING, ROOM,
+from reasoning_fallback import (CONTROLLERS, VARIANTS, EXPERIMENTS, PROFILES, CONTINUATIONS, MARKERS, NATIVE, PLANNING, ROOM, FALLBACK, LIVE,
                                    IDLE_GATED, replay, run as run_controller)
 
 
@@ -64,6 +64,10 @@ def load_screen(directory):
     cases = {case['id']: case for case in fixtures['cases']}
     if report['single_policy'] in CONTROLLERS and sources['tools/strategic_reasoning.py'] != sha(Path(__file__).with_name('strategic_reasoning.py')):
         raise ValueError('Controller replay requires the measured implementation')
+    if report['single_policy'] in FALLBACK + LIVE:
+        for name in ('reasoning_fallback.py', 'reasoning_profiles.py'):
+            if sources.get('tools/' + name) != sha(Path(__file__).with_name(name)):
+                raise ValueError('Fallback replay requires the measured implementation')
     if report['single_policy'] in VARIANTS and sources.get('tools/reasoning_variants.py') != sha(Path(__file__).with_name('reasoning_variants.py')):
         raise ValueError('Variant replay requires the measured implementation')
     if report['single_policy'] in EXPERIMENTS and sources.get('tools/reasoning_experiments.py') != sha(Path(__file__).with_name('reasoning_experiments.py')):
@@ -86,6 +90,8 @@ def load_screen(directory):
         for name in ('reasoning_controllers.py', 'reasoning_continuation.py'):
             if sources.get('tools/' + name) != sha(Path(__file__).with_name(name)):
                 raise ValueError('Continuation replay requires the measured implementation')
+    if type(report.get('cache_prompt', False)) is not bool:
+        raise ValueError('Invalid recorded cache setting')
     measured = {}
     for row, observation in zip(report['rows'], diagnostic['rows']):
         artifact = directory / row['artifact']
@@ -97,6 +103,15 @@ def load_screen(directory):
             case = {'family': 'bbh'}
         if case is None:
             raise ValueError('Task absent from frozen fixture')
+        if 'prompt' in case:
+            original = {'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': case['prompt']}],
+                        'reasoning_effort': 'medium', 'max_tokens': cap, 'temperature': 0,
+                        'seed': 4711, 'cache_prompt': report.get('cache_prompt', False)}
+            expected = apply_policy(original, 'baseline' if row['policy'] in CONTROLLERS else row['policy'], report['budget'])
+            if report.get('observe_confidence'):
+                expected.update(logprobs=True, top_logprobs=20)
+            if request != expected:
+                raise ValueError('Original request differs from frozen task contract')
         if row['family'] != case['family'] or row.get('difficulty') != case.get('difficulty'):
             raise ValueError('Case metadata mismatch')
         saved = [{'request': read(path), 'response': read(path.with_name('response.json'))}

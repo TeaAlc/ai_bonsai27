@@ -181,6 +181,31 @@ class ReasoningTests(unittest.TestCase):
             bench.atomic_json(root / 'plan.json', plan)
             bench.save_index(root, 'completed')
             self.assertEqual(bench.audit(root)['status'], 'passed')
+            # Recorded cache=True is a valid explicit contract; neither a
+            # mismatched request nor a non-Boolean report may pass.
+            report['cache_prompt'] = True
+            bench.atomic_json(root / 'report.json', report)
+            for policy in ('baseline', 'compact'):
+                path = root / policy / 'request.json'
+                cached_request = json.loads(path.read_text())
+                cached_request['cache_prompt'] = True
+                bench.atomic_json(path, cached_request)
+            bench.save_index(root, 'completed')
+            self.assertEqual(bench.audit(root)['status'], 'passed')
+            for invalid in (False, 1):
+                report['cache_prompt'] = invalid
+                bench.atomic_json(root / 'report.json', report)
+                bench.save_index(root, 'completed')
+                with self.assertRaises(ValueError):
+                    bench.audit(root)
+            report.pop('cache_prompt')
+            bench.atomic_json(root / 'report.json', report)
+            for policy in ('baseline', 'compact'):
+                path = root / policy / 'request.json'
+                cached_request = json.loads(path.read_text())
+                cached_request['cache_prompt'] = False
+                bench.atomic_json(path, cached_request)
+            bench.save_index(root, 'completed')
             # Passive observation is independently recomputed, including an
             # explicit unavailable result when backend coverage is missing.
             original_report = copy.deepcopy(report)

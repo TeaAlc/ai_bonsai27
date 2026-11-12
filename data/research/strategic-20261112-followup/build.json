@@ -1,0 +1,18 @@
+{
+  "image_id": "sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8",
+  "built_at": "2026-11-12T18:32:55.134353+00:00",
+  "version": "1.8.0",
+  "revision": "dbaca55d770cab237051236264bb18b36eb19de7",
+  "dirty": true,
+  "model_variant": "ptq1_0",
+  "model_revision": "f04a3bd22b7b482675663e99efaba6719347b419",
+  "model_sha256": "1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685",
+  "inputs": {
+    "blackwell": "2d471d4e3ee1561b0af539b1b225c6c10dd39fad3e1ef47527426487d6de9fde",
+    "ampere-ada": "e0fbc05a630584076ae6d2554483536336bf9f24ba378730b5ebe8b2bf6935ac",
+    "ada-source": "2a29849cac102e76591f82a9b1b93515bd14f0fab9dbb0003ca93e16112ac921",
+    "blackwell-source": "9de78deeb724f99b8eefbfbb3f1017b76db5a0e8c861705431b67fbe54ade094"
+  },
+  "combined_patch_sha256": "10ea13415628e9af0bc38e13084b764d3f58caf9934ad1e22add4ef8c780f2a2",
+  "receipt_sha256": "250c5c02ae6c8589b8626ffcbf40d9b76cca62498a7f428ea13b294ba9e5b8bb"
+}

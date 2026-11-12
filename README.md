@@ -289,6 +289,28 @@ For a matched larger-cap comparison, pass `--max-tokens 8192
 The completion cap includes reasoning and the visible answer. A fully returned
 length-capped first controller attempt is counted as a failure with its raw
 costs, then the suite continues only after confirming the server is idle.
+For a consistently cached single-slot comparison, pass `--cache-prompt` to
+every arm. The fallback follow-up policies are `bounded-fallback-margin12`,
+`bounded-fallback-margin12-64`, `bounded-fallback-margin12-128` and
+`bounded-live-continuation`, all with `--budget 128`. They require the optional
+native reasoning-controls build. Sparse checks retain sentence boundaries
+and wait at least 64/128 newly accepted reasoning tokens between due checks;
+the default interval 0 preserves the previous behavior. Live continuation uses
+an observational 512-token checkpoint within one unchanged native request,
+with an 8192-token completion cap. It is a longer first attempt, not external
+pause/resume or a reconstructed text prefix. Its possible public-risk replay
+raises the aggregate ceiling to 16,384 generated tokens; every token is charged.
+`tools/reasoning_statistics.py` audits complete runs and produces exploratory
+paired task bootstrap intervals, exact McNemar tests, per-attempt costs and GPU
+power estimates. Nonstreaming TTFT stays unknown. The shared generation deadline
+is 240 seconds across all attempts of one task when `--request-timeout 240`
+is selected; grading and retokenization diagnostics are outside task timing.
+The [completed follow-up](docs/research/reasoning-followup-20261112.md) repeats
+57/60 with 35,733 generated tokens and 614.563 task seconds for interval64,
+versus bounded at 57/60, 38,043 and 651.688: 6.07% fewer tokens and 5.70% less
+measured time. Its native controls remain opt-in. The 50% original target and
+0.5-point population quality tolerance are unestablished. The protocol and
+complete statistics are in `data/research/strategic-20261112-followup/`.
 The [experiment journal](RESEARCH.md) is updated after each experiment, including
 failed and incomplete runs. Passive trace diagnostics and checksum-bound
 comparisons live in `tools/reasoning_diagnostics.py` and
@@ -344,8 +366,9 @@ The optional native prototype uses
 `./image_build.sh --blackwell-source`. This alternative patch includes the
 probability hook; select it instead of `--mtp-probabilities`. It adds
 default-disabled `reasoning_end_margin`, `reasoning_end_min_tokens`,
-`reasoning_marker_penalty` and `reasoning_rank_entropy_lambda` request controls.
-The last is a SyncThink-inspired research adaptation: full raw-vocabulary
+`reasoning_marker_penalty`, `reasoning_rank_entropy_lambda`,
+`reasoning_end_check_interval` and `completion_soft_checkpoint` request controls.
+The entropy parameter is a SyncThink-inspired research adaptation: full raw-vocabulary
 entropy, zero-based end-token rank, accepted generated reasoning tokens in the
 current block plus one, pacing ceiling 8192, and no punctuation requirement.
 Its default -1 disables it; the single preregistered research arm uses 0.8.
@@ -356,8 +379,11 @@ Its build requires pinned-vocabulary
 sampler tests and retains the executable and test log in the runtime inventory.
 Native margin12 was also repeated on all 60: 56 correct, 45,387 generated
 tokens and 1,035.659 task seconds. Its 7.23% generation saving does not improve
-measured latency. The fixed fallback-combination projection reaches 27.32%
-generation saving and fails the 50% necessary gate; no combined run is claimed.
+measured latency on its own. The fixed fallback-combination projection was
+initially deferred by the 50% gate. The separately authorized follow-up now
+measures the combination: dense fallback reaches 57/60, 35,557 generated tokens
+and 616.084 seconds; sparse variants and reverse-order confirmation are reported
+in the linked follow-up. Historical and fresh runtime timings stay separate.
 
 This experimental build needs independent API gates and a fresh matched
 baseline before performance comparisons; it is not a deployment recommendation.

@@ -3408,3 +3408,158 @@ combined final source set parses 54 Python files and 64 JSON files; the earlier
 62-JSON count describes the benchmark-batch checkpoint before these two
 metadata-only additions. The temporary package remains under /tmp, with no
 binaries, model weights or local raw results added to Git.
+
+
+## Follow-up: beat bounded-delimiter128 (2026-11-12)
+
+The user explicitly authorizes implementation and complete testing of the new fallback-only margin, sparse-check and exact-state continuation variants. This supersedes the earlier batch cutoff. The immediate reference is 57/60, 38,043 completion tokens and 654.809 seconds from the previous single-slot cohort. The 50% target no longer rejects incremental improvements. The fixed prospective plan is data/research/strategic-20261112-followup/plan.json. Original graders and all sixty tasks remain unchanged. Three fallback controller tests and the 12 benchmark plus two room regression tests pass before inference. Per-attempt nonstreaming HTTP timing is now retained; TTFT stays null because it is unobserved. Native sparse checks and exact continuation require separate correctness gates before efficacy runs.
+
+### Preliminary baseline diagnostic: timed out, excluded
+
+The first new invocation used the older generic runner with cache_prompt=False and a180-second request timeout while the native backend build was in progress. It retained21 rows (15excluded warmups, five measured known-cost returns and one timed-out measured attempt). The issued final request has no returned API response; completion cost is unknown and must not be reconstructed from server logs. The run is incomplete and unranked. The five returned measured completion counts exactly match the earlier original baseline. No whole-sixty savings or accuracy is claimed. Before final measurements, wait for idle and end of build, then run a fresh same-image cohort with cache_prompt=True and the previous canonical240-second task ceiling. Both baseline policies are remeasured. Raw evidence: results/strategic-20261112-followup/baseline. The fixed plan records this change before new inference.
+
+### Native build and regression gate
+
+The sparse-check and observational live-checkpoint native build succeeds, including real-vocabulary accepted-token cadence, prefill exclusion, clone/copy/MTP replay and Unicode boundary tests. The first attempts failed in sandbox DNS resolution and then at stale patch provenance; both logs are retained and neither ran efficacy inference. The final verified runtime inventory is 9de78deeb724f99b8eefbfbb3f1017b76db5a0e8c861705431b67fbe54ade094 and the immutable image is sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8. image_build.sh completed; the last-build receipt is copied under results/strategic-20261112-followup/build-receipt.json. The full offline regression script passes after adding the new fallback/accounting/statistics tests. Production feature defaults remain disabled; no image was pushed. New experimental container bonsai-reasoning-followup-dev replaces only the old stopped development listener. Before efficacy, run the independent native API equivalence gate.
+
+### Independent native API gate: passed
+
+All26 independent returned calls have known actual usage (6286 generated tokens total) and zero unknown cost. Four separately authored Unicode/code/literal/arithmetic cases each pass baseline/default/nofire0/nofire64/nofire128/checkpoint16 exact generated-ID, reasoning, visible-answer and usage equivalence, with full ID-list coverage. Slot parameters confirm the sparse interval is honored. Checkpoint partition counters reconcile exactly. Two separately authored urn-problem calls exercise active interval64/128 request parsing and normal phase termination; emitted end tags do not distinguish natural from forced exits, so no intervention-frequency claim is made. Native accepted-token pacing/rollback is covered by the vocabulary tests. Raw evidence: results/strategic-20261112-followup/native-probe. This is a protocol gate, not benchmark efficiency or independently established quality. The final full-sixty cohort can now start on the same new image with build/test work finished.
+
+### Analysis review before candidate results
+
+Astra reviewed the measurement plan. Cross-run outer request controls and original messages must match in addition to runtime identity. The 240-second timeout applies per API request, not per two-attempt task. Conditional reverse-order confirmation requires the same selected candidate to repeat lower generated cost and task time, at least 57 correct, and zero paired losses against the repeated reference; otherwise evidence is mixed or unconfirmed, with no replacement-winner search. Historical/new runtime timings remain descriptive. A hypothetical zero-loss IID upper bound is not a confirmatory bound on reused development data or proof of 0.5-point noninferiority.
+
+### Completed follow-up arm: baseline
+
+{
+  "arm": "baseline",
+  "at": "2026-11-12T18:53:56.186505+00:00",
+  "exit_code": 1,
+  "full60": true,
+  "correct": 56,
+  "completion_tokens": 48925,
+  "seconds": 877.0059446570813
+}
+
+All60 frozen tasks retained with known all-attempt costs; excluded warmups and checksummed original grader evidence remain in results/strategic-20261112-followup/final-baseline. These are development measurements; no independent quality guarantee. The entire comparison and paired uncertainty are generated after all arms.
+
+### Completed follow-up arm: bounded-delimiter
+
+{
+  "arm": "bounded-delimiter",
+  "at": "2026-11-12T19:06:18.172366+00:00",
+  "exit_code": 1,
+  "full60": true,
+  "correct": 57,
+  "completion_tokens": 38043,
+  "seconds": 658.0401465619798
+}
+
+All60 frozen tasks retained with known all-attempt costs; excluded warmups and checksummed original grader evidence remain in results/strategic-20261112-followup/final-bounded-delimiter. These are development measurements; no independent quality guarantee. The entire comparison and paired uncertainty are generated after all arms.
+
+### Post-run audit cache-flag defect discovered
+
+The completed bounded reference retained all 60 measured rows and original graded responses, but the runner's final acceptance audit exited with `Request policy mismatch`: its expected-request construction still hardcodes `cache_prompt=False`, whereas the preregistered final cohort explicitly uses and records `cache_prompt=True`. Independent checksum/controller replay comparison loads all rows and costs. Do not change benchmark source during active inference or modify saved reports/statuses. After the frozen cohort, fix the audit to validate the recorded Boolean cache setting, add a regression test, and re-audit the immutable completed evidence. Baseline remains a fully costed failed-inference screen because one response hits its cap, distinct from this audit defect.
+
+### Completed follow-up arm: bounded-fallback-margin12
+
+{
+  "arm": "bounded-fallback-margin12",
+  "at": "2026-11-12T19:18:00.136803+00:00",
+  "exit_code": 1,
+  "full60": true,
+  "correct": 57,
+  "completion_tokens": 35557,
+  "seconds": 616.0841798619658
+}
+
+All60 frozen tasks retained with known all-attempt costs; excluded warmups and checksummed original grader evidence remain in results/strategic-20261112-followup/final-bounded-fallback-margin12. These are development measurements; no independent quality guarantee. The entire comparison and paired uncertainty are generated after all arms.
+
+### Completed follow-up arm: bounded-fallback-margin12-64
+
+{
+  "arm": "bounded-fallback-margin12-64",
+  "at": "2026-11-12T19:29:40.353018+00:00",
+  "exit_code": 1,
+  "full60": true,
+  "correct": 57,
+  "completion_tokens": 35733,
+  "seconds": 615.2077030709479
+}
+
+All60 frozen tasks retained with known all-attempt costs; excluded warmups and checksummed original grader evidence remain in results/strategic-20261112-followup/final-bounded-fallback-margin12-64. These are development measurements; no independent quality guarantee. The entire comparison and paired uncertainty are generated after all arms.
+
+### Completed follow-up arm: bounded-fallback-margin12-128
+
+{
+  "arm": "bounded-fallback-margin12-128",
+  "at": "2026-11-12T19:41:36.981287+00:00",
+  "exit_code": 1,
+  "full60": true,
+  "correct": 57,
+  "completion_tokens": 35358,
+  "seconds": 633.2675290311163
+}
+
+All60 frozen tasks retained with known all-attempt costs; excluded warmups and checksummed original grader evidence remain in results/strategic-20261112-followup/final-bounded-fallback-margin12-128. These are development measurements; no independent quality guarantee. The entire comparison and paired uncertainty are generated after all arms.
+
+### Completed follow-up arm: bounded-live-continuation
+
+{
+  "arm": "bounded-live-continuation",
+  "at": "2026-11-12T19:51:00.896130+00:00",
+  "exit_code": 1,
+  "full60": true,
+  "correct": 54,
+  "completion_tokens": 25202,
+  "seconds": 480.3165197960334
+}
+
+All60 frozen tasks retained with known all-attempt costs; excluded warmups and checksummed original grader evidence remain in results/strategic-20261112-followup/final-bounded-live-continuation. These are development measurements; no independent quality guarantee. The entire comparison and paired uncertainty are generated after all arms.
+
+### Cache audit correction and confirmation selection
+
+The audit now validates the recorded Boolean cache setting instead of hardcoding false, and rejects mismatched/non-Boolean values. Original prompt matching was strengthened in the failed-screen comparer. All five normally completed runs pass the corrected audit on unchanged checksum-bound evidence; the baseline remains a full60 known-cost failed-inference screen with one capped response. Selection by the frozen lowest-time rule chooses bounded-fallback-margin12-64; the 0.88-second first-cohort lead over dense margin is not treated as a reliable ranking. Repeat the selected arm and then bounded, without replacing the selection after results.
+
+### Astra review of the complete six-arm cohort
+
+All three fallback policies preserve the first trajectory and reduce work in the nine fallback calls; zero observed paired quality losses does not prove population equivalence. Interval64 was selected by the frozen time rule, but its 0.876-second lead over dense margin is only 0.14%, with 176 more generated tokens. Interval128 has 51 unchanged nonfallback tasks totaling 14,044 identical tokens, but their timing drifts from 252.61 seconds in bounded to 264.50 seconds; sequential noise can change cadence ranking. The reverse repeat tests selected64 versus bounded only. Live continuation has three coding losses despite normal returns and valid native state preservation; there is no evidence of state corruption. Bootstrap quality intervals [0,0] reflect observed concordance, not a population guarantee. Preserve the corrective value of original fallback; do not derive task-specific routing from these development failures.
+
+### Confirmation run: bounded-fallback-margin12-64
+
+{
+  "arm": "bounded-fallback-margin12-64",
+  "at": "2026-11-12T20:04:46.580117+00:00",
+  "correct": 57,
+  "completion_tokens": 35733,
+  "seconds": 614.5630199199659,
+  "index_sha256": "fd3e5c0fa8b600923749290dcf55359eff8881be0dab40616c2f1a4e2da850d8"
+}
+
+Full60 retained with excluded warmups and strict acceptance audit. This is reused development evidence, not an independent quality sample.
+
+### Timeout interpretation correction from final source review
+
+The earlier analysis review incorrectly called the 240-second limit per API attempt. The actual runner sets one request_deadline before the controller starts and passes its remaining time into every call, so all attempts for a task share the 240-second limit. No implementation or raw measurement changed. The report is corrected to the actual shared task generation deadline. Primary task seconds stop after generation/controller work and exclude grading, retokenization diagnostics and excluded warmups; per-call HTTP timing is retained separately.
+
+### Confirmation run: bounded-delimiter
+
+{
+  "arm": "bounded-delimiter",
+  "at": "2026-11-12T20:17:03.339943+00:00",
+  "correct": 57,
+  "completion_tokens": 38043,
+  "seconds": 651.6875516567961,
+  "index_sha256": "a17f2e0043c58535b1fa9155d58743a0613713f32400ceae029c473ade4cd72c"
+}
+
+Full60 retained with excluded warmups and strict acceptance audit. This is reused development evidence, not an independent quality sample.
+
+### Final follow-up conclusion
+
+The fixed interval64 selection repeats 57/60 and exactly 35,733 generated tokens, taking 614.563 seconds versus the reverse-order repeated bounded reference at 57/60, 38,043 tokens and 651.688 seconds. This repeats 6.07% generation and 5.70% task-time savings with zero paired losses. The first-cohort reductions were 6.07% and 6.51%. Dense margin12 and interval128 also preserve all bounded-correct tasks; interval128 has the fewest first-cohort generated tokens (35,358) but is not established fastest. Live continuation loses HE130/136/59 and is rejected. The immediate bounded-reference development goal is achieved; the original 50% target and population 0.5-point tolerance remain unproved. No production default change, full-original benchmark or independent holdout claim. All eight full60 measured runs remain checksum-bound; every normally completed run passes the corrected acceptance audit. See docs/research/reasoning-followup-20261112.md and the complete/confirmation statistics.
+
+### Final validation
+
+All eight complete 60-task evidence sets pass checksum, original-prompt/control, frozen-grader and all-attempt-cost replay checks. Seven normally completed configurations pass the strict acceptance audit; the original capped baseline remains an identified failed-inference screen. Final targeted regression suites pass 28 tests (12 benchmark/audit, 4 fallback, 7 statistics, 5 comparison), after the earlier 303-test broad gate and 26-call native API probe. Documentation is generated with tools/build-docs.mjs. No benchmark source was edited during an active measured run, and no raw evidence was rewritten.

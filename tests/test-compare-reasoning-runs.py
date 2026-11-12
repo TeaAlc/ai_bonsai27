@@ -31,7 +31,7 @@ class ComparisonTests(unittest.TestCase):
     def screen(self, name, policy='baseline', cap=8192):
         root = self.root / name
         root.mkdir()
-        case = {'id': 'example', 'family': 'bbh', 'split': 'dev', 'difficulty': 'easy'}
+        case = {'id': 'example', 'family': 'bbh', 'split': 'dev', 'difficulty': 'easy', 'prompt': 'Explain a process.'}
         self.write(root, 'fixtures.json', {'cases': [case]})
         snapshot = root / 'source-snapshot/tests'
         snapshot.mkdir(parents=True)
@@ -112,6 +112,17 @@ class ComparisonTests(unittest.TestCase):
         self.index(other)
         with self.assertRaisesRegex(ValueError, 'Unassigned'):
             load_screen(other)
+
+    def test_modified_original_prompt_is_rejected(self):
+        root = self.screen('baseline')
+        path = root / '00-baseline/request.json'
+        request = json.loads(path.read_text())
+        request['messages'][0]['content'] = 'Changed task'
+        self.write(root, '00-baseline/request.json', request)
+        self.write(root, '00-baseline/attempt-00/request.json', request)
+        self.index(root)
+        with self.assertRaisesRegex(ValueError, 'frozen task contract'):
+            load_screen(root)
 
     def test_mismatched_caps_cannot_be_compared(self):
         with self.assertRaisesRegex(ValueError, 'different completion caps'):

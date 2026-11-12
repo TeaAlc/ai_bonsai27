@@ -1,0 +1,105 @@
+{
+  "at": "2026-11-12T20:19:17.213898+00:00",
+  "checks": [
+    {
+      "test": "test-reasoning-benchmark.py",
+      "returncode": 0,
+      "output": "............\n----------------------------------------------------------------------\nRan 12 tests in 0.041s\n\nOK\n"
+    },
+    {
+      "test": "test-reasoning-fallback.py",
+      "returncode": 0,
+      "output": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.001s\n\nOK\n"
+    },
+    {
+      "test": "test-reasoning-statistics.py",
+      "returncode": 0,
+      "output": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.010s\n\nOK\n"
+    },
+    {
+      "test": "test-compare-reasoning-runs.py",
+      "returncode": 0,
+      "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.024s\n\nOK\n"
+    }
+  ],
+  "runs": [
+    {
+      "run": "results/strategic-20261112-followup/final-baseline",
+      "index_sha256": "f266bff5b0e8c66beccb88d9c394b858fecc58bccfccea9ab34f7ec5fa3d7293",
+      "fully_costed_tasks": 60,
+      "status": "incomplete",
+      "acceptance_audit": null
+    },
+    {
+      "run": "results/strategic-20261112-followup/final-bounded-delimiter",
+      "index_sha256": "c55375664e9b4ff8340470cf1e97587e76ea292b669dcc455d42ceee62663d0a",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    },
+    {
+      "run": "results/strategic-20261112-followup/final-bounded-fallback-margin12",
+      "index_sha256": "f79aaa57735f5d3d087edb2c00988ab03ec36b21f1e06d2bf02409556d7c0d8e",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    },
+    {
+      "run": "results/strategic-20261112-followup/final-bounded-fallback-margin12-128",
+      "index_sha256": "be05a955247edd5bb5a2ce4ac78a49d62323920f666e5824ee47ca29d912fb4a",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    },
+    {
+      "run": "results/strategic-20261112-followup/final-bounded-fallback-margin12-64",
+      "index_sha256": "526e09c744a83ed2b69ff9975ba629f3e65ff29c605ba63cd0617dcbe557be99",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    },
+    {
+      "run": "results/strategic-20261112-followup/final-bounded-live-continuation",
+      "index_sha256": "7fc88e9083ffb0246e49d09d0a8bd6afce3087195012a8c3fbbbf470d26f3c60",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    },
+    {
+      "run": "results/strategic-20261112-followup/confirm-bounded-delimiter",
+      "index_sha256": "a17f2e0043c58535b1fa9155d58743a0613713f32400ceae029c473ade4cd72c",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    },
+    {
+      "run": "results/strategic-20261112-followup/confirm-bounded-fallback-margin12-64",
+      "index_sha256": "fd3e5c0fa8b600923749290dcf55359eff8881be0dab40616c2f1a4e2da850d8",
+      "fully_costed_tasks": 60,
+      "status": "completed",
+      "acceptance_audit": {
+        "status": "passed",
+        "requests": 76
+      }
+    }
+  ],
+  "notice": "Original baseline is a full known-cost failed-inference screen; all other seven runs pass strict completed-run acceptance."
+}

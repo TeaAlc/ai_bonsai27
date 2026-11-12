@@ -1,5 +1,22 @@
 # Bonsai 2 research and measurement index
 
+The completed [bounded-delimiter follow-up](docs/research/reasoning-followup-20261112.md)
+measures six fixed configurations on all 60 tasks and repeats the selected
+candidate and reference in reverse order. Fallback-only margin12 with interval64
+reproduces 57/60, 35,733 generated tokens and 614.563 seconds, versus repeated
+bounded at 57/60, 38,043 and 651.688: 6.07% fewer generated tokens and 5.70% less
+task time, zero paired losses. Dense/64/128 fallback variants all preserve the
+reference's correct tasks; interval128 uses the fewest first-cohort tokens
+(35,358), without an established cadence ranking. Live continuation loses three
+coding tasks and is rejected. The fresh original baseline reproduces 56/60 and
+48,925 tokens in 877.006 seconds. Historical runtimes stay separate. All raw
+attempt costs, paired exploratory statistics and telemetry are retained under
+`data/research/strategic-20261112-followup/`; RESEARCH.md records every experiment.
+The immediate development reference is beaten; the original 50% target and
+0.5-point population quality tolerance remain unestablished. No production
+default changes. Historical “not run” decisions below describe the earlier
+50% screening gate, before this separately authorized follow-up.
+
 The final helper prerequisite additionally finds a text-encoding mismatch:
 Qwen3.5-0.8B applies NFC normalization in one independent combining-accent
 probe, while Bonsai preserves its bytes. Exact shared vocabulary/merges do
@@ -20,7 +37,8 @@ The completed native-margin12 repeat scores 56/60 with 45,387 generated tokens
 and 1,035.659 seconds: 7.23% fewer generated tokens but 10.66% more task time
 than its fresh baseline. It has zero paired losses and wins. The fixed
 bounded/native-fallback composition projects 35,557 tokens (27.32% saving);
-its necessary 50% gate fails, so it is not run. A generous whole-task bound
+its necessary 50% gate failed at that stage, so it was deferred. The separately
+authorized follow-up above now measures the combined policy. A generous whole-task bound
 for direct reuse of syntax-detected Python code in saved reasoning is 25.10%,
 also below target. Neither offline bound is a measured combined-policy result.
 All four complete fresh-cohort arms pass the checksum/usage/identity audit in

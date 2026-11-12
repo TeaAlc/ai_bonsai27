@@ -1,6 +1,6 @@
 --- a/common/common.h
 +++ b/common/common.h
-@@ -293,6 +293,12 @@
+@@ -293,6 +293,13 @@
      std::string               reasoning_budget_message;        // message injected before end tag when budget exhausted
      bool                      reasoning_control = false;       // create the budget sampler on demand so reasoning can be ended at runtime
  
@@ -8,6 +8,7 @@
 +    float reasoning_rank_entropy_lambda = -1.0f; // opt-in raw full-vocabulary stopping
 +    float reasoning_end_margin = -1.0f;
 +    int32_t reasoning_end_min_tokens = 64;
++    int32_t reasoning_end_check_interval = 0; // 0 preserves every-boundary checks
 +    float reasoning_marker_penalty = 0.0f;
 +
      bool backend_sampling = false;
@@ -24,7 +25,7 @@
  #include <string>
  #include <vector>
  
-@@ -64,11 +66,72 @@
+@@ -64,6 +66,24 @@
      // for forcing
      size_t force_pos;         // next position in forced_tokens to force
  
@@ -36,6 +37,8 @@
 +    std::string utf8_pending;
 +    float end_margin = -1.0f;
 +    int32_t min_tokens = 64;
++    int32_t check_interval = 0;
++    int32_t last_boundary_check = 0;
 +    float marker_penalty = 0.0f;
 +    llama_tokens marker_ids;
 +    llama_token end_token = LLAMA_TOKEN_NULL;
@@ -47,22 +50,35 @@
      int32_t end_match;        // index into end_matcher.seqs of the sequence that transitioned to DONE, -1 if none
  };
  
- static const char * common_reasoning_budget_name(const struct llama_sampler * /*smpl*/) {
+@@ -71,6 +91,64 @@
      return "reasoning-budget";
-+}
-+
+ }
+ 
 +static void common_reasoning_control_rearm(common_reasoning_budget_ctx * ctx) {
 +    ctx->block_tokens = 0;
 +    ctx->generated_reasoning_tokens = 0;
++    ctx->last_boundary_check = 0;
 +    ctx->utf8_pending.clear();
 +    ctx->terminal_punctuation = false;
 +    ctx->boundary = false;
++}
++
++// Apply never advances pacing: rejected speculative tokens must not consume a
++// check. Accept commits the preceding eligible position, even when its margin
++// did not force an end. The full state is copied by sampler clone/copy.
++static bool common_reasoning_margin_eligible(const common_reasoning_budget_ctx * ctx) {
++    return ctx->end_margin >= 0.0f && ctx->boundary && ctx->block_tokens >= ctx->min_tokens &&
++        (ctx->check_interval == 0 || (ctx->utf8_pending.empty() &&
++            ctx->generated_reasoning_tokens - ctx->last_boundary_check >= ctx->check_interval));
 +}
 +
 +static void common_reasoning_control_accept(common_reasoning_budget_ctx * ctx,
 +        llama_token token, const std::string & piece) {
 +    if (!ctx->controls.enabled) {
 +        return;
++    }
++    if (ctx->check_interval > 0 && common_reasoning_margin_eligible(ctx)) {
++        ctx->last_boundary_check = ctx->generated_reasoning_tokens;
 +    }
 +    ++ctx->block_tokens;
 +    ++ctx->generated_reasoning_tokens;
@@ -94,10 +110,12 @@
 +    if (ctx->boundary) {
 +        ++ctx->controls.boundary_positions;
 +    }
- }
- 
++}
++
  static void common_reasoning_budget_accept(struct llama_sampler * smpl, llama_token token) {
-@@ -80,6 +143,7 @@
+     auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
+ 
+@@ -80,6 +158,7 @@
              if (ctx->start_matcher.advance(token) >= 0) {
                  ctx->state = REASONING_BUDGET_COUNTING;
                  ctx->remaining = ctx->budget;
@@ -105,7 +123,7 @@
                  COM_TRC("activated, budget=%d tokens\n", ctx->budget);
  
                  if (ctx->remaining <= 0) {
-@@ -102,9 +166,13 @@
+@@ -102,10 +181,14 @@
              }
  
              bool utf8_complete = true;
@@ -114,13 +132,14 @@
 -                const std::string piece = common_token_to_piece(ctx->vocab, token, false);
 +                piece = common_token_to_piece(ctx->vocab, token, false);
                  utf8_complete = common_utf8_is_complete(piece);
-+            }
+             }
 +            if (ctx->state == REASONING_BUDGET_COUNTING) {
 +                common_reasoning_control_accept(ctx, token, piece);
-             }
++            }
  
              if (ctx->state == REASONING_BUDGET_WAITING_UTF8) {
-@@ -149,6 +217,7 @@
+                 if (utf8_complete) {
+@@ -149,6 +232,7 @@
              if (ctx->start_matcher.advance(token) >= 0) {
                  ctx->state = REASONING_BUDGET_COUNTING;
                  ctx->remaining = ctx->budget;
@@ -128,7 +147,7 @@
                  ctx->end_matcher.reset();
                  ctx->end_match = -1;
                  COM_TRC("re-activated on new start tag, budget=%d tokens\n", ctx->budget);
-@@ -166,8 +235,96 @@
+@@ -166,8 +250,96 @@
  static void common_reasoning_budget_apply(struct llama_sampler * smpl, llama_token_data_array * cur_p) {
      auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
  
@@ -179,7 +198,7 @@
 +            }
 +        }
 +        // Inspect raw target logits before the marker penalty and sampler chain.
-+        if (ctx->end_margin >= 0.0f && ctx->boundary && ctx->block_tokens >= ctx->min_tokens) {
++        if (common_reasoning_margin_eligible(ctx)) {
 +            float best = -INFINITY;
 +            float end = -INFINITY;
 +            for (size_t i = 0; i < cur_p->size; ++i) {
@@ -226,7 +245,7 @@
          return;
      }
  
-@@ -193,6 +350,10 @@
+@@ -193,6 +365,10 @@
      ctx->end_matcher.reset();
      ctx->force_pos = 0;
      ctx->end_match = -1;
@@ -237,7 +256,7 @@
  }
  
  static struct llama_sampler * common_reasoning_budget_init_state(
-@@ -253,6 +414,18 @@
+@@ -253,6 +429,20 @@
              /* .remaining     = */ budget,
              /* .state         = */ initial_state,
              /* .force_pos     = */ 0,
@@ -246,6 +265,8 @@
 +            /* .utf8_pending = */ {},
 +            /* .end_margin    = */ -1.0f,
 +            /* .min_tokens    = */ 64,
++            /* .check_interval = */ 0,
++            /* .last_boundary_check = */ 0,
 +            /* .marker_penalty = */ 0.0f,
 +            /* .marker_ids    = */ {},
 +            /* .end_token     = */ LLAMA_TOKEN_NULL,
@@ -256,7 +277,7 @@
              /* .end_match     = */ -1,
          }
      );
-@@ -308,3 +481,42 @@
+@@ -308,3 +498,44 @@
  
      return true;
  }
@@ -264,9 +285,9 @@
 +
 +void common_reasoning_budget_configure(struct llama_sampler * smpl,
 +        float end_margin, int32_t min_tokens, float marker_penalty,
-+        const llama_tokens & marker_ids, float rank_entropy_lambda) {
++        const llama_tokens & marker_ids, float rank_entropy_lambda, int32_t check_interval) {
 +    if (!smpl || !std::isfinite(end_margin) || end_margin < -1.0f ||
-+            min_tokens < 0 || !std::isfinite(marker_penalty) || marker_penalty < 0.0f ||
++            min_tokens < 0 || check_interval < 0 || !std::isfinite(marker_penalty) || marker_penalty < 0.0f ||
 +            !std::isfinite(rank_entropy_lambda) || rank_entropy_lambda < -1.0f) {
 +        throw std::invalid_argument("Invalid experimental reasoning controls");
 +    }
@@ -281,6 +302,7 @@
 +    ctx->rank_entropy_lambda = rank_entropy_lambda;
 +    ctx->end_margin = end_margin;
 +    ctx->min_tokens = min_tokens;
++    ctx->check_interval = check_interval;
 +    ctx->marker_penalty = marker_penalty;
 +    ctx->marker_ids = marker_ids;
 +    std::sort(ctx->marker_ids.begin(), ctx->marker_ids.end());
@@ -293,6 +315,7 @@
 +    if (smpl) {
 +        auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
 +        ctx->generated_reasoning_tokens = 0;
++        ctx->last_boundary_check = 0;
 +    }
 +}
 +
@@ -319,9 +342,9 @@
 +// Margin stopping requires a real vocabulary and a single-token first end tag.
 +void common_reasoning_budget_configure(struct llama_sampler * smpl,
 +        float end_margin, int32_t min_tokens, float marker_penalty,
-+        const llama_tokens & marker_ids, float rank_entropy_lambda = -1.0f);
++        const llama_tokens & marker_ids, float rank_entropy_lambda = -1.0f, int32_t check_interval = 0);
 +
-+// Exclude generation-prompt tokens from the rank policy pacing clock.
++// Exclude generation-prompt tokens from rank and sparse-margin pacing clocks.
 +void common_reasoning_budget_generation_begin(struct llama_sampler * smpl);
 +common_reasoning_control_stats common_reasoning_budget_stats(const struct llama_sampler * smpl);
 +
@@ -369,7 +392,7 @@
 +            try {
 +                common_reasoning_budget_configure(rbudget, params.reasoning_end_margin,
 +                        params.reasoning_end_min_tokens, params.reasoning_marker_penalty, marker_ids,
-+                        params.reasoning_rank_entropy_lambda);
++                        params.reasoning_rank_entropy_lambda, params.reasoning_end_check_interval);
 +            } catch (...) {
 +                llama_sampler_free(rbudget);
 +                throw;
@@ -403,15 +426,15 @@
  
  #include <string>
  #include <vector>
-@@ -51,6 +52,8 @@
- 
+@@ -52,6 +53,8 @@
  // arguments can be nullptr to skip printing
  void common_perf_print(const struct llama_context * ctx, const struct common_sampler * gsmpl);
-+
-+common_reasoning_control_stats common_sampler_reasoning_stats(const struct common_sampler * gsmpl);
  
++common_reasoning_control_stats common_sampler_reasoning_stats(const struct common_sampler * gsmpl);
++
  // get the underlying llama_sampler_chain
  struct llama_sampler * common_sampler_get(const struct common_sampler * gsmpl);
+ 
 --- a/tests/test-reasoning-budget.cpp
 +++ b/tests/test-reasoning-budget.cpp
 @@ -9,6 +9,7 @@
@@ -422,7 +445,7 @@
  #include <cstddef>
  #include <cstdio>
  #include <string>
-@@ -358,7 +359,234 @@
+@@ -358,7 +359,284 @@
      GGML_ASSERT(common_utf8_is_complete(std::string("hello\xC3\xA9", 7)));    // ASCII + complete 2-byte
  }
  
@@ -519,6 +542,56 @@
 +    GGML_ASSERT(std::isfinite(data[0].logit));
 +    llama_sampler_free(checkpoint);
 +    llama_sampler_free(gate);
++
++    // Sparse checks use accepted generated tokens, not prefill or apply calls.
++    // Repeated apply and rejected speculative continuations consume no clock.
++    for (int interval : {64, 128}) {
++        auto * sparse = make(0.1f, 0, 0.0f);
++        common_reasoning_budget_configure(sparse, 0.1f, 0, 0.0f, {}, -1.0f, interval);
++        accept(sparse, "<|im_start|>Prefill ends. ");
++        common_reasoning_budget_generation_begin(sparse);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        // Find a single real whitespace token, preserving a sentence boundary.
++        const auto spaces = ids(" ");
++        GGML_ASSERT(spaces.size() == 1);
++        for (int i = 0; i < interval - 1; ++i) { llama_sampler_accept(sparse, spaces[0]); }
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        llama_sampler_accept(sparse, spaces[0]);
++        auto * saved = llama_sampler_clone(sparse);
++        for (int i = 0; i < 2; ++i) {
++            data = candidates(); apply(sparse, data);
++            GGML_ASSERT(std::isinf(data[0].logit));
++        }
++        // Commit an unsuccessful-margin check, then another full interval.
++        data = candidates(); data[1].logit = 0.0f; apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        llama_sampler_accept(sparse, spaces[0]);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        for (int i = 1; i < interval; ++i) { llama_sampler_accept(sparse, spaces[0]); }
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isinf(data[0].logit));
++        // Rollback restores the original eligible check; accepting its end ends
++        // reasoning, while accepting another token starts a fresh interval.
++        llama_sampler_copy(saved, sparse);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isinf(data[0].logit));
++        llama_sampler_accept(sparse, end[0]);
++        GGML_ASSERT(common_reasoning_budget_get_state(sparse) == REASONING_BUDGET_DONE);
++        llama_sampler_copy(saved, sparse);
++        llama_sampler_accept(sparse, other);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        // Generation begin resets only pacing, preserving actual boundary state.
++        accept(sparse, "Done. ");
++        common_reasoning_budget_generation_begin(sparse);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        llama_sampler_free(saved);
++        llama_sampler_free(sparse);
++    }
 +
 +    // Evaluate the margin BEFORE penalties: a marker with raw logit10 versus
 +    // end9.7 must not trigger threshold0.1, even if a0.5 penalty reverses it.
@@ -706,11 +779,10 @@
              if (slot.task->params.stream) {
                  send_partial_response(slot, result, false);
              }
-@@ -2044,6 +2067,15 @@
-         } else {
+@@ -2045,6 +2068,27 @@
              res->content     = std::move(slot.generated_text);
              res->tokens      = std::move(slot.generated_tokens);
-+        }
+         }
 +        const auto controls = common_sampler_reasoning_stats(slot.smpl.get());
 +        if (controls.enabled) {
 +            res->reasoning_control_stats = {
@@ -719,10 +791,23 @@
 +                {"accepted_marker_tokens", controls.marked_tokens},
 +                {"notice", "Accepted tokens include supplied reasoning prefixes; apply attempts and discarded drafts are not emitted interventions"}
 +            };
-         }
++        }
++        if (slot.task->params.completion_soft_checkpoint > 0) {
++            const int64_t threshold = slot.task->params.completion_soft_checkpoint;
++            const int64_t generated = slot.stats.n_gen;
++            res->completion_checkpoint_stats = {
++                {"threshold", threshold},
++                {"reached", generated >= threshold},
++                {"continued", generated > threshold},
++                {"generated_before_or_at_checkpoint", std::min(generated, threshold)},
++                {"generated_after_checkpoint", std::max(int64_t(0), generated - threshold)},
++                {"notice", "Observational same-live-request checkpoint; no pause, state serialization, re-prefill or sampler reset"}
++            };
++        }
          res->stats           = slot.stats;
          res->prompt          = slot.task->tokens.detokenize(ctx_tgt, true);
-@@ -2068,18 +2100,9 @@
+         res->response_fields = std::move(slot.task->params.response_fields);
+@@ -2068,18 +2112,9 @@
  
          // populate res.probs_output
          if (slot.task->params.sampling.n_probs > 0) {
@@ -744,7 +829,7 @@
          }
  
          res->generation_params = slot.task->params; // copy the parameters
-@@ -3835,6 +3858,16 @@
+@@ -3835,6 +3870,16 @@
                  return;
              }
  
@@ -761,7 +846,7 @@
              // save the original draft size
              const size_t n_draft = slot.spec_draft.size();
  
-@@ -3845,6 +3878,9 @@
+@@ -3845,6 +3890,9 @@
                  common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));
  
                  GGML_ASSERT(slot.spec_i_batch.size() == n_draft + 1);
@@ -771,7 +856,7 @@
                  auto accepted = common_sampler_sample_and_accept_n(slot.smpl.get(), slot.ctx_tgt, slot.spec_i_batch, slot.spec_draft);
                  slot.spec_i_batch.clear();
  
-@@ -3890,6 +3926,21 @@
+@@ -3890,6 +3938,21 @@
                      SLT_INF(slot, "accepted %2zu/%2zu draft tokens\n", accepted.size() - 1, n_draft);
                  }
  
@@ -793,7 +878,7 @@
                  common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
  
                  slot.spec_draft = std::move(accepted);
-@@ -3927,13 +3978,14 @@
+@@ -3927,13 +3990,14 @@
              slot.mem.seq_rm(slot.id, slot.prompt.tokens.pos_next(), -1);
  
              for (size_t i = 0; i < ids.size(); ++i) {
@@ -814,7 +899,18 @@
  
 --- a/tools/server/server-schema.cpp
 +++ b/tools/server/server-schema.cpp
-@@ -377,6 +377,20 @@
+@@ -41,6 +41,10 @@
+         ->set_hard_limits(-1, INT32_MAX)
+         ->set_desc("Interval in seconds between SSE comment pings emitted while the stream stays silent, -1 disables pings"));
+ 
++    add((new field_num("completion_soft_checkpoint", params.completion_soft_checkpoint))
++        ->set_hard_limits(0, INT32_MAX)
++        ->set_desc("Observational accepted-completion checkpoint; 0 disables, does not pause or change n_predict"));
++
+     add((new field_num("n_predict", params.n_predict))
+         ->set_hard_limits(-1, INT32_MAX)
+         ->add_alias("max_completion_tokens")
+@@ -377,6 +381,23 @@
              }
          }));
  
@@ -828,6 +924,9 @@
 +    add((new field_num("reasoning_end_min_tokens", params.sampling.reasoning_end_min_tokens))
 +        ->set_hard_limits(0, INT32_MAX)
 +        ->set_desc("Minimum accepted reasoning tokens before experimental margin stopping"));
++    add((new field_num("reasoning_end_check_interval", params.sampling.reasoning_end_check_interval))
++        ->set_hard_limits(0, INT32_MAX)
++        ->set_desc("Generated accepted reasoning tokens between eligible boundary checks; 0 checks every boundary"));
 +    add((new field_num("reasoning_marker_penalty", params.sampling.reasoning_marker_penalty))
 +        ->set_hard_limits(0.0, 2.0)
 +        ->set_desc("Experimental single-token hesitation penalty inside reasoning only (0 disables)"));
@@ -837,29 +936,47 @@
  
 --- a/tools/server/server-task.cpp
 +++ b/tools/server/server-task.cpp
-@@ -82,6 +82,10 @@
+@@ -65,6 +65,7 @@
+             {"mirostat_eta",              sampling.mirostat_eta},
+             {"adaptive_target",           sampling.adaptive_target},
+             {"adaptive_decay",            sampling.adaptive_decay},
++            {"completion_soft_checkpoint", completion_soft_checkpoint},
+             {"max_tokens",                n_predict},
+             {"n_predict",                 n_predict}, // TODO: deduplicate?
+             {"n_keep",                    n_keep},
+@@ -82,6 +83,11 @@
              {"timings_per_token",         timings_per_token},
              {"post_sampling_probs",       post_sampling_probs},
              {"backend_sampling",          sampling.backend_sampling},
 +            {"reasoning_rank_entropy_lambda", sampling.reasoning_rank_entropy_lambda},
 +            {"reasoning_end_margin",      sampling.reasoning_end_margin},
 +            {"reasoning_end_min_tokens",  sampling.reasoning_end_min_tokens},
++            {"reasoning_end_check_interval", sampling.reasoning_end_check_interval},
 +            {"reasoning_marker_penalty",  sampling.reasoning_marker_penalty},
              {"lora",                      lora},
          };
      }
-@@ -141,6 +145,10 @@
+@@ -119,6 +125,7 @@
+         {"adaptive_target",           sampling.adaptive_target},
+         {"adaptive_decay",            sampling.adaptive_decay},
+         {"stop",                      antiprompt},
++        {"completion_soft_checkpoint", completion_soft_checkpoint},
+         {"max_tokens",                n_predict},
+         {"n_predict",                 n_predict}, // TODO: deduplicate?
+         {"n_keep",                    n_keep},
+@@ -141,6 +148,11 @@
          {"timings_per_token",         timings_per_token},
          {"post_sampling_probs",       post_sampling_probs},
          {"backend_sampling",          sampling.backend_sampling},
 +        {"reasoning_rank_entropy_lambda", sampling.reasoning_rank_entropy_lambda},
 +            {"reasoning_end_margin",      sampling.reasoning_end_margin},
 +        {"reasoning_end_min_tokens",  sampling.reasoning_end_min_tokens},
++        {"reasoning_end_check_interval", sampling.reasoning_end_check_interval},
 +        {"reasoning_marker_penalty",  sampling.reasoning_marker_penalty},
          {"lora",                      lora},
      };
  }
-@@ -319,19 +327,27 @@
+@@ -319,19 +331,30 @@
  //
  json server_task_result_cmpl_final::to_json() {
      GGML_ASSERT(is_updated && "update() must be called before to_json()");
@@ -868,6 +985,9 @@
 +        // native/OpenAI objects expose these accepted-token counters directly.
 +        if (!reasoning_control_stats.is_null() && result.is_object()) {
 +            result["reasoning_control_stats"] = reasoning_control_stats;
++        }
++        if (!completion_checkpoint_stats.is_null() && result.is_object()) {
++            result["completion_checkpoint_stats"] = completion_checkpoint_stats;
 +        }
 +        return result;
 +    };
@@ -895,10 +1015,19 @@
      }
 --- a/tools/server/server-task.h
 +++ b/tools/server/server-task.h
-@@ -339,6 +339,7 @@
+@@ -59,6 +59,7 @@
+     int32_t n_keep    =  0; // number of tokens to keep from initial prompt
+     int32_t n_discard =  0; // number of tokens after n_keep that may be discarded when shifting context, 0 defaults to half
+     int32_t n_predict = -1; // new tokens to predict
++    int32_t completion_soft_checkpoint = 0; // observational only; never stops or resets generation
+     int32_t n_indent  =  0; // minimum line indentation for the generated text in number of whitespace characters
+     int32_t n_cmpl    =  1; // number of completions to generate from this prompt
+ 
+@@ -339,6 +340,8 @@
      std::vector<completion_token_output> probs_output;
      std::vector<std::string>  response_fields;
  
++    json completion_checkpoint_stats = nullptr;
 +    json reasoning_control_stats = nullptr; // accepted-token diagnostics, opt-in only
      task_params generation_params;
  
