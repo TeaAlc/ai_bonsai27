@@ -1,0 +1,22 @@
+{
+  "frozen_at": "2026-11-12T10:06:19.544040+00:00",
+  "status": "conditional design only; no implementation or inference",
+  "reference": "New-image bounded-delimiter128 full sixty-task screen, not the historical image cohort",
+  "prerequisites": [
+    "Both bounded-room1024 and bounded-algorithm have full known-cost sixty-task coverage on the matched new runtime",
+    "Each has sixty normal completions and zero paired losses relative to the matched baseline",
+    "Each uses fewer actual prompt+completion tokens than the new bounded-delimiter reference"
+  ],
+  "if_all_pass": "Review a single combined arm: same reasoning128, first eligible completion cap1024, public-code planning instruction, identical original8192 fallback and guards. Freeze exact code and source identities before inference.",
+  "otherwise": "Do not launch the combination merely to fill leaderboard places; consolidate results.",
+  "quality_limitation": "Development-based component selection is adaptive and cannot establish population noninferiority. Holdout remains untouched.",
+  "cost": "Charge all attempts and added instruction prompts; do not add isolated percentage savings or assume additivity.",
+  "reviewed_at": "2026-11-12T10:06:34.733336+00:00",
+  "review": {
+    "reviewer": "Miraculix (Astra medium)",
+    "decision": "Conditional single combination is justified by distinct but interacting mechanisms. Keep the existing AND rule.",
+    "normal_completion_clarification": "All sixty selected end responses must finish normally. Capped first attempts followed by a normal selected fallback remain allowed and fully charged.",
+    "latency_rule": "Latency is measured and reported, but is not an additional component-selection prerequisite; no retrospective latency threshold.",
+    "analysis": "Compare the combination against both individual components and N3 as a descriptive 2x2 design. Separate first/fallback P+C costs. No additive savings assumption and no further variant after a failed combination."
+  }
+}

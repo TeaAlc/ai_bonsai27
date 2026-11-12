@@ -1,10 +1,22 @@
 # Reasoning efficiency experiment log
 
-Updated: 2026-11-12. The user lifted the 19:00 Berlin deadline and requested an
-update after every experiment. This file records hypotheses, changes, evidence
-and decisions. Documentation is in English, following repository policy.
+Updated: 2026-11-12. Delivery is due today at 18:00 Europe/Berlin (17:00 UTC),
+following the latest user instruction. The earlier 19:00 deadline was lifted
+before this new delivery time was set. Update after every experiment. This
+file records hypotheses, changes, evidence and decisions. Documentation is in
+English, following repository policy.
 
-## Current decision after the 8192-cap series
+## Final development decision on November 12
+
+The frozen series is concluded. Best reproduced zero-paired-loss candidate:
+`bounded-delimiter128`, 57/60 correct, 60 normal, 46422 actual total tokens
+(-16.78%). New-image timing is 697.875s versus its matched 999.506s baseline;
+the earlier image has a separate timing comparison. Room1024 and bounded
+planning lose three paired tasks each; planning alone increases costs. The
+50%/0.5-point target remains unmet. See the [baseline and Top10 report](docs/research/reasoning-results-20261112.md)
+and final entries below. No production promotion or full-benchmark claim.
+
+## Earlier 8192-cap series snapshot
 
 No tested policy meets the joint target; production defaults remain unchanged.
 All rows below cover the same60 Dev tasks and charge actual prompt+completion
@@ -1229,3 +1241,893 @@ needed because only an opt-in host request instruction changed. No production
 configuration, original grader, hidden tests, benchmark fixtures, or holdout
 was modified. The failed inference screen remains failed independently of
 the passing offline implementation checks.
+
+## Prospective sampler and bounded-first series (2026-11-12)
+
+Delivery is fixed at 18:00 Europe/Berlin (17:00 UTC). Before any new inference,
+[the prospective plan](data/research/strategic-20261112/prospective-profiles-plan.json)
+freezes N1 official Thinking sampling, N2 DRY with greedy sampling, N3 bounded
+first attempt, N4 bounded first attempt with explicit public code-format guard,
+and N5 official sampling with the existing routed delimiter. Every reasoning
+budget is explicitly 128; the outer baseline cap remains 8192 and effort medium.
+All use the unchanged sixty development tasks and original graders, excluded
+warmups, fixed seed4711 and actual all-attempt prompt+completion accounting.
+No success-dependent replacement or hidden-test feedback enters a policy.
+
+The current official model card recommends Thinking temperature1/top_p.95/
+top_k20/min_p.05/presence0/repeat1. Its published benchmark profile instead uses
+min_p0. The historical host baseline is greedy; N1 deliberately tests the
+recommended sampler as a policy intervention, not a silently changed baseline.
+One seed gives one stochastic realization. [Official model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/blob/main/README.md).
+
+DRY targets continued exact sequence repetition rather than every recurrence
+of a token. The paper is motivation, not evidence for this model or coding.
+The pinned server schema supports its fields, and the pinned sampler creates
+DRY before the temperature sampler; accepted-token history and sampler cloning
+are implemented. Defaults and observed API settings are retained in raw run
+artifacts. N2 freezes multiplier.8, base1.75, allowed length4, window1024 and
+breakers newline/colon/double quote/asterisk. [Primary paper](https://arxiv.org/abs/2608.22761).
+
+N3/N4 cap only eligible first attempts at512 total completion tokens. Existing
+date routing bypasses this cap; it is not calibrated difficulty. A fully returned
+cap with consistent actual usage may trigger exactly one original baseline
+request, after an indexed server-idle observation. Transport failures never
+retry. A cap in the selected last attempt remains a failed task with all costs.
+N4 checks only an explicitly requested single Python code block; it neither
+changes extraction nor treats format compliance as correctness. Active execution
+of public examples is deferred in this ablation. N5 applies official sampling
+also to date-routed first attempts, while bypassing their reasoning budget;
+its fallback remains the unchanged original greedy request.
+
+Miraculix (Astra medium) supplied the research brainstorm and a separate design
+review. The review required a real retained idle gate, explicit128 budget,
+precise date/sampling semantics and retained selected-cap failures. The harness
+and strict comparer now enforce indexed idle evidence for new-profile retries;
+older controllers retain their archived implementation and replay semantics.
+Five new controller tests pass, alongside twelve benchmark and four comparison
+contract tests. No runtime rebuild, production default, grader or fixture changes.
+
+Additional research: REFRAIN combines redundancy discrimination and adaptive
+thresholds; its judge/transition costs would need host measurement. DoubtLess
+uses two small-model logit distributions per reasoning step and requires native
+integration plus a memory/runtime budget, so it is deferred. A recent early-stop
+audit reinforces measuring decision costs and reasoning that continues after
+forced termination. These are research alternatives, not implemented or measured
+claims. [REFRAIN](https://aclanthology.org/2026.acl-long.1256/),
+[DoubtLess](https://arxiv.org/abs/2610.18862),
+[early-stop audit](https://arxiv.org/abs/2611.00166).
+
+The report will rank only fully costed sixty-task candidates by paired losses,
+then actual total tokens, then measured API seconds; baseline is separate.
+Incomplete arms remain visible without a full-suite rank. None of these small
+shared development screens can establish the requested0.5-percentage-point
+population margin. A further matched baseline repeat is planned if time permits.
+
+The source review also considered [Answer Convergence](https://aclanthology.org/2025.emnlp-main.904/):
+its direct end-of-reasoning logit adjustment is an adaptive distribution-based
+intervention, not equivalent to a constant API logit bias. Its published tables
+include substantial math accuracy regressions for unsupervised consistency and
+logit adjustment, so token reduction alone cannot justify deploying either.
+[Termination steering after pruning](https://arxiv.org/abs/2610.19934) motivates
+separating failure to stop from failure to solve. It studies weight pruning;
+this is not direct evidence about Bonsai's ternary quantization. Residual-stream
+steering would require native hooks and separately obtained calibration data.
+Neither method is represented as a completed host experiment.
+
+The REFRAIN full text uses output likelihood as its online reward proxy and a
+small sentence encoder for semantic redundancy; segmented generation still
+incurs re-entry overhead. This is more specific than an additional full LLM
+judge per checkpoint. It remains a possible future CPU-scoring controller,
+subject to measured prefix continuation cost and correction-preserving gates.
+
+Further source review during N1 (not additional host measurements):
+[DART](https://arxiv.org/html/2606.23181v1) compares two short direct drafts,
+then spends reasoning on disagreement. Its coding equivalence uses a 50/50
+split of each problem's tests. That protocol is incompatible with this project's
+untouched hidden-test contract; no benchmark tests may enter routing. A possible
+adaptation would need public prompt examples or a stricter text/AST agreement
+rule, with every draft charged. The paper also warns that multiple-choice
+agreement is weaker and that false agreement remains a failure mode. No DART
+controller has been tested here.
+
+[Mid-Think](https://arxiv.org/html/2601.07036v1) combines structural template
+triggers rather than another natural-language brevity instruction. Its Qwen3-14B
+MATH500 table reports 92.1% at2589 average output tokens versus94.4% at4904
+for Think. That published tradeoff exceeds our allowed quality loss and does
+not establish transfer to Bonsai's template. Any prefill experiment must retain
+visible reasoning costs and the unchanged answer grader.
+
+[LearnStop v2](https://arxiv.org/html/2606.30852v2) makes probe overhead central:
+a reported policy saves32% under KV forking but costs121% extra with repeated
+black-box prefilling. Its matched lost-correct risk target is15%, far looser
+than our requested0.5-percentage-point accuracy margin. This reinforces trying
+native in-flight stopping before expensive repeated-prefix judge calls. The
+pinned server exposes reasoning_control and reasoning_end; functional streaming,
+control delivery, UTF-8 fidelity and final usage must pass independent synthetic
+preflight before any benchmark use. Availability of a hook is not a measured
+optimization or evidence of correctness.
+
+Version correction after Miraculix checked the current [DART v4](https://arxiv.org/html/2606.23181v4)
+(October3): unlike v1's split description, v4 explicitly states that coding
+routing reads the same reference tests used for scoring, making accepted-code
+correctness true by construction. It also reports overlap between entropy-map
+probe tasks and math evaluation. These results cannot support our clean-test
+claim. We retain the draft-agreement idea only as a hypothesis with independent
+public-input checks. Miraculix also noted that the native control ACK does not
+check the force function's Boolean return; a successful HTTP response alone
+cannot establish that reasoning actually ended.
+
+### N1 completed: official recommended sampling (2026-11-12)
+
+Sixty measured tasks,16 excluded warmups; all measured attempt costs known.
+Result:57/60 correct versus56/60 historical baseline;59/60 normal finishes,
+with MATH345 reaching8192 and remaining a failed task. Actual prompt+completion
+usage51365 versus55781 (-7.92%); measured API/controller time864.49s versus
+911.46s (-5.15%). Paired losses: MATH345; paired wins: HumanEval39 and
+MATH algebra892. All18 coding tasks pass. This single seeded stochastic run
+improves the aggregate score but does not meet50% savings and does not establish
+quality noninferiority. One cap keeps acceptance status incomplete; it does not
+hide its cost. Strict checksum/replay comparison passed; run index SHA256
+`9fdcf23e8abb54f813e96e8709fbab31c1598d7ad4a166a359d0dfd476a3a192`.
+Raw: `results/strategic-20261112/stratified60-official-sampling8192-dev`;
+comparison and committed metadata preserve the full paired result.
+
+### N2 completed unsuccessfully: DRY greedy (2026-11-12)
+
+The frozen DRY .8/base1.75/allowed4/window1024 arm ended after1095.06s
+with HTTP500 on its23rd measured request (MATH intermediate_algebra1422).
+Sixteen warmups were excluded. The22 fully returned measured tasks score
+13/22 and consume45266 actual prompt+completion tokens in820.55s.
+These tokens are a lower bound: the failed request has unknown usage, and
+37 tasks were never issued. Full-suite accuracy and total usage remain unknown.
+The final slot snapshot confirms idle. Strict comparison rejects the missing
+response evidence, so this arm is unranked rather than extrapolated into a
+sixty-task result. Raw evidence and committed metadata retain the failure.
+
+Further primary-source review: [Dynamic Early Exit in Reasoning Models](https://proceedings.iclr.cc/paper_files/paper/2026/hash/8df90a1440ce782d1f5607b7a38f2531-Abstract-Conference.html)
+uses confidence in trial answers at transition points. Its external reductions
+do not establish that our Bonsai confidence estimates can select safe exits.
+[Terminator](https://terminator-llm.github.io/) trains a separate hidden-state
+probe, with threshold/window voting. This meets the unchanged-base-weight idea
+but needs new nonbenchmark training data and native activation access. Existing
+Qwen3 probes cannot be assumed calibrated for ternary Bonsai2. Neither method
+is a measured host optimization in this work.
+
+N2 server-log detail: the pinned parser rejected generated text with
+"The model produced output that does not match the expected peg-native format."
+Visible generated text exists in the checksum-bound log, but it is not an API
+response with actual usage. It is not reconstructed into a scored answer or
+used to invent missing token counters.
+
+Candidate mechanism review, not an inference experiment: answer-only GBNF
+constraints might prevent visible analysis or multiple Python blocks after
+a reasoning cutoff. Source inspection of the pinned Prism chat.cpp
+(revision f13265492743209a0fbedc2a2781af3f5f0eab13, SHA256
+`aff2acfff3ac8ca8a931c25626cf7461e07f8ace6fb112c94a30d4d8751199d6`)
+shows that the live template selects the specialized Qwen3-Coder path. That
+path creates grammar for tools/response-format and does not forward arbitrary
+`inputs.grammar`; server-common also overwrites body lazy-grammar settings
+with template-derived values. A custom chat-body grammar therefore cannot be
+assumed active. No native patch or grammar benchmark was performed. A future
+implementation requires positive synthetic constraint tests and a matched
+runtime baseline; silently adding a grammar field would not be evidence.
+
+### Prospective native event-exit mechanism (not yet measured)
+
+Miraculix reviewed the independent preflight and proposed an exact-loop-only
+first policy. Parameters are frozen in native-event-exit-plan.json before any
+benchmark use:1024 received reasoning characters minimum,4096-character window,
+three identical complete paragraphs of at least128 characters, CRLF-only
+normalization, no trigger after visible answer text, one control and no replay.
+Four synthetic unit tests pass across SSE chunk shapes, partial/two/short
+repetitions, legitimate corrections, old-window exclusion and visible-answer
+exclusion. These tests establish detector semantics only. They do not measure
+model quality, token savings, native transition or latency. Full live integration
+and the independent positive/negative control preflight remain required.
+
+### E0 offline opportunity check: zero exact-loop triggers
+
+Applied the already-frozen detector to all60 checksum-audited historical
+baseline reasoning traces, examining every complete-paragraph boundary after
+1024 characters. It triggers on0/60 traces. Parameters remain unchanged.
+This is a negative opportunity finding, not a model intervention or token/time
+measurement: original responses were nonstreamed and any live buffering differs.
+The conservative exact-loop mechanism is therefore unlikely to contribute
+material savings on this baseline. Native control preflight still has value
+as infrastructure, but the detector must not be loosened post hoc to manufacture
+a result. Committed native-trigger-opportunity.json binds the derived report.
+
+### N3 completed: bounded delimiter with baseline replay
+
+Full60-task screen and16 excluded warmups completed normally. Result57/60
+correct,60/60 normal, all18 coding tasks pass. Actual all-attempt prompt+
+completion tokens46422 versus55781 (-16.78%); API/controller time728.25s
+versus911.46s (-20.10%). No paired baseline-correct task is lost; HumanEval39
+is gained. This is the strongest observed development-quality preservation
+so far in this series, but the fallback expense leaves savings far below50%.
+Strict checksum/replay comparison passes; candidate index SHA256
+`bc194e891b9e1a0fd359ad04738ce9cb9736b378b23efd75dbd9fd77ea60d544`.
+The shared60-task development set does not establish0.5-point noninferiority.
+Raw: results/strategic-20261112/stratified60-bounded-delimiter128-8192-dev.
+
+### Prospective continuation ablation and independent contract test
+
+N3's nine known-cap fallbacks cost20914 actual total tokens in baseline
+replays. Every one already contains visible answer text. This motivates
+continuing a returned capped prefix instead of discarding it. Miraculix is
+reviewing the implementation. The independent synthetic preflight is frozen
+in continuation-preflight-plan.json before execution: four independent number,
+Python indentation/string and Unicode prefixes, full-prefix-return contract,
+actual usage, normal completion and idle checks. Three helper tests pass.
+No live continuation or savings measurement has occurred yet. Synthetic prefix
+usage is explicitly unmeasured fixture data and excluded from actual usage.
+
+The proposed first ablation keeps N3's first attempt and replaces only its
+known-cap replay when both reasoning and visible content exist unambiguously.
+The second allowance is8192 minus actual first completion tokens. All new
+prefill and generated tokens count; this reconstructs a text prefix and is not
+a KV checkpoint resume. Other risk checks and graders remain unchanged.
+
+### Additional primary-source review: intrinsic termination signals
+
+[ThinkBrake](https://aclanthology.org/2026.findings-acl.1095/) compares the best
+continuation logit with the end-thinking logit at sentence boundaries. Its
+reported Qwen3 default margin is0.1. The logit difference avoids a separate
+softmax or auxiliary judge; this is a promising native-sampler mechanism, not
+a measured Bonsai result. Its oracle-stop analysis and optional DPO extension
+are separate from the training-free method and cannot be presented as our
+clean achievable quality. A sampler implementation must preserve speculative
+verification order, cloned state and checkpoint rollback, and needs a new
+matched image baseline and positive functional tests.
+
+[SyncThink](https://arxiv.org/html/2601.03649v1) instead compares the end-token
+rank with a time- and entropy-dependent threshold. It needs full-distribution
+rank/entropy, which has a less attractive instrumentation cost here. Its
+aggregate improvements on other models do not establish our0.5-point margin.
+[Budget Guidance](https://aclanthology.org/2026.findings-acl.1866/) leaves main
+LLM weights fixed but adds a learned remaining-length predictor; a Bonsai
+predictor and independent training corpus would still be required. None of
+these external results are measurements from this host.
+
+Miraculix review before continuation execution: require an actual returned cap
+followed by an independently idle continuation, exact synthetic arithmetic/copy
+outputs, and detection of nonadjacent duplicate prefixes. The preflight plan
+was amended before any API execution, retaining previous source hashes.
+Source-integrity and final-idle checks are now independent. A continued wrong
+prefix may still cause later repair blocks and grader failure; no repair or
+extraction change is permitted to conceal that outcome.
+
+### N4 completed: bounded delimiter plus explicit format guard
+
+Full60-task screen and16 excluded warmups:57/60 correct,60/60 normal,
+all18 coding tasks pass, no paired baseline loss, HumanEval39 gained. Actual
+all-attempt tokens47766 (-14.37% against55781 baseline); API/controller
+time706.82s (-22.45% against911.46s). Compared with N3, the format guard
+costs1344 extra tokens without a quality gain. Sequential time is lower but
+clock/order variation is not isolated; no speed benefit from the guard is
+proved. Strict checksum/replay comparison passes. Candidate index SHA256
+`93bf6c8e0c1b05474d1bb9638ba1e03361959c04c220112346fea66e95dd0450`.
+Raw: results/strategic-20261112/stratified60-bounded-format128-8192-dev.
+
+### Additional primary-source review: quantization-specific marker penalties
+
+[Lotfi et al.](https://arxiv.org/html/2606.00206v1) connect aggressive PTQ
+with unnecessary reasoning branches and test fixed negative logits for a
+published set of hesitation markers. They report12–23% thinking-token
+reductions on other model/quantizer combinations. This is training-free and
+requires no judge calls; it is particularly relevant to our low-bit model,
+but their result is not a Bonsai measurement or a total-token guarantee.
+Their best-accuracy sweep table is not a fixed, independently confirmed
+operating point. We must predeclare our own strengths and retain all outcomes.
+
+The cheap API prototype would affect final text too. Suppressing broad words
+can damage code, literal strings, or necessary correction of an early mistake.
+A preferable native version applies only inside reasoning, with exact
+tokenizer-bound marker IDs and no penalty to constituent subtokens of a
+multi-token word. Compare a conservative external marker subset with the
+published set explicitly; neither may be selected using benchmark answers.
+Miraculix is reviewing this alternative alongside ThinkBrake. No live marker
+penalty experiment has run yet.
+
+[ASAG](https://arxiv.org/html/2606.15070) combines attention-state signals,
+confidence probes and trap interventions. Attention extraction is not a cheap
+drop-in for our Flash-Attention/recurrent hybrid runtime; probe and cache
+reconstruction costs must count. [ACS](https://arxiv.org/html/2609.34590)
+tests answer stability during chunked long-input reading. Its results do not
+directly establish early stopping of generated reasoning, and repeated answer
+probes would add prefill cost here. Both remain secondary research leads.
+
+### N5 completed: official sampling plus routed delimiter
+
+Full60-task screen and16 excluded warmups:49/60 correct,59/60 normal,
+38910 actual total tokens (-30.25%),616.79s API/controller time (-32.33%).
+Eight paired baseline losses and one gain (HumanEval39): seven fewer correct
+answers overall. This combination fails the quality requirement decisively.
+The intermediate-algebra345 answer reaches the8192 cap. All returned costs
+remain included; strict checksum/replay comparison passes. This completes the
+frozen five-profile series without adjusting policies during execution.
+Candidate index SHA256
+`8b7647c48a5325de1d0743d4d1d18c67229f7240e06c859cb9e7def79359d020`.
+Raw: results/strategic-20261112/stratified60-official-delimiter128-8192-dev.
+
+### Native control preflight completed
+
+Independent synthetic preflight passes,2168 actual total tokens across all
+generations. Plain, ordinary SSE, and armed-but-untriggered outputs/usage
+match on Unicode copy and arithmetic. A distinct forced-only sentinel is
+absent without control and appears after a successful manual transition;
+the controlled stream finishes normally with known usage and DONE. Repeated,
+late, unknown-ID and invalid-action checks are retained. Source hashes and
+final idle state pass, with checksum-bound raw SSE and server logs.
+This proves the tested transition, not exact token-position control or
+benchmark quality/savings. The conservative exact-paragraph loop detector
+still has0/60 opportunities on the archived baseline, so no full no-op
+benchmark is justified. Raw: results/strategic-20261112/native-control-preflight.
+
+### Continuation preflight failed; no60-task authorization from this gate
+
+The four synthetic calls cost218 actual total tokens. All returned the exact
+visible prefix once, and arithmetic passed. Newly generated Unicode suffixes
+were wrong in the Python string and copy cases. The copy assertion stopped
+the preflight before the real-cap test. This remains a failed semantic gate;
+no output repair, benchmark routing exception, or relaxed grading is added.
+Raw: results/strategic-20261112/continuation-preflight.
+
+Miraculix recommends independent Unicode baseline attribution and the real
+returned-cap contract test, each predeclared once. Exact-prefix success would
+not erase semantic failure. Even if those contracts pass, any later60-task
+arm must explicitly be exploratory with this known quality risk. N6 is
+currently blocked, not silently admitted because prefix transport worked.
+
+### Continuation attribution and real returned-cap diagnosis
+
+The separate predeclared diagnosis completes with465 actual total tokens.
+A real64-token capped alphabet response continues normally, retains its exact
+prefix once, and satisfies the public26-letter requirement. Both Unicode
+baselines are correct while the prior continuations were wrong. This is a
+concrete prefix-conditioning quality risk, not just a failed Unicode baseline.
+The original semantic gate remains failed. A later60-task continuation arm
+may quantify the tradeoff only as an explicitly exploratory candidate; it
+cannot be advertised as a generally safe optimization from this diagnosis.
+No Unicode bypass, repair, fixture change, or grader change is introduced.
+
+The diagnostic log writer mistakenly captured stdout alone; Podman sent these
+logs to stderr. Original checksum-bound evidence is preserved unchanged. A
+separate log supplement binds the original index and captures both streams
+from the recorded identity time. The script was corrected after completion
+for future runs; this correction is not part of the measured source snapshot.
+Raw: results/strategic-20261112/continuation-diagnostic and its-log-supplement.
+
+### N6 prospectively declared exploratory continuation screen
+
+After the separate actual-cap contract passed, freeze bounded-continuation
+on all60 development tasks with the original graders. The Unicode semantic
+gate remains failed and its concrete regression is a known limitation of
+this experiment. N3's first attempt and other checks stay unchanged; only
+unambiguous returned-cap baseline replays become one content continuation.
+All prefill/generation costs count. No task-ID selection or Unicode exception.
+The new controller/helper versions are archived and strictly replayed; retry
+idle evidence is required. Controller3, benchmark12, comparer4 and leaderboard2
+unit tests pass before the run. Plan: continuation-screen-plan.json.
+
+### N6 completed: exploratory bounded content continuation
+
+All60 tasks have known all-attempt costs:56correct,59 normal,40671 actual
+tokens (P12484+C28187),507.682 API/controller seconds. Against the original
+baseline this saves27.09% tokens and44.30% sequential warmed request time.
+One paired loss (MATH intermediate_algebra/345) and one win (HumanEval/39)
+cancel in the aggregate; equal correctness does not imply preserved answers.
+Against N3, continuation saves5751tokens but loses the previously solved
+MATH345 case, which now exhausts the completion cap. All18 coding cases pass.
+The prior independent Unicode semantic gate remains failed. This arm is
+exploratory, does not meet the50% target, and is not promoted.
+Strict checksum/replay comparison passes on all60 pairs; a separate join
+of the independently strict N3 and N6 comparisons preserves the original
+baseline-only comparer contract. Original graders/extraction are unchanged.
+Index SHA256 `95bc94b66d2a4733e81dbb5a6b2bd468a56f3bdf4309d104e5b6bbdea4949893`.
+Raw: results/strategic-20261112/stratified60-bounded-continuation128-8192-dev.
+
+### N7 frozen independent marker preflight
+
+Miraculix supports a single conservative API marker-penalty experiment with
+independent literal, code identifier/string and necessary/unnecessary
+correction controls. Freeze eight lexical forms, bare/leading-space variants,
+exact single-token inclusion only, penalty-0.5, seed4711 and six paired cases
+before execution. No benchmark traces/golds select markers. All twelve
+synthetic outputs must pass before a60-task arm; no pilot-based retuning.
+Actual generation usage is retained, and code runs only in the existing
+restricted container. This is a functional gate, not an efficiency claim.
+Plan: marker-preflight-plan.json.
+
+### Marker preflight passes; N7 frozen
+
+The six paired synthetic cases all pass, including literal hesitation words,
+Python identifier/string preservation and both necessary and unnecessary
+correction checks. All12 calls complete normally with1572 actual total tokens,
+known usage, unchanged source snapshots and independently confirmed idle.
+Outputs use identical token counts within each pair; this pilot therefore
+shows the tested functional compatibility, not evidence of token savings.
+Fourteen exact single-token variants qualify; excluded multi-token forms
+and every token piece are retained. No marker list or penalty is retuned.
+Freeze one60-task N7 arm at-0.5, original greedy sampling and8192 cap,
+single call with no fallback. Module3, benchmark12, comparer4 and leaderboard2
+tests pass. Plan: marker-screen-plan.json.
+
+### N7 startup failure and native control prototype
+
+The first N7 invocation failed at the initial slots query because sandbox
+network access was denied. It issued zero generation requests and returned
+zero measured rows. Preserve that failed directory unchanged; after confirming
+idle independently, restart in a separate `marker-penalty8192-ready-dev`
+directory with the required network access. No unknown generation is retried.
+
+The optional native `reasoning-controls` source patch now combines the existing
+MTP probability/UTF-8 instrumentation with two default-disabled controls:
+phase-only lexical penalties and a raw target-logit end-margin decision at
+accepted punctuation/whitespace positions. Min-length and diagnostics count
+accepted reasoning-prefix prefill as well as generated reasoning; they are
+explicitly not decode-token counts. Margin comparison precedes marker penalty.
+No benchmark output or grader chooses a boundary or penalty. The sentence
+heuristic can mistake code/abbreviations for prose and requires independent
+functional checks before any quality experiment.
+
+A preliminary host C++ test linked against the pinned runtime passes the
+legacy budget/UTF-8 tests plus real Qwen-vocabulary phase, margin, decimal,
+manual-force priority, clone/copy/checkpoint and rearm cases. The vocabulary
+fixture has chat boundary tokens rather than `<think>` tags; abstract unit
+boundaries use its real single-token chat tags. Actual Bonsai tags must still
+be checked in the server. An initial fixture assertion exposed that difference
+and was corrected in the new unit cases, without changing any benchmark.
+Syntax checks pass for all modified C++ translation units. This preliminary
+link/test does not validate a newly compiled server, GPU behavior or quality.
+
+The combined patch applies cleanly to the exact SHA256-verified pinned archive;
+all ten before/after source hashes match. Native build helpers require the
+vocabulary test to execute, retain its log and pinned vocabulary hash in the
+runtime receipt, and reject missing test evidence. Existing unpatched and MTP
+instrumentation modes remain separate immutable build modes. Build/package/
+Blackwell fixture tests pass (4/3/6). A pinned compiler build and real API gates
+are still pending; no native token-saving claim is made.
+
+### Additional early-stop research and independent review
+
+Review DART (arXiv2606.23181v1), CoDE-Stop (2604.04930v1) and TGAS
+(2610.19934v1); primary URLs and applicability limits are retained in
+`additional-stopping-sources.json`. Draft agreement needs charged drafts and
+an independent equivalence rule. Intermediate-answer confidence needs charged
+probes and calibration; probability observation alone supplies neither.
+Termination steering on pruned models motivates a hypothesis about compressed
+models, not evidence that pruning and ternary quantization have the same failure.
+These methods are not silently counted as implemented or measured candidates.
+
+Miraculix's second concrete native review finds no new blocker in the current
+patch. Apply the suggested extra binding of the actually executed unit-test
+binary to its SHA256 receipt and runtime inventory. Expanded provenance tests
+reject missing diagnostics, altered binary/log/vocabulary receipt hashes, and
+an altered test binary even after refreshing the outer inventory. Seven
+Blackwell tests pass; shared Ada/snapshot/config/evidence/comparison checks also
+pass. Real server gates and matched baseline are still pending.
+
+### N7 marker screen completed: reject
+
+All60 measured costs are retained:55 correct,59 normal,18 coding correct,
+P6856+C48077=54933 actual tokens and912.114278277033 summed API/controller
+seconds. Baseline has56 correct,59 normal,T55781 and911.4641264969832s.
+Total saving is1.5202309%; observed time increases0.0713305%. One paired
+loss (BBH date169), no paired wins. This conservative lexical bias has no
+useful measured efficiency/quality tradeoff on this screen. Do not retune the
+word list against the failed question. The returned HE39 length cap remains
+a charged failure, not an excluded observation. Strict sixty-pair replay and
+checksum audit pass. Index SHA256
+`d42210bdfd4ec421949398a394cc488006c0cc924092348d7cc86eaed82c2749`.
+Raw: `results/strategic-20261112/stratified60-marker-penalty8192-ready-dev`.
+
+After generation ends, launch the optional pinned native compiler build with
+8jobs. No benchmark timings are collected concurrently with compilation.
+A new immutable API-policy wrapper defines separate single-call native margin,
+phase-marker and combined arms; no request retries, hidden-test access, prompt
+rewriting or outer-cap changes. Missing native diagnostics is a failed gate,
+not permission to silently use an unsupported backend. Three wrapper tests,
+12 harness tests,4 strict-comparer tests and2 leaderboard tests pass.
+
+### Native pinned build completed; real API gates pending
+
+The optional reasoning-controls compiler build completes at09:04:55UTC.
+The pinned vocabulary tests pass, including clone/copy/replay, legacy12cases
+and UTF-8 handling. Verified runtime identity is
+`e4609968407cd6788ec2d0ffbd1054c2f5930bc1978fb93001ca2d837d1fbdba`.
+This is build evidence, not an inference or efficiency result. The image build
+fails while spooling a layer into RAM-backed /tmp; no benchmark is run and
+no inference tokens are consumed. Retry with the supported TMPDIR override
+on the spacious project disk. Preserve the failed build log separately.
+
+Freeze native-screen-plan.json before new inference. Strengthen the real API
+preflight: exact disabled/no-fire token IDs, first actual end tag bound to
+reasoning bytes and accepted punctuation, and a forcing/accept/rollback/replay
+sequence confined to the forced request. A generic restore elsewhere does
+not prove forced-end replay. Inconclusive evidence prevents promotion.
+
+### Native real API preflight: semantic pass, checkpoint gate inconclusive
+
+Retain25returned calls, all usage known,3251total tokens. All24synthetic
+baseline/disabled/no-fire/phase-marker semantic checks pass. Disabled and
+no-fire exact token IDs, messages and usage equal the baseline. The forced
+margin20/min0 arm emits its first end token at index15, exactly after the
+reasoning bytes and an accepted punctuation boundary. Original target logits
+favor continuation by16.643872693181038: the end is demonstrably non-greedy.
+The normal answer correctly computes99303. This is functional evidence only.
+
+Overall preflight remains FAILED: the deliberately strict real checkpoint
+restore/replay gate is inconclusive. No such restore occurs. Its isolated log
+instead shows candidate block16, end accept,0/2draft acceptance and subsequent
+answer generation. Pinned server source selects checkpoint fallback only for
+FULL sequence removal or RS rollback beyond the available recurrent snapshots.
+Native partial rollback may make that demanded branch inapplicable here.
+Preserve the failed index and investigate a separately bound supplementary
+source/runtime audit; do not relabel the original run as passing. Miraculix
+is reviewing this distinction. New baseline has not yet started.
+
+The complete offline regression suite passes outside the network sandbox.
+The earlier sandbox attempt failed when a fixture could not bind loopback,
+before those fixtures were rerun with local socket access.
+
+### Supplementary native partial-rollback audit
+
+Miraculix approves a narrow supplementary interpretation after reviewing the
+actual source/control flow. Preserve the original failed preflight unchanged.
+A separate checksum-bound audit verifies all prior indexed files, final idle,
+the exact first-end raw-margin proof and the immediate isolated log sequence:
+margin candidate block16, natural end accept,0/2draft acceptance, then continued
+2/2draft acceptance and the correct normal answer. Startup logs actually report
+n_rs_seq=2; active MTP draft maximum is2. The context-removal enum was not logged:
+partial rollback is a control-flow inference, not a directly measured enum.
+Checkpoint restore/replay remains covered only by the pinned sampler unit tests.
+No additional inference was needed. This permits exploratory dev comparisons;
+it is not a general backend or production acceptance. Raw supplementary index
+`results/strategic-20261112/native-partial-rollback-supplement/evidence-index.json`.
+Start a clean trace-off container for the fresh matched baseline and separately
+measured margin and marker arms. Do not combine them before those results.
+
+### Passive native-margin opportunities and further primary-source review
+
+Checksum-audit the archived4096-cap top20observer cohort and inspect only raw
+reasoning tokens, without grader results or task IDs. At the frozen punctuation
+plus-whitespace boundary and a conservative64generated-token minimum,320
+positions qualify; the end token is absent from top20at287positions (unknown
+exact margin). None of the33known margins at pre-end positions is within
+0.1,1,3or5. No counterfactual token savings or post-intervention quality is
+computed. This predicts sparse opportunities for the conservative native rule
+on those archived traces; the prospectively frozen0.1arm remains unchanged.
+Actual new8192-cohort behavior may differ. Retain script, report and index in
+results/strategic-20261112/native-margin-opportunities.
+
+Review additional primary papers REFRAIN2510.10103v1, Answer Convergence
+2506.02536v1 and DEER2504.15895v3; URLs and transfer limits are recorded in
+additional-stopping-sources.json. Reflection plus semantic redundancy differs
+from banning reflection words. Adaptive end-token boosting differs from our
+raw-margin rule. Trial-answer branching must account for every probe and fresh
+prefix; self-confidence is not a correctness oracle. These are research leads,
+not additional measured Bonsai candidates.
+
+### Complete-code event-exit hypothesis: limited potential; skip standalone60
+
+Develop a syntax-only complete-Python-candidate detector with4synthetic tests.
+It never executes generated text or calls syntax a correctness proof. Miraculix
+flags helpers, abandoned candidates and later corrections; add the independently
+recommended public Python instruction and unique requested-function contract.
+Preserve the original weaker diagnostic14/60opportunities separately. The
+refined detector finds13/60in both the archived8192baseline and the4096raw-
+probability observer cohort. No grader answers or task IDs enter these analyses.
+
+In the latter cohort, raw token bytes identify an optimistic upper bound of
+3844remaining reasoning tokens across all triggers, out of49818actual total
+tokens(7.7161%). This assumes every such token disappears, ignores control costs
+and assumes no answer-length increase; it is not a realized saving. Complete
+code could still need checking. Skip a standalone60screen because this signal
+alone cannot approach50%. Retain the detector, tests and all diagnostics; do
+not silently replace syntax with a semantic checker or change the grader.
+The alternative hypothesis is preventing duplicate candidate-code drafting via
+a short planning-only instruction, optionally paired with the already-tested
+bounded fallback policy; this has not yet been implemented or measured.
+
+### New baseline first attempt: transport timeout, unranked
+
+The native-image baseline returns five measured tasks with known costs, then
+HumanEval39 times out at150.10s. Its cost is unknown;54measured tasks remain
+unissued. Preserve the incomplete run and lower-bound costs. Final slots were
+still busy, so no immediate retry is allowed. Confirm independently idle, then
+start a fresh warmed baseline with240s request timeout while preserving the
+1200s total invocation deadline. This is transport recovery, not an optimization
+or an exclusion of the long task.
+
+### Planning-only code intervention: implemented and reviewed, not measured
+
+Implement algorithm-only and bounded-algorithm wrappers with three synthetic
+tests. Miraculix reviews the cost/replay path and recommends preserving plan
+revision and small expression checks; adopt that wording before any inference.
+Only a public unique-function Python implementation contract activates the
+instruction. The bounded arm still applies N3 outside coding, so it is N3 plus
+a code instruction, not a code-only policy. Diagnostics distinguish instruction
+activation from bounded-policy eligibility. Freeze planning-screen-plan.json;
+wait for the running baseline before integrating snapshot dependencies.
+
+Review Mid-Think2601.07036v1 and ThinkLess2505.15684v1. Assistant-prefill cues
+need model-template validation. Retrospective full-trace budget curves and
+oracle Top-k accuracy cannot stand in for charged online Top-1 savings. Keep
+all costs and the original grader; neither paper is implemented or measured here.
+
+### Planning scope upper bound: component only
+
+Audit the complete archived baseline index and inspect requests/actual usage,
+without reading grades, IDs or outcomes. The public code contract activates on
+17/60requests costing25036of55781total tokens(44.8827%). Even making every
+activated call entirely free cannot reach50%overall. This is an optimistic
+scope bound, not an achievable saving: prompts and final implementations still
+cost tokens. Therefore algorithm-only is explicitly a component experiment;
+N3 plus that instruction may act on the remaining tasks. Retain checksum-bound
+planning-cost-share-measurement.json and the analysis script locally.
+
+### Bounded-first completion room: diagnostic hypothesis
+
+Audit N3 evidence and inspect all nine known returned first-call caps, without
+reading grades or case IDs. Reasoning is276–480characters; visible answers are
+666–1325characters and still truncated at512total completion tokens. Thus
+short reasoning alone does not reserve enough final-answer room. Their original
+replays cost20914actual total tokens. Prospectively test first cap1024with the
+same reasoning128and identical original-request fallback rules. This may avoid
+replays, but longer capped attempts can also add cost or return wrong answers
+that the public checker misses. No counterfactual savings or quality claimed.
+
+Implement bounded-room1024 as a separate wrapper; two synthetic tests confirm
+the sole first-request change from N3, immutable original fallback, all-attempt
+cost, strict replay and stopping after unknown usage. Miraculix recommends
+prioritizing it before a combined prompt change. Freeze completion-room-screen-
+plan.json before inference. Integration waits for the baseline to finish.
+
+### Native margin top20 bounds: no archived opportunities through5
+
+Following Miraculix's suggestion, refine the passive observer analysis using
+best-minus-top20 as a lower bound when End-Think is absent. All287previously
+unknown exact margins have lower bounds greater than5. The33exact observed
+margins also exceed5. Thus all320eligible archived positions are excluded for
+thresholds through5, without inventing absent logits. This resolves opportunity
+absence in that archived cohort only; it is not a result for the new8192run or
+post-intervention quality. A further full60arm at5has little prospective value
+on this evidence; do not automatically escalate10/15or claim savings. Retain
+native-margin-bounds with script/report/index and metadata.
+
+Add a reproducible passive mechanism report in tools/reasoning_mechanisms.py.
+Its audited old N3 decomposition reconciles firstP6856+C18652=T25508and
+fallbackP1523+C19391=T20914(nine calls, all costs known). Character/code-block
+metrics remain labeled as mechanism observations, not token savings or semantic
+quality. Derived output stays outside immutable raw evidence.
+
+### Fresh native-image baseline: fully costed, acceptance incomplete
+
+The240s-timeout retry completes all60measured tasks and15excluded warmups
+within1098.253s. ActualP6856+C48925=T55781;56/60correct,59/60normal;
+measured request time999.506s. Token totals and aggregate quality match the old
+image baseline; timing differs and remains cohort-specific. HumanEval39returns
+its8192cap and remains a charged failure. The strict acceptance audit rejects
+this incomplete normal-completion contract, as designed. The independent
+checksum/replay/load_screen review validates full60coverage and all known
+costs for descriptive comparison only. Keep the earlier transport-timeout run
+unranked. Native MTP checkpoint coverage remains limited by the preserved
+preflight failure; no production promotion.
+
+After this run ends, integrate planning/room wrappers and snapshot/replay
+dependencies. Frozen grader AST and coding runner hashes are unchanged. The
+benchmark12, comparison4, leaderboard2, native3, planning3, room2and
+code-detector4synthetic tests pass.
+
+### Further review: compressed sketches, answer equivalence, reusable skills
+
+Review primary Sketch-of-Thought, TrimR and Thinking with Reasoning Skills
+sources; retain URLs and transfer limitations in additional-stopping-sources.json.
+TrimR replaces full correctness judgments with answer existence/equivalence,
+but uses separate7B verifiers and asynchronous high-batch execution. Its runtime
+claims do not establish single-request Bonsai token savings. A skill store
+must exclude benchmark-derived solutions and charge retrieval/prompt work.
+Prior Caveman/draft failures make another terse prompt a hypothesis only.
+
+Miraculix reviews the proposed boundary-budget continuation policy. Finish the
+frozen native, room and planning arms first. A later margin20/minimum128/first
+cap1024comparison would change both termination position and reasoning length,
+so cannot isolate a sentence-boundary effect. Punctuation is not thought
+completion; margin20is functionally tested but not quality-calibrated. No
+implementation or extra inference for this proposal yet.
+
+### Miraculix review: prioritize evidence over more verifier arms
+
+After reviewing the new sources and previous self-judgment/repair evidence,
+Miraculix recommends completing the frozen native, room and planning ablations
+then consolidating. A verifier must avoid costly fallback or enable a reliable
+earlier answer to save tokens; checking a normal answer otherwise adds work.
+Public-code-example repair remains a possible quality intervention, but the
+existing synthetic repair study showed substantial overhead. Do not launch
+another verifier merely because a new paper exists. Reopen that branch only
+for a concrete, generic mechanism revealed by the completed arms.
+
+### Native margin: deadline-limited negative result
+
+The frozen margin 0.1/minimum 64 run reaches its fixed deadline after 58 of 60
+measured tasks (1174.465 seconds including 16 excluded warmups). It retains
+54 correct and 57 normal answers; actual P6643+C48191=T54834. All 58 paired
+reasoning texts, visible answers, finish reasons and token counts match the
+fresh baseline. Two tasks were not issued; there are no unknown issued costs.
+Measured time is 1058.676 seconds. Keep this partial run unranked: no full-suite
+saving or quality claim, and no automatic parameter sweep. Text equality does
+not prove zero internal sampler actions; actual intervention count remains
+unknown. Preserve native-margin-measurement.json and the checksum-bound
+output-equality analysis. The compiled controls may also add overhead; sequential
+GPU timing cannot isolate that cause.
+
+### Prospective conditional combination decision
+
+Before seeing room/planning inference outcomes, freeze a possible single
+combination in conditional-room-planning-plan.json. It is eligible only if
+both bounded-room1024 and bounded-algorithm have full known-cost sixty-task
+coverage, sixty normal completions, zero paired baseline losses and fewer
+total tokens than the new-image bounded-delimiter reference. No implementation
+or inference yet. A combined arm would retain all original guards and fallback
+costs; isolated savings cannot be added. Otherwise consolidate rather than
+launching a speculative combination. Holdout remains untouched.
+
+Miraculix approves the conditional design and clarifies normal completion as
+the sixty selected end responses: a capped first attempt and successful fully
+charged fallback remain allowed. Latency is reported, not a newly introduced
+selection threshold. Compare all four N3/room/planning/combined cells; do not
+assume additive savings or try another combination after failure.
+
+### Completed new-image screen: native-markers
+
+All 60 measured tasks are costed: 55/60 correct, 59/60 normal; 54933 actual prompt+completion tokens and 947.567 measured seconds. Compared with the matched fresh baseline, total-token reduction is 1.5202% and request-time reduction 5.1965%. Paired losses: 1; paired wins: 0. First/fallback costs and retained excluded warmups remain in the raw evidence. Index f5b728d09a3f79fbffd76be9838624f62f8b16083f1fb04078330682efda95f5. See native-markers-measurement.json. These are descriptive development results, not quality acceptance. Native checkpoint coverage remains limited; no production promotion.
+
+Decision: reject native-markers. The phase-only penalty reproduces the same
+aggregate score, normal count, token total and paired loss as the earlier
+API-wide penalty. This is not a cross-image timing comparison. Its 5.20% time
+reduction against its own new baseline is descriptive and does not compensate
+for the observed quality loss. Skip native-combined: neither isolated native
+arm supplies a convincing component benefit. Start the frozen new-image N3
+reference before the independent completion-room ablation.
+
+Miraculix confirms rejection and skipping the native combination. Matching
+aggregate metrics between API-wide and phase-only markers do not establish
+identical individual responses or mechanisms. No further penalty-strength or
+marker-list tuning follows this negative result.
+
+### Marker loss diagnosis: output contract, not different date
+
+Checksum-bound manual inspection of the sole paired loss shows both selected
+visible answers naming the same date and option A. Baseline ends in A; native
+markers ends in the date. The frozen grader therefore rejects the marker
+answer under the requested final-line contract. Keep the failure and score;
+this is not semantic regrading or evidence that the arithmetic became wrong.
+A shorter reflection trace alone does not establish that a useful correction
+was suppressed. Retain native-marker-format-diagnostic.json; no case-specific
+router or rescue arm follows this inspection.
+
+### Completed new-image screen: bounded-delimiter
+
+All 60 measured tasks are costed: 57/60 correct, 60/60 normal; 46422 actual prompt+completion tokens and 697.875 measured seconds. Compared with the matched fresh baseline, total-token reduction is 16.7781% and request-time reduction 30.1780%. Paired losses: 0; paired wins: 1. First/fallback costs and retained excluded warmups remain in the raw evidence. Index a5913c5df39490bffece13ea380927ab73d80a8424d2e471a14d0a59207dc3e7. See native-bounded-delimiter-measurement.json. These are descriptive development results, not quality acceptance. Native checkpoint coverage remains limited; no production promotion.
+
+Decision after the matched N3 reference: retain it as the current zero-paired-loss
+development candidate. First attempts cost 25508 tokens, with nine fully charged
+fallbacks costing another 20914. More first-answer room is a concrete hypothesis
+for reducing that overhead; no claim that all fallbacks are avoidable. The fresh
+run reproduces the old aggregate quality and token totals; its timing belongs
+only to the new runtime cohort.
+
+### Additional literature audit before room results
+
+Reviewed the October 2026 early-stopping audit, ESTAR-LITE and Decide Early.
+The audit reinforces charging verifier and final-answer costs, checking reasoning
+leakage after forced exits, and avoiding monotonic-correctness assumptions.
+ESTAR-LITE offers a separately trained tabular controller, distinct from the
+weight-changing FT/RL variants; its reported relative accuracy retention is not
+a half-percentage-point guarantee. Decide Early reports a larger quality loss
+than allowed here. Retain source URLs and applicability limits in
+additional-stopping-sources.json. No extra arm is justified by these results
+alone; complete the frozen room and planning experiments first.
+
+Miraculix's feedback on the completed matched N3 reference: the reproducible
+16.78% token saving is positive development evidence, not the 50% objective.
+The quality result belongs to the entire policy including its costly fallbacks,
+not to the shortened first path alone. Room1024 must replace fallbacks with
+correct normal first answers to preserve that safety; normal but undetected
+errors are a specific risk. Keep the prospective combination criteria and
+independent evaluation requirement unchanged.
+
+### Completed new-image screen: bounded-room1024
+
+All 60 measured tasks are costed: 54/60 correct, 60/60 normal; 33708 actual prompt+completion tokens and 486.712 measured seconds. Compared with the matched fresh baseline, total-token reduction is 39.5708% and request-time reduction 51.3047%. Paired losses: 3; paired wins: 1. First/fallback costs and retained excluded warmups remain in the raw evidence. Index 2fed0bd9ee05eb8c8cee1f8eefabd079a27b9cd8b098602852da3011c80d1b70. See native-bounded-room1024-measurement.json. These are descriptive development results, not quality acceptance. Native checkpoint coverage remains limited; no production promotion.
+
+Decision: reject completion-room1024. Its three paired coding losses outweigh
+the 39.57% token reduction and 51.30% descriptive latency reduction. The six
+selected failures remain under the original grader. Sixty normal completions
+are not sufficient evidence of correctness. Because room1024 fails the frozen
+zero-paired-loss prerequisite, the conditional room-plus-planning combination
+is ineligible regardless of the later planning result; no criterion changes.
+Continue the two separately frozen planning ablations.
+
+### Passive room transition diagnosis
+
+The sixty paired first requests differ only in their completion cap. All sixty
+first reasoning texts are identical. Eight first answers change from length to
+stop, reducing fallback calls from nine to one. First calls increase by 2095
+tokens while fallback costs fall by 14809, yielding 12714 fewer total tokens
+than N3. Each of the three paired coding losses changes from a capped first
+attempt with successful original fallback to a normal incorrect first answer
+without fallback. This confirms the narrow mechanism; it does not establish
+that normal answers in general are unsafe. Preserve room-transition-measurement.json
+and its exact retained source script. No grades or output contracts are changed.
+
+Miraculix confirms rejection and the ineligible combination. A new output-contract
+router would now be motivated by the observed loss grouping and needs fresh
+validation; calling it generic would not remove development selection bias.
+Do not add that arm. Finish the frozen planning ablations, then consolidate.
+
+### Quantization-specific follow-up research
+
+RATIO calibrates model-specific token penalties using a full-precision reference;
+it is not a generic fixed list or uniform-marker sweep. Independent Bonsai
+calibration and a reference runtime would be required. Do not copy a token list
+from a different model or tune it to the observed development losses. The
+Quantization Inflates Reasoning study further cautions that prompting and
+decoding interventions have inconsistent quality-length effects. Neither study
+proves that ternary Bonsai has the same mechanism as INT3/INT4 models. The
+official Bonsai known-issues page reconfirms medium and top-level reasoning
+budgets; its generous-cap workaround does not alter this fixed experiment.
+Sources and applicability limits are retained in additional-stopping-sources.json.
+
+### Additional adaptive-budget brainstorm
+
+Discussed one possible geometric fallback stage with Miraculix: retain the
+128/512 first attempt, then a fresh 1024-reasoning-budget/8192-completion attempt
+after the unchanged public trigger, finally the original request only if the
+same public checks still reject. This would charge all three calls and all
+prefills, stop on unknown costs and never route by case identity. Astra advises
+against launching it now: normal incorrect intermediate answers would bypass
+the original fallback, while rejected intermediates add cost. The existence of
+a large fallback block alone does not establish a calibrated stopping or
+acceptance signal. Record the idea and limitation rather than calling a fixed
+extra budget a safe adaptive search or launching an unprincipled sweep.
+Complete the frozen planning tests before consolidation.
+
+The suggested grade-free opportunity calculation uses retained per-attempt
+server retokenization estimates. Across the nine original fallbacks, only
+7992 estimated reasoning tokens lie beyond token 1024. Removing exactly those
+tails for free while holding all answers and other costs unchanged would leave
+38430 total tokens, about 31.11% below baseline rather than 50%. This is an
+optimistic counterfactual, not achieved saving or an upper bound for policies
+that change other behavior. A real intermediate attempt incurs additional
+prefill/output cost and may alter correctness. Preserve
+fallback-reasoning-bound-measurement.json and its retained exact source script.
+
+### Completed new-image screen: algorithm-only
+
+All 60 measured tasks are costed: 56/60 correct, 59/60 normal; 59647 actual prompt+completion tokens and 1046.971 measured seconds. Compared with the matched fresh baseline, total-token reduction is -6.9307% and request-time reduction -4.7488%. Paired losses: 0; paired wins: 0. First/fallback costs and retained excluded warmups remain in the raw evidence. Index cd5195347334ee0ded3ba55284ee4fc9f7cbf1ee29a9fa12a14d50c24f15f3fc. See native-algorithm-only-measurement.json. These are descriptive development results, not quality acceptance. Native checkpoint coverage remains limited; no production promotion.
+
+### Planning-only mechanism and Astra review
+
+Read-only diagnostics on checksum-audited existing responses find 20 to 9 complete code blocks in first reasoning, but reasoning length rises from 85930 to 113715 characters; visible answers decline from 25528 to 23516 characters. Actual prompt usage rises by 748 and completion usage by 3118, totaling 3866 additional tokens. Character counts are not token counts. The instruction changes observed output form without an efficiency gain; fewer code blocks alone is not success. See planning-mechanism-diagnostic.json. Miraculix (Astra medium) reviewed this completed experiment: reject the efficiency claim, finish the independently frozen bounded-algorithm arm, then consolidate; room remains ineligible for combination. No new routing or threshold is derived from grades.
+
+### Independent draft audit by Miraculix
+
+Astra reviewed the results report without new inference. Corrected the description to unchanged pinned task-specific adapters (including the integer-answer MATH500 subset), defined the measured policy-invocation intervals, exposed primary partial-run failures alongside audit exclusions, clarified that reasoning retokenization estimates are not added to actual usage, and distinguished the margin arm's twenty-minute guard from the reporting cutoff. No cohort mixing was found. No measured values, graders or ranking rule changed.
+
+### Completed new-image screen: bounded-algorithm
+
+All 60 measured tasks are costed: 54/60 correct, 60/60 normal; 40249 actual prompt+completion tokens and 592.411 measured seconds. Compared with the matched fresh baseline, total-token reduction is 27.8446% and request-time reduction 40.7296%. Paired losses: 3; paired wins: 1. First/fallback costs and retained excluded warmups remain in the raw evidence. Index 7c16f8287594f270c3fee615b72b575270a6e19e4fadb311695e9945c760a257. See native-bounded-algorithm-measurement.json. These are descriptive development results, not quality acceptance. Native checkpoint coverage remains limited; no production promotion.
+
+### Bounded planning decision and final development consolidation
+
+Reject bounded-algorithm: three paired coding losses and one gain, despite 27.84% token and 40.73% descriptive time reduction. All 60 selected answers finish normally, but normal completion is not correctness. Compared with matched N3 it uses 6173 fewer total tokens and has three fewer correct answers. First calls cost 25664 tokens and five original fallbacks cost 14585; zero complete reasoning code blocks alone is not success. Astra reviewed this final experiment and agrees: algorithm-only, N3 and bounded-algorithm are separate comparisons; the interaction is not causally isolated by aggregates. No new error-derived arm or room/planning combination follows.
+
+Correction to a live progress update: the statement that the first eight bounded-algorithm tasks were all correct overlooked the already recorded HumanEval/130 failure. A later coding update also undercounted the losses. Both user-facing errors were corrected with the audited final three-loss result; saved grades and all costs were never changed.
+
+Rebuilt both strict cohort leaderboards. The earlier cohort has eleven fully costed distinct configurations (Top10 displayed) and three unranked partial failures. The new cohort has five fully costed configurations and one partial margin run. Repeated N3 results are not independent configurations or statistical quality proof. Retain leaderboard-final-measurement.json and leaderboard-native-final-measurement.json. The report docs/research/reasoning-results-20261112.md includes both matched baselines and tables. The best reproduced zero-paired-loss candidate saves 16.78% total tokens; the joint 50%/0.5-point objective remains unmet. The frozen development series ends here, as the remaining reviewed ideas lack an independently calibrated acceptance signal. Original full benchmark evaluation and untouched independent validation remain future work, not claimed results.
+
+### Final validation
+
+The complete offline regression runner passed (exit0) outside the restricted sandbox after all timed model runs finished, including socket and benchmark-evidence fixtures. Its retained log is /tmp/bonsai27/reasoning-final-regressions.log, SHA256 6ba264281c5fb868a8c983230db47e2e452e02707fe2bf5a0675da90f746d7f5. The log includes expected negative-case diagnostics; these are not failing suite results. Parsed 80 changed/new Python and JSON files without bytecode, verified the pinned native patch checksum, and rebuilt the 40-document documentation artifact. Both strict cohort leaderboards were regenerated from immutable raw evidence. These checks validate implementation/evidence contracts, not the unestablished population quality target. See final-validation-measurement.json.

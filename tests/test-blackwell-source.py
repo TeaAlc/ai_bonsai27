@@ -64,6 +64,40 @@ class ProvenanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Blackwell compiler option'):
             module.verify(self.root)
 
+    def test_experimental_controls_require_bound_executable_and_log(self):
+        declaration = module.PROFILE['optional_source_patches']['reasoning-controls']
+        self.record['source_patches'] = [{'name': 'reasoning-controls', **declaration}]
+        self.write_inventory()
+        with self.assertRaisesRegex(ValueError, 'reasoning control tests'):
+            module.verify(self.root)
+        log = self.root / 'TESTS/reasoning-controls.log'
+        log.parent.mkdir()
+        log.write_text('Experimental control vocabulary, phase, margin, clone/copy/replay tests passed')
+        executable = self.root / 'TESTS/test-reasoning-budget'
+        executable.write_text('fixture executed test binary')
+        receipt = {
+            'executable': 'TESTS/test-reasoning-budget',
+            'executable_sha256': hashlib.sha256(executable.read_bytes()).hexdigest(),
+            'vocabulary': 'models/ggml-vocab-qwen35.gguf',
+            'vocabulary_sha256': '63ed952ff338996cf0bdf24a7b10015124273f75c6dc9bb427356aa3f67ec62c',
+            'log': 'TESTS/reasoning-controls.log',
+            'log_sha256': hashlib.sha256(log.read_bytes()).hexdigest(),
+        }
+        self.record['reasoning_controls_tests'] = receipt
+        self.write_inventory()
+        self.assertEqual(len(module.verify(self.root)), 64)
+        for key in ('executable_sha256', 'vocabulary_sha256', 'log_sha256'):
+            value = receipt[key]
+            receipt[key] = '0' * 64
+            self.write_inventory()
+            with self.assertRaisesRegex(ValueError, 'reasoning control tests'):
+                module.verify(self.root)
+            receipt[key] = value
+        executable.write_text('different binary despite refreshed inventory')
+        self.write_inventory()
+        with self.assertRaisesRegex(ValueError, 'reasoning control tests'):
+            module.verify(self.root)
+
     def test_wrong_pin_and_architecture(self):
         for key, value in [('source_revision', 'unreviewed'), ('source_sha256', 'unverified'),
                            ('compiler_image', 'latest'), ('architectures', ['86-real'])]:

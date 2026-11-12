@@ -11,7 +11,8 @@ import json
 from pathlib import Path
 from reasoning_diagnostics import analyze_run, sha, usage_counts
 from reasoning_policy import apply_policy
-from reasoning_experiments import CONTROLLERS, VARIANTS, EXPERIMENTS, replay, run as run_controller
+from reasoning_room import (CONTROLLERS, VARIANTS, EXPERIMENTS, PROFILES, CONTINUATIONS, MARKERS, NATIVE, PLANNING, ROOM,
+                                   IDLE_GATED, replay, run as run_controller)
 
 
 def grader_fingerprint(directory):
@@ -67,6 +68,24 @@ def load_screen(directory):
         raise ValueError('Variant replay requires the measured implementation')
     if report['single_policy'] in EXPERIMENTS and sources.get('tools/reasoning_experiments.py') != sha(Path(__file__).with_name('reasoning_experiments.py')):
         raise ValueError('Experiment replay requires the measured implementation')
+    if report['single_policy'] in PROFILES + CONTINUATIONS and sources.get('tools/reasoning_profiles.py') != sha(Path(__file__).with_name('reasoning_profiles.py')):
+        raise ValueError('Profile replay requires the measured implementation')
+    if report['single_policy'] in PLANNING + ROOM:
+        names = ('reasoning_planning.py', 'reasoning_code_exit.py', 'reasoning_profiles.py',
+                 'reasoning_native.py', 'reasoning_variants.py', 'reasoning_experiments.py')
+        if report['single_policy'] in ROOM:
+            names += ('reasoning_room.py',)
+        for name in names:
+            if sources.get('tools/' + name) != sha(Path(__file__).with_name(name)):
+                raise ValueError('Planning/room replay requires the measured dependency: ' + name)
+    if report['single_policy'] in NATIVE and sources.get('tools/reasoning_native.py') != sha(Path(__file__).with_name('reasoning_native.py')):
+        raise ValueError('Native replay requires the measured implementation')
+    if report['single_policy'] in MARKERS and sources.get('tools/reasoning_sampling.py') != sha(Path(__file__).with_name('reasoning_sampling.py')):
+        raise ValueError('Marker replay requires the measured implementation')
+    if report['single_policy'] in CONTINUATIONS:
+        for name in ('reasoning_controllers.py', 'reasoning_continuation.py'):
+            if sources.get('tools/' + name) != sha(Path(__file__).with_name(name)):
+                raise ValueError('Continuation replay requires the measured implementation')
     measured = {}
     for row, observation in zip(report['rows'], diagnostic['rows']):
         artifact = directory / row['artifact']
@@ -82,6 +101,11 @@ def load_screen(directory):
             raise ValueError('Case metadata mismatch')
         saved = [{'request': read(path), 'response': read(path.with_name('response.json'))}
                  for path in sorted(artifact.glob('attempt-*/request.json'))]
+        if row['policy'] in IDLE_GATED:
+            for i in range(1, len(saved)):
+                state = read(artifact / f'attempt-{i:02d}' / 'before-retry-slots.json')
+                if not state or any(slot.get('is_processing', True) for slot in state):
+                    raise ValueError('Retry was not confirmed idle')
         if observation['all_returned_attempt_usage'] is None:
             raise ValueError('Unknown attempt cost cannot support a comparison')
         if (artifact / 'response.json').exists():

@@ -54,6 +54,25 @@ record = {
                          for path in sorted(Path(__file__).parent.iterdir()) if path.is_file()},
     'packages': subprocess.check_output(['dpkg-query', '-W'], text=True),
 }
+if any(patch['name'] == 'reasoning-controls' for patch in patches):
+    test_log = work / 'reasoning-controls-tests.log'
+    success = 'Experimental control vocabulary, phase, margin, clone/copy/replay tests passed'
+    if success not in test_log.read_text():
+        raise ValueError('Experimental controls require completed vocabulary tests')
+    vocabulary_sha = hashlib.sha256((work / 'source/models/ggml-vocab-qwen35.gguf').read_bytes()).hexdigest()
+    if vocabulary_sha != '63ed952ff338996cf0bdf24a7b10015124273f75c6dc9bb427356aa3f67ec62c':
+        raise ValueError('Unpinned reasoning control test vocabulary')
+    (root / 'TESTS').mkdir(exist_ok=True)
+    shutil.copy2(test_log, root / 'TESTS/reasoning-controls.log')
+    shutil.copy2(work / 'build/bin/test-reasoning-budget', root / 'TESTS/test-reasoning-budget')
+    record['reasoning_controls_tests'] = {
+        'executable': 'TESTS/test-reasoning-budget',
+        'executable_sha256': hashlib.sha256((work / 'build/bin/test-reasoning-budget').read_bytes()).hexdigest(),
+        'vocabulary': 'models/ggml-vocab-qwen35.gguf',
+        'vocabulary_sha256': vocabulary_sha,
+        'log': 'TESTS/reasoning-controls.log',
+        'log_sha256': hashlib.sha256(test_log.read_bytes()).hexdigest(),
+    }
 (root / 'build.json').write_text(json.dumps(record, indent=2) + '\n')
 entries = []
 for path in sorted(root.rglob('*')):

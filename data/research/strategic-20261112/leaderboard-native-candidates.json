@@ -1,0 +1,12 @@
+{
+  "baseline": "results/strategic-20261112/native-stratified60-baseline8192-ready-dev",
+  "candidates": [
+    "results/strategic-20261112/native-stratified60-margin8192-dev",
+    "results/strategic-20261112/native-stratified60-markers8192-dev",
+    "results/strategic-20261112/native-stratified60-bounded-delimiter128-8192-dev",
+    "results/strategic-20261112/native-stratified60-bounded-room1024-8192-dev",
+    "results/strategic-20261112/native-stratified60-algorithm-only8192-dev",
+    "results/strategic-20261112/native-stratified60-bounded-algorithm128-8192-dev"
+  ],
+  "purpose": "Separate native-controls image cohort: all isolated prospectively frozen native/reference/room/planning arms, including partial failures. The conditional combination is ineligible after room losses and is omitted. Do not mix timing with the earlier image cohort."
+}

@@ -1,0 +1,901 @@
+{
+  "recorded_at": "2026-11-12T11:16:51.264624+00:00",
+  "run": "results/strategic-20261112/native-stratified60-bounded-algorithm128-8192-dev",
+  "policy": "bounded-algorithm",
+  "comparison": {
+    "kind": "Descriptive checksum-bound development comparison; no population quality guarantee",
+    "source_sha256": "334ef0df3c37bf921513e1b1483bf83c5c4db8d40927c29f78387cba9c6b2aa0",
+    "baseline_run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-baseline8192-ready-dev",
+    "candidate_run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-bounded-algorithm128-8192-dev",
+    "baseline_status": "incomplete",
+    "candidate_status": "completed",
+    "baseline_index_sha256": "56994881d9e578542450bdacfe35a2f83fbab1013bc141852eae4c7df016c965",
+    "candidate_index_sha256": "7c16f8287594f270c3fee615b72b575270a6e19e4fadb311695e9945c760a257",
+    "max_tokens": 8192,
+    "full_sixty_task_coverage": true,
+    "paired_tasks": 60,
+    "totals_on_retained_pairs": {
+      "baseline": {
+        "correct": 56,
+        "normal": 59,
+        "total_tokens": 55781,
+        "request_seconds": 999.5060426660057
+      },
+      "candidate": {
+        "correct": 54,
+        "normal": 60,
+        "total_tokens": 40249,
+        "request_seconds": 592.4109229611931
+      }
+    },
+    "whole_suite_token_reduction": 0.278446065864721,
+    "whole_suite_time_reduction": 0.4072963067026171,
+    "timing_protocol": "Sequential warmed configuration runs; order, temperature and clock effects are not isolated.",
+    "paired_losses": [
+      "HumanEval/130",
+      "HumanEval/59",
+      "HumanEval/75"
+    ],
+    "paired_wins": [
+      "HumanEval/39"
+    ],
+    "acceptance": "Not established: all answers must finish normally and an independent quality evaluation is required.",
+    "pairs": [
+      {
+        "case_id": "HumanEval/101",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 595,
+        "candidate_tokens": 504,
+        "baseline_seconds": 8.236298951989738,
+        "candidate_seconds": 7.176661949022673
+      },
+      {
+        "case_id": "HumanEval/107",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1058,
+        "candidate_tokens": 728,
+        "baseline_seconds": 14.312307649990544,
+        "candidate_seconds": 8.315422761021182
+      },
+      {
+        "case_id": "HumanEval/119",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1023,
+        "candidate_tokens": 640,
+        "baseline_seconds": 15.471558883989928,
+        "candidate_seconds": 8.47051424899837
+      },
+      {
+        "case_id": "HumanEval/126",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1264,
+        "candidate_tokens": 748,
+        "baseline_seconds": 18.03133167300257,
+        "candidate_seconds": 8.621528649004176
+      },
+      {
+        "case_id": "HumanEval/127",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1209,
+        "candidate_tokens": 699,
+        "baseline_seconds": 16.285992496996187,
+        "candidate_seconds": 7.434870462020626
+      },
+      {
+        "case_id": "HumanEval/130",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": false,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 3132,
+        "candidate_tokens": 802,
+        "baseline_seconds": 50.7213766349887,
+        "candidate_seconds": 9.146059343998786
+      },
+      {
+        "case_id": "HumanEval/136",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 761,
+        "candidate_tokens": 551,
+        "baseline_seconds": 10.359076196997194,
+        "candidate_seconds": 6.976456087984843
+      },
+      {
+        "case_id": "HumanEval/155",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 624,
+        "candidate_tokens": 390,
+        "baseline_seconds": 9.44065792299807,
+        "candidate_seconds": 5.55250843099202
+      },
+      {
+        "case_id": "HumanEval/28",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 256,
+        "candidate_tokens": 303,
+        "baseline_seconds": 3.7832186620216817,
+        "candidate_seconds": 3.9696266549872234
+      },
+      {
+        "case_id": "HumanEval/32",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 3819,
+        "candidate_tokens": 4621,
+        "baseline_seconds": 65.24874223599909,
+        "candidate_seconds": 78.01857496899902
+      },
+      {
+        "case_id": "HumanEval/37",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 930,
+        "candidate_tokens": 512,
+        "baseline_seconds": 14.939549036993412,
+        "candidate_seconds": 6.260110751027241
+      },
+      {
+        "case_id": "HumanEval/39",
+        "difficulty": "hard",
+        "baseline_passed": false,
+        "candidate_passed": true,
+        "baseline_normal": false,
+        "candidate_normal": true,
+        "baseline_tokens": 8319,
+        "candidate_tokens": 595,
+        "baseline_seconds": 190.97268570400774,
+        "candidate_seconds": 8.49368377000792
+      },
+      {
+        "case_id": "HumanEval/43",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 859,
+        "candidate_tokens": 560,
+        "baseline_seconds": 12.183800286991755,
+        "candidate_seconds": 6.958542948006652
+      },
+      {
+        "case_id": "HumanEval/58",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 651,
+        "candidate_tokens": 458,
+        "baseline_seconds": 8.118439777987078,
+        "candidate_seconds": 5.955100402992684
+      },
+      {
+        "case_id": "HumanEval/59",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": false,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1227,
+        "candidate_tokens": 400,
+        "baseline_seconds": 22.275261751987273,
+        "candidate_seconds": 5.374288275022991
+      },
+      {
+        "case_id": "HumanEval/64",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 691,
+        "candidate_tokens": 523,
+        "baseline_seconds": 10.112442109995754,
+        "candidate_seconds": 6.077766155009158
+      },
+      {
+        "case_id": "HumanEval/75",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": false,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1952,
+        "candidate_tokens": 481,
+        "baseline_seconds": 37.14536181799485,
+        "candidate_seconds": 6.67029711799114
+      },
+      {
+        "case_id": "HumanEval/85",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 485,
+        "candidate_tokens": 338,
+        "baseline_seconds": 7.350693145999685,
+        "candidate_seconds": 4.527530927007319
+      },
+      {
+        "case_id": "arc/LEAP__4_10225",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 366,
+        "candidate_tokens": 371,
+        "baseline_seconds": 6.013813282974297,
+        "candidate_seconds": 5.175552486995002
+      },
+      {
+        "case_id": "arc/MEAP_2005_8_45",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 445,
+        "candidate_tokens": 335,
+        "baseline_seconds": 8.380931549996603,
+        "candidate_seconds": 4.590500726015307
+      },
+      {
+        "case_id": "arc/Mercury_185010",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 336,
+        "candidate_tokens": 365,
+        "baseline_seconds": 5.510670460003894,
+        "candidate_seconds": 5.335037373995874
+      },
+      {
+        "case_id": "arc/Mercury_7223160",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 480,
+        "candidate_tokens": 298,
+        "baseline_seconds": 8.397955454012845,
+        "candidate_seconds": 4.065155242977198
+      },
+      {
+        "case_id": "arc/Mercury_SC_415006",
+        "difficulty": "easy",
+        "baseline_passed": false,
+        "candidate_passed": false,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1087,
+        "candidate_tokens": 442,
+        "baseline_seconds": 26.43654095000238,
+        "candidate_seconds": 8.069992582022678
+      },
+      {
+        "case_id": "arc/TIMSS_1995_8_N2",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 502,
+        "candidate_tokens": 385,
+        "baseline_seconds": 10.060480386018753,
+        "candidate_seconds": 6.080969851987902
+      },
+      {
+        "case_id": "bbh/boolean_expressions/107",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 128,
+        "candidate_tokens": 128,
+        "baseline_seconds": 2.0892554220044985,
+        "candidate_seconds": 1.7139403040055186
+      },
+      {
+        "case_id": "bbh/boolean_expressions/158",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 105,
+        "candidate_tokens": 105,
+        "baseline_seconds": 1.6211203389975708,
+        "candidate_seconds": 1.3923205049941316
+      },
+      {
+        "case_id": "bbh/boolean_expressions/2",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 115,
+        "candidate_tokens": 115,
+        "baseline_seconds": 1.7155446180258878,
+        "candidate_seconds": 1.4477989750157576
+      },
+      {
+        "case_id": "bbh/boolean_expressions/52",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 89,
+        "candidate_tokens": 89,
+        "baseline_seconds": 1.491151052992791,
+        "candidate_seconds": 1.229551912023453
+      },
+      {
+        "case_id": "bbh/boolean_expressions/83",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 110,
+        "candidate_tokens": 110,
+        "baseline_seconds": 1.7499079669942148,
+        "candidate_seconds": 1.4195139179937541
+      },
+      {
+        "case_id": "bbh/date_understanding/109",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 279,
+        "candidate_tokens": 279,
+        "baseline_seconds": 3.1930149930121843,
+        "candidate_seconds": 2.610459721996449
+      },
+      {
+        "case_id": "bbh/date_understanding/148",
+        "difficulty": "hard",
+        "baseline_passed": false,
+        "candidate_passed": false,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 496,
+        "candidate_tokens": 496,
+        "baseline_seconds": 7.417792234016815,
+        "candidate_seconds": 6.105333115003305
+      },
+      {
+        "case_id": "bbh/date_understanding/151",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1093,
+        "candidate_tokens": 1093,
+        "baseline_seconds": 19.005814679985633,
+        "candidate_seconds": 15.82330843998352
+      },
+      {
+        "case_id": "bbh/date_understanding/169",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 755,
+        "candidate_tokens": 755,
+        "baseline_seconds": 12.639485345018329,
+        "candidate_seconds": 10.725651148008183
+      },
+      {
+        "case_id": "bbh/date_understanding/210",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 340,
+        "candidate_tokens": 340,
+        "baseline_seconds": 4.126681046996964,
+        "candidate_seconds": 3.2780505690025166
+      },
+      {
+        "case_id": "bbh/date_understanding/228",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 304,
+        "candidate_tokens": 304,
+        "baseline_seconds": 3.436948290996952,
+        "candidate_seconds": 2.8559838470246177
+      },
+      {
+        "case_id": "bbh/date_understanding/43",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 689,
+        "candidate_tokens": 689,
+        "baseline_seconds": 10.913049825001508,
+        "candidate_seconds": 9.118698202015366
+      },
+      {
+        "case_id": "gsm8k/test/1229",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 249,
+        "candidate_tokens": 249,
+        "baseline_seconds": 3.8052958140033297,
+        "candidate_seconds": 3.0159619030018803
+      },
+      {
+        "case_id": "gsm8k/test/15",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 396,
+        "candidate_tokens": 359,
+        "baseline_seconds": 5.894095775991445,
+        "candidate_seconds": 4.1814230929885525
+      },
+      {
+        "case_id": "gsm8k/test/196",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 154,
+        "candidate_tokens": 154,
+        "baseline_seconds": 1.933685885014711,
+        "candidate_seconds": 1.6562966260244139
+      },
+      {
+        "case_id": "gsm8k/test/259",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 486,
+        "candidate_tokens": 346,
+        "baseline_seconds": 7.997965038986877,
+        "candidate_seconds": 4.854727367986925
+      },
+      {
+        "case_id": "gsm8k/test/631",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 344,
+        "candidate_tokens": 366,
+        "baseline_seconds": 5.067352395999478,
+        "candidate_seconds": 4.671562020987039
+      },
+      {
+        "case_id": "gsm8k/test/887",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 218,
+        "candidate_tokens": 218,
+        "baseline_seconds": 3.1472101529943757,
+        "candidate_seconds": 2.621545291010989
+      },
+      {
+        "case_id": "math500/test/algebra/1936.json",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 292,
+        "candidate_tokens": 292,
+        "baseline_seconds": 4.84279622300528,
+        "candidate_seconds": 4.076882905996172
+      },
+      {
+        "case_id": "math500/test/algebra/2080.json",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 346,
+        "candidate_tokens": 347,
+        "baseline_seconds": 5.8274710289842915,
+        "candidate_seconds": 5.143361227004789
+      },
+      {
+        "case_id": "math500/test/algebra/2214.json",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 279,
+        "candidate_tokens": 279,
+        "baseline_seconds": 4.232540994009469,
+        "candidate_seconds": 3.537275740993209
+      },
+      {
+        "case_id": "math500/test/algebra/224.json",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 389,
+        "candidate_tokens": 292,
+        "baseline_seconds": 7.25931017001858,
+        "candidate_seconds": 4.698650348000228
+      },
+      {
+        "case_id": "math500/test/algebra/351.json",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 388,
+        "candidate_tokens": 317,
+        "baseline_seconds": 7.3229912529932335,
+        "candidate_seconds": 4.470815099019092
+      },
+      {
+        "case_id": "math500/test/algebra/892.json",
+        "difficulty": "hard",
+        "baseline_passed": false,
+        "candidate_passed": false,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1922,
+        "candidate_tokens": 2551,
+        "baseline_seconds": 36.08330707100686,
+        "candidate_seconds": 38.39991165001993
+      },
+      {
+        "case_id": "math500/test/intermediate_algebra/1422.json",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1448,
+        "candidate_tokens": 2039,
+        "baseline_seconds": 26.824665869993623,
+        "candidate_seconds": 33.26068098700489
+      },
+      {
+        "case_id": "math500/test/intermediate_algebra/345.json",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 6105,
+        "candidate_tokens": 6759,
+        "baseline_seconds": 120.56489290800528,
+        "candidate_seconds": 117.02712809600052
+      },
+      {
+        "case_id": "math500/test/intermediate_algebra/991.json",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 917,
+        "candidate_tokens": 528,
+        "baseline_seconds": 16.80647571600275,
+        "candidate_seconds": 7.814344978018198
+      },
+      {
+        "case_id": "math500/test/number_theory/1002.json",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1291,
+        "candidate_tokens": 1885,
+        "baseline_seconds": 23.411014900018927,
+        "candidate_seconds": 28.37732392299222
+      },
+      {
+        "case_id": "math500/test/number_theory/1032.json",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 1284,
+        "candidate_tokens": 504,
+        "baseline_seconds": 25.47952046399587,
+        "candidate_seconds": 9.655258657003287
+      },
+      {
+        "case_id": "math500/test/number_theory/132.json",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 166,
+        "candidate_tokens": 166,
+        "baseline_seconds": 2.5590156269900035,
+        "candidate_seconds": 2.243702730978839
+      },
+      {
+        "case_id": "math500/test/number_theory/572.json",
+        "difficulty": "medium",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 305,
+        "candidate_tokens": 248,
+        "baseline_seconds": 5.450170764001086,
+        "candidate_seconds": 3.649634612025693
+      },
+      {
+        "case_id": "math500/test/number_theory/612.json",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 245,
+        "candidate_tokens": 245,
+        "baseline_seconds": 3.7243643469992094,
+        "candidate_seconds": 2.906889706006041
+      },
+      {
+        "case_id": "math500/test/prealgebra/1233.json",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 477,
+        "candidate_tokens": 386,
+        "baseline_seconds": 7.603584765980486,
+        "candidate_seconds": 5.506296204985119
+      },
+      {
+        "case_id": "math500/test/prealgebra/1840.json",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 407,
+        "candidate_tokens": 381,
+        "baseline_seconds": 6.207953856996028,
+        "candidate_seconds": 4.888652770983754
+      },
+      {
+        "case_id": "math500/test/precalculus/1289.json",
+        "difficulty": "easy",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 210,
+        "candidate_tokens": 210,
+        "baseline_seconds": 2.938293456012616,
+        "candidate_seconds": 2.6233869550051168
+      },
+      {
+        "case_id": "math500/test/precalculus/675.json",
+        "difficulty": "hard",
+        "baseline_passed": true,
+        "candidate_passed": true,
+        "baseline_normal": true,
+        "candidate_normal": true,
+        "baseline_tokens": 889,
+        "candidate_tokens": 576,
+        "baseline_seconds": 15.333115350018488,
+        "candidate_seconds": 8.091847242001677
+      }
+    ]
+  },
+  "mechanism": {
+    "kind": "Retrospective mechanism diagnostics; no decisions or changed grades",
+    "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-bounded-algorithm128-8192-dev",
+    "source_index_sha256": "7c16f8287594f270c3fee615b72b575270a6e19e4fadb311695e9945c760a257",
+    "analysis_sha256": "a3ab3f741abb5f2807fdabb675a16d90cedb8b7cc21fca943923f273ea60dfa8",
+    "measured": 60,
+    "first_call_usage": {
+      "prompt_tokens": 7604,
+      "completion_tokens": 18060,
+      "total_tokens": 25664
+    },
+    "fallback_usage": {
+      "prompt_tokens": 710,
+      "completion_tokens": 13875,
+      "total_tokens": 14585
+    },
+    "fallback_calls": 5,
+    "first_calls_capped": 5,
+    "first_reasoning_characters": 26511,
+    "first_answer_characters": 26441,
+    "first_reasoning_complete_code_blocks": 0,
+    "unknown_attempt_usage": 0,
+    "unassigned_attempts": [],
+    "limitations": [
+      "Character lengths are not tokens. Syntax is not correctness. Lower mechanism counts are not success without total cost and unchanged quality.",
+      "First/fallback cost sums cover retained assigned measured attempts only; unknown or unassigned requests prevent complete comparison."
+    ]
+  },
+  "summary": {
+    "totals": {
+      "bounded-algorithm": {
+        "cases": 60,
+        "correct": 54,
+        "prompt_tokens": 8314,
+        "completion_tokens": 31935,
+        "total_tokens": 40249,
+        "cached_tokens": 0,
+        "reasoning_tokens": 19421,
+        "wall_seconds": 592.4109229611931,
+        "median_seconds": 5.3546628245094325,
+        "p95_seconds": 33.26068098700489,
+        "weighted_cache_hit_rate": 0.0,
+        "score_percent": 90.0,
+        "wall_output_tokens_per_second": 53.90683858489887,
+        "reasoning_token_sources": [
+          "server_retokenization_estimate"
+        ],
+        "server_decode_tokens_per_second": null,
+        "draft_acceptance_rate": null
+      }
+    },
+    "comparison": {},
+    "by_difficulty": {
+      "easy": {
+        "totals": {
+          "bounded-algorithm": {
+            "cases": 20,
+            "correct": 19,
+            "prompt_tokens": 1918,
+            "completion_tokens": 4070,
+            "total_tokens": 5988,
+            "cached_tokens": 0,
+            "reasoning_tokens": 2099,
+            "wall_seconds": 81.57912624304299,
+            "median_seconds": 3.7534511979902163,
+            "p95_seconds": 7.814344978018198,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 95.0,
+            "wall_output_tokens_per_second": 49.89021318853714,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": null,
+            "draft_acceptance_rate": null
+          }
+        },
+        "comparison": {}
+      },
+      "medium": {
+        "totals": {
+          "bounded-algorithm": {
+            "cases": 20,
+            "correct": 20,
+            "prompt_tokens": 2847,
+            "completion_tokens": 8119,
+            "total_tokens": 10966,
+            "cached_tokens": 0,
+            "reasoning_tokens": 4108,
+            "wall_seconds": 150.14037536110845,
+            "median_seconds": 6.07936800349853,
+            "p95_seconds": 15.82330843998352,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 100.0,
+            "wall_output_tokens_per_second": 54.076060356667405,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": null,
+            "draft_acceptance_rate": null
+          }
+        },
+        "comparison": {}
+      },
+      "hard": {
+        "totals": {
+          "bounded-algorithm": {
+            "cases": 20,
+            "correct": 15,
+            "prompt_tokens": 3549,
+            "completion_tokens": 19746,
+            "total_tokens": 23295,
+            "cached_tokens": 0,
+            "reasoning_tokens": 13214,
+            "wall_seconds": 360.6914213570417,
+            "median_seconds": 6.387815116497222,
+            "p95_seconds": 78.01857496899902,
+            "weighted_cache_hit_rate": 0.0,
+            "score_percent": 75.0,
+            "wall_output_tokens_per_second": 54.74485621451419,
+            "reasoning_token_sources": [
+              "server_retokenization_estimate"
+            ],
+            "server_decode_tokens_per_second": null,
+            "draft_acceptance_rate": null
+          }
+        },
+        "comparison": {}
+      }
+    }
+  },
+  "elapsed_seconds": 669.8073245609994,
+  "status": "completed",
+  "error": null,
+  "quality_acceptance": false,
+  "interpretation": "Fully costed descriptive development screen. Same runtime cohort; original graders. Sixty tasks cannot establish 0.5 percentage-point noninferiority. Native recurrent checkpoint preflight limitation remains; no promotion."
+}

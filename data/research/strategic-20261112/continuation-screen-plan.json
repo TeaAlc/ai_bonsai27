@@ -1,0 +1,24 @@
+{
+  "id": "N6",
+  "frozen_at": "2026-11-12T08:27:33.242209+00:00",
+  "policy": "bounded-continuation",
+  "budget": 128,
+  "max_tokens": 8192,
+  "split": "dev",
+  "cases": 60,
+  "first_request": "Unchanged N3 bounded-delimiter; no task-ID or answer access",
+  "change": "Returned cap with nonempty reasoning and visible content: reconstruct assistant prefix and continue once with8192 minus actual first completion tokens; otherwise unchanged N3 fallback",
+  "cost": "Every raw prompt and completion usage from both calls; no live KV resume",
+  "known_quality_risk": "Original semantic Unicode gate FAILED; independent baselines correct and prefix-conditioned suffixes wrong. Exploratory measurement only, not approved optimization. No bypass or repair.",
+  "actual_cap_contract": "Passed separate diagnosis with public alphabet requirement; prior failed gate remains failed",
+  "sources": {
+    "tests/reasoning_benchmark.py": "4177eefd91e364d0cd3554506ad887b5348a5d9b78e18b473232a66001773407",
+    "tools/reasoning_controllers.py": "81131892cbe0a68713e97cbaf8dc7b122258fa74ad3d523b6f9eb457c296a393",
+    "tools/reasoning_continuation.py": "6e439118955aa6c69068e11808348070453d3fa0fcdf6481c07b449ad03bc022",
+    "tools/reasoning_profiles.py": "91e5220ce4b1924f2c3111f3b6165cd6fd67105ac09c95f953be635726565609",
+    "tools/compare_reasoning_runs.py": "11bae1075154c4f8754ec773a5bc4c240516eb5611424308747be157fad1ab43"
+  },
+  "grader": "Unchanged original grading/extraction and coding tests",
+  "reference": "N3 bounded-delimiter strict60-task comparison, plus original baseline",
+  "unknown_cost": "Abort; no transport retry; independently confirm idle"
+}

@@ -1,0 +1,19 @@
+{
+  "status": "completed",
+  "gate": "partial-rollback supplementary gate passed; original checkpoint gate failed",
+  "at": "2026-11-12T09:13:08.426002+00:00",
+  "original_index_sha256": "6b0220b37cbd4e0600c671b2a3197910852aab48bd3c59714cd51249a3abd494",
+  "original_report_sha256": "e579e15d264b1baffc882a2a80da467b342383d4970199ebd103f0225004596e",
+  "original_identity_sha256": "e81dbde5d8720753e80d7cce0c42fcecaf8e94a671254280c2b3f0c26fbe156a",
+  "actual_generation_tokens_charged_to_prior": 3251,
+  "additional_inference_calls": 0,
+  "n_rs_seq_observed": 2,
+  "draft_n_max_observed": 2,
+  "forced_end_block": 16,
+  "draft_acceptance_at_forced_end": "0/2",
+  "rollback_interpretation": "Control-flow inference: checkpoint fallback is absent, nonempty continuation follows partial draft rejection. Context removal enum itself was not logged.",
+  "permission_scope": "Exploratory matched dev benchmarks only; checkpoint fallback remains unit-tested, not end-to-end covered. No production promotion.",
+  "review": "Miraculix Astra medium approved this limited supplementary interpretation; preserve failed original.",
+  "raw": "results/strategic-20261112/native-partial-rollback-supplement",
+  "index_sha256": "71e8c480d327018c9e6dd997765525456e8fc6713ed727e93c16e35e928f08c0"
+}

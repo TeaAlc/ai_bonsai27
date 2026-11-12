@@ -1,0 +1,30 @@
+{
+  "diagnostics": [
+    {
+      "raw": "results/strategic-20261112/code-exit-opportunities",
+      "index_sha256": "91973ac71d0cfbe5a215003a378f32d2d9ef0f07b4737bb29728f1ddf54b627d",
+      "opportunities": 14,
+      "source_index_sha256": "823c11367d17b27b28fb62552545c7b3a78dade28fc532a4d958cae60e46fc07",
+      "remaining_reasoning_tokens_upper_bound": null,
+      "actual_total_tokens": null
+    },
+    {
+      "raw": "results/strategic-20261112/code-exit-contract-opportunities",
+      "index_sha256": "a771a42b28b8f1671ed1e3b9aa422f68439c6247daa1721da98cd184d2620bb0",
+      "opportunities": 13,
+      "source_index_sha256": "823c11367d17b27b28fb62552545c7b3a78dade28fc532a4d958cae60e46fc07",
+      "remaining_reasoning_tokens_upper_bound": null,
+      "actual_total_tokens": null
+    },
+    {
+      "raw": "results/strategic-20261112/code-exit-contract-probability-opportunities",
+      "index_sha256": "eea5faa0e312533fdc56277101eabf5650321119bf2ff97c5c4cf3ac7e5f7a2b",
+      "opportunities": 13,
+      "source_index_sha256": "0ff8384cb572b76c624399895f8fe46009c6118b58ee0adca89d94f5eacbb59a",
+      "remaining_reasoning_tokens_upper_bound": 3844,
+      "actual_total_tokens": 49818
+    }
+  ],
+  "decision": "Do not run standalone60-arm: exact-token archived observer bound is3844/49818=7.7161%, below target even before control costs and final-answer changes. Syntax-only completion does not verify correctness.",
+  "live_implementation_status": "Detector and4synthetic tests only; no integrated live policy or efficiency claim"
+}

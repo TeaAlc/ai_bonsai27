@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-12T09:09:10.178619+00:00",
+  "hypothesis": "Raw end-token proximity at accepted sentence boundaries can shorten reasoning in one generation without replayed prefills or probes. Phase-only marker penalties preserve visible answer vocabulary.",
+  "native_policies": {
+    "native-margin": {
+      "reasoning_end_margin": 0.1,
+      "reasoning_end_min_tokens": 64
+    },
+    "native-markers": {
+      "reasoning_marker_penalty": 0.5
+    },
+    "native-combined": {
+      "reasoning_end_margin": 0.1,
+      "reasoning_end_min_tokens": 64,
+      "reasoning_marker_penalty": 0.5
+    }
+  },
+  "reference": "A fresh baseline with all controls disabled on exactly the same new image/container/executable as these arms. Old image cohort stays separate.",
+  "gates": [
+    "Pinned compiler and vocabulary clone/copy/replay tests pass",
+    "Real-model independent disabled/no-fire exact token IDs and usage equality",
+    "Phase-only marker synthetic code and literal tests",
+    "First end-token raw non-greedy margin, exact reasoning byte boundary, accepted punctuation boundary",
+    "Isolated real MTP forced-end replay evidence; inconclusive evidence blocks promotion"
+  ],
+  "configuration": {
+    "tasks": 60,
+    "split": "dev",
+    "easy": 20,
+    "medium": 20,
+    "hard": 20,
+    "coding_minimum_per_tier": 6,
+    "max_tokens": 8192,
+    "deadline_seconds_per_run": 1200,
+    "reasoning_effort": "medium",
+    "temperature": 0,
+    "seed": 4711,
+    "cache_prompt": false,
+    "retries": 0
+  },
+  "cost": "Actual prompt+completion across all returned calls, warmups excluded but retained. Unknown usage or transport failure unranked.",
+  "quality": "Original frozen graders. No benchmark answers or IDs enter policy. Caps charged as failures. 60 observations cannot demonstrate 0.5 percentage-point noninferiority.",
+  "sources": {
+    "tools/reasoning_native.py": "cc01989e928703c6a93293cba319e2736c79d0cf06d31719af3938763e28c334",
+    "tools/blackwell-reasoning-controls.patch": "51e9d0d9c83c032e182874e974d63c13c71b2c68c06e110baf771031538b7c8e",
+    "tests/probe-reasoning-native.py": "a414e8f9f194cbaee65b458f6687ef80cf6858720fd20835d0fc049541d07ed2",
+    "tests/reasoning-data/stratified60.json": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7"
+  },
+  "review": "Miraculix Astra medium: measure margin and markers separately before any combined arm; replay evidence requires consecutive filtered events with identical reasoning block and raw margin."
+}

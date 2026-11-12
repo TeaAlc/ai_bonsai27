@@ -1,0 +1,26 @@
+{
+  "raw_run": "results/strategic-20261112/native-controls-preflight",
+  "report_sha256": "e579e15d264b1baffc882a2a80da467b342383d4970199ebd103f0225004596e",
+  "index_sha256": "6b0220b37cbd4e0600c671b2a3197910852aab48bd3c59714cd51249a3abd494",
+  "status": "failed",
+  "semantic_gate_passed": true,
+  "known_total_tokens": 3251,
+  "forced_margin": {
+    "evidence": [
+      {
+        "end_id": 248069,
+        "first_end_index": 15,
+        "exact_reasoning_phase": true,
+        "accepted_boundary": true,
+        "raw_continuation_minus_end_margin": 16.643872693181038,
+        "non_greedy_end": true
+      }
+    ],
+    "normal": true,
+    "answer": "237 \u00d7 419\n\n= 237 \u00d7 400 + 237 \u00d7 19\n= 94,800 + 4,503\n= 99,303\n\n99303",
+    "notice": "Intentional high-threshold transition smoke test; no accuracy or saving claim"
+  },
+  "real_checkpoint_gate": "inconclusive; original failure preserved",
+  "finding": "The forced end occurs with0/2 accepted MTP drafts and a completed correct answer; the runtime may use native partial rollback rather than the requested checkpoint fallback. Supplementary source/runtime audit pending.",
+  "efficiency_claim": false
+}

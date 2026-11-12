@@ -1,0 +1,11 @@
+{
+  "source": "results/strategic-20261111/stratified60-baseline8192-ready-dev",
+  "source_index_sha256": "823c11367d17b27b28fb62552545c7b3a78dade28fc532a4d958cae60e46fc07",
+  "detector_sha256": "e1c974a168a98c46942266d731f551d66dcd36d8cf84a242181756e4b46bff85",
+  "measured_requests": 60,
+  "public_code_requests": 17,
+  "actual_total_tokens": 55781,
+  "public_code_actual_total_tokens": 25036,
+  "optimistic_total_fraction_if_all_code_calls_free": 0.4488266614080063,
+  "interpretation": "Upper bound only. Includes prompt and answer tokens which cannot actually all be removed. No grader, case IDs, or outcomes read."
+}

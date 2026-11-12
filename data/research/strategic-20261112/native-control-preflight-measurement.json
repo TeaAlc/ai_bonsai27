@@ -1,0 +1,92 @@
+{
+  "report": {
+    "status": "passed",
+    "kind": "Synthetic functional preflight; not benchmark timing or quality",
+    "rows": [
+      {
+        "case": "unicode",
+        "plain_usage": {
+          "completion_tokens": 51,
+          "prompt_tokens": 29,
+          "total_tokens": 80,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "stream_usage": {
+          "completion_tokens": 51,
+          "prompt_tokens": 29,
+          "total_tokens": 80,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "uncontrolled_visible_equal": true,
+        "uncontrolled_reasoning_equal": true,
+        "force_exercised": false,
+        "stream_finish": [
+          "stop"
+        ]
+      },
+      {
+        "case": "arithmetic",
+        "plain_usage": {
+          "completion_tokens": 253,
+          "prompt_tokens": 30,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "stream_usage": {
+          "completion_tokens": 253,
+          "prompt_tokens": 30,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "uncontrolled_visible_equal": true,
+        "uncontrolled_reasoning_equal": true,
+        "force_exercised": false,
+        "stream_finish": [
+          "stop"
+        ]
+      },
+      {
+        "case": "controlled",
+        "plain_usage": {
+          "completion_tokens": 381,
+          "prompt_tokens": 31,
+          "total_tokens": 412,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "stream_usage": {
+          "completion_tokens": 224,
+          "prompt_tokens": 31,
+          "total_tokens": 255,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "uncontrolled_visible_equal": null,
+        "uncontrolled_reasoning_equal": null,
+        "force_exercised": true,
+        "stream_finish": [
+          "stop"
+        ]
+      }
+    ],
+    "automatic_budget": "Explicit request -1; no server CLI budget override; pinned server option defaults to -1",
+    "limitation": "Forced sentinel and final usage establish this synthetic transition, not correctness or exact force-token position.",
+    "native_trace_log_observed": false,
+    "generation_requests_without_validated_usage": [],
+    "total_usage_known": true,
+    "known_total_tokens_lower_bound": 2168,
+    "total_tokens": 2168
+  },
+  "evidence_index_sha256": "8fc7e39541c93d59731b3ce6b36110a0fd4537d4ea7c96604e0c851696786907",
+  "raw": "results/strategic-20261112/native-control-preflight"
+}

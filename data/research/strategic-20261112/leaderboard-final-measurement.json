@@ -1,0 +1,371 @@
+{
+  "kind": "Descriptive development ranking; not an independent quality guarantee",
+  "tool_sha256": "22d86395f5635fd9ed0a76885b3626139cb4594ae5bbbeea6ebdeaf82b1d3122",
+  "audit_source_sha256": {
+    "compare_reasoning_runs.py": "334ef0df3c37bf921513e1b1483bf83c5c4db8d40927c29f78387cba9c6b2aa0",
+    "reasoning_diagnostics.py": "d6d722b37b81e43a5d1e42cf9af0f2b7b6340df0cf591c8826f27366e6efa574",
+    "reasoning_policy.py": "9b1b3eae48a42cd2f10dc38f05deda53fb0189dcbcb11454a5c242a42bbd8a34",
+    "strategic_reasoning.py": "59ac98649f68719f6d8889add4363f3b39b1e317807a3539918b576927f0978a",
+    "reasoning_variants.py": "249e0a91e2d91a66651fd87b773dc3e84f3ec7b5d3185586a720e8c5ece94757",
+    "reasoning_experiments.py": "c848217f46fd52982707327838bcc3bc8205ed52b2f6143a08fbe8554f179b7a",
+    "reasoning_profiles.py": "91e5220ce4b1924f2c3111f3b6165cd6fd67105ac09c95f953be635726565609",
+    "reasoning_controllers.py": "81131892cbe0a68713e97cbaf8dc7b122258fa74ad3d523b6f9eb457c296a393",
+    "reasoning_continuation.py": "6e439118955aa6c69068e11808348070453d3fa0fcdf6481c07b449ad03bc022",
+    "reasoning_sampling.py": "74ceff08d45f011d53a9680f3512e28fb4fd8c92c4ecf5cc425584991251f3b8",
+    "reasoning_native.py": "cc01989e928703c6a93293cba319e2736c79d0cf06d31719af3938763e28c334",
+    "reasoning_planning.py": "6f8a0eb5b43c23375e95711e6f4f0ffaba4a3809e0c43f592a4c62ce87a63960",
+    "reasoning_code_exit.py": "e1c974a168a98c46942266d731f551d66dcd36d8cf84a242181756e4b46bff85",
+    "reasoning_room.py": "05ce3c2cb5c39d02ad9dd8a78b619b1a3319ac640796fcac655b6523bcf8e05f"
+  },
+  "baseline_run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-baseline8192-ready-dev",
+  "max_tokens": 8192,
+  "baseline_index_sha256": "823c11367d17b27b28fb62552545c7b3a78dade28fc532a4d958cae60e46fc07",
+  "baseline": {
+    "cases": 60,
+    "correct": 56,
+    "normal": 59,
+    "total_tokens": 55781,
+    "wall_seconds": 911.4641264969832
+  },
+  "baseline_status": "incomplete",
+  "ranking_rule": "Paired losses ascending, all-attempt actual prompt+completion tokens ascending, API/controller seconds ascending",
+  "ranked": [
+    {
+      "policy": "bounded-delimiter",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-bounded-delimiter128-8192-dev",
+      "index_sha256": "bc194e891b9e1a0fd359ad04738ce9cb9736b378b23efd75dbd9fd77ea60d544",
+      "status": "completed",
+      "correct": 57,
+      "normal": 60,
+      "total_tokens": 46422,
+      "request_seconds": 728.2463040229923,
+      "paired_losses": 0,
+      "paired_wins": 1,
+      "loss_ids": [],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.1677811441171725,
+      "time_reduction": 0.20101484759268518,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5677,
+      "excluded_warmup_seconds": 74.3454586470034,
+      "rank": 1,
+      "pareto": true
+    },
+    {
+      "policy": "bounded-format",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-bounded-format128-8192-dev",
+      "index_sha256": "93bf6c8e0c1b05474d1bb9638ba1e03361959c04c220112346fea66e95dd0450",
+      "status": "completed",
+      "correct": 57,
+      "normal": 60,
+      "total_tokens": 47766,
+      "request_seconds": 706.8226837530674,
+      "paired_losses": 0,
+      "paired_wins": 1,
+      "loss_ids": [],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.14368691848478876,
+      "time_reduction": 0.22451947015228269,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 6607,
+      "excluded_warmup_seconds": 88.81081397496746,
+      "rank": 2,
+      "pareto": true
+    },
+    {
+      "policy": "bounded-continuation",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-bounded-continuation128-8192-dev",
+      "index_sha256": "95bc94b66d2a4733e81dbb5a6b2bd468a56f3bdf4309d104e5b6bbdea4949893",
+      "status": "incomplete",
+      "correct": 56,
+      "normal": 59,
+      "total_tokens": 40671,
+      "request_seconds": 507.68199378298596,
+      "paired_losses": 1,
+      "paired_wins": 1,
+      "loss_ids": [
+        "math500/test/intermediate_algebra/345.json"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.2708807658521719,
+      "time_reduction": 0.44300386704833605,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5711,
+      "excluded_warmup_seconds": 59.31424547699862,
+      "rank": 3,
+      "pareto": true
+    },
+    {
+      "policy": "official-sampling",
+      "budget": 128,
+      "reasoning_budget": null,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-official-sampling8192-dev",
+      "index_sha256": "9fdcf23e8abb54f813e96e8709fbab31c1598d7ad4a166a359d0dfd476a3a192",
+      "status": "incomplete",
+      "correct": 57,
+      "normal": 59,
+      "total_tokens": 51365,
+      "request_seconds": 864.4941098579147,
+      "paired_losses": 1,
+      "paired_wins": 2,
+      "loss_ids": [
+        "math500/test/intermediate_algebra/345.json"
+      ],
+      "win_ids": [
+        "HumanEval/39",
+        "math500/test/algebra/892.json"
+      ],
+      "token_reduction": 0.07916674136354673,
+      "time_reduction": 0.05153249071862831,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 6216,
+      "excluded_warmup_seconds": 90.63619972599554,
+      "rank": 4,
+      "pareto": false
+    },
+    {
+      "policy": "marker-penalty",
+      "budget": 128,
+      "reasoning_budget": null,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-marker-penalty8192-ready-dev",
+      "index_sha256": "d42210bdfd4ec421949398a394cc488006c0cc924092348d7cc86eaed82c2749",
+      "status": "incomplete",
+      "correct": 55,
+      "normal": 59,
+      "total_tokens": 54933,
+      "request_seconds": 912.114278277033,
+      "paired_losses": 1,
+      "paired_wins": 0,
+      "loss_ids": [
+        "bbh/date_understanding/169"
+      ],
+      "win_ids": [],
+      "token_reduction": 0.015202309029956451,
+      "time_reduction": -0.0007133048478260573,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 6208,
+      "excluded_warmup_seconds": 83.93999415097642,
+      "rank": 5,
+      "pareto": false
+    },
+    {
+      "policy": "routed-delimiter",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-routed-delimiter128-8192-dev",
+      "index_sha256": "61acf40e271e5e34e838dadc51f13533019aacb9202b566b43fa179899a0c915",
+      "status": "completed",
+      "correct": 54,
+      "normal": 60,
+      "total_tokens": 32058,
+      "request_seconds": 449.65416501996515,
+      "paired_losses": 3,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/130",
+        "HumanEval/136",
+        "HumanEval/59"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.4252881805632742,
+      "time_reduction": 0.5066682802447591,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5012,
+      "excluded_warmup_seconds": 61.575918785034446,
+      "rank": 6,
+      "pareto": true
+    },
+    {
+      "policy": "routed-short",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-routed-short128-8192-dev",
+      "index_sha256": "9ebc66264aec9316e04d3f9e65668cd0fdec1f5a22d19b1cb58b531da055544b",
+      "status": "incomplete",
+      "correct": 54,
+      "normal": 59,
+      "total_tokens": 33120,
+      "request_seconds": 470.55135078699095,
+      "paired_losses": 3,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/130",
+        "HumanEval/59",
+        "math500/test/intermediate_algebra/345.json"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.40624943977339956,
+      "time_reduction": 0.48374122786877627,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 4894,
+      "excluded_warmup_seconds": 59.4550969049742,
+      "rank": 7,
+      "pareto": false
+    },
+    {
+      "policy": "routed-short",
+      "budget": 256,
+      "reasoning_budget": 256,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-routed-short256-8192-dev",
+      "index_sha256": "c92126593934f4b7ab7b20eeda6c555bc6b41a95091ef44d710ea07a0ccafe57",
+      "status": "incomplete",
+      "correct": 54,
+      "normal": 59,
+      "total_tokens": 37190,
+      "request_seconds": 535.7470162199461,
+      "paired_losses": 3,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/130",
+        "HumanEval/59",
+        "math500/test/intermediate_algebra/345.json"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.3332855273300944,
+      "time_reduction": 0.41221272385236407,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5490,
+      "excluded_warmup_seconds": 69.58953877903696,
+      "rank": 8,
+      "pareto": false
+    },
+    {
+      "policy": "routed-short",
+      "budget": 32,
+      "reasoning_budget": 32,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-routed-short32-8192-dev",
+      "index_sha256": "84dd2ed442121582e48e58e40853159b960cd6cdd25275632c56145b6dcba789",
+      "status": "incomplete",
+      "correct": 52,
+      "normal": 59,
+      "total_tokens": 29858,
+      "request_seconds": 417.0128241569473,
+      "paired_losses": 5,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/101",
+        "HumanEval/32",
+        "HumanEval/75",
+        "math500/test/intermediate_algebra/345.json",
+        "math500/test/number_theory/612.json"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.464728133235331,
+      "time_reduction": 0.5424802666017734,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 4165,
+      "excluded_warmup_seconds": 45.96257015802257,
+      "rank": 9,
+      "pareto": true
+    },
+    {
+      "policy": "compact-delimiter",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-compact-delimiter128-8192-dev",
+      "index_sha256": "0965d1a102ae247b1d5cade73e8935fbd7b13014a5a5ee4503b09b1381b01c34",
+      "status": "incomplete",
+      "correct": 51,
+      "normal": 59,
+      "total_tokens": 34833,
+      "request_seconds": 506.4517211630882,
+      "paired_losses": 7,
+      "paired_wins": 2,
+      "loss_ids": [
+        "HumanEval/130",
+        "HumanEval/59",
+        "HumanEval/75",
+        "gsm8k/test/259",
+        "math500/test/intermediate_algebra/1422.json",
+        "math500/test/intermediate_algebra/345.json",
+        "math500/test/number_theory/612.json"
+      ],
+      "win_ids": [
+        "HumanEval/39",
+        "math500/test/algebra/892.json"
+      ],
+      "token_reduction": 0.375540058442839,
+      "time_reduction": 0.4443536432865145,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5106,
+      "excluded_warmup_seconds": 57.14198133103491,
+      "rank": 10,
+      "pareto": false
+    },
+    {
+      "policy": "official-delimiter",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-official-delimiter128-8192-dev",
+      "index_sha256": "8b7647c48a5325de1d0743d4d1d18c67229f7240e06c859cb9e7def79359d020",
+      "status": "incomplete",
+      "correct": 49,
+      "normal": 59,
+      "total_tokens": 38910,
+      "request_seconds": 616.7941154399305,
+      "paired_losses": 8,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/101",
+        "HumanEval/119",
+        "HumanEval/130",
+        "HumanEval/37",
+        "HumanEval/59",
+        "gsm8k/test/15",
+        "math500/test/intermediate_algebra/1422.json",
+        "math500/test/intermediate_algebra/345.json"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.3024506552410319,
+      "time_reduction": 0.32329304301810946,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5855,
+      "excluded_warmup_seconds": 79.24683158099651,
+      "rank": 11,
+      "pareto": false
+    }
+  ],
+  "unranked": [
+    {
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-dry-greedy8192-dev",
+      "reason": "ValueError: Required comparison input was not indexed"
+    },
+    {
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/stratified60-caveman8192-dev",
+      "reason": "ValueError: Server was not confirmed idle"
+    },
+    {
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-draft-8192-dev",
+      "reason": "ValueError: Server was not confirmed idle"
+    }
+  ],
+  "limitations": [
+    "Sixty development tasks cannot establish a 0.5 percentage point population margin.",
+    "Caps remain charged failures; incomplete acceptance can still be fully costed.",
+    "Unknown transport usage excludes full ranking.",
+    "Sequential warmed timing does not isolate temperature, clock or date effects.",
+    "Single seeded stochastic runs are single realizations."
+  ]
+}

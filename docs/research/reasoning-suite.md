@@ -165,3 +165,98 @@ One loss in 60 pairs is 1.67 percentage points. Zero observed losses still do
 not prove a 0.5-point population margin: under the simple independent binomial
 model, the one-sided 95% upper bound on the loss probability is about 4.87%.
 The suite supports development decisions, not that statistical guarantee.
+
+## Prospective sampler and bounded-first profiles
+
+The November 12 follow-up freezes five additional `--single-policy` arms in
+`data/research/strategic-20261112/prospective-profiles-plan.json`:
+
+| Policy | Intervention |
+| --- | --- |
+| `official-sampling` | Official Thinking sampler, without an added reasoning budget |
+| `dry-greedy` | Greedy baseline with fixed DRY sequence-repetition settings |
+| `bounded-delimiter` | Routed delimiter budget 128, eligible first completion cap 512, at most one original baseline replay |
+| `bounded-format` | Same bounded policy plus the explicitly requested single Python block contract |
+| `official-delimiter` | Official sampler plus routed delimiter budget 128; original greedy fallback |
+
+Pass `--budget 128 --max-tokens 8192 --request-timeout 240` explicitly for this
+series. The two sampling-only profiles ignore the candidate reasoning budget.
+Date-choice routing bypasses the bounded first-attempt cap and reasoning budget;
+`official-delimiter` still applies the official sampler to those first attempts.
+These are frozen input rules, not validated difficulty estimates.
+
+A bounded profile can recover a fully returned, consistently costed length cap
+with exactly one unchanged baseline request. Every attempt is charged. Before
+that retry the harness saves and checks `before-retry-slots.json`; unknown
+transport usage never permits a retry. A selected capped answer is still a
+failed task. The format guard checks the public request only; it does not use
+reference answers, hidden assertions, or a different code extractor.
+
+`tools/reasoning_leaderboard.py` audits candidates through the strict comparison
+tool, excludes incomplete-cost runs, and orders fully costed sixty-task screens
+by paired losses, actual prompt+completion tokens, then API/controller seconds.
+It keeps baseline separate and records excluded warmup costs. Aggregate Pareto
+flags answer a different descriptive question from the paired-loss ranking.
+Use the frozen candidate list; repeated seeds/configurations cannot fill extra
+places. A ranked result is not a quality acceptance or production recommendation.
+
+The independent synthetic `tests/probe-reasoning-control.py` investigates the
+native in-flight control hook. It is not a benchmark policy and establishes no
+savings. Its evidence must distinguish arming, issuing a control request, a
+positive native transition, complete final usage and unchanged ordinary
+streaming. An ACK without native transition evidence is inconclusive.
+
+`bounded-continuation` retains the bounded first request, then tries to continue
+a fully returned capped assistant prefix within the remaining completion
+allowance. That second call pays a new prefill; it does not resume retained GPU
+KV state. Every attempt is charged. The separate synthetic Unicode gate failed,
+so the development screen cannot establish safe general use of this policy.
+
+`marker-penalty` makes one original greedy request with a fixed -0.5 logit bias
+on fourteen exact single-token variants of eight hesitation words. Its six
+paired synthetic cases passed before the sixty-task screen was frozen. It
+does not retry capped answers or change graders. This API bias affects all
+output phases; the optional native prototype instead restricts it to reasoning.
+
+The optional `reasoning-controls` native source patch is separate from these
+API policies. `reasoning_end_margin` defaults to -1 (disabled), accepts -1 to
+20, and requires a single-token template end tag. Nonnegative values compare
+the raw best-continuation/end-tag logit difference after accepted punctuation
+and whitespace. `reasoning_end_min_tokens` defaults to 64 and counts accepted
+reasoning-prefix tokens as well as generated reasoning. The boundary heuristic
+is approximate, including in code and abbreviations. `reasoning_marker_penalty`
+defaults to zero and accepts 0 to 2; it subtracts a logit penalty only while the
+reasoning sampler is counting. Both controls require host sampling and template
+tags. Manual forced transitions keep their existing precedence.
+
+Diagnostics count accepted reasoning tokens, marker tokens and token positions
+after punctuation, including prefill. They do not count actual margin-triggered
+stops, decoded tokens, or saved tokens. The pinned-vocabulary test simulates
+sampler clone/copy/replay; it is not a full server/MTP replay test. Real API
+gates distinguish the covered rollback path from an unobserved full recurrent
+checkpoint restore. The preserved real gate has 24 semantic case passes and a
+positive forced end-tag transition, but its strict checkpoint-replay criterion
+failed. A checksum-bound supplement supports exploratory development only.
+The new-image baseline contains all sixty costed tasks, but one capped answer
+prevents strict normal-completion acceptance. Neither limitation is waived.
+
+
+The separately frozen `algorithm-only` profile adds a public-code-contract
+instruction to plan algorithms and edge cases without drafting the complete
+implementation in reasoning. The requested full implementation still belongs
+in the final answer. It makes exactly one original-cap request.
+`bounded-algorithm` combines that instruction with the bounded delimiter policy
+and its unchanged original-request fallback; non-code tasks still use the
+bounded policy. The public contract detector does not read case identifiers,
+reference solutions or benchmark grades.
+
+`bounded-room1024` changes only the first eligible completion cap from 512 to 1024.
+Reasoning budget 128, routing, risk checks, public witnesses and the single
+original 8192-token fallback remain fixed. This is a prospective answer-headroom
+ablation, not an assertion that longer answers are more accurate. All wrappers
+have independently replayed all-attempt records and source snapshots.
+
+`tools/reasoning_mechanisms.py --run RUN --output OUTSIDE_RUN.json` produces
+passive first/fallback cost and cap diagnostics after checksum verification.
+Characters, code fences and native accepted-position counters are mechanism
+observations, not semantic grades or saved-token counters.

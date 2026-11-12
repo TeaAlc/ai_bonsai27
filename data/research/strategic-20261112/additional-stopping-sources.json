@@ -1,0 +1,124 @@
+{
+  "reviewed_at": "2026-11-12T09:46:23.325386+00:00",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2606.23181v1",
+      "method": "DART",
+      "finding": "Two no-think drafts route by answer agreement; disagreement can choose a thinking budget. Authors explicitly identify truncated always-thinking baselines as a measurement artifact.",
+      "applicability": "Two drafts require all-attempt cost and an equivalence rule independent of hidden tests. Prior Bonsai draft arm timed out, so no direct transfer of paper savings.",
+      "status": "researched; not implemented as this paper"
+    },
+    {
+      "url": "https://arxiv.org/html/2604.04930v1",
+      "method": "CoDE-Stop",
+      "finding": "Confidence dynamics over probed intermediate answers combine sufficient-answer stopping with degeneration detection. Paper includes intermediate answer overhead in a total-token view.",
+      "applicability": "Native MTP target probability hook helps observability but does not alone supply intermediate answers or their calibrated correctness. Charge fresh prefix processing; existing Bonsai self-estimation was weak.",
+      "status": "researched; not implemented as this paper"
+    },
+    {
+      "url": "https://arxiv.org/html/2610.19934v1",
+      "method": "TGAS",
+      "finding": "Activation steering toward a termination direction can recover nontermination failures in pruned reasoning models.",
+      "applicability": "Pruning is different from Bonsai ternary quantization; no measured Bonsai transfer. Requires independently constructed steering data and backend residual-stream access. Keep as later hypothesis, not a validated fix.",
+      "status": "researched; deferred"
+    },
+    {
+      "url": "https://arxiv.org/html/2510.10103v1",
+      "method": "REFRAIN",
+      "finding": "Combines reflection cues and sentence-encoder redundancy, with sliding-window bandit thresholds rewarded by answer likelihood.",
+      "applicability": "An external encoder and online adaptation are additional components. Do not substitute lexical repetition alone or update on hidden grader rewards. Frozen exact-repeat detector previously had zero opportunities.",
+      "status": "researched; not implemented as this paper"
+    },
+    {
+      "url": "https://arxiv.org/html/2506.02536v1",
+      "method": "Answer Convergence / Think Token Adjustment",
+      "finding": "Answer consistency probes and adaptive end-token logit boosting are separate training-free approaches. Authors report weaker stability on harder tasks.",
+      "applicability": "Our raw-margin rule is distinct from their max-minus-mean logit transformation. Probe answers require charged generation and prefix processing. Neither external result establishes Bonsai safety.",
+      "status": "researched; native margin is a related independent hypothesis"
+    },
+    {
+      "url": "https://arxiv.org/html/2504.15895v3",
+      "method": "DEER",
+      "finding": "Monitors reasoning transition points, induces trial answers, evaluates confidence, and revokes low-confidence trials; robust variant uses several inductions.",
+      "applicability": "Useful architecture for retaining paths, but requires branch state, independent calibration and all-trial accounting. Prior weak Bonsai self-judging argues against treating confidence as a correctness oracle.",
+      "status": "researched; not implemented as this paper"
+    },
+    {
+      "url": "https://arxiv.org/html/2601.07036v1",
+      "method": "Mid-Think",
+      "finding": "Combines no-think terminator/newline and Okay reasoning cues in an assistant prefill to induce intermediate reasoning. Its budget curve is built using already generated full trajectories.",
+      "applicability": "Requires verified model-specific template/prefill support. Count any full trajectory and fresh prefix costs; do not interpret retrospective prefix fractions as free online savings. Bonsai medium reasoning contract remains unchanged in current arms.",
+      "status": "researched; not implemented"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.15684v1",
+      "method": "ThinkLess",
+      "finding": "Early terminator insertion plus output-format prompting. Paper distinguishes Top-1 from oracle Top-k accuracy.",
+      "applicability": "Frozen graders must remain unchanged; a formatter instruction is allowed before generation but manual answer repair or best-of-k selection with gold is not. Related prior bounded-format arm already costs more than bounded-delimiter without quality gain.",
+      "status": "researched; not implemented as this paper"
+    },
+    {
+      "url": "https://aclanthology.org/2025.emnlp-main.1236/",
+      "method": "Sketch-of-Thought",
+      "finding": "Three compact reasoning paradigms selected by a lightweight router: conceptual chaining, chunked symbolism, and expert lexicons. Authors evaluate across 18 datasets.",
+      "applicability": "A new instruction/router requires separate full-cost evaluation. Prior terse draft and Caveman failures on Bonsai make external compression results insufficient justification for deployment.",
+      "status": "researched; not implemented as this paper"
+    },
+    {
+      "url": "https://arxiv.org/html/2505.17155v1",
+      "method": "TrimR",
+      "finding": "A separate instruction-tuned verifier classifies whether intermediate thoughts contain answers and whether successive answers agree; asynchronous system also handles repetition and underthinking.",
+      "applicability": "Potentially simpler judgments than full correctness, but uses 7B verifiers and charged intermediate work. Existing weak Bonsai self-judging is not equivalent. Single-request latency and CUDA0 capacity differ from the paper high-batch NPU deployment.",
+      "status": "researched; not implemented"
+    },
+    {
+      "url": "https://aclanthology.org/2026.acl-industry.154/",
+      "method": "Thinking with Reasoning Skills",
+      "finding": "Retrieves reusable distilled reasoning skills before solving coding and math tasks.",
+      "applicability": "Any skill corpus must be independent of development and holdout benchmark solutions. Include retrieval and added prompt cost; do not build skills from observed benchmark answers. No suitable independent corpus has yet been validated here.",
+      "status": "researched; deferred"
+    },
+    {
+      "url": "https://arxiv.org/html/2611.00166v1",
+      "method": "Early-stopping survey and empirical audit",
+      "finding": "Shared rollout replay compares stopping methods across five models and charges verifier and answer costs. Later correctness is not monotonic; forced exits can move reasoning into answers. No method dominates all domains.",
+      "applicability": "Supports all-attempt accounting, final-answer completion checks and per-domain diagnostics. Its ideal cache assumptions are not measured Bonsai resume behavior. External audit does not establish our quality target.",
+      "status": "researched; evaluation lessons retained, no additional arm"
+    },
+    {
+      "url": "https://arxiv.org/html/2602.10004v1",
+      "method": "ESTAR-LITE versus ESTAR-FT/RL",
+      "finding": "LITE trains a small LightGBM stopping classifier on probability and trajectory features; FT and RL alter model weights. Reported LITE retention of at least 95% relative accuracy is weaker than this project target.",
+      "applicability": "A non-benchmark-trained controller could be allowed, but needs independent prefix labels and calibrated cross-domain features. Current weak confidence evidence does not justify training a classifier on sixty development tasks. No use of benchmark solutions for training.",
+      "status": "researched; controller deferred; base-model FT/RL out of scope"
+    },
+    {
+      "url": "https://aclanthology.org/2026.findings-emnlp.2412/",
+      "method": "LLMs Decide Early and Explain Later",
+      "finding": "Forced intermediate answer probes reveal substantial reasoning after answer decisions. Authors report saving about 500 reasoning tokens with around two percentage points of accuracy loss.",
+      "applicability": "That tradeoff misses the requested half-point tolerance. Probe and prefix costs must be charged; stability of a wrong answer is not correctness. No automatic convergence arm follows.",
+      "status": "researched; no new arm"
+    },
+    {
+      "url": "https://arxiv.org/html/2609.39801v1",
+      "method": "RATIO",
+      "finding": "Discovers model-specific quantization-sensitive reasoning tokens and calibrates distinct logit penalties against a full-precision reference. It differs from a fixed marker list and uniform penalty.",
+      "applicability": "No independently calibrated Bonsai/full-precision token-discrepancy data are available in this experiment. Copying another model token list or tuning against development losses is not this method. Current negative marker results do not justify such a sweep.",
+      "status": "researched; deferred pending independent calibration and reference runtime"
+    },
+    {
+      "url": "https://arxiv.org/html/2606.25519v1",
+      "method": "Quantization Inflates Reasoning",
+      "finding": "INT3/INT4 studies observe longer reasoning despite preserved answer accuracy; prompting and decoding controls have inconsistent quality-length tradeoffs. QAT is a different weight-changing intervention.",
+      "applicability": "Motivates reporting total generated tokens and actual end-to-end time. It is not evidence that Bonsai ternary weights have the same cause or that a particular prompt fixes it. Base-model QAT remains out of scope.",
+      "status": "researched; measurement lesson retained"
+    },
+    {
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/raw/main/KNOWN_ISSUES.md",
+      "method": "Official Bonsai known issues recheck",
+      "finding": "Documents long reasoning, low behaving similarly to xhigh, medium as the shorter-reasoning workaround, and top-level reasoning-budget control rather than a chat-template keyword.",
+      "applicability": "Reconfirms current medium/top-level-budget protocol. Do not change the fixed context or raise the completion cap during comparisons simply because the issue page suggests a larger workaround.",
+      "status": "official source rechecked; no runtime/default changes"
+    }
+  ]
+}

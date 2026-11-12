@@ -1,0 +1,1761 @@
+{
+  "kind": "Passive matched completion-room mechanism analysis; no new decisions or regrading",
+  "source_sha256": "9f7f87dcaa771cc49e0f02faf8963b36c09a2df75973f05434326e3e323809be",
+  "source_index_sha256": [
+    "a5913c5df39490bffece13ea380927ab73d80a8424d2e471a14d0a59207dc3e7",
+    "2fed0bd9ee05eb8c8cee1f8eefabd079a27b9cd8b098602852da3011c80d1b70"
+  ],
+  "measured": 60,
+  "requests_equal_except_cap": true,
+  "equal_first_reasoning": 60,
+  "length_to_stop": 8,
+  "first_token_change": 2095,
+  "all_token_change": -12714,
+  "rows": [
+    {
+      "case_id": "HumanEval/58",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        420,
+        420
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        420,
+        420
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/43",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        511,
+        511
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        511,
+        511
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/32",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        802,
+        906
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        4621,
+        906
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/136",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        678,
+        752
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        1439,
+        752
+      ],
+      "recorded_selected_grade": [
+        true,
+        false
+      ]
+    },
+    {
+      "case_id": "HumanEval/126",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        750,
+        750
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        750,
+        750
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/39",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        507,
+        507
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        507,
+        507
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/85",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        289,
+        289
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        289,
+        289
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/107",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        686,
+        686
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        686,
+        686
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/130",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        777,
+        972
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        3909,
+        972
+      ],
+      "recorded_selected_grade": [
+        true,
+        false
+      ]
+    },
+    {
+      "case_id": "HumanEval/101",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        403,
+        403
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        403,
+        403
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/64",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        455,
+        455
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        455,
+        455
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/119",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        606,
+        606
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        606,
+        606
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/155",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        366,
+        366
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        366,
+        366
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/127",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        801,
+        1039
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        2010,
+        1039
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/75",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        472,
+        472
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        472,
+        472
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/28",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        256,
+        256
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        256,
+        256
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/37",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        494,
+        494
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        494,
+        494
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "HumanEval/59",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        605,
+        971
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        1832,
+        971
+      ],
+      "recorded_selected_grade": [
+        true,
+        false
+      ]
+    },
+    {
+      "case_id": "math500/test/number_theory/612.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        245,
+        245
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        245,
+        245
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/number_theory/572.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        248,
+        248
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        248,
+        248
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/prealgebra/1233.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        386,
+        386
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        386,
+        386
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/number_theory/132.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        166,
+        166
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        166,
+        166
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/1422.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        591,
+        878
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        2039,
+        878
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/345.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "length"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        654,
+        1166
+      ],
+      "attempt_count": [
+        2,
+        2
+      ],
+      "all_tokens": [
+        6759,
+        7271
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/precalculus/1289.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        210,
+        210
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        210,
+        210
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/number_theory/1032.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        504,
+        504
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        504,
+        504
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/algebra/224.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        292,
+        292
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        292,
+        292
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/991.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        528,
+        528
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        528,
+        528
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/algebra/351.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        317,
+        317
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        317,
+        317
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/algebra/892.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        629,
+        914
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        2551,
+        914
+      ],
+      "recorded_selected_grade": [
+        false,
+        false
+      ]
+    },
+    {
+      "case_id": "math500/test/prealgebra/1840.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        381,
+        381
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        381,
+        381
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/algebra/2080.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        347,
+        347
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        347,
+        347
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/number_theory/1002.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "length",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": false,
+      "first_tokens": [
+        594,
+        628
+      ],
+      "attempt_count": [
+        2,
+        1
+      ],
+      "all_tokens": [
+        1885,
+        628
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/algebra/2214.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        279,
+        279
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        279,
+        279
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/algebra/1936.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        292,
+        292
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        292,
+        292
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "math500/test/precalculus/675.json",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        576,
+        576
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        576,
+        576
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "gsm8k/test/196",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        154,
+        154
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        154,
+        154
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "gsm8k/test/15",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        359,
+        359
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        359,
+        359
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "gsm8k/test/259",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        346,
+        346
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        346,
+        346
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "gsm8k/test/1229",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        249,
+        249
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        249,
+        249
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "gsm8k/test/887",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        218,
+        218
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        218,
+        218
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "gsm8k/test/631",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        366,
+        366
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        366,
+        366
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/boolean_expressions/158",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        105,
+        105
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        105,
+        105
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/151",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        1093,
+        1093
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        1093,
+        1093
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/148",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        496,
+        496
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        496,
+        496
+      ],
+      "recorded_selected_grade": [
+        false,
+        false
+      ]
+    },
+    {
+      "case_id": "bbh/boolean_expressions/52",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        89,
+        89
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        89,
+        89
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/109",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        279,
+        279
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        279,
+        279
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/210",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        340,
+        340
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        340,
+        340
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/boolean_expressions/2",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        115,
+        115
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        115,
+        115
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/43",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        689,
+        689
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        689,
+        689
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/228",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        304,
+        304
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        304,
+        304
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/boolean_expressions/83",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        110,
+        110
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        110,
+        110
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/boolean_expressions/107",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        128,
+        128
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        128,
+        128
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "bbh/date_understanding/169",
+      "first_cap": [
+        8192,
+        8192
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        755,
+        755
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        755,
+        755
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "arc/LEAP__4_10225",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        371,
+        371
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        371,
+        371
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "arc/Mercury_7223160",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        298,
+        298
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        298,
+        298
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "arc/Mercury_185010",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        365,
+        365
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        365,
+        365
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "arc/Mercury_SC_415006",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        442,
+        442
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        442,
+        442
+      ],
+      "recorded_selected_grade": [
+        false,
+        false
+      ]
+    },
+    {
+      "case_id": "arc/TIMSS_1995_8_N2",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        385,
+        385
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        385,
+        385
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    },
+    {
+      "case_id": "arc/MEAP_2005_8_45",
+      "first_cap": [
+        512,
+        1024
+      ],
+      "first_finish": [
+        "stop",
+        "stop"
+      ],
+      "first_reasoning_equal": true,
+      "first_answer_equal": true,
+      "first_tokens": [
+        335,
+        335
+      ],
+      "attempt_count": [
+        1,
+        1
+      ],
+      "all_tokens": [
+        335,
+        335
+      ],
+      "recorded_selected_grade": [
+        true,
+        true
+      ]
+    }
+  ],
+  "limitations": [
+    "Retrospective mechanism only; no independence or quality guarantee.",
+    "Original selected grades are observations, not an input to the controller.",
+    "No task identifiers or grades are used to design a new routing rule."
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "source": "results/strategic-20261112/stratified60-bounded-delimiter128-8192-dev",
+  "source_index_sha256": "bc194e891b9e1a0fd359ad04738ce9cb9736b378b23efd75dbd9fd77ea60d544",
+  "capped_measured_first_calls": [
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 290,
+        "completion_tokens": 512,
+        "total_tokens": 802
+      },
+      "reasoning_characters": 452,
+      "answer_characters": 1190,
+      "fallback_actual_total_tokens": 3819
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 166,
+        "completion_tokens": 512,
+        "total_tokens": 678
+      },
+      "reasoning_characters": 480,
+      "answer_characters": 1178,
+      "fallback_actual_total_tokens": 761
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 265,
+        "completion_tokens": 512,
+        "total_tokens": 777
+      },
+      "reasoning_characters": 350,
+      "answer_characters": 980,
+      "fallback_actual_total_tokens": 3132
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 289,
+        "completion_tokens": 512,
+        "total_tokens": 801
+      },
+      "reasoning_characters": 435,
+      "answer_characters": 1325,
+      "fallback_actual_total_tokens": 1209
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 93,
+        "completion_tokens": 512,
+        "total_tokens": 605
+      },
+      "reasoning_characters": 476,
+      "answer_characters": 900,
+      "fallback_actual_total_tokens": 1227
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 79,
+        "completion_tokens": 512,
+        "total_tokens": 591
+      },
+      "reasoning_characters": 386,
+      "answer_characters": 848,
+      "fallback_actual_total_tokens": 1448
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 142,
+        "completion_tokens": 512,
+        "total_tokens": 654
+      },
+      "reasoning_characters": 388,
+      "answer_characters": 824,
+      "fallback_actual_total_tokens": 6105
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 117,
+        "completion_tokens": 512,
+        "total_tokens": 629
+      },
+      "reasoning_characters": 403,
+      "answer_characters": 831,
+      "fallback_actual_total_tokens": 1922
+    },
+    {
+      "first_actual_usage": {
+        "prompt_tokens": 82,
+        "completion_tokens": 512,
+        "total_tokens": 594
+      },
+      "reasoning_characters": 276,
+      "answer_characters": 666,
+      "fallback_actual_total_tokens": 1291
+    }
+  ],
+  "total_fallback_actual_tokens": 20914,
+  "interpretation": "Passive format/length observation only. No grades or case identifiers read. Longer cap could avoid replays, but may add tokens or yield wrong normally completed answers."
+}

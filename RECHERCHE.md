@@ -24,6 +24,42 @@ The upstream skill's response-only savings do not establish thinking savings.
 The frozen prompt, Astra review, source limitations and evidence hashes are
 recorded in the journal and `data/research/strategic-20261112/`.
 
+The completed November 12 development screens retain original graders and
+all-attempt actual prompt+completion costs. The bounded-delimiter128 policy
+has57/60 correct and60 normal answers, versus baseline56/60 and59 normal:
+46,422 tokens (-16.78%) and728.25 summed API/controller seconds (-20.10%),
+with zero paired losses and one win. The prefix-continuation variant uses
+40,671 tokens (-27.09%) and507.68s (-44.30%), but loses one baseline-correct
+question and wins another; its independent Unicode functional gate also failed.
+The conservative API hesitation-marker penalty yields55/60 correct and54,933
+tokens (-1.52%), with no latency saving, and is rejected. Official sampling,
+DRY, format checking and combined sampling/budget outcomes, including failures,
+are retained in the journal and measurement manifests. Eleven distinct fully
+costed candidates now support a descriptive Top10; partial unknown-cost runs
+remain unranked. Neither the50% saving goal nor the0.5-point population quality
+margin is established. The optional native phase/margin backend is now built.
+Its fresh matched baseline retained all 60 measured tasks: 56 correct, 59 normal,
+55,781 actual total tokens and 999.506 measured seconds; the invocation including
+15 excluded warmups took 1098.253 seconds. Timing stays separate from the old
+image cohort. The real API gate covers semantic cases and a positive forced
+transition, but not a full recurrent checkpoint restore; its original failed
+criterion is preserved. The native margin 0.1 arm hit the fixed deadline after
+58 of 60 tasks with identical observed outputs and token counts; it is unranked.
+The phase-only marker arm completed all 60: 55 correct, 59 normal, 54,933 total
+tokens (-1.52%) and 947.567 measured seconds (-5.20% against its own baseline).
+Its one paired loss and no wins reject the policy. No automatic combined native
+arm follows. Production defaults stay unchanged. Completion-headroom and public-
+code algorithm-planning ablations were independently frozen before inference.
+The repeated bounded-delimiter reference reproduces 57/60 and 46,422 tokens
+(-16.78%), with 697.875 measured seconds (-30.18% against the new baseline).
+Room1024 reaches 54/60 with 33,708 tokens (-39.57%) but three paired losses.
+Algorithm-only retains 56/60 while increasing tokens to 59,647 (+6.93%);
+bounded-algorithm reaches 54/60 with 40,249 tokens (-27.84%) and three paired
+losses. Both planning arms are rejected as improvements. The conditional
+room/planning combination is ineligible. The [results report](docs/research/reasoning-results-20261112.md)
+contains baseline plus Top10 and the separate new-image table. This frozen
+series is concluded without production promotion or a claim of meeting the target.
+
 The [November 11 reasoning efficiency study](docs/research/reasoning-efficiency.md)
 examines DeepConf, compact reasoning, native budgets and calibrated early exits
 without weight training. It adds opt-in request policies and a warmed,

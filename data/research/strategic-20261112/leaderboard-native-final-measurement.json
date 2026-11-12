@@ -1,0 +1,178 @@
+{
+  "kind": "Descriptive development ranking; not an independent quality guarantee",
+  "tool_sha256": "22d86395f5635fd9ed0a76885b3626139cb4594ae5bbbeea6ebdeaf82b1d3122",
+  "audit_source_sha256": {
+    "compare_reasoning_runs.py": "334ef0df3c37bf921513e1b1483bf83c5c4db8d40927c29f78387cba9c6b2aa0",
+    "reasoning_diagnostics.py": "d6d722b37b81e43a5d1e42cf9af0f2b7b6340df0cf591c8826f27366e6efa574",
+    "reasoning_policy.py": "9b1b3eae48a42cd2f10dc38f05deda53fb0189dcbcb11454a5c242a42bbd8a34",
+    "strategic_reasoning.py": "59ac98649f68719f6d8889add4363f3b39b1e317807a3539918b576927f0978a",
+    "reasoning_variants.py": "249e0a91e2d91a66651fd87b773dc3e84f3ec7b5d3185586a720e8c5ece94757",
+    "reasoning_experiments.py": "c848217f46fd52982707327838bcc3bc8205ed52b2f6143a08fbe8554f179b7a",
+    "reasoning_profiles.py": "91e5220ce4b1924f2c3111f3b6165cd6fd67105ac09c95f953be635726565609",
+    "reasoning_controllers.py": "81131892cbe0a68713e97cbaf8dc7b122258fa74ad3d523b6f9eb457c296a393",
+    "reasoning_continuation.py": "6e439118955aa6c69068e11808348070453d3fa0fcdf6481c07b449ad03bc022",
+    "reasoning_sampling.py": "74ceff08d45f011d53a9680f3512e28fb4fd8c92c4ecf5cc425584991251f3b8",
+    "reasoning_native.py": "cc01989e928703c6a93293cba319e2736c79d0cf06d31719af3938763e28c334",
+    "reasoning_planning.py": "6f8a0eb5b43c23375e95711e6f4f0ffaba4a3809e0c43f592a4c62ce87a63960",
+    "reasoning_code_exit.py": "e1c974a168a98c46942266d731f551d66dcd36d8cf84a242181756e4b46bff85",
+    "reasoning_room.py": "05ce3c2cb5c39d02ad9dd8a78b619b1a3319ac640796fcac655b6523bcf8e05f"
+  },
+  "baseline_run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-baseline8192-ready-dev",
+  "max_tokens": 8192,
+  "baseline_index_sha256": "56994881d9e578542450bdacfe35a2f83fbab1013bc141852eae4c7df016c965",
+  "baseline": {
+    "cases": 60,
+    "correct": 56,
+    "normal": 59,
+    "total_tokens": 55781,
+    "wall_seconds": 999.5060426660057
+  },
+  "baseline_status": "incomplete",
+  "ranking_rule": "Paired losses ascending, all-attempt actual prompt+completion tokens ascending, API/controller seconds ascending",
+  "ranked": [
+    {
+      "policy": "bounded-delimiter",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-bounded-delimiter128-8192-dev",
+      "index_sha256": "a5913c5df39490bffece13ea380927ab73d80a8424d2e471a14d0a59207dc3e7",
+      "status": "completed",
+      "correct": 57,
+      "normal": 60,
+      "total_tokens": 46422,
+      "request_seconds": 697.8748688590422,
+      "paired_losses": 0,
+      "paired_wins": 1,
+      "loss_ids": [],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.1677811441171725,
+      "time_reduction": 0.30178024036994877,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5677,
+      "excluded_warmup_seconds": 72.26350150303915,
+      "rank": 1,
+      "pareto": true
+    },
+    {
+      "policy": "algorithm-only",
+      "budget": 128,
+      "reasoning_budget": null,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-algorithm-only8192-dev",
+      "index_sha256": "cd5195347334ee0ded3ba55284ee4fc9f7cbf1ee29a9fa12a14d50c24f15f3fc",
+      "status": "incomplete",
+      "correct": 56,
+      "normal": 59,
+      "total_tokens": 59647,
+      "request_seconds": 1046.970802371041,
+      "paired_losses": 0,
+      "paired_wins": 0,
+      "loss_ids": [],
+      "win_ids": [],
+      "token_reduction": -0.06930675319553248,
+      "time_reduction": -0.04748821685803062,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 6910,
+      "excluded_warmup_seconds": 108.54277433198877,
+      "rank": 2,
+      "pareto": false
+    },
+    {
+      "policy": "native-markers",
+      "budget": 128,
+      "reasoning_budget": null,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-markers8192-dev",
+      "index_sha256": "f5b728d09a3f79fbffd76be9838624f62f8b16083f1fb04078330682efda95f5",
+      "status": "incomplete",
+      "correct": 55,
+      "normal": 59,
+      "total_tokens": 54933,
+      "request_seconds": 947.5666228238842,
+      "paired_losses": 1,
+      "paired_wins": 0,
+      "loss_ids": [
+        "bbh/date_understanding/169"
+      ],
+      "win_ids": [],
+      "token_reduction": 0.015202309029956451,
+      "time_reduction": 0.05196508837863767,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 6208,
+      "excluded_warmup_seconds": 96.12300658391905,
+      "rank": 3,
+      "pareto": false
+    },
+    {
+      "policy": "bounded-room1024",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-bounded-room1024-8192-dev",
+      "index_sha256": "2fed0bd9ee05eb8c8cee1f8eefabd079a27b9cd8b098602852da3011c80d1b70",
+      "status": "completed",
+      "correct": 54,
+      "normal": 60,
+      "total_tokens": 33708,
+      "request_seconds": 486.71242416094174,
+      "paired_losses": 3,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/130",
+        "HumanEval/136",
+        "HumanEval/59"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.3957082160592317,
+      "time_reduction": 0.5130470418540718,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 5012,
+      "excluded_warmup_seconds": 62.15575873994385,
+      "rank": 4,
+      "pareto": true
+    },
+    {
+      "policy": "bounded-algorithm",
+      "budget": 128,
+      "reasoning_budget": 128,
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-bounded-algorithm128-8192-dev",
+      "index_sha256": "7c16f8287594f270c3fee615b72b575270a6e19e4fadb311695e9945c760a257",
+      "status": "completed",
+      "correct": 54,
+      "normal": 60,
+      "total_tokens": 40249,
+      "request_seconds": 592.4109229611931,
+      "paired_losses": 3,
+      "paired_wins": 1,
+      "loss_ids": [
+        "HumanEval/130",
+        "HumanEval/59",
+        "HumanEval/75"
+      ],
+      "win_ids": [
+        "HumanEval/39"
+      ],
+      "token_reduction": 0.278446065864721,
+      "time_reduction": 0.4072963067026171,
+      "warmup_count": 16,
+      "excluded_warmup_tokens": 4777,
+      "excluded_warmup_seconds": 59.22237354400568,
+      "rank": 5,
+      "pareto": false
+    }
+  ],
+  "unranked": [
+    {
+      "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-margin8192-dev",
+      "reason": "ValueError: Not a fully costed sixty-task comparison"
+    }
+  ],
+  "limitations": [
+    "Sixty development tasks cannot establish a 0.5 percentage point population margin.",
+    "Caps remain charged failures; incomplete acceptance can still be fully costed.",
+    "Unknown transport usage excludes full ranking.",
+    "Sequential warmed timing does not isolate temperature, clock or date effects.",
+    "Single seeded stochastic runs are single realizations."
+  ]
+}

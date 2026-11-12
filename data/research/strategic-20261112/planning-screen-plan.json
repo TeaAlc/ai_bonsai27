@@ -1,0 +1,36 @@
+{
+  "created_at": "2026-11-12T09:26:03.471490+00:00",
+  "status": "frozen before first inference; integration waits for baseline completion",
+  "fixture": "tests/reasoning-data/stratified60.json",
+  "arms": [
+    {
+      "policy": "algorithm-only",
+      "instruction_scope": "public unique-function Python implementation contract",
+      "max_tokens": 8192,
+      "retries": 0
+    },
+    {
+      "policy": "bounded-algorithm",
+      "base": "bounded-delimiter128 with 512 first completion cap on eligible public tasks",
+      "instruction_scope": "public unique-function Python implementation contract",
+      "fallback": "one unchanged original 8192 request only after known returned cap or observable risk/witness rejection"
+    }
+  ],
+  "instruction": "In reasoning, plan the algorithm, edge cases, and necessary checks; revise the plan when needed. Avoid drafting the full Python implementation there. Put the complete implementation in the requested final-answer format.",
+  "review": "Miraculix Astra medium: permit corrections and small expressions; separate instruction activation from bounded-policy eligibility; compare combination to N3 on same image.",
+  "metrics": [
+    "all-attempt actual prompt/completion/total usage",
+    "unchanged original grader",
+    "normal completion",
+    "reasoning and answer lengths",
+    "complete-code blocks in reasoning as mechanism diagnostic only",
+    "fallback count"
+  ],
+  "constraints": [
+    "no ID or gold routing",
+    "unknown cost ends run without retry",
+    "excluded warmups per shape",
+    "idle evidence before retry",
+    "1200 second invocation deadline"
+  ]
+}

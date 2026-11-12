@@ -298,6 +298,22 @@ experimental. Specific short error notes improved 3 of 15 controlled cases
 without observed damage, but cost 3.85 times as many tokens as unchanged
 continuation. This does not establish benchmark savings or a safe pruning gate.
 See the journal for numeric self-estimation failures and all charged probe costs.
+The November 12 sampler/bounded-first profiles are opt-in and retain the original
+request as their fallback. Their strict retry idle gate and actual all-attempt
+costs are described in the [suite guide](docs/research/reasoning-suite.md).
+`tools/reasoning_leaderboard.py` builds a descriptive, checksum-audited ranking;
+unknown-cost partial runs cannot occupy a full-suite rank.
+The [November 12 results report](docs/research/reasoning-results-20261112.md)
+collects the baseline, Top 10 and separate native-image follow-up cohort.
+The optional native prototype uses
+`./tools/build-blackwell-backend.sh --reasoning-controls`, followed by
+`./image_build.sh --blackwell-source`. This alternative patch includes the
+probability hook; select it instead of `--mtp-probabilities`. It adds
+default-disabled `reasoning_end_margin`, `reasoning_end_min_tokens` and
+`reasoning_marker_penalty` request controls. Its build requires pinned-vocabulary
+sampler tests and retains the executable and test log in the runtime inventory.
+This experimental build needs independent API gates and a fresh matched
+baseline before performance comparisons; it is not a deployment recommendation.
 The opt-in `--single-policy caveman` tests terse internal notes while retaining
 normal final-answer requirements. Its frozen8192-cap trial was negative and
 incomplete: on23 returned task pairs it used52394 tokens versus31496 baseline,

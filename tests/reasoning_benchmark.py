@@ -21,7 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from reasoning_policy import POLICIES, apply_policy
-from reasoning_experiments import CONTROLLERS, VARIANTS, EXPERIMENTS, run as run_controller, replay as replay_controller
+from reasoning_room import (CONTROLLERS, VARIANTS, EXPERIMENTS, PROFILES, CONTINUATIONS, MARKERS, NATIVE, PLANNING, ROOM,
+                                   IDLE_GATED, run as run_controller, replay as replay_controller)
 from reasoning_confidence import inspect_windows
 from api_http import urlopen
 from benchmark_evidence import atomic_json, capture, digest
@@ -314,7 +315,28 @@ def audit(directory):
                 raise ValueError('Missing variant source identity')
             if row['policy'] in EXPERIMENTS and 'tools/reasoning_experiments.py' not in sources:
                 raise ValueError('Missing experiment source identity')
+            if row['policy'] in PROFILES and 'tools/reasoning_profiles.py' not in sources:
+                raise ValueError('Missing profile source identity')
+            if row['policy'] in PLANNING + ROOM and any('tools/' + name not in sources for name in
+                    ('reasoning_planning.py', 'reasoning_code_exit.py', 'reasoning_profiles.py', 'reasoning_native.py')):
+                raise ValueError('Missing planning or room dependency identity')
+            if row['policy'] in ROOM and 'tools/reasoning_room.py' not in sources:
+                raise ValueError('Missing completion room source identity')
+            if row['policy'] in NATIVE and 'tools/reasoning_native.py' not in sources:
+                raise ValueError('Missing native policy source')
+            if row['policy'] in MARKERS and 'tools/reasoning_sampling.py' not in sources:
+                raise ValueError('Missing marker policy source')
+            if row['policy'] in CONTINUATIONS and any(name not in sources for name in
+                    ('tools/reasoning_controllers.py', 'tools/reasoning_continuation.py')):
+                raise ValueError('Missing continuation source identity')
             for i, attempt in enumerate(raw['bonsai_controller']['attempts']):
+                if row['policy'] in IDLE_GATED and i > 0:
+                    idle_path = artifact / f'attempt-{i:02d}' / 'before-retry-slots.json'
+                    if str(idle_path.relative_to(directory)) not in index['files']:
+                        raise ValueError('Missing indexed retry idle observation')
+                    idle_state = json.loads(idle_path.read_text())
+                    if not idle_state or any(slot.get('is_processing', True) for slot in idle_state):
+                        raise ValueError('Retry was not confirmed idle')
                 for name in ('request', 'response'):
                     path = artifact / f'attempt-{i:02d}' / (name + '.json')
                     if str(path.relative_to(directory)) not in index['files'] or json.loads(path.read_text()) != attempt[name]:
@@ -446,6 +468,9 @@ def main():
     source_paths = [Path(__file__), ROOT / 'tools/reasoning_policy.py', fixture_path,
                     ROOT / 'tools/reasoning_confidence.py', ROOT / 'tools/strategic_reasoning.py',
                     ROOT / 'tools/reasoning_variants.py', ROOT / 'tools/reasoning_experiments.py',
+                    ROOT / 'tools/reasoning_profiles.py', ROOT / 'tools/reasoning_controllers.py',
+                    ROOT / 'tools/reasoning_continuation.py', ROOT / 'tools/reasoning_sampling.py', ROOT / 'tools/reasoning_native.py',
+                    ROOT / 'tools/reasoning_planning.py', ROOT / 'tools/reasoning_code_exit.py', ROOT / 'tools/reasoning_room.py',
                     ROOT / 'tests/api_http.py', ROOT / 'tests/coding_runner.py', ROOT / 'tests/benchmark_evidence.py',
                     ROOT / 'tests/run-reasoning-benchmark.sh']
     if args.candidate in CONTROLLERS:
@@ -504,6 +529,11 @@ def main():
                     # fails. No fallback is sent following a timed-out attempt.
                     attempt_dir = artifact / f'attempt-{len(list(artifact.glob("attempt-*"))):02d}'
                     attempt_dir.mkdir()
+                    if policy in IDLE_GATED and attempt_dir.name != 'attempt-00':
+                        state = slots(args.base_url)
+                        atomic_json(attempt_dir / 'before-retry-slots.json', state)
+                        if not state or any(slot.get('is_processing', True) for slot in state):
+                            raise ValueError('Retry refused: server not confirmed idle')
                     atomic_json(attempt_dir / 'request.json', body)
                     raw = post(args.base_url.rstrip('/'), '/v1/chat/completions', body, available)
                     atomic_json(attempt_dir / 'response.json', raw)

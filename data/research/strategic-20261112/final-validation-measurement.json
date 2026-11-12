@@ -1,0 +1,13 @@
+{
+  "recorded_at": "2026-11-12T11:18:56.091325+00:00",
+  "command": "bash tests/run-regressions.sh",
+  "exit_code": 0,
+  "environment": "Outside restricted sandbox, including local socket fixtures; no timed model run active",
+  "log_path": "/tmp/bonsai27/reasoning-final-regressions.log",
+  "log_sha256": "6ba264281c5fb868a8c983230db47e2e452e02707fe2bf5a0675da90f746d7f5",
+  "unittest_summaries": 44,
+  "unittest_cases_in_summaries": 216,
+  "interpretation": "Whole shell regression runner exited successfully. Expected negative-case diagnostic errors appear in its retained log. Shell checks are additional to unittest totals. This is not additional model quality evidence.",
+  "syntax_validation": "80 changed/new Python/JSON files parsed; native patch SHA256 matches pinned profile; no bytecode generated",
+  "docs_build": "node tools/build-docs.mjs succeeded; 40 documents"
+}

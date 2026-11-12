@@ -1,0 +1,14 @@
+{
+  "id": "N7-pilot",
+  "frozen_at": "2026-11-12T08:34:41.455338+00:00",
+  "purpose": "Independent functional marker-penalty preflight; no benchmark fixtures read",
+  "source": "tests/probe-reasoning-markers.py",
+  "source_sha256": "791817ac4bbf535647c33b5be3304db3859570d336bf5194086ac42b447c28a8",
+  "selection": "All exact single-token variants of Wait/wait/Perhaps/perhaps/Alternatively/alternatively/Hmm/hmm, bare and leading-space; no partial token penalties; deduplicate IDs",
+  "penalty": -0.5,
+  "cases": "Six frozen literal/identifier/string/correction/invalid/correct cases in source; baseline and candidate paired seed4711 temperature0 medium max_tokens1024",
+  "gate": "All twelve outputs must satisfy original synthetic contracts before60-task arm; no post-pilot retuning",
+  "cost": "Every actual returned P+C; missing usage aborts; independently confirm idle; code only in restricted container",
+  "known_risk": "API penalty affects reasoning and final/code alike; pilot cannot establish long difficult self-correction or quality margin",
+  "after": "N6 complete and independently idle; one GPU owner"
+}

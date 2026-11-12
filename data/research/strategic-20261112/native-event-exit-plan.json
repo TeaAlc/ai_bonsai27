@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-12T07:49:05.175387+00:00",
+  "hypothesis": "Exact repeated complete reasoning paragraphs can be ended within the same live generation, avoiding replay or judge cost. Repetition is not a correctness proof.",
+  "dependencies": [
+    "N1..N5 unchanged frozen series completes first",
+    "positive and negative native control preflight passes",
+    "SSE raw evidence and final actual usage audit implemented and tested before inference"
+  ],
+  "policy": "native-loop-exit",
+  "max_tokens": 8192,
+  "reasoning_effort": "medium",
+  "temperature": 0,
+  "seed": 4711,
+  "cache_prompt": false,
+  "automatic_budget": -1,
+  "reasoning_budget_message": "",
+  "min_received_reasoning_characters": 1024,
+  "window_reasoning_characters": 4096,
+  "minimum_complete_paragraph_characters": 128,
+  "exact_repetitions": 3,
+  "normalization": "CRLF to LF only; preserve case and all other characters",
+  "visible_answer_rule": "Never trigger after any visible answer text is received",
+  "control_limit": 1,
+  "fallbacks": 0,
+  "judge_calls": 0,
+  "costs": "All prompt/completion actual stream usage, control wall time and transport time; unknown usage is unranked",
+  "controls": "One matched armed-no-fire 60-task control; keep as secondary transport control rather than another optimization rank",
+  "split": "dev",
+  "fixtures": "tests/reasoning-data/stratified60.json",
+  "fixture_sha256": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7",
+  "sources": {
+    "tools/reasoning_event_exit.py": "8abd34c04bf391b58f46514f809112f9978bd770dbf1d1239186aff5d93673fe"
+  },
+  "synthetic_tests": "Four unit tests passed: chunk boundaries, full-paragraph requirement, two/short/partial repeats, legitimate correction, visible-answer exclusion, old-window exclusion, CRLF/case. No benchmark labels used."
+}

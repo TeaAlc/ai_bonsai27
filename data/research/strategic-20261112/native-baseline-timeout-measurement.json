@@ -1,0 +1,14 @@
+{
+  "status": "incomplete; unranked",
+  "raw": "results/strategic-20261112/native-stratified60-baseline8192-dev",
+  "index_sha256": "00e9ca1f4f367785a317c2ef3758292caecc421968fd41652c4d01f1e9cbfca4",
+  "measured_returned_known_usage": 5,
+  "known_measured_total_tokens_lower_bound": 7354,
+  "total_tokens": null,
+  "unknown_usage_tasks": [
+    "HumanEval/39"
+  ],
+  "unissued_tasks": 54,
+  "cause": "TimeoutError: timed out",
+  "recovery": "No overlapping generation. Confirm independent idle; new fresh run with240s request timeout and unchanged1200s suite deadline."
+}

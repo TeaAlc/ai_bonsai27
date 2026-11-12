@@ -1,0 +1,14 @@
+{
+  "kind": "Offline frozen-detector opportunity analysis, not a native benchmark or token-saving estimate",
+  "source_index_sha256": "823c11367d17b27b28fb62552545c7b3a78dade28fc532a4d958cae60e46fc07",
+  "detector_sha256": "8abd34c04bf391b58f46514f809112f9978bd770dbf1d1239186aff5d93673fe",
+  "parameters_changed_after_analysis": false,
+  "tasks": 60,
+  "triggered_tasks": 0,
+  "limitations": [
+    "Original requests were nonstreamed; idealized complete-paragraph arrival ignores buffering and MTP run-ahead.",
+    "Character counts cannot be treated as token savings or correctness after an intervention.",
+    "No grader answers were read by the detector and parameters are not tuned using this analysis."
+  ],
+  "report_sha256": "6b693539befa5bb7efadaea6849ccb5024ce5846e14ef8e4a8fb5ed27a13cc69"
+}

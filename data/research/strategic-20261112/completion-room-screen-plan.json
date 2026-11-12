@@ -1,0 +1,25 @@
+{
+  "frozen_at": "2026-11-12T09:28:53.547142+00:00",
+  "policy": "bounded-room1024",
+  "hypothesis": "Extra final-answer headroom avoids original-request replays after truncated visible answers.",
+  "reasoning_budget": 128,
+  "first_completion_cap": 1024,
+  "original_fallback_completion_cap": 8192,
+  "all_other_rules": "Exactly bounded-delimiter128; no planning instruction; public risk/witness and one original fallback unchanged; same idle and unknown-cost rules.",
+  "tasks": 60,
+  "reference": "Fresh baseline and N3 on same new runtime identity; old-image diagnostic is hypothesis only.",
+  "review": "Miraculix Astra medium recommends this isolated one-variable ablation before combining the planning instruction.",
+  "metrics": [
+    "all-attempt actual prompt and completion costs",
+    "first-call costs versus replay costs",
+    "all first-call caps and fallbacks",
+    "paired unchanged-grader losses and gains",
+    "normal completion and measured wall time"
+  ],
+  "sources": {
+    "tools/reasoning_room.py": "05ce3c2cb5c39d02ad9dd8a78b619b1a3319ac640796fcac655b6523bcf8e05f",
+    "tools/reasoning_profiles.py": "91e5220ce4b1924f2c3111f3b6165cd6fd67105ac09c95f953be635726565609",
+    "tests/test-reasoning-room.py": "7fd4b3c8192ddf04127a47cc237b1e8d58a0728417cc0975ca1d62454afd9bd1",
+    "tests/reasoning-data/stratified60.json": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7"
+  }
+}

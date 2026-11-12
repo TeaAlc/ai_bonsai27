@@ -1,0 +1,31 @@
+{
+  "recorded_at": "2026-11-12T10:23:44.774742+00:00",
+  "kind": "Manual format-failure diagnosis; unchanged grader and scores",
+  "case_id": "bbh/date_understanding/169",
+  "observations": [
+    {
+      "run": "results/strategic-20261112/native-stratified60-baseline8192-ready-dev",
+      "index_sha256": "56994881d9e578542450bdacfe35a2f83fbab1013bc141852eae4c7df016c965",
+      "response_sha256": "eb4300b362690ddd25f50b5ab8021588f4d09968f0b1c1acc2142b1ae33b6c9f",
+      "recorded_passed": true,
+      "recorded_normal": true,
+      "last_nonempty_line": "A",
+      "content_contains_same_date": true,
+      "content_contains_option_A": true
+    },
+    {
+      "run": "results/strategic-20261112/native-stratified60-markers8192-dev",
+      "index_sha256": "f5b728d09a3f79fbffd76be9838624f62f8b16083f1fb04078330682efda95f5",
+      "response_sha256": "3844bcfc04227b38cf571823e627e03fd0458f648e8648c57e36e005a19589ab",
+      "recorded_passed": false,
+      "recorded_normal": true,
+      "last_nonempty_line": "04/29/2002",
+      "content_contains_same_date": true,
+      "content_contains_option_A": true
+    }
+  ],
+  "finding": "Both selected visible answers name the same date and option A; only the baseline ends in the required letter. Marker answer ends in a date. The recorded paired loss is an output-contract failure, not evidence that its date calculation differs.",
+  "semantic_regrading": false,
+  "policy_change": null,
+  "decision": "Keep the original failure. Do not tune on this case or launch a marker rescue arm for negligible prospective saving."
+}

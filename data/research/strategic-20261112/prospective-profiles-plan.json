@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-12T07:04:52.792612+00:00",
+  "deadline": "2026-11-12T18:00:00+01:00",
+  "split": "dev",
+  "fixtures": "tests/reasoning-data/stratified60.json",
+  "fixture_sha256": "88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7",
+  "budget": 128,
+  "outer_max_tokens": 8192,
+  "reasoning_effort": "medium",
+  "seed": 4711,
+  "cache_prompt": false,
+  "deadline_seconds_per_invocation": 1180,
+  "request_timeout_seconds": 240,
+  "arms": [
+    {
+      "id": "N1",
+      "policy": "official-sampling",
+      "change": "temperature1/top_p.95/top_k20/min_p.05/presence0/repeat1; exactly one request"
+    },
+    {
+      "id": "N2",
+      "policy": "dry-greedy",
+      "change": "baseline plus dry .8/base1.75/allowed4/window1024/breakers newline colon doublequote asterisk; exactly one request"
+    },
+    {
+      "id": "N3",
+      "policy": "bounded-delimiter",
+      "change": "existing routed delimiter128; eligible first completion cap512; once unchanged baseline8192 after returned known cap or existing observable risk/witness rejection; idle gate"
+    },
+    {
+      "id": "N4",
+      "policy": "bounded-format",
+      "change": "N3 plus explicit one-Python-block format guard; public example execution deferred"
+    },
+    {
+      "id": "N5",
+      "policy": "official-delimiter",
+      "change": "official sampling on every first attempt plus existing routed delimiter128; unchanged greedy fallback after original observable risk/witness rejection"
+    }
+  ],
+  "ranking": "Fully costed sixty-task candidates only; paired losses ascending, actual prompt+completion tokens ascending, measured API seconds ascending. Baseline separate. Report Pareto frontier. Unknown transport cost excludes full ranking. Caps remain charged failures. Include all five historical full-cost candidates, every prospectively declared arm, and failed/unranked arms separately. No outcome-dependent replacement.",
+  "limitations": [
+    "One fixed seed in stochastic arms is one realization, not stable performance.",
+    "Sixty development tasks do not establish a population noninferiority margin of 0.5 percentage points.",
+    "Sequential warmed timing is descriptive and can reflect thermal/date variation.",
+    "An additional matched baseline repeat is planned before reporting if time permits."
+  ],
+  "sources": [
+    {
+      "url": "https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/blob/main/README.md",
+      "local_sha256": "57fa037cfa812c9e6872e970c963d5227904eade7dda064019ae2a3fd140b500",
+      "finding": "Thinking recommendation min_p .05 differs from published benchmark min_p0."
+    },
+    {
+      "url": "https://arxiv.org/abs/2608.22761",
+      "finding": "DRY penalizes extending previously observed exact sequences; external evidence, not measured Bonsai performance."
+    },
+    {
+      "url": "https://aclanthology.org/2026.acl-long.1256/",
+      "finding": "REFRAIN uses redundancy discrimination and online threshold adjustment; not directly deployed because verifier and transition costs must be measured."
+    },
+    {
+      "url": "https://arxiv.org/abs/2610.18862",
+      "finding": "DoubtLess requires two auxiliary-model distributions per thinking step; native integration and memory/runtime costs make it a deferred research alternative."
+    },
+    {
+      "url": "https://arxiv.org/abs/2611.00166",
+      "finding": "Early-stop evaluation should account for decision cost and continued reasoning after forced stop."
+    }
+  ],
+  "native_source_sha256": {
+    "pinned-sampling.cpp": "919da9f7142422140c6cb2cb7d6eafcd1d19c42f245a7ed8618b92a7a46ddd1b",
+    "pinned-server-schema.cpp": "c3d2899d2a078adae6c4971b3da825bad1aab9cda6b2af652e41e6aef1665274"
+  }
+}

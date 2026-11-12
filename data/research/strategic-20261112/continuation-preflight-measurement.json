@@ -1,0 +1,75 @@
+{
+  "report": {
+    "kind": "Synthetic continuation contract only; no benchmark quality or latency claim",
+    "status": "failed",
+    "rows": [
+      {
+        "case": 0,
+        "prefix": "993",
+        "prefix_returned_once": true,
+        "actual_usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 41,
+          "total_tokens": 44,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "returned_content": "99303",
+        "returned_reasoning": "Follow the requested format and finish the answer.\n"
+      },
+      {
+        "case": 1,
+        "prefix": "```python\ndef plus_one(x):\n    ret",
+        "prefix_returned_once": true,
+        "actual_usage": {
+          "completion_tokens": 12,
+          "prompt_tokens": 49,
+          "total_tokens": 61,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "returned_content": "```python\ndef plus_one(x):\n    ret = x + 1\n    return ret\n```",
+        "returned_reasoning": "Follow the requested format and finish the answer.\n"
+      },
+      {
+        "case": 2,
+        "prefix": "```python\ndef label():\n    return \"Z\u00fc",
+        "prefix_returned_once": true,
+        "actual_usage": {
+          "completion_tokens": 9,
+          "prompt_tokens": 52,
+          "total_tokens": 61,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "returned_content": "```python\ndef label():\n    return \"Z\u00fcrih \ud83e\udd8a\"\n```",
+        "returned_reasoning": "Follow the requested format and finish the answer.\n"
+      },
+      {
+        "case": 3,
+        "prefix": "Z\u00fcrich \ud842\udfb7 ",
+        "prefix_returned_once": true,
+        "actual_usage": {
+          "completion_tokens": 5,
+          "prompt_tokens": 47,
+          "total_tokens": 52,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "returned_content": "Z\u00fcrich \ud842\udfb7 \ud858\ude98",
+        "returned_reasoning": "Follow the requested format and finish the answer.\n"
+      }
+    ],
+    "error": "ValueError: Independent arithmetic/copy contract failed",
+    "generation_requests_without_validated_usage": [],
+    "known_total_tokens_lower_bound": 218,
+    "total_tokens": 218
+  },
+  "evidence_index_sha256": "c43aba81773a9b0da91f795bac86ee71f08d0aadeb85207d5a48aaacfc08b935",
+  "raw": "results/strategic-20261112/continuation-preflight",
+  "decision": "N6 blocked pending independent attribution and real-cap contract diagnosis; original semantic gate remains failed"
+}

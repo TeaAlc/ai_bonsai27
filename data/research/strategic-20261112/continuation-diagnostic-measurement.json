@@ -1,0 +1,42 @@
+{
+  "report": {
+    "status": "completed",
+    "kind": "Independent functional diagnosis; original semantic gate remains failed",
+    "rows": [
+      {
+        "case": 2,
+        "baseline_content": "```python\ndef label():\n    return \"Z\u00fcrich \ud83e\udd8a\"\n```",
+        "prior_continuation_content": "```python\ndef label():\n    return \"Z\u00fcrih \ud83e\udd8a\"\n```",
+        "baseline_normal": true
+      },
+      {
+        "case": 3,
+        "baseline_content": "Z\u00fcrich \ud842\udfb7 \ud83e\udd8a",
+        "prior_continuation_content": "Z\u00fcrich \ud842\udfb7 \ud858\ude98",
+        "baseline_normal": true
+      }
+    ],
+    "real_cap_contract": true,
+    "real_cap_public_alphabet_requirement": true,
+    "prior_index_sha256": "c43aba81773a9b0da91f795bac86ee71f08d0aadeb85207d5a48aaacfc08b935",
+    "known_total_tokens_lower_bound": 465,
+    "total_tokens": 465,
+    "generation_requests_without_validated_usage": []
+  },
+  "raw": "results/strategic-20261112/continuation-diagnostic",
+  "log_supplement": {
+    "captured_at": "2026-11-12T08:26:44.222313+00:00",
+    "reason": "Original diagnostic writer retained only stdout; container logs were on stderr. Original evidence is unchanged. This independent supplement records both streams.",
+    "original_index_sha256": "41eb162674794c081c268d3c786e995bec99b0c4bde349b7b751c241d626ef79",
+    "command": [
+      "podman",
+      "logs",
+      "--timestamps",
+      "--since",
+      "2026-11-12T08:25:54.123408+00:00",
+      "bonsai-mtp-probabilities-v2"
+    ],
+    "server_log_sha256": "3bdf343521203dcbb2340977bee6943586aea28ed308c8e65268919577e53741",
+    "identity": "c6d05b06548c02dcc2c275cfba200974f197fa9d1c38de4f171b9a22de284cb0"
+  }
+}

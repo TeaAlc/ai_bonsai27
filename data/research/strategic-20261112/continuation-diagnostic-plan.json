@@ -1,0 +1,16 @@
+{
+  "frozen_at": "2026-11-12T08:25:51.050399+00:00",
+  "source_sha256": {
+    "tests/probe-reasoning-continuation-diagnostic.py": "88dd1677ca1cd1b0b9958280befc5db5f9e684231045bf737bf0772cc8923b3c"
+  },
+  "purpose": "One-shot real returned-cap contract and Unicode baseline attribution after failed semantic gate; original failure remains",
+  "requests": [
+    "real alphabet first64/native16",
+    "one content continuation using actual remaining8192 cap",
+    "Unicode label baseline once",
+    "Unicode copy baseline once"
+  ],
+  "no_retries": true,
+  "benchmark_tasks_read": false,
+  "semantic_failures": "Retain as negative evidence; no exceptions or text repairs; exploratory screen only after successful actual cap contract"
+}

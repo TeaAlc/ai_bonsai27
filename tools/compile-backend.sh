@@ -16,4 +16,19 @@ cmake -S /work/source -B /work/build -G Ninja \
     -DLLAMA_CURL=OFF -DLLAMA_BUILD_UI=OFF -DGGML_NATIVE=OFF \
     -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON
 cmake --build /work/build --target llama-server test-backend-ops -j "$BONSAI_BUILD_JOBS"
+# Experimental controls require executable tests with an actual pinned vocabulary.
+# Calling the test without a vocabulary skips the added cases and is insufficient.
+if python3 -B - <<'PY_CHECK'
+import json
+from pathlib import Path
+path = Path('/work/applied-patches.json')
+patches = json.loads(path.read_text()) if path.exists() else []
+raise SystemExit(0 if any(p['name'] == 'reasoning-controls' for p in patches) else 1)
+PY_CHECK
+then
+    cmake --build /work/build --target test-reasoning-budget -j "$BONSAI_BUILD_JOBS"
+    LD_LIBRARY_PATH="/work/build/bin:${LD_LIBRARY_PATH:-}" \
+        /work/build/bin/test-reasoning-budget /work/source/models/ggml-vocab-qwen35.gguf \
+        2>&1 | tee /work/reasoning-controls-tests.log
+fi
 python3 -B /tools/package-backend.py /work "$profile"

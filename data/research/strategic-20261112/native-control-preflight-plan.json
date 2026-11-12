@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-12T07:45:05.566069+00:00",
+  "purpose": "Synthetic positive/negative functional test only; no benchmark quality or efficiency claim",
+  "source": "tests/probe-reasoning-control.py",
+  "source_sha256": "d5b4c9c5f22ec0b5a141cbb2c78945715989dc79c04137fa8ade348c90b01734",
+  "after": "Finish the unchanged N1..N5 series first; one GPU owner only",
+  "endpoint": "/v1/chat/completions/control",
+  "control_action": "reasoning_end",
+  "max_tokens": 2048,
+  "reasoning_effort": "medium",
+  "temperature": 0,
+  "seed": 4711,
+  "cache_prompt": false,
+  "controlled_threshold": "80 received reasoning characters; no token-position claim",
+  "positive_evidence": "Forced-only unique sentinel present, final actual reconciled usage, normal finish and DONE",
+  "controls": [
+    "plain vs ordinary SSE exact visible/reasoning/usage equivalence on two independent prompts",
+    "armed untriggered SSE exact equivalence",
+    "one active force with two delivery attempts; second diagnostic only",
+    "late ID rejected",
+    "unknown ID rejected",
+    "invalid action HTTP400",
+    "identical armed sentinel message without manual control must equal plain and contain no sentinel"
+  ],
+  "unknown_cost_rule": "Abort further generation; preserve raw partial SSE and verify idle separately",
+  "benchmark_fixtures_read": false,
+  "pre_execution_amendment": {
+    "at": "2026-11-12T07:46:49.289403+00:00",
+    "reason": "Miraculix review before any execution: exclude automatic marker injection, retain unknown usage explicitly, preserve finalization after source read errors",
+    "previous_source_sha256": "1c13bca62c25263dfda22e3edc95a830fc310fd80ec5dee911ba81fc05f5dae8"
+  },
+  "reasoning_budget_tokens": -1,
+  "default_verification": "Pinned server-common.h line309 defaults to -1; reject CLI or environment budget override; identical marker no-fire control",
+  "native_server_common_h_sha256": "3c2e00580b5bd5e9f01cfc80f614dec830a891fa687a90e77de8a73fca102ec0"
+}

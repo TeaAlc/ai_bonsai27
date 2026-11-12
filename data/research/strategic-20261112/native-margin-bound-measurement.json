@@ -1,0 +1,17 @@
+{
+  "kind": "Passive top20 margin bound, not intervention or saving",
+  "source_index_sha256": "0ff8384cb572b76c624399895f8fe46009c6118b58ee0adca89d94f5eacbb59a",
+  "threshold": 5,
+  "counts": {
+    "eligible": 320,
+    "end_present_known_margin": 33,
+    "end_absent_lower_bound_excludes_tau5": 287,
+    "end_absent_unresolved_at_tau5": 0,
+    "known_margin_within_tau5": 0
+  },
+  "limitations": [
+    "Absent end exact margin remains unknown. A best-minus-top20 lower bound over threshold safely excludes only that position.",
+    "Old4096 observer cohort, not new8192 baseline.",
+    "No grades, task IDs or outcomes used."
+  ]
+}

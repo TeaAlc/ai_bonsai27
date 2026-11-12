@@ -1,0 +1,82 @@
+{
+  "id": "N7",
+  "frozen_at": "2026-11-12T08:40:17.427877+00:00",
+  "policy": "marker-penalty",
+  "split": "dev",
+  "cases": 60,
+  "max_tokens": 8192,
+  "reasoning_effort": "medium",
+  "temperature": 0,
+  "seed": 4711,
+  "reasoning_budget": "Unlimited; -0.5 API logit bias only, no native budget or fallback",
+  "selection": "Exact single-token lexical variants frozen before independent pilot; no benchmark gold or trace selection",
+  "pilot_index_sha256": "c53e10b9d3b88ecabc35d19cbdee5f79f6008f269bf01c5fb81000c0bce30fe2",
+  "bias": [
+    [
+      3655,
+      -0.5
+    ],
+    [
+      8106,
+      -0.5
+    ],
+    [
+      11158,
+      -0.5
+    ],
+    [
+      13428,
+      -0.5
+    ],
+    [
+      13784,
+      -0.5
+    ],
+    [
+      18200,
+      -0.5
+    ],
+    [
+      30442,
+      -0.5
+    ],
+    [
+      37201,
+      -0.5
+    ],
+    [
+      63068,
+      -0.5
+    ],
+    [
+      66073,
+      -0.5
+    ],
+    [
+      77264,
+      -0.5
+    ],
+    [
+      84485,
+      -0.5
+    ],
+    [
+      85152,
+      -0.5
+    ],
+    [
+      88842,
+      -0.5
+    ]
+  ],
+  "sources": {
+    "tests/reasoning_benchmark.py": "f4d62c6c1b163996f8fa791742954553d764e171ba3bf5df3a2eb0262539c4f5",
+    "tools/reasoning_sampling.py": "74ceff08d45f011d53a9680f3512e28fb4fd8c92c4ecf5cc425584991251f3b8",
+    "tools/reasoning_controllers.py": "81131892cbe0a68713e97cbaf8dc7b122258fa74ad3d523b6f9eb457c296a393",
+    "tools/reasoning_profiles.py": "91e5220ce4b1924f2c3111f3b6165cd6fd67105ac09c95f953be635726565609",
+    "tools/compare_reasoning_runs.py": "d8c427caec180eeeb5fdfecc4c974c3131d5833e84bc8f1690dbd86c988103a6"
+  },
+  "reference": "Original identified greedy8192 baseline on the same runtime",
+  "cost": "Single call; actual P+C even if capped; unknown cost aborts; no retry",
+  "known_risk": "Bias applies to reasoning and final/code. Twelve independent synthetic outputs passed but cannot establish long self-correction or0.5pp population quality."
+}

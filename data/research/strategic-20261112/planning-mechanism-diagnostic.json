@@ -1,0 +1,72 @@
+{
+  "recorded_at": "2026-11-12T11:06:12.969608+00:00",
+  "kind": "Read-only existing-evidence mechanism comparison; no new grades or decisions",
+  "baseline": {
+    "kind": "Retrospective mechanism diagnostics; no decisions or changed grades",
+    "run": "results/strategic-20261112/native-stratified60-baseline8192-ready-dev",
+    "source_index_sha256": "56994881d9e578542450bdacfe35a2f83fbab1013bc141852eae4c7df016c965",
+    "analysis_sha256": "a3ab3f741abb5f2807fdabb675a16d90cedb8b7cc21fca943923f273ea60dfa8",
+    "measured": 60,
+    "first_call_usage": {
+      "prompt_tokens": 6856,
+      "completion_tokens": 48925,
+      "total_tokens": 55781
+    },
+    "fallback_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "fallback_calls": 0,
+    "first_calls_capped": 1,
+    "first_reasoning_characters": 85930,
+    "first_answer_characters": 25528,
+    "first_reasoning_complete_code_blocks": 20,
+    "unknown_attempt_usage": 0,
+    "unassigned_attempts": [],
+    "limitations": [
+      "Character lengths are not tokens. Syntax is not correctness. Lower mechanism counts are not success without total cost and unchanged quality.",
+      "First/fallback cost sums cover retained assigned measured attempts only; unknown or unassigned requests prevent complete comparison."
+    ]
+  },
+  "candidate": {
+    "kind": "Retrospective mechanism diagnostics; no decisions or changed grades",
+    "run": "/home/codex/develop/bonsai27/results/strategic-20261112/native-stratified60-algorithm-only8192-dev",
+    "source_index_sha256": "cd5195347334ee0ded3ba55284ee4fc9f7cbf1ee29a9fa12a14d50c24f15f3fc",
+    "analysis_sha256": "a3ab3f741abb5f2807fdabb675a16d90cedb8b7cc21fca943923f273ea60dfa8",
+    "measured": 60,
+    "first_call_usage": {
+      "prompt_tokens": 7604,
+      "completion_tokens": 52043,
+      "total_tokens": 59647
+    },
+    "fallback_usage": {
+      "prompt_tokens": 0,
+      "completion_tokens": 0,
+      "total_tokens": 0
+    },
+    "fallback_calls": 0,
+    "first_calls_capped": 1,
+    "first_reasoning_characters": 113715,
+    "first_answer_characters": 23516,
+    "first_reasoning_complete_code_blocks": 9,
+    "unknown_attempt_usage": 0,
+    "unassigned_attempts": [],
+    "limitations": [
+      "Character lengths are not tokens. Syntax is not correctness. Lower mechanism counts are not success without total cost and unchanged quality.",
+      "First/fallback cost sums cover retained assigned measured attempts only; unknown or unassigned requests prevent complete comparison."
+    ]
+  },
+  "differences": {
+    "first_reasoning_characters": 27785,
+    "first_answer_characters": -2012,
+    "first_reasoning_complete_code_blocks": -11
+  },
+  "usage_delta": {
+    "prompt_tokens": 748,
+    "completion_tokens": 3118,
+    "total_tokens": 3866
+  },
+  "interpretation": "Complete reasoning code blocks decrease, but reasoning characters and actual completion tokens increase. Character lengths are not tokens; this does not identify a causal explanation beyond this frozen instruction and model.",
+  "astra_review": "One review round: reject efficiency claim, inspect prompt/completion and reasoning/answer channels separately, finish the frozen bounded arm, then consolidate without a sweep."
+}

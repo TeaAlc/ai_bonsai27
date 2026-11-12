@@ -1,3 +1,4 @@
 # Unified patch context includes a leading space on empty upstream lines.
 # Preserve these checksum-pinned patch bytes when checking whitespace.
 tools/blackwell-mtp-probabilities*.patch whitespace=-blank-at-eol,-blank-at-eof
+tools/blackwell-reasoning-controls.patch whitespace=-blank-at-eol,-blank-at-eof

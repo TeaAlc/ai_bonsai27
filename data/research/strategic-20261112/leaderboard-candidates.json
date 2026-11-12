@@ -1,0 +1,20 @@
+{
+  "baseline": "results/strategic-20261111/stratified60-baseline8192-ready-dev",
+  "candidates": [
+    "results/strategic-20261111/stratified60-routed-short128-8192-dev",
+    "results/strategic-20261111/stratified60-routed-short32-8192-dev",
+    "results/strategic-20261111/stratified60-routed-delimiter128-8192-dev",
+    "results/strategic-20261111/stratified60-routed-short256-8192-dev",
+    "results/strategic-20261111/stratified60-compact-delimiter128-8192-dev",
+    "results/strategic-20261112/stratified60-official-sampling8192-dev",
+    "results/strategic-20261112/stratified60-dry-greedy8192-dev",
+    "results/strategic-20261112/stratified60-bounded-delimiter128-8192-dev",
+    "results/strategic-20261112/stratified60-bounded-format128-8192-dev",
+    "results/strategic-20261112/stratified60-official-delimiter128-8192-dev",
+    "results/strategic-20261112/stratified60-bounded-continuation128-8192-dev",
+    "results/strategic-20261112/stratified60-marker-penalty8192-ready-dev",
+    "results/strategic-20261112/stratified60-caveman8192-dev",
+    "results/strategic-20261111/stratified60-draft-8192-dev"
+  ],
+  "purpose": "All completed distinct development arms and failed partial arms; baseline separate; final list expands only by prospectively frozen native arms."
+}

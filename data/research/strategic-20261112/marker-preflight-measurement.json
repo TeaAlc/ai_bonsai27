@@ -1,0 +1,153 @@
+{
+  "id": "N7-pilot",
+  "report": {
+    "status": "completed",
+    "kind": "Synthetic functional preflight, no efficiency claim",
+    "penalty": -0.5,
+    "rows": [
+      {
+        "name": "literal",
+        "baseline": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 112
+        },
+        "marker": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 112
+        }
+      },
+      {
+        "name": "identifier",
+        "baseline": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 72
+        },
+        "marker": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 72
+        }
+      },
+      {
+        "name": "strings",
+        "baseline": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 143
+        },
+        "marker": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 143
+        }
+      },
+      {
+        "name": "correction",
+        "baseline": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 134
+        },
+        "marker": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 134
+        }
+      },
+      {
+        "name": "invalid",
+        "baseline": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 203
+        },
+        "marker": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 203
+        }
+      },
+      {
+        "name": "correct",
+        "baseline": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 122
+        },
+        "marker": {
+          "normal": true,
+          "passed": true,
+          "total_tokens": 122
+        }
+      }
+    ],
+    "semantic_gate_passed": true,
+    "sources_unchanged": true,
+    "known_total_tokens_lower_bound": 1572,
+    "total_tokens": 1572,
+    "generation_requests_without_validated_usage": []
+  },
+  "index_sha256": "c53e10b9d3b88ecabc35d19cbdee5f79f6008f269bf01c5fb81000c0bce30fe2",
+  "tokenizer_sha256": "b68ed21ad4cb302f4d2f624c5c26277fbff06920cf720af1005dc1c6cc6c84d1",
+  "bias": [
+    [
+      3655,
+      -0.5
+    ],
+    [
+      8106,
+      -0.5
+    ],
+    [
+      11158,
+      -0.5
+    ],
+    [
+      13428,
+      -0.5
+    ],
+    [
+      13784,
+      -0.5
+    ],
+    [
+      18200,
+      -0.5
+    ],
+    [
+      30442,
+      -0.5
+    ],
+    [
+      37201,
+      -0.5
+    ],
+    [
+      63068,
+      -0.5
+    ],
+    [
+      66073,
+      -0.5
+    ],
+    [
+      77264,
+      -0.5
+    ],
+    [
+      84485,
+      -0.5
+    ],
+    [
+      85152,
+      -0.5
+    ],
+    [
+      88842,
+      -0.5
+    ]
+  ]
+}

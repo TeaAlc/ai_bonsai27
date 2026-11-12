@@ -1,0 +1,89 @@
+{
+  "kind": "Grade-free optimistic fallback reasoning-tail opportunity; not measured saving",
+  "run": "results/strategic-20261112/native-stratified60-bounded-delimiter128-8192-dev",
+  "source_index_sha256": "a5913c5df39490bffece13ea380927ab73d80a8424d2e471a14d0a59207dc3e7",
+  "source_sha256": "045d5d48f248de64a4f57f046d40af07f726dc90ef724a32133f06568efe64a8",
+  "fallbacks": 9,
+  "estimated_reasoning_above_1024": 7992,
+  "actual_fallback_total_tokens": 20914,
+  "rows": [
+    {
+      "case_id": "HumanEval/32",
+      "attempt": 1,
+      "reasoning_tokens": 3059,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 3819,
+      "estimated_reasoning_above_1024": 2035
+    },
+    {
+      "case_id": "HumanEval/136",
+      "attempt": 1,
+      "reasoning_tokens": 381,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 761,
+      "estimated_reasoning_above_1024": 0
+    },
+    {
+      "case_id": "HumanEval/130",
+      "attempt": 1,
+      "reasoning_tokens": 2517,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 3132,
+      "estimated_reasoning_above_1024": 1493
+    },
+    {
+      "case_id": "HumanEval/127",
+      "attempt": 1,
+      "reasoning_tokens": 491,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 1209,
+      "estimated_reasoning_above_1024": 0
+    },
+    {
+      "case_id": "HumanEval/59",
+      "attempt": 1,
+      "reasoning_tokens": 995,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 1227,
+      "estimated_reasoning_above_1024": 0
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/1422.json",
+      "attempt": 1,
+      "reasoning_tokens": 859,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 1448,
+      "estimated_reasoning_above_1024": 0
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/345.json",
+      "attempt": 1,
+      "reasoning_tokens": 5091,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 6105,
+      "estimated_reasoning_above_1024": 4067
+    },
+    {
+      "case_id": "math500/test/algebra/892.json",
+      "attempt": 1,
+      "reasoning_tokens": 1421,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 1922,
+      "estimated_reasoning_above_1024": 397
+    },
+    {
+      "case_id": "math500/test/number_theory/1002.json",
+      "attempt": 1,
+      "reasoning_tokens": 730,
+      "reasoning_source": "server_retokenization_estimate",
+      "actual_total_tokens": 1291,
+      "estimated_reasoning_above_1024": 0
+    }
+  ],
+  "limitations": [
+    "Reasoning counts are server-retokenization estimates already included in completion usage.",
+    "Assumes removing a reasoning tail while keeping answer and every other cost unchanged; not an executable policy or quality claim.",
+    "A new intermediate attempt would incur fresh prompt and completion costs.",
+    "No grades select this bound."
+  ]
+}

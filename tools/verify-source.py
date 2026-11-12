@@ -2,6 +2,7 @@
 """Check the optional SM120 runtime inventory and pinned build provenance."""
 import sys
 sys.dont_write_bytecode = True
+import hashlib
 import importlib.util
 import json
 import re
@@ -21,6 +22,20 @@ def verify(root, name):
     manifest = module.verify(root)
     record = json.loads((root / 'build.json').read_text())
     validate_source_patches(profile, record.get('source_patches', []))
+    if any(patch['name'] == 'reasoning-controls' for patch in record.get('source_patches', [])):
+        tests = record.get('reasoning_controls_tests', {})
+        log = root / 'TESTS/reasoning-controls.log'
+        expected_vocabulary = '63ed952ff338996cf0bdf24a7b10015124273f75c6dc9bb427356aa3f67ec62c'
+        if (tests.get('executable') != 'TESTS/test-reasoning-budget'
+                or not (root / 'TESTS/test-reasoning-budget').is_file()
+                or tests.get('executable_sha256') != hashlib.sha256((root / 'TESTS/test-reasoning-budget').read_bytes()).hexdigest()
+                or tests.get('vocabulary') != 'models/ggml-vocab-qwen35.gguf'
+                or tests.get('vocabulary_sha256') != expected_vocabulary
+                or tests.get('log') != 'TESTS/reasoning-controls.log'
+                or not log.is_file()
+                or tests.get('log_sha256') != hashlib.sha256(log.read_bytes()).hexdigest()
+                or 'Experimental control vocabulary, phase, margin, clone/copy/replay tests passed' not in log.read_text()):
+            raise ValueError('Missing or invalid experimental reasoning control tests')
     expected = {key: profile[key] for key in ('source_revision', 'source_sha256', 'compiler_image', 'architectures')}
     for key, value in expected.items():
         if record.get(key) != value:

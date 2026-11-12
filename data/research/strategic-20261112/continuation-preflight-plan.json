@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "frozen_at": "2026-11-12T08:05:57.057358+00:00",
+  "purpose": "Independent synthetic API contract only, not a benchmark efficiency or quality experiment",
+  "after": "Unchanged N1..N5 series; one GPU owner",
+  "source_sha256": {
+    "tests/probe-reasoning-continuation.py": "053d3a28d260520fc9b7f3ced34e323c9effc5cf09084d08b1c1d19a27934258",
+    "tools/reasoning_continuation.py": "6e439118955aa6c69068e11808348070453d3fa0fcdf6481c07b449ad03bc022"
+  },
+  "cases": [
+    "mid integer",
+    "mid indented Python keyword",
+    "mid Unicode Python string",
+    "Unicode copy",
+    "real returned64-token cap with16-token native reasoning budget, independently idle, then continued with8192 minus actual first completion tokens"
+  ],
+  "synthetic_prefix_usage": "Explicitly unmeasured fixture counts only test cap arithmetic; report only actual returned API usage",
+  "continuation": "continue_final_message=content; add_generation_prompt=false; reconstructed reasoning+visible content assistant message",
+  "expected_contract": "Full visible prefix returned exactly once, no client concatenation, normal stop, known consistent actual usage, no structural tags",
+  "max_tokens": 512,
+  "unknown_cost_rule": "Abort further generation; no retry; preserve partial evidence and independently confirm idle",
+  "benchmark_fixtures_read": false,
+  "unit_tests": "3 passing tests: exact prefix/global budget/immutability; phase and exhausted-budget refusal; unknown usage and unsupported contract refusal",
+  "pre_execution_amendment": {
+    "at": "2026-11-12T08:08:01.307207+00:00",
+    "reason": "Miraculix review: exact independent arithmetic/copy answers; detect nonadjacent duplicate prefixes; add a real returned length-cap continuation; final idle independent of source checks",
+    "previous_source_sha256": {
+      "tests/probe-reasoning-continuation.py": "8a46a276fdb7a113dc730f1494d261cb6a516729d3ede3b4653ff8778c50009e",
+      "tools/reasoning_continuation.py": "6e439118955aa6c69068e11808348070453d3fa0fcdf6481c07b449ad03bc022"
+    }
+  }
+}
