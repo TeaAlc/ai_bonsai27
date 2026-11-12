@@ -1,14 +1,32 @@
 # Reasoning efficiency experiment log
 
-Updated: 2026-11-12. Delivery is due today at 18:00 Europe/Berlin (17:00 UTC),
-following the latest user instruction. The earlier 19:00 deadline was lifted
-before this new delivery time was set. Update after every experiment. This
-file records hypotheses, changes, evidence and decisions. Documentation is in
-English, following repository policy.
+Updated: 2026-11-12. This research batch and its final deployment-shape
+confirmation are complete within the latest 19:00 Europe/Berlin cutoff.
+The joint target remains unmet. The cutoff superseded the earlier 18:00
+delivery time. This file records hypotheses, changes, evidence and decisions
+after each experiment, in English following repository policy.
 
-## Final development decision on November 12
+## Latest completed matched repeat
 
-The frozen series is concluded. Best reproduced zero-paired-loss candidate:
+The final confirmation on the restored original single slot with exactly
+32,000 context tokens is complete and audited: baseline 56/60 correct,
+48,925 generated tokens, 941.222 task seconds; bounded-delimiter 57/60,
+38,043 generated tokens, 654.809 seconds. This is 22.24% less generation and
+30.43% less measured time, zero paired losses and one gain. Fifteen excluded
+warmups precede each full60 arm. No costs are unknown; original graders and
+fixtures are unchanged. Exact controller replay also passes.
+
+The separate earlier two-slot cohort measured the same quality/token totals
+with 22.87% less time. Native margin12 saves only7.23% generation and is10.66%
+slower there; Python terminal loses quality; three-path judgment is incomplete
+and unranked. Never mix times between cohorts. The50% goal remains unmet.
+All generated thinking, answers, branches and judges count once in completion
+usage. Historical P+C figures below retain their original meaning and gates.
+
+## Completed first-series decision on November 12
+
+The first frozen series is concluded; subsequent measurements are recorded
+above and in the final entries. Best reproduced zero-paired-loss candidate:
 `bounded-delimiter128`, 57/60 correct, 60 normal, 46422 actual total tokens
 (-16.78%). New-image timing is 697.875s versus its matched 999.506s baseline;
 the earlier image has a separate timing comparison. Room1024 and bounded
@@ -55,10 +73,13 @@ The chronological entries below preserve every prior decision and failure.
 
 ## Objective and measurement contract
 
-Reduce mean **actual total API tokens** (prompt plus completion, including all
-rejected attempts and fallbacks) by at least 50%, reduce request time, and lose
-at most 0.5 percentage points of quality, without training weights. Reasoning
-usage is part of completion usage and must never be added twice.
+Current clarified objective: minimize end-to-end task time and reduce mean
+**actual generated tokens** by at least50%, with at most0.5percentage points of
+quality loss and unchanged Bonsai weights. Count actual completion_tokens once,
+including thinking, visible answers, every rejected path, judge and fallback.
+Prompt tokens and actual cache counters remain timing diagnostics. Earlier
+experiments below used a prompt-plus-completion gate; preserve those historical
+decisions, but do not present their P+C percentages as generated-token savings.
 
 The current development suite contains 60 tasks: 20 easy, 20 medium, 20 hard,
 with six HumanEval coding tasks per tier. Its families are HumanEval, MATH500,
@@ -2131,3 +2152,1195 @@ Rebuilt both strict cohort leaderboards. The earlier cohort has eleven fully cos
 ### Final validation
 
 The complete offline regression runner passed (exit0) outside the restricted sandbox after all timed model runs finished, including socket and benchmark-evidence fixtures. Its retained log is /tmp/bonsai27/reasoning-final-regressions.log, SHA256 6ba264281c5fb868a8c983230db47e2e452e02707fe2bf5a0675da90f746d7f5. The log includes expected negative-case diagnostics; these are not failing suite results. Parsed 80 changed/new Python and JSON files without bytecode, verified the pinned native patch checksum, and rebuilt the 40-document documentation artifact. Both strict cohort leaderboards were regenerated from immutable raw evidence. These checks validate implementation/evidence contracts, not the unestablished population quality target. See final-validation-measurement.json.
+
+## Resumed research series — 2026-11-12, deadline 19:00 Europe/Berlin
+
+The user explicitly resumed work until the joint objective is achieved or 18:00 UTC today. The first series and its decisions remain historical evidence. No candidate has achieved the joint target. Astra reviewed new directions: executable calculation and a separately trained relative-budget router. Both require independent feasibility and cost gates; extra judges alone cannot fit the target budget.
+
+### Prospective independent end-bias calibration
+
+Before any new benchmark inference, freeze `tools/reasoning_bias_pilot.py`: eight newly authored arithmetic, combinatorial, logic, scheduling and coding problems, unrelated to benchmark task selection. Compare constant additive end-token biases 0, 2, 5 and 8, greedy medium reasoning, outer cap 8192, two excluded warmups per arm, alternating arm order per case and a 1180-second ceiling. Selection requires normal answers throughout, no loss on baseline-correct synthetic cases and at least 20% actual prompt+completion savings; select the cheapest eligible arm, then require a further independent gate before any 60-task run. These eight cases cannot establish noninferiority or represent the benchmark distribution.
+
+Motivation: [Answer Convergence as a Signal for Early Stopping](https://arxiv.org/html/2506.02536v1) boosts the end-of-thinking logit with a model-dependent scale and disables the processor after transition. Our inexpensive API pilot uses a constant global bias, a deliberately different approximation whose final-answer corruption must be checked. It is not a reproduction of that paper. Existing native boundary margin 0.1 was ineffective; no benchmark-derived threshold sweep is authorized by this protocol. Record every warmup and measured call, known failures and any unknown usage separately.
+
+[Conformal Thinking](https://machinelearning.apple.com/research/conformal-thinking-risk-control) calibrates risk thresholds on separate validation data. Its exchangeability and sample requirements cannot be replaced by tuning these 60 development tasks. The authors' current repository README describes preliminary code and pending full assets. No conformal quality guarantee is claimed here.
+
+### Prospective independent language and phase-aware stopping pilots
+
+Freeze `tools/reasoning_synthetic.py` before inference. Twelve newly authored tasks cover arithmetic, subsets, modular arithmetic, scheduling, boolean and ordering logic, general knowledge, exact Unicode/quoted literals and Python code. Reference values were checked with direct integer arithmetic/enumeration before any model calls. Two excluded warmups per arm and response family precede measurements. Preserve medium effort and 8192 completion cap, greedy decoding, uncached prompts, alternate arm order by case, retain source snapshots and known/unknown issued costs, reject empty or invalid slot states. Timing is a diagnostic pilot measurement.
+
+First test only a fixed Chinese-internal-reasoning instruction against baseline; final language, literals and format remain requested by the user. No budget or bias combination. [EfficientXLang](https://arxiv.org/html/2507.00246v1) provides the mechanism, but its pass@4 and multilingual-model evidence does not establish Bonsai greedy/pass@1 quality. Count all noncompliant-language cases; do not select only successful translations. The selection gate is all normal answers, no loss on baseline-correct synthetic cases, no visible internal tags and at least 20% P+C savings. Passing permits a frozen development screen, not statistical acceptance.
+
+Separately, use these independent calibration tasks to compare the already implemented phase-aware native boundary margins 8, 12 and 16, minimum 64 accepted reasoning tokens, with baseline. Values are specified here before that pilot, not selected from benchmark answer errors. Unlike the constant global end bias, this control applies only within reasoning at an accepted sentence boundary and leaves final-answer logits alone. It is still a heuristic and can suppress later self-correction. The same eligibility gate applies, and an additional fresh literal/code gate is required for a selected margin before a 60-task screen. No threshold is to be tuned against development benchmark grades.
+
+### Completed independent constant-end-bias pilot
+
+{"0": {"n": 8, "correct": 6, "normal": 8, "total_tokens": 5883, "seconds": 94.74056954306434}, "2": {"n": 8, "correct": 6, "normal": 8, "total_tokens": 5883, "seconds": 94.0279308220197}, "5": {"n": 8, "correct": 6, "normal": 8, "total_tokens": 5883, "seconds": 94.67057697396376}, "8": {"n": 8, "correct": 7, "normal": 8, "total_tokens": 5654, "seconds": 90.03970798800583}}
+
+All40issued calls returned reconciled usage; the report records idle=True, but the original runner did not retain or enforce a nonempty final slot list. Treat that check as a documented limitation; subsequent runs enforce and retain it. No arm achieves20% total-token saving, so none advances to the60-task suite. Eight synthetic cases are calibration only. The global bias changes the final coding example at8, demonstrating that the API intervention can affect output, but most traces remain identical. Baseline strict code-block failures are retained. See independent-end-bias-measurement.json.
+
+### Completed independent language pilot
+
+{"baseline": {"n": 12, "correct": 11, "normal": 12, "visible_internal_tags": 0, "total_tokens": 6308, "seconds": 99.68771717094933}, "chinese": {"n": 12, "correct": 12, "normal": 12, "visible_internal_tags": 0, "total_tokens": 4606, "seconds": 75.73407831709483}}
+
+Actual P+C reduction: 26.9816%. All36 issued calls are costed (12028 tokens including excluded warmups); final nonempty idle slots and unchanged source snapshots are retained. The fixed language instruction passes the predeclared gate and advances to one frozen 60-task development screen. It corrects the baseline code-window formatting failure but increases cost on some exact-literal and language tasks. No quality guarantee or general language advantage is inferred. See independent-language-measurement.json.
+
+### Prospective bounded activation-steering feasibility
+
+Astra reviewed ASC (https://arxiv.org/html/2507.04742v1), Efficiency Steering (https://arxiv.org/html/2506.15647v1) and Thinking Speed (https://arxiv.org/html/2507.03704v1). Existing upstream extraction averages padded positions; implement a small independent last-real-position extractor against the pinned libraries instead. Thirty-two independently authored paired unfinished prefixes cover arithmetic, equalities, sequences and code planning, with identical questions and semantics. No benchmark examples, grades or solutions are inputs. Fixed zero-based block24 (25th block), compact-minus-verbose mean direction; no end markers and no padding. This is an ASC-inspired variant, not paper reproduction or a KL guarantee.
+
+Budget at most one hour of feasibility work after the language screen. Require actual CUDA0-only model/KV/recurrent placement, FA/q8/32000, finite nonzero direction, exactly one full-microbatch endpoint per text, retained token counts, and repeated endpoint relative error <=1e-4 after memory resets. Native control vectors affect prefill and visible output as well as reasoning; keep them fixed throughout a request. Before any 60-task screen require disabled/null equivalence, independent complete-answer/code/literal gates and MTP on/off checks with target verification/rollback evidence. Stop rather than patch speculative graphs merely to obtain a result. No second GPU model owner during ongoing benchmark inference.
+
+### Prospective independent first-language/bounded combination gate
+
+Freeze sixteen additional authored cases (eight arithmetic/logic/calendar, four exact-language/literal, four coding) before inference. Compare baseline, existing bounded128/512, fixed Chinese and Chinese only in the eligible bounded first attempt. Keep the original request for all fallback calls; classify and check the original task before adding a language instruction, preserving the narrow boolean witness contract. This compound policy is not an isolated 2x2 causal estimate because fallback language is deliberately original. No routing by task identity, benchmark grade or hidden tests. Existing public date bypass, budget128, first completion512, outer8192 and fallback triggers stay fixed.
+
+All four arms receive retained excluded number/literal/code warmups and alternating measurement order, all actual attempt usage, idle checks and a1180-second ceiling. Advancement of the combination requires all selected answers normal, no visible internal tags, no loss on baseline-correct independent cases, and >=20% P+C saving versus independent baseline. If it fails, do not tune this gate against its errors. A passed gate only permits a descriptive60-task screen. Astra notes that a token budget represents a different amount of work across languages; savings are not additive.
+
+### Prospective fixed reasoning-prefix gate
+
+The Thinking Speed paper (https://arxiv.org/html/2507.03704v1, section2) also reports a simpler intervention: prefill the first reasoning word `To`. Its experiments use distilled DeepSeek models and stochastic sampling; this is no evidence for Bonsai greedy decoding. Freeze one literal prefix `To`, no bias, budget, added examples or changed effort. The pinned parser explicitly supports `continue_final_message="reasoning_content"` with `add_generation_prompt=false`. Before inference, require rendered-template/tokenizer evidence that the unfinished assistant reasoning contains exactly the chosen prefix, one active reasoning phase, and no visible answer prefix; retain Unicode and quoted-literal rendering checks. Compare against baseline on the twelve independent synthetic cases with unchanged normal/code/literal graders and full actual prompt/output costs. Same20%/no-paired-loss/all-normal/no-visible-tags gate, followed by the fresh independent sixteen-case fixture if eligible. Do not choose replacement opening words from benchmark failures. Any changed template semantics or lost prefix stops the arm.
+
+Further primary-source review: REFRAIN (https://arxiv.org/html/2510.10103v1) combines provisional-answer cues, reflection terms and sentence-embedding similarity, with a likelihood/length bandit reward; lexical markers alone are not equivalent. CoDE-Stop (https://arxiv.org/html/2604.04930v1) generates intermediate answers to measure confidence dynamics; all probe costs and safe state restoration would be required locally. LYNX (https://arxiv.org/html/2512.05325v1) trains a hidden-state exit probe and calibrates it on separate data. Independent synthetic probe training is permitted here, but its data and calibration requirements do not vanish, and none of these papers establishes a0.5-point guarantee for this model/host.
+
+Astra's source audit adds a critical caveat to the opening-word proposal: Thinking Speed section2 reports only60%/68% of original accuracy under its strong initial-word compression. The4.4x figure is therefore not quality-preserving evidence. Use it solely to motivate an inexpensive falsification pilot; abandon on paired quality loss, without trying benchmark-selected word variants. Retain actual rendered-template/tokenizer proof and a separate parser test; do not infer or fabricate omitted prefills from a startswith heuristic.
+
+### Prefix functional gate and additional literature (2026-11-12 12:05 UTC)
+
+The actual running Bonsai `/apply-template` endpoint renders one assistant turn, `<think>\nTo`, with no premature reasoning end or final content. A CPU-only helper linked against the pinned runtime applies the retained model template and parses artificial completion text. It recovers reasoning `To solve carefully.` and exact Unicode final content `Zürich 𠮷`; the initial parsed reasoning is `To`. These are functional checks, not model-quality measurements. Raw requests/tokenization, helper source and actual parser output are in `/tmp/bonsai27/prefix-template-gate/`; retain them with the independent pilot before inference. The prefilled prefix belongs to actual prompt usage and must not be added to completion usage. No text reconstruction heuristic is introduced.
+
+[Self-Doubt](https://arxiv.org/html/2505.23480v1) motivates an independent `premises` arm: establish sufficient consistent premises, derive once, preserve requested output constraints. This is a paraphrased system instruction, not a reproduction of the paper's appended user prompt. Predeclared gate: the same 12 independently authored cases, excluded shape warmups, at least 20% actual prompt+completion savings, all normal, no baseline-correct losses and no visible delimiter leakage. No opening/prompt sweep follows a failed gate.
+
+[EDRM v3](https://arxiv.org/html/2605.22873v3) separates deployable routing from oracle answer selection; its Full gains must not be treated as deployable accuracy. Its examined selectors recover only part of the oracle gap and some learned fits enter full-set results. We do not use benchmark-label selection or calibration. [Conditional Entropy Shaping](https://arxiv.org/html/2605.19358v1) is RL training, so it does not meet the no-base-weight-training constraint. These findings strengthen the need to test confidence selectors independently rather than assuming agreement or low entropy establishes correctness.
+
+### Chinese 60-task screen: rejected partial (2026-11-12 12:06 UTC)
+
+{"run": "results/strategic-20261112/native-stratified60-chinese8192-dev", "status": "incomplete", "error": "TimeoutError: timed out", "measured_rows": 24, "known_rows": 23, "correct_known": 19, "normal_known": 19, "known_measured_token_lower_bound": 50360, "total_tokens": null, "unknown_usage_cases": ["math500/test/intermediate_algebra/345.json"], "elapsed_seconds": 1155.2685725380143, "quality_acceptance": false, "ranked": false, "index_sha256": "56ebb474fa8b3e04e9ea8cf03124766f1d9fc6796a6f44bb7d5587060d6a5c74"}
+
+The independent 12-case language success did not transfer to this development screen. Multiple 8192-token caps and additional coding failures precede the 20-minute deadline. Only 23 returned measured responses have known usage; the next timed-out request has unknown cost. No full-suite saving or accuracy is claimed, no ranking, and no task-specific language routing is introduced. Server slots were confirmed idle before the next experiment.
+
+### Calculator feasibility design (2026-11-12 12:09 UTC)
+
+`tools/calculator_assist.py` offers one exact arithmetic tree tool, using a 2048-token first completion allowance. A normal answer returns directly; a single tool call receives the bounded interpreter result and a final model call without tools. A fully returned cap/empty answer replays the original request with only the remaining generated-token allowance. Total generated allowance is at most 8192, medium thinking throughout, every prompt/call charged. Unknown usage or transport errors abort; no third call or hidden-test feedback. Public tool arguments/results remain in raw artifacts. Four mock control tests pass; this is not yet a model measurement.
+
+The new 16 independently authored cases in `independent-calculator-cases.json` cover arithmetic, fractions, discount/tax, weighted units, combinations, probability, modular arithmetic, gcd, a sum, recurrence, logic, rate conversion, exact Unicode/English and two code contracts. Gold arithmetic was verified locally before inference. The arm must show at least 20% total prompt+completion savings, all normal, no baseline-correct losses and no delimiter leakage before any 60-task screen. A schema overhead failure is retained, not repaired by arithmetic-only benchmark routing.
+
+### Independent prefix screen: completed
+
+- baseline: 11/12 correct, 12 normal; 6308 measured prompt+completion tokens, 95.967 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- prefix-To: 11/12 correct, 12 normal; 6828 measured prompt+completion tokens, 103.082 seconds; reduction -8.2435%; baseline-correct losses []; wins [].
+
+All issued calls including excluded warmups: 14104 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-prefix-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Astra feedback and extraction safeguards (2026-11-12 12:14 UTC)
+
+Astra recommends completing calculator delegation, bounded activation steering feasibility and the fresh Chinese/bounded interaction gate before expanding prompt searches. Record calculator tokens before delegation and repeated prompts separately; do not retune its limit after outcomes. The Chinese success failed to transfer, so no quality assumption survives into the compound gate. A selected native threshold remains calibration, requiring a fresh confirmation.
+
+The extractor now explicitly places every model tensor, including embeddings, on CUDA0 with the runtime's tensor-buffer override. Its common argument parser pads unused override entries with null sentinels; those are accepted, while actual caller mutations remain rejected. A runtime loader round-trip checks exact vector dimensions, zero other layers and exact block-24 values. The auxiliary WSL2 launcher refuses a changed image or active server, stops only the owned model container, checks actual CUDA access, runs one capture owner, retains logs/hashes, and restores the original server. These safeguards are prepared, not yet runtime-validated. No second model owner or base-weight update is introduced.
+
+### Independent native-end screen: completed
+
+- baseline: 11/12 correct, 12 normal; 6308 measured prompt+completion tokens, 102.464 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- margin-8: 11/12 correct, 12 normal; 6308 measured prompt+completion tokens, 102.121 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- margin-12: 11/12 correct, 12 normal; 5440 measured prompt+completion tokens, 87.640 seconds; reduction 13.7603%; baseline-correct losses []; wins [].
+- margin-16: 10/12 correct, 12 normal; 3913 measured prompt+completion tokens, 62.947 seconds; reduction 37.9677%; baseline-correct losses ['subsets']; wins [].
+
+All issued calls including excluded warmups: 23857 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-native-end-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Calculator preregistration review, before first inference (2026-11-12)
+
+Astra reviewed the independent calculator protocol. Fractional outputs now explicitly require reduced p/q (rather than allowing decimal spellings rejected by the frozen synthetic text grader). This change precedes all calculator inference; benchmark grading is unchanged. Tool descriptions now state integer/modulus/exponent constraints, and malformed deeply nested JSON is handled as a bounded tool error. Calculator normality requires a normally completed nonempty final answer and nonempty reasoning in at least one actual attempt; immediate answers after a tool result are valid. Original-message replay has only the remaining 8192-token generated budget, not an unrestricted baseline fallback. All actual prefills and completions remain charged. No routing uses fixture IDs or answers.
+
+### Plan-style activation steering preregistration (before capture, 2026-11-12)
+
+Astra reviewed the fixed-layer capture and loader. The independently authored compact/verbose pairs differ in plan style and sometimes algorithmic decomposition; this direction is not an isolated brevity axis or a reproduction of upstream ASC. Both plain-text input files contain one escaped newline per pair (32 single escapes, zero double escapes), matching the pinned single-pass escape processor. Capture uses only the final real token, clears hybrid recurrent/KV memory between inputs and checks repeated-prompt reproducibility. Every model tensor including embeddings remains on CUDA0; no base weights are trained.
+
+Fix one direction at zero-based graph block 24. Before observing capture or generated outcomes, fix raw mean-difference scales 0, 0.25 and 0.5, plus disabled baseline. Abort if the largest scale exceeds 0.10 of mean positive endpoint norm. Require exact zero-vector/disabled text, reasoning, finish and usage equivalence on the twelve independent cases. Require MTP disabled/enabled equivalence for three family probes at scale 0.5. Every configuration has two excluded warmups per family; startup timing remains separate. Only a completed, known-cost positive scale saving at least 20% P+C with no additional paired losses, all normal and no internal tags can advance to fresh confirmation. No strength/layer sweep after failure; feasibility budget is one hour. All attempts and startup identities are retained. The capture launcher now preserves timeout diagnostics and verifies auxiliary removal before restoring the original GPU owner.
+
+### Independent calculator screen: completed
+
+- baseline: 16/16 correct, 16 normal; 6360 measured prompt+completion tokens, 99.816 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- calculator-once: 16/16 correct, 16 normal; 13849 measured prompt+completion tokens, 124.427 seconds; reduction -117.7516%; baseline-correct losses []; wins [].
+
+All issued calls including excluded warmups: 23601 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-calculator-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Activation capture succeeded; prospective safety-only protocol revision
+
+Capture completed in 23.58 seconds on 32 independently authored pairs, all 62–85 tokens, with identical endpoint token IDs. Direction norm is 12.2675493 versus mean positive norm 53.5739848; repeated-prompt relative error is zero and the loader round-trip passed. The original idle server was restored after confirmed auxiliary removal. Raw scale 0.5 would perturb by 0.1145, exceeding the preregistered 0.10 technical bound; it is blocked before any steered generation. Rather than silently rescale or increase the limit, remove that arm and retain only the already preregistered 0.25 arm (relative norm 0.05725), disabled baseline and zero-vector checks. The MTP functional comparison uses the remaining 0.25 arm. This is an explicit safety-only amendment after activation norms but before any output/quality/timing observation. No new strength is introduced and the discarded arm is not tested. Capture is not evidence of token savings or quality.
+
+### Independent activation screen: completed
+
+- baseline: 11/12 correct, 12 normal; 6308 measured prompt+completion tokens, 99.520 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- zero: 11/12 correct, 12 normal; 6308 measured prompt+completion tokens, 101.256 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- scale-0.25: 11/12 correct, 12 normal; 5981 measured prompt+completion tokens, 95.056 seconds; reduction 5.1839%; baseline-correct losses []; wins [].
+
+All issued calls including excluded warmups: 20485 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-activation-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Research follow-up and exact-token continuation review (2026-11-12 12:38 UTC)
+
+[EntroCut](https://arxiv.org/html/2601.22617v1) probes answer-prefix entropy after inserting a terminator at reflection points. Its signal differs from confidence in ordinary reasoning tokens. Its thresholds were model/dataset specific, and several reported accuracy losses exceed our 0.5-point target. A local reproduction would need independently calibrated thresholds, all probe/prefill costs and reliable branch restoration. [Think Just Enough](https://arxiv.org/html/2510.08146v1) uses calibrated entropy to stop repeated extended reasoning rounds; its multi-round comparison does not directly establish safe truncation of a single response. [ASAG](https://proceedings.mlr.press/v306/li26ev.html) motivates attention-state stopping, but attention extraction through this hybrid Flash Attention backend is a separate integration requirement. These are external claims, not measurements on Bonsai.
+
+Astra reviewed exact-token continuation as a distinct transport experiment. The pinned server retains accepted token IDs before UTF-8 buffering and exposes them through verbose chat responses. Any feasibility implementation must verify prompt IDs and counted generation IDs, preserve sampler settings, continue only known capped responses with closed reasoning and visible content, join token IDs before detokenization, and use the unchanged pinned parser. No text repair, hidden-test feedback or assertion of KV-state preservation. First gate: independent integer, prose, Python identifier, Unicode string, non-BMP literal and stop/EOS controls, with cache disabled and enabled. A successful transport gate alone does not establish quality or savings.
+
+The cost ceiling is explicit: N3 first attempts already cost 25,508 tokens. Against 55,781 baseline tokens, the 50% goal leaves only about 2,382 tokens for all nine continuations including actual prefills. Exact-token continuation alone therefore has limited potential to meet the joint goal. The previous text-prefix continuation failure remains unchanged.
+
+### Router feasibility priority after Astra review
+
+Astra recommends a single independent routing-feasibility experiment ahead of more style prompts, answer probes or exact-token continuation. Freeze the already tested cheap endpoint (`routed-short`, budget 32), compare it with the original medium/8192 endpoint, and charge all real evaluation calls. Compute an explicitly hindsight oracle: per task, choose the cheapest observed endpoint that does not lose a baseline-correct result. This oracle is an optimistic endpoint-selection bound, not a deployable policy or a measured production saving. If its savings are below 50%, stop this router attempt rather than train an incapable selector. If feasible, a small regularized logistic router may use only fixed public prompt features; task-template families must remain disjoint across training, calibration and test. Neither the frozen development benchmark nor the untouched holdout may supply training labels.
+
+Exact-token continuation remains lower priority: its previously recorded cost bound cannot support the 50% goal by itself. A generic CPU parser helper was started during source exploration but failed to link against the initial host library path; the unneeded prototype was removed. No model continuation measurement or transport success is claimed.
+
+### Independent routing feasibility protocol, frozen before inference
+
+`tools/make_router_fixtures.py` creates 48 new cases from twelve deterministic authored families: 24 training cases in modular arithmetic, subsets, coin counts, fractions, run compression and rotation; twelve calibration cases in lattice paths, Boolean logic and chunks; twelve test cases in recurrence, digit arrangements and interval merging. Each family belongs to exactly one partition. The generator uses no benchmark inputs or answers. Arithmetic references use independent checks where practical, and all sixteen code references must pass the existing restricted execution harness before inference. These synthetic tasks are not asserted representative of the full benchmarks.
+
+Compare the original greedy medium/8192 endpoint with the already fixed `routed-short` controller at reasoning budget32 (8192 completion cap, existing observable-risk replay included). No new budgets, style prompts or task-family routing. Keep two excluded warmups per API shape (number, literal and code), as in the feasibility harness. Every invocation remains below twenty minutes and retains source hashes, raw calls and unknown costs. Run training first. Its hindsight oracle chooses the cheaper normally completed endpoint without losing baseline-correct tasks. If even this optimistic training endpoint bound saves less than 50%, stop this router attempt before fitting or issuing calibration/test model calls. No inference decisions may inspect partition, family, case ID, reference code or answers.
+
+If feasible, fit a fixed regularized logistic regression using only public prompt features: log character/word/digit counts, arithmetic and bracket counts, code/literal contract flags, and simple operator/keyword presence. Predict baseline-correct/cheap-wrong risk; use only calibration labels to choose a threshold with zero paired losses and lowest total selected cost. Freeze it before test evaluation. The test must show at least 50% actual selected-endpoint savings, normal selected responses and no paired losses before any development benchmark. Evaluation generation of both endpoints is separately fully charged; the oracle and offline selected endpoint totals are counterfactual estimates, never presented as actual deployed savings. A passing synthetic screen still cannot establish 0.5-point population noninferiority.
+
+### Independent language-bounded screen: completed
+
+- baseline: 15/16 correct, 16 normal; 8218 measured prompt+completion tokens, 134.186 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- bounded: 16/16 correct, 16 normal; 8257 measured prompt+completion tokens, 132.950 seconds; reduction -0.4746%; baseline-correct losses []; wins ['fresh-code-rotate'].
+- chinese: 16/16 correct, 16 normal; 9645 measured prompt+completion tokens, 182.310 seconds; reduction -17.3643%; baseline-correct losses []; wins ['fresh-code-rotate'].
+- chinese-bounded: 13/16 correct, 16 normal; 3511 measured prompt+completion tokens, 50.083 seconds; reduction 57.2767%; baseline-correct losses ['fresh-alternating', 'fresh-subsets', 'fresh-modular']; wins ['fresh-code-rotate'].
+
+All issued calls including excluded warmups: 31859 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-combination-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Compound-screen error diagnostics
+
+A separate read-only `independent-combination-diagnostics.json` was written outside the frozen evidence directory. All three Chinese/bounded paired losses have one normally returned attempt, not transport errors or caps. The alternating-square result is numerically wrong (511 instead of 496), the subset count is 1 instead of 9, and the modular residue is 23 instead of 45. The first also violates the requested bare last-line format, but fixing formatting would not correct its value. Existing observable-risk checks did not request fallback. This is evidence against treating normal completion or terse confidence as sufficient correctness evidence; graders and routing remain unchanged.
+
+### Router training screen: pre-measurement harness failure
+
+The first invocation stopped after six excluded baseline warmups, before any measured task or cheap-endpoint call. The new controller-only `budget` option was incorrectly forwarded into the public API request object, and the controller correctly rejected the unsupported contract. All 472 issued tokens have known usage; idle/source checks passed. This is a harness failure, not a model result. Preserve its evidence and restart from fresh warmups in a new directory after excluding controller metadata from API requests. A regression test now verifies the exact cheap32 request contract. No endpoint, fixture, budget or grading change.
+
+### Resumed-series offline regression validation
+
+The complete `tests/run-regressions.sh` passed outside the restricted sandbox (exit 0); retained log: `/tmp/bonsai27/followup-regressions-unrestricted.log`. The initial sandbox invocation stopped on localhost socket permission restrictions in image-client fixtures, not a code failure. These offline checks do not establish model quality or runtime savings. Later additions require their own checks and another final regression run.
+
+### Python compute delegation: prospective mechanism and fixed protocol
+
+After the arithmetic-tree tool failed on overhead and infrequent delegation, Astra reviewed a distinct representation: Python can directly express enumeration, recurrence, simulation and modular arithmetic. This does not merely shorten the calculator schema. It changes the first path to a program-producing computation request; correct execution still cannot establish correct modeling.
+
+Fix one `python(code: str)` tool and one short delegation instruction. First API call: medium, reasoning budget 128, completion cap 512. A single tool result permits one final API call with the original 8192 allowance minus actual first-call completion usage. A known returned cap/empty answer instead replays original messages with that same remaining allowance. No tool repair, third model call or hidden-test feedback. Other tasks, including code requests, may return directly. Unknown API cost/transport state aborts. Every actual prompt and completion, interpreter/container startup and cleanup interval is charged. CPU-only execution uses the existing Python container image, no network, read-only root/source, unprivileged user, 128 MiB memory, one CPU, 32 processes and no capabilities; combined output is bounded at 4096 bytes and host wall time at two seconds including startup. Standard-library access is not itself the security boundary. Runtime telemetry remains in raw artifacts, outside model context.
+
+Before model comparison, require real integer, fraction, loop, modular, Unicode, syntax-error, timeout, output-overflow, network-denial and read-only-root gates. Also require real model tool-call/result/final-answer interoperability. `independent-python-cases.json` freezes sixteen new independent tasks: two each of enumeration, modular arithmetic, recurrence/simulation, fractions and optimization; two ordinary arithmetic tasks; two code and two literal controls. References are computed and cross-checked before inference. All belong to this feasibility set, not the development benchmark or holdout. Compare every case to a fresh warmed medium/8192 baseline, all costs known, all selected responses normal/tag-free, zero baseline-correct losses and at least 20% P+C savings before proceeding to fresh confirmation. Log delegation rate, tokens before delegation, execution failures and repeated-prefill cost. A success would measure Python plus the bounded first path; isolate the tool contribution on separate fresh tasks before a 60-case screen. Failure ends this fixed arm rather than initiating a schema/prompt search.
+
+The real isolated execution gate passed all ten functional cases, including Unicode, denied network/root writes and bounded output. It exposed a performance issue in cleanup: Podman defaults to a ten-second stop grace after a killed client. Before model inference, change only owned-container cleanup to `podman rm --force --time 0` and repeat the full functional gate in a fresh directory. The original gate and its 12.3-second timeout/cleanup observation remain retained; no model comparison has used either implementation yet.
+
+The representation is motivated by [PAL](https://arxiv.org/abs/2211.10435) and [Program of Thoughts](https://arxiv.org/abs/2211.12588), which delegate execution of model-generated programs to an interpreter. These older studies do not measure Bonsai or guarantee token reduction. [Reasoning, Code, or Both?](https://arxiv.org/abs/2605.26414) also cautions that executable code does not automatically improve robustness to problem variations. The present pilot must establish its own all-cost, paired-quality evidence.
+
+Astra's alternative executable-counterexample proposal would restrict a critic to generating inputs, with trusted checks for explicit public properties; generated assertions or invented expected outputs would not certify errors. This could expose semantic errors missed by formatting checks, but covers only narrow contracts and adds calls. Keep it as a possible component, not an assumed general 50% solution. No benchmark outputs or private tests enter inference.
+
+### Additional primary-source triage: search width and temporal stopping
+
+[Uncertainty-Aware Allocation](https://arxiv.org/html/2610.22858v1) separates path value from sibling dispersion and reduces expansions in beam/MCTS searches. Its largest savings compare against already expensive search (for example 100 MCTS iterations), not our one-response baseline. Several reported comparisons also lose more than 0.5 percentage points. It supports avoiding redundant branches, but cannot justify adding several paths and calling the result cheaper without measuring all their cost. [TRACE](https://arxiv.org/html/2604.17304v1) combines induced-answer persistence with confidence across a window. Its answer induction still needs auxiliary generation from partial context, and some stable answers remain wrong. Our backend would additionally need exact branch restoration or repeated prefills; ordinary reasoning-token confidence is not an implementation of this method. Neither external result is reported as a Bonsai measurement.
+
+### Independent router-endpoints screen: completed
+
+- baseline: 16/24 correct, 24 normal; 31553 measured prompt+completion tokens, 488.205 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- cheap32: 21/24 correct, 24 normal; 21388 measured prompt+completion tokens, 328.931 seconds; reduction 32.2156%; baseline-correct losses ['modular-1', 'modular-2', 'modular-3']; wins ['code-runs-0', 'code-rotation-0', 'code-runs-1', 'code-rotation-1', 'code-runs-2', 'code-rotation-2', 'code-runs-3', 'code-rotation-3'].
+
+All issued calls including excluded warmups: 53833 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-router-train-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Router training feasibility: stop before fitting
+
+The completed 24-case training screen has known costs, unchanged sources and an idle server. The baseline costs 31,553 tokens (16 correct); cheap32 costs 21,388 (21 correct), but loses three baseline-correct modular answers. Eight coding wins involve the original one-code-block contract: the baseline emits extra example blocks. No grader or extraction change is made. Even hindsight selection with observed correctness saves only 37.1882% (19,819 tokens), below the frozen 50% bound. Stop this router branch before fitting or calibration/test inference. Actual evaluation including warmups cost 53,833 tokens; the oracle is counterfactual, not measured deployed savings. See `independent-router-bound-measurement.json`.
+
+### Python functional gate repeated: passed
+
+All ten real execution tests passed after immediate owned-container cleanup. The infinite loop takes 2.253 seconds including cleanup; ordinary successful executions take approximately 0.27–0.39 seconds. Both frozen coding reference implementations also pass the existing isolated runner. Source/report hashes and timings are retained in `independent-python-functional-measurement.json`. This is functional evidence only, before model delegation or quality measurement.
+
+### Independent python screen: completed
+
+- baseline: 0/1 correct, 1 normal; 181 measured prompt+completion tokens, 2.401 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- python-once: 1/1 correct, 1 normal; 786 measured prompt+completion tokens, 4.525 seconds; reduction -334.2541%; baseline-correct losses []; wins ['python-interop'].
+
+All issued calls including excluded warmups: 3857 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-python-interop-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Python model interoperability: passed
+
+After twelve excluded shape warmups, the independent explicit-tool control used one real Python execution and one final model response, with the correct normal, tag-free answer. It costs 786 prompt+completion tokens and 4.525 seconds versus 181 tokens and 2.401 seconds for the no-tool baseline, which answered incorrectly on this tool-request control. This single interface check is not a representative savings comparison; it only permits the preregistered fresh sixteen-case feasibility screen. All real costs, raw code and tool results remain retained.
+
+### Grade-free output-only reachability bound
+
+A read-only accepted-token analysis of all sixty returned requests in the older 4096-cap observer cohort verifies checksums, complete token coverage and reasoning-byte alignment. Deleting every token after `</think>`, including required correct answers, separators and EOS, could remove at most 9,223 of 49,818 actual tokens (18.5134%). This impossible-free-deletion ceiling rules out output-only trimming as a sole 50% solution in that cohort. It is not an intervention or attainable saving, and it is not transferred numerically to the newer 8192-cap baseline. The old run remains quality-incomplete because capped answers occurred. No grade, reference answer or task difficulty entered this analysis. See `output-only-bound-measurement.json`.
+
+### Additional primary-source review: rank/entropy stopping
+
+[SyncThink](https://arxiv.org/html/2601.03649v1) uses the raw terminator-token rank against a time/entropy threshold, rather than a fixed logit margin. Its published lambda is 0.8. This is a distinct potential native signal, although its per-dataset quality losses sometimes exceed our 0.5-point target and it has no Bonsai evidence. Full-vocabulary entropy cannot be reconstructed from our retained top-20 probabilities; missing ranks remain unknown. A possible implementation must retain exact MTP rollback semantics and compare a disabled control before testing any quality claim. [BOSS](https://arxiv.org/html/2610.26383v1) explicitly charges generation and adjudication prompts to one shared ledger. It improves budget allocation on tested Llama models, but compares substantially larger realized budgets than one greedy completion, so its accuracy results do not establish a 50% saving here.
+
+### Prospective native rank/entropy experiment
+
+Implement one opt-in SyncThink-inspired policy with fixed lambda 0.8 and threshold `floor(min(t, 8192) * exp(-0.8 * H))`, where H is full-vocabulary raw target-logit entropy and rank counts strictly higher logits (zero indexed). The paper does not specify its maximum pacing constant clearly; 8192 is our declared completion-cap adaptation, not an exact reproduction. Inspect at each valid UTF-8 accepted boundary after at least one reasoning token; no sentence-boundary requirement, task routing, answer probing or lambda/strength sweep. The already established end-tag sampler handles acceptance, phase and rollback; apply must not mutate sampler state. Default lambda -1 disables this feature. Original CUDA/MTP2/cache/context defaults remain unchanged.
+
+Before model comparison require actual-vocabulary sampler tests for disabled equivalence, entropy/rank behavior, ties, nonfinite logits, reasoning phases, cloning/replay and MTP on/off functional controls. Build through the existing backend/image workflows and identify the new image separately. First use twelve independent synthetic cases with warmed disabled baseline and the single fixed policy. Require known full costs, all normal/tag-free responses, no baseline-correct loss and at least 20% prompt+completion savings for fresh confirmation. A failure ends this fixed policy rather than selecting another threshold. Do not interpret the source paper's macro-average as meeting our per-task or statistical quality requirement.
+
+### Independent python screen: completed
+
+- baseline: 13/16 correct, 15 normal; 27924 measured prompt+completion tokens, 437.209 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- python-once: 15/16 correct, 16 normal; 14590 measured prompt+completion tokens, 99.317 seconds; reduction 47.7510%; baseline-correct losses ['compute-walk']; wins ['compute-power', 'compute-power-sum', 'compute-code-zip'].
+
+All issued calls including excluded warmups: 45404 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-python-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Python pilot diagnosis and decision
+
+The fixed sixteen-case screen completes with 47.7510% fewer prompt+completion tokens and 77.284% less measured request time (14,590/99.317 versus 27,924/437.209). The baseline has one capped response, retained as a failure. The candidate improves three answers but loses the previously correct graph-walk task. Its first program imports unavailable numpy; the isolated interpreter reports ModuleNotFoundError. After receiving that error with tools disabled, the model emits another tool call as literal text rather than a numeric answer. The original normal-completion field means stop/nonempty/reasoning-present, not tool-protocol validity; that text therefore counts as normal in the frozen harness but is plainly unusable and graded wrong. Do not reinterpret it as a valid answer, execute an unplanned second tool, install packages after observing the task, or tune the schema on this failure. The fixed arm stops here and cannot advance on aggregate gains. All 45,404 issued tokens, including warmups, are retained.
+
+### Rank/entropy implementation details before inference
+
+Astra independently confirms zero-based rank and a next-step clock. The implementation counts accepted generated reasoning plus one, explicitly resetting that clock after template prefill. It waits for at least one generated reasoning token. Pending split UTF-8 bytes suppress stopping until complete; there is no punctuation gate. Full-vocabulary stable entropy and strict-higher rank require two linear scans with no sorting. Apply does not change phase or counters; acceptance of the end tag determines DONE. Attempt trace messages explicitly do not count accepted interventions. Existing accepted-token statistics retain their older prefill-inclusive meaning and are not used as the new clock. Clone/copy retains both clocks. The next gate additionally requires reduced measured runtime, since scanning entropy has real overhead. No strength/time search is authorized by this protocol.
+
+### Rank sampler code review before runtime
+
+Astra found no numerical or phase blocker, but requested explicit split-UTF8 clone/replay tests and identified a conservative 16-byte latch that could permanently suppress stopping after a long incomplete token. Stop the first owned compiler container before any runtime publication or model test, retain its interrupted build log (exit 137), and replace that latch with a bounded final-codepoint tail. Add real vocabulary byte-token tests for pending state and clone/copy/replay. Start a fresh pinned build rather than reusing objects with changed source provenance. The pacing clock resets for each reasoning block, not across an entire multi-block answer; this is a declared adaptation. Real complete recurrent rollback remains an unresolved gate, not proven by sampler unit tests.
+
+### Native runtime supervisor review
+
+Astra's lifecycle review identified failure paths before execution. Log capture is now best-effort and cannot skip CID-based removal. SIGTERM/SIGINT enter cleanup; an owned pilot client runs in its own process group and must be terminated/reaped before restoring the original owner, preventing requests from reaching the wrong image. Deadline checks precede issued-request artifacts. Response parse/integrity errors retain unknown/incomplete status. Functional/pilot execution completion is distinguished from passing a quality/saving gate; restoration is separately bounded, outside the 1180-second experiment budget. Real process-group cleanup and race/escalation fixtures were added. No new model calls occurred during this review.
+
+### Frozen rank feasibility inputs
+
+The next native pilot uses twelve new independent cases in `independent-rank-cases.json` (SHA256 7050b054761cf8fce73e688525949542ae76c0ec4554126b0513c1dc2a10ac6b). Arithmetic, modular, subset and recurrence references are computed before inference, with two literal and two coding controls. They are distinct from the sixty-task development set and its holdout. Every new image/configuration retains its own warmups and baseline; earlier timings are not reused as new measurements.
+
+### Rank backend build passed; image packaging retried
+
+The fresh pinned backend build passes all actual-vocabulary sampler tests, including new full-vocabulary rank/entropy and split-UTF8 replay checks, and publishes verified runtime inventory cbf3e0a8ee73f36b8f813a13d2e04bb53eec331811a42bb1e5464ebedf7ff4f5. The first image_build.sh invocation fails while spooling a large COPY layer in RAM-backed /tmp (exit 125, no space). It produces no replacement image receipt or runtime measurement. Retain that log and repeat the unchanged image workflow with its supported TMPDIR pointing to ignored disk-backed results/syncthink-build-tmp. No model comparison has begun.
+
+### Rank image packaging completed
+
+The disk-backed TMPDIR rebuild succeeds. The immutable image is sha256:8732e3592e1a95eef3920904702ac9443e608c38289d845febfeb95be64b08c6 with verified Blackwell runtime inventory cbf3e0a8ee73f36b8f813a13d2e04bb53eec331811a42bb1e5464ebedf7ff4f5. The real API functional gate starts with separate original-image, new-disabled and rank-enabled MTP on/off controls. Compilation and sampler tests are not quality measurements.
+
+### Grade-free Python second-call cost bound
+
+Checksum-verified second-round API responses account for 5,352 tokens across twelve calls in the rejected Python pilot. Removing all those calls for free would leave 9,238 versus 27,924 baseline tokens (66.9173% optimistic reduction). This impossible-deletion ceiling does not assume successful execution, an adequate public output contract, correct programs or free fallback. No old answer is regraded. See python-second-round-bound-measurement.json. Astra recommends considering direct interpreter return only for explicitly supported complete public contracts; emitting source code through an interpreter adds no general semantic correctness guarantee. Integer-only optimization with all coding paths unchanged cannot reach 50% on the development cohort because coding already accounts for more than half its tokens. No coding passthrough or weak substring router is introduced merely to enlarge apparent coverage.
+
+### Further primary-source review: token triggers and prefill adapters
+
+[Mid-Think](https://arxiv.org/html/2601.07036v1) combines a closed think block with a new reason block and an Okay cue. Its Qwen3-14B table reports 2,589 versus 4,904 output tokens, but 92.1 versus 94.4 accuracy. It therefore does not establish our quality target. Our earlier prefix and marker tests already cover related token-trigger interventions; the exact format would also require a declared parser contract, rather than silently moving visible reasoning outside its accounting. No local result is inferred. [Sonata](https://machinelearning.apple.com/research/adaptive-thinking) predicts self-consistency from prefill hidden states using an offline-trained adapter. It could avoid repeated inference probes, but needs independent training and calibrated budget alternatives. Our current cheap32 alternative fails the independent optimistic 50% feasibility bound, so fitting a better predictor over those same two actions cannot solve that limitation. These are mechanism assessments, not newly measured savings.
+
+### Native rank API functional gate: passed
+
+All sixteen original-image, new-disabled and rank-enabled MTP on/off calls complete with known usage, unchanged sources and restored original ownership: 1,780 issued tokens and 104.792 seconds including server transitions. New-disabled messages and token usage exactly match the original image on all four controls. Rank-enabled MTP on/off messages and token usage also match. All four semantic controls pass; the multiplication uses 117 versus 345 tokens, while literal and coding controls remain correct. Raw logprobs show non-greedy accepted end transitions, confirming an actual intervention rather than an inactive option. These small controls are excluded functional evidence, not benchmark savings or a proof of full recurrent rollback. Proceed to the fixed twelve-case independent warmed pilot. See independent-rank-functional-measurement.json.
+
+### Independent rank-entropy screen: completed
+
+- baseline: 12/12 correct, 12 normal; 5748 measured prompt+completion tokens, 91.195 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- rank-entropy-0.8: 10/12 correct, 12 normal; 2491 measured prompt+completion tokens, 36.977 seconds; reduction 56.6632%; baseline-correct losses ['rank-subsets', 'rank-residue']; wins [].
+
+All issued calls including excluded warmups: 9095 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-rank-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Rank/entropy pilot decision: reject
+
+The fixed lambda-0.8 policy saves 56.6632% prompt+completion tokens (2,491 versus 5,748) and 59.4525% measured request time (36.977 versus 91.195 seconds), but loses two baseline-correct answers: subset counting and modular exponentiation. All twelve answers finish normally without visible internal tags; the baseline scores 12/12 and the candidate 10/12. All 9,095 issued tokens including excluded warmups are known. Outer ownership supervision completes, verifies unchanged sources and restores the original owner. No threshold sweep, fresh confirmation or sixty-task run follows this failure. The independent coding references pass separately; an initial preflight attempted a missing reference field before any execution, then separately authored references were checked without changing frozen fixtures.
+
+### Prospective terminal-interpreter controller
+
+Astra recommends one distinct architecture screen, not a claim that the previous Python arm passed. Preserve exactly the previous first-call instruction/tool schema and 128 reasoning / 512 completion limits for all tasks. A successful bounded interpreter execution may directly answer only a single-user text request ending with one of two exact integer directives. Quotes, conflicting explanation/proof/code/other-output cues and additional roles suppress terminal delivery. This is a deliberately narrow heuristic, not a general language-contract proof. Whole stdout must be a canonical integer with at most one trailing LF and exit code zero, with no error flag. Mark its answer origin interpreter_stdout and finish reason controller_stop; preserve actual first response and charge only actual API usage, never invent a model completion. Successful unsupported outputs retain the original second-model flow. Any execution/argument error instead replays the original request once with remaining actual completion allowance, excluding tool errors and prior reasoning. No program repair or extra tool execution occurs. This jointly tests terminal delivery and generic failure recovery; it is not an isolated terminal ablation.
+
+Freeze twenty new independent cases (SHA256 73c73699166b5307a022e9ca59bf515a8cf793043a55bb5b42a64e4f2a4a1b3e): eight integer tasks, six coding tasks and six unsupported/negative controls. Seven integer cases qualify; the lattice task contains the word step and is conservatively rejected by the guard. Expected eligibility is frozen before inference. Controls include quoted/negated directives, multiple outputs, an explicitly prescribed two-line explanation, fractions and division by zero. Do not claim the model actually exercised an error-replay branch unless raw events show it. Gate: at least 50% actual total P+C saving, lower measured time including sandbox, no baseline-correct loss, known full costs and protocol-complete outputs. Retain unchanged grading; new controller-origin finals are labeled separately from model stops. Failure ends this controller with no guard/schema/prompt tuning.
+
+### Terminal controller review and functional checks before inference
+
+Astra identifies that the previous executor combined stdout and stderr, and that the explanation fixture had ambiguous terminal punctuation. Before any model call, add optional separate-stream capture (old default preserved), share the same combined byte/time limits, and require empty stderr plus canonical complete stdout for terminal delivery. Seven real restricted executions pass: negative integer, zero, stderr-only, mixed warning, nonzero exception, timeout and overflow. The six coding references pass; their source/assertions are unchanged by the explanation-only fixture correction. The final frozen fixture SHA256 is e693f47f81526794a6a938b8d14e425c8c76c3477cd357b3c4b9268abb38993c, replacing the prospective hash above before inference. Explanation now explicitly requires two lines with an unambiguously quoted first-line string. Six controller unit tests cover literal stream contracts, actual usage, explicit answer origin, error and length replay, and unsupported public contracts. Seven report tests cover the fixed 50% and reduced-runtime gate. See independent-terminal-functional-measurement.json.
+
+### Separate-stream UTF-8 correction before terminal inference
+
+Astra catches a further stream validation issue: artificial interleaving of stdout/stderr chunks cannot establish either stream's UTF-8 validity. The separate-stream mode now strictly decodes each stream independently and labels combined output as diagnostic selector read order. Nine real restricted execution checks pass, including valid Unicode in both streams and separately invalid byte fragments that could otherwise combine into a valid character. The final terminal controller excludes extra stream telemetry from the model's unsupported-format second prompt, retaining the prior public tool-result fields. No model call precedes these corrections; the fixed twenty-case pilot starts afterward. See independent-terminal-stream-v2-measurement.json.
+
+### Independent python-terminal screen: completed
+
+- baseline: 16/20 correct, 20 normal; 13815 measured prompt+completion tokens, 228.446 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- python-terminal: 20/20 correct, 20 normal; 10990 measured prompt+completion tokens, 78.237 seconds; reduction 20.4488%; baseline-correct losses []; wins ['terminal-grid', 'terminal-code-rotate', 'terminal-code-dedupe', 'terminal-code-invert'].
+
+All issued calls including excluded warmups: 27695 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-terminal-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Terminal controller decision: below the fixed token gate
+
+The complete twenty-case pilot has 20/20 correct versus 16/20, no paired loss and no visible internal tool tags. It uses 10,990 versus 13,815 actual prompt+completion tokens (20.4488% reduction) and 78.237 versus 228.446 measured seconds (65.7525% reduction, including sandbox execution). Six answers originate directly from canonical interpreter stdout; fourteen remain model answers. Eighteen candidate cases need one model call, two need two. Eight actual interpreter executions succeed; no original-request error replay is exercised by this model pilot. Deterministic functional tests cover that branch separately. All 27,695 issued tokens including excluded warmups are known; sources are unchanged and the server is idle. The 50% token gate fails, so no confirmation, guard/schema tuning or sixty-task promotion follows. The quality gains and runtime improvement remain useful observations, not achievement of the joint target.
+
+### Further primary-source review: reusable skills, verifier and KV compression
+
+[Thinking with Reasoning Skills](https://aclanthology.org/2026.acl-industry.154.pdf) retrieves compact procedural cards from a disjoint source library. Its coding results are mixed across models; added prompts can cancel completion savings. A local adaptation would require independently authored source material and frozen retrieval, with no development-task solutions in its library. This differs from our rejected generic algorithm instruction, but does not justify assuming a 50% gain. Astra is reviewing feasibility. [TrimR](https://arxiv.org/html/2505.17155v2) uses an external instruction-tuned verifier to detect complete, convergent answers; reported high-batch speedups do not include evidence for our GPU-constrained single-request configuration. Bonsai's earlier binary self-judge failures do not validate this external verifier. [Reasoning Path Compression](https://arxiv.org/html/2505.13866v1) compresses the KV cache rather than emitted tokens and reports a 1.2-point AIME accuracy loss at its highlighted setting. Its recurrent-state compatibility and requested quality/token targets remain unproven here. No local inference claim is inferred from these papers.
+
+### Frozen retrieved-skill component protocol
+
+Before authoring its evaluation fixtures, freeze twelve independently written textbook algorithm cards (library SHA256 b510ef1a91bbcb56b3f59412e3e37cd24979a2f566b4804319552c4a68aeecb9). No benchmark trajectories, solutions or IDs enter this library. Deterministic top-one BM25 uses k1=1.2, b=0.75, at least two distinct trigger matches and card-ID tie order; no auxiliary model or generated query. Insert at most one card with an applicability warning. Preserve medium effort, 8192 cap and the complete user prompt; no budget cascade. All additional actual prompt tokens and retrieval time count. Four retrieval unit tests pass.
+
+Then author sixteen fresh cases (fixture SHA256 ae19ae8db66edee08ea68400e0f44ec8d6f958a9f9fcc5a3cebca47b82eb249c): eight coding and four mathematical coverage cases plus four controls, including two additional coding cases. This is deliberately enriched for card coverage, not an estimate of representative workload savings. Before model calls, record that the document-title decoy actually retrieves modular powers, the weighted scheduling decoy retrieves unweighted interval scheduling, and the bracket-counting decoy retrieves balanced delimiters; only the literal no-match control receives no card. These check rejection of inapplicable advice rather than merely no-op behavior. Astra independently reviews the implementation and all four mathematical answers. Cards sometimes supply nearly complete recipes: the mechanism is external procedural information, not merely changed thinking organization. Gate: at least 20% actual P+C savings, lower request time, all normal and no baseline-correct loss, complete known costs. This is a component gate and cannot satisfy the joint 50% goal. Freeze the cards, retrieval, prompt and fixtures with no post-result tuning.
+
+### Skill warmup coverage defect found during the first invocation
+
+The shared warmups all produce no retrieval match. Although the retrieval configuration runs, the actual augmented system-message path has no excluded warmup before timing collection. This does not meet the repository's per-configuration warmup requirement. Preserve the running invocation unchanged as diagnostic evidence, not a valid warmed runtime comparison. Do not edit its imported files or infer acceptance from its times. Any further comparison needs two excluded matched-card warmups for coding and numeric paths in addition to the no-match controls; this is a harness correction, not library or prompt tuning. A baseline-correct loss or insufficient token saving can still reject the mechanism without another model run, but cannot promote it.
+
+### Retrieved-skill diagnostic result: reject
+
+- baseline: 13/16 correct, 16 normal; 14366 actual prompt+completion tokens; 233.386 diagnostic seconds; baseline-correct losses [].
+- retrieved-skill: 16/16 correct, 16 normal; 15743 actual prompt+completion tokens; 273.926 diagnostic seconds; baseline-correct losses [].
+
+Reduction: -9.585132%. All issued tokens: 31053; unchanged sources and idle completion retained. The augmented-path warmup defect prevents valid runtime comparison. Token savings fail the fixed 20% component gate independently, so reject without a rerun or library/retrieval tuning. No promotion. See independent-skill-measurement.json.
+
+### Frozen text-channel compute architecture before inference
+
+The rejected native-tool terminal controller is not retuned. A distinct architecture removes its native tool schema and replaces it with a short visible-channel program protocol. Grade-free actual requests in the completed terminal pilot show 6,640 first-prompt incremental tokens (332 per task); this motivates testing schema overhead, not assuming it can be removed for free. The new controller also combines a bounded first attempt with original-request replay, so this is not an isolated schema ablation. The initial controller preceded new fixture authorship; Astra's pre-inference review then required rejecting contradictory tool-call metadata and explicitly reserving five-character [[RUN prefixes. No model call occurred before these corrections. Final controller SHA256: 0ff5cc80f19ab50fc4c8aa40a3c5bcd20e09fb9b3be7aa36257314859b371f37.
+
+One 128-reasoning/512-completion call can return either an ordinary answer or exactly a marker and a single Python fence. Only the complete visible answer is parsed, never reasoning. Reject explanation, multiple fences, embedded backticks, excessive program length and tool-call metadata. Public marker collisions or unsupported message structures bypass the controller and retain the original request. One bounded separate-stream interpreter execution is allowed. Retain the previous narrow integer contract and stdout checks unchanged; label direct returns interpreter_stdout/controller_stop, with the raw model response and its actual API usage preserved. Successful unsupported outputs receive one model finalization with execution JSON as user data; execution errors or malformed/capped staging replay the original request once. Remaining allowance subtracts actual first completion tokens from 8192. No repair, second execution, benchmark identifiers, reference tests or gold answers enter the controller.
+
+Freeze twenty independent cases: SHA256 c8ac10c6b022dc84ad5fd373e0e70f20792f7e52ba8cfe83929e7547a87b785a. Eight numerical cases, six coding cases, and six format controls include four public marker collisions. Those four exercise bypass, not generated malformed-program handling; deterministic tests cover malformed staging separately. All six coding references pass in the restricted executor, and all eight numeric answers receive independent cross-checks. Eight controller tests and three warmup coverage tests pass before inference.
+
+Two excluded warmups per arm and shape cover integer execution, direct coding, ordinary literal output, marker bypass and fraction execution plus a second model call. Numeric warmups require actual terminal execution and fraction warmups actual execution plus two calls; all warmups must be normal and correct. Missing actual coverage aborts before measured requests, without searching for a replacement warmup or prompt. The fraction reference is independently computed as the sum of reciprocals 11..30, 2482853440057/2329089562800; the modular-power reference is 66. Fixed gate: at least 50% measured actual P+C reduction, lower request time including sandbox, no baseline-correct loss, normal protocol, unchanged sources and complete known costs. No post-result prompt/parser/guard tuning; a pass would only justify development-cohort evaluation, never the 0.5-point claim.
+
+### New primary-source mechanism checks: surface compression and latent steps
+
+[CONCISON](https://aclanthology.org/2026.aacl-long.268.pdf) protects mathematical/code content while removing discourse and using causal arrows plus tokenizer-filtered abbreviations. It reports output-token reductions rather than our full P+C objective; its Qwen evaluations disable the long reasoning channel, unlike our required medium configuration. Its aggregate 1.1-point accuracy decline exceeds our target, and its strip/continue experiment remains several points below baseline at some settings. Still, its content-preservation rules and actual-tokenizer filtering distinguish a bounded component experiment from the earlier generic Caveman prompt. No local savings follow from the publication. [Shorthand for Thought](https://arxiv.org/abs/2604.26355) requires supervised fine-tuning after vocabulary merges, so it violates the unchanged-base-weights scope. [Soft Thinking](https://proceedings.neurips.cc/paper_files/paper/2025/file/f7396d1c54d51416958d63e285377103-Paper-Conference.pdf) is training-free but feeds probability-weighted embeddings and uses entropy stopping; its highlighted length reduction is at most 22.4%. Supporting continuous embedding steps, accurate step accounting and MTP/recurrent state here requires a separate backend investigation. It is not a simple prompt/API intervention and is not assumed compatible with the current quantized runtime.
+
+### Final pre-inference text warmup/protocol review
+
+Astra catches two harness coverage gaps: direct coding/literal warmups could be satisfied by replay, and fraction warmups could be satisfied by an execution failure followed by original-request replay. Before any model call, require the actual direct one-call/no-execution/model-origin paths, and a successful interpreter result plus the actual execution-data continuation. Five coverage tests pass. Also reject unhandled visible native tool tags as normal finals outside the public marker bypass; nine controller tests pass. This final protocol validation correction changes text_compute.py SHA256 to 85e78e6d8794c89eb32070d110bf66a9c2a51140d661d086ffb3c9fc16e03f57, superseding the earlier preflight hash; fixture and prompts remain unchanged. Harness SHA256 is 71fa32f1be2288081d88ac87b0ab2ac876cf1a0ad283b4c73d11ff739d465803. Freeze all imported sources for the invocation.
+
+### Prospective content-preserving notation component
+
+Astra considers one fixed CONCISON-inspired, thinking-enabled adaptation worth a low-expectation component screen. The independent general vocabulary and prompt module precede fixture authorship; a pre-inference review clarifies that arrows express genuine logical consequences only. Unlike the source paper, preserve medium thinking and the 8192 completion allowance, without budget/routing/sampling changes. Keep necessary dependencies, exceptions, negations and corrections; protect numbers, operators, code, identifiers and literal strings. Final language, explanation and exact-format requirements remain unchanged; no output postprocessing. Symbol protection is an instruction, not a mechanically guaranteed invariant.
+
+Freeze sixteen new independent cases, SHA256 f3cbe11b08984b8bcccac30bcc69fcc0db5fbf5e61766b3c728b54975ec2149e: six mathematics, six coding and four format/literal/explanation controls. Preserve this distribution despite Astra suggesting eight coding; it meets the requested minimum six and no result has been observed. All six restricted coding references pass and all six numerical answers receive separate computational cross-checks (independent-style-reference-validation/report.json). Before model inference, filter the entire twenty-pair general vocabulary solely with actual tokenizer costs in bare and leading-space contexts; retain every pair strictly cheaper in both. Save every request/response and the resulting fixed prompt. No selection using fixture responses.
+
+Two excluded warmups per arm and numeric/code/literal shape; alternate AB/BA measured order; identical original graders. One candidate only. Component continuation requires at least 20% actual P+C reduction, lower summed request time, all normally completed answers, no baseline-correct loss, unchanged sources, full known costs and valid warmups. Failure means no prompt/dictionary/intensity sweep. A component pass cannot establish the required 50% or 0.5-point noninferiority. Record incremental prompt cost, reasoning/final lengths and abbreviation use to distinguish an ignored instruction from net overhead. No model call has yet been issued for this component.
+
+### Independent text-compute screen: failed
+
+- baseline: 0/0 correct, 0 normal; 0 measured prompt+completion tokens, 0.000 seconds; reduction unknown; baseline-correct losses []; wins [].
+- text-compute: 0/0 correct, 0 normal; 0 measured prompt+completion tokens, 0.000 seconds; reduction unknown; baseline-correct losses []; wins [].
+
+All issued calls including excluded warmups: 37444 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-text-compute-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Text-channel compute: warmup prerequisite failed
+
+The invocation ends before all twenty measured cases: zero measured requests are issued. Both baseline fraction warmups and both candidate fraction warmups hit the 8192 generated-token cap. The candidate first emits format-conflict discussion instead of a complete program, then original-request replay also caps; neither fraction execution nor successful execution-data continuation occurs. Other excluded shapes pass. All 37,444 issued tokens are retained, sources are unchanged and the server finishes idle. This is failure of the preregistered warmup prerequisite, not a measured token/quality comparison or evidence of efficacy on the twenty cases. Do not replace the fraction warmup, tune this policy or promote it. See independent-text-compute-measurement.json and the checksum-bound warmup evidence.
+
+### Notation component tokenizer freeze
+
+Actual server tokenization retains zero of the twenty proposed word pairs: none saves tokens in both bare and leading-space contexts. Retain the empty dictionary exactly; do not search more words. The planned screen therefore tests protected compact notation and causal structure only, without any abbreviation claim. All 80 tokenizer requests/responses are saved in independent-style-tokenizer.json; these are tokenizer operations, not LM generation calls. The one fixed component screen retains its original 20% continuation gate.
+
+### Separate prospective private-JSON compute contract
+
+Preserve the failed text-marker policy without repairs or replacement warmups. A new architectural hypothesis uses a native response-format grammar for a private {action,payload} envelope. The controller delivers an exact JSON-decoded answer payload or executes only a python payload; neither grammar nor successful execution establishes semantic correctness. Medium thinking, first 128-reasoning/512-completion limits, the unchanged narrow integer guard, one interpreter execution and the actual combined 8192 completion allowance remain fixed. Unsupported output returns to one final model call; malformed/capped envelopes or execution errors replay the original public request. Preserve all raw responses and charge all actual usage, escaping overhead and execution time. Model-payload and interpreter origins receive explicit controller completion provenance.
+
+Astra reviews the pinned chat implementation: the grammar is active from the beginning and explicitly permits optional reasoning before JSON; do not claim it only activates after thinking. Before any model call, clarify that public answer payloads may contain requested code fences, reject duplicate JSON keys and non-UTF-8 surrogate payloads, and test strict round trips, phase boundaries and actual remaining-budget bookkeeping. Five unit tests pass. Freeze the corrected module before the five new functional cases in json_compute_contract.py. The gate checks direct code, exact Unicode/backslash literals, integer execution, explicit Python fraction execution plus model finalization, and a public literal JSON format collision. Require every exact answer, prescribed actual phase, normal finish, nonempty reasoning and fully known cost; failure stops without tuning. This gate has no warmed comparative timing or efficacy claim. Only a clean pass could justify a new independent efficacy pilot.
+
+Frozen tools/json_compute.py SHA256 e1b3f20c6b67dc738edd101c9eb38c8d3886779d41f4baf47e9666acfa7a43ba.
+
+Frozen tools/json_compute_contract.py SHA256 51a9649aff2f20b992e600caf71018bac58a4348b30d2f58699edaca3a281439.
+
+### Further source checks and limits of latent projection
+
+[A*-Decoding](https://arxiv.org/abs/2505.13672) allocates a search budget with external process supervision; its savings are relative to inference-scaling competitors, not proof of halving our one-path baseline. [Opt4Reasoning](https://arxiv.org/html/2609.34181v2) projects step-boundary hidden states into a learned low-dimensional convex region, preserving orthogonal residuals. Its published range includes over 50% output reduction, but fitting uses gold-conditioned MATH training traces and hyperparameter selection uses MATH500. Those inputs cannot be used here. Independently authored trajectories could support a separate fit/test geometry study, not immediate transfer of the published gains. Existing local captures retain short-prefix end states and their mean difference, not the step-boundary trajectories needed for this geometry. Dynamic in-forward projection also needs a distinct GPU implementation and MTP verification/rollback validation. Astra recommends a later independently fitted geometry study rather than relabeling the old control-vector evidence or claiming runtime compatibility. No projection experiment has run locally.
+
+### Notation trace observation while frozen screen runs
+
+The compact-style flatten_once trace spends 5,793 completion tokens versus baseline 422, repeatedly considering extra input conventions and whether strings/bytes should be exceptions, despite the public contract saying each iterable is concatenated. Its final implementation passes the frozen finite tests, but those tests do not establish every iterable behavior. Preserve the original grade and tests; do not add post-result checks to change this run's score. This illustrates why passing a small coding test set is not a general quality guarantee and why trace-length reduction cannot be inferred from a compact final answer. A separate numeric answer is already a paired loss. No prompt adjustment follows.
+
+### Frozen grade-free trace logging
+
+Add post-run descriptive logging of lexical 16-unit exact repeats, repeated normalized paragraphs, fixed uncertainty/verification word matches, reasoning/answer characters and actual per-attempt API costs. Feature extraction receives text only; no task IDs, expected answers or grades. English lexicons are deliberately limited observational signals, not confidence or error detectors; repetition can accompany valid correction and cannot authorize path pruning. Preserve every raw response and bind source/report checksums. No feature is used to alter a policy, fit a model, change a grade or claim causal savings. Two boundary tests pass. Freeze trace_diagnostics.py before applying it to complete saved baseline/cascade runs; source SHA256 aecf86144e646d31bb90e9888035c3f66a69e4bc953e30e34e674179ddab27ac.
+
+### Independent compact-style screen: completed
+
+- baseline: 15/16 correct, 16 normal; 15803 measured prompt+completion tokens, 256.005 seconds; reduction 0.0000%; baseline-correct losses []; wins [].
+- compact-style: 15/16 correct, 16 normal; 15571 measured prompt+completion tokens, 278.552 seconds; reduction 1.4681%; baseline-correct losses ['style-knights']; wins ['style-code-median'].
+
+All issued calls including excluded warmups: 33062 tokens; unknown artifacts []. Selected for the next independent/development gate: None. See `independent-style-measurement.json`. Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.
+
+### Notation component decision and channel diagnosis
+
+Reject the fixed component: baseline and candidate both score 15/16, with one baseline-correct knight-count loss and one median-code gain. All sixteen answers finish normally, but total actual tokens fall only from 15,803 to 15,571 (1.4681%) while summed request time rises from 256.005 to 278.552 seconds (8.8075%). All 33,062 issued tokens including excluded warmups are known; sources are unchanged and the server is idle. No prompt, dictionary or intensity search follows and no sixty-task promotion occurs.
+
+Separate post-run actual-server retokenization estimates reason/answer channels without replacing API usage: baseline reasoning 12,746 and answer 2,281; candidate reasoning 12,135 and answer 564. Thus estimated reasoning falls 4.7937% while final output falls 75.2731%. Actual completion falls 15,075 to 12,747, but prompt overhead grows 728 to 2,824 (131 extra tokens per task). This is mostly shorter final output, not a successful halving of thinking. String-boundary token estimates do not exactly sum to completion counters and are never added to total usage.
+
+Frozen grade-free trace logging also reconciles all actual attempts of the native sixty-task baseline (60 calls, 55,781 tokens) and best cascade (69 calls, 46,422 tokens). Exact repeated 16-unit reasoning windows number 589 and 482 respectively. These lexical units are not model tokens, and duplicate-window counts cannot establish redundant semantic work or safe stopping. A generic checksum audit verifies fourteen retained measurement indices and all their indexed files without mismatch; this is artifact integrity, not a fresh runtime or quality-acceptance audit. See trace-channel-diagnostics-measurement.json for bound diagnostic artifacts.
+
+### Private-JSON functional contract: reject before efficacy pilot
+
+Four prescribed phases pass: exact code and Unicode/backslash payload round trips, one integer execution with interpreter-origin delivery, and one fraction execution followed by a model final. All five delivered answers happen to be correct and normal, but the public-literal JSON case incorrectly executes print(0) instead of returning the literal as an answer payload. A second model call eventually returns the requested literal. Outer JSON syntax therefore does not guarantee correct private/public action semantics. This fails the preregistered phase contract, despite the final answer being correct.
+
+All seven API calls total 2,145 actual tokens; sandbox execution and actual phases are retained. Sources remain unchanged, all costs are known and the server finishes idle. Timings are functional diagnostics only. No prompt/parser/collision-rule tuning, replacement contract case, twenty-case pilot or sixty-task promotion follows. See independent-json-compute-contract-measurement.json. This is a protocol result, not proof of token savings or a general impossibility result.
+
+### Frozen bounded teacher-trace geometry feasibility study
+
+Astra recommends at most sixty minutes for a capture/geometry preflight, with no active projection. Use 24 independently authored public instances: twelve fit and twelve test, each six mathematics and six coding. Fit/test share problem templates but not identical public questions; this measures representation changes across instances, not unseen problem families. All twelve code references pass the restricted executor; all mathematics results receive separate computational checks. A duplicated recurrence instance is corrected before any model input or capture, and the final fixture contains 24 distinct prompts.
+
+Three teacher-authored, correct intended plans per task contain two paragraphs: direct, verbose, and necessary pitfall/correction controls. These are not model-generated reasoning or certified complete proofs; the reference checks establish task solutions, not every natural-language claim. Actual medium chat templates and tokenizer results for every exact prefix are retained. Capture all 144 paragraph endpoints at fixed block24, using a complete microbatch per prefix, exact special-token parsing, GPU0 weights/KV/state and recurrent resets. No generation, MTP acceptance or warmed latency claim is involved. A repeated first-prefix reset must have relative activation error at most 1e-4.
+
+Freeze PCA dimension ten, centering and basis fitted only on all 72 fit states; no whitening, dimension/layer scan or test refitting. Measure paired distances to the fit-direct center per test task, reporting both paragraph boundaries and domains separately. Token positions and trace lengths remain explicit. Necessary controls include distinctive correction wording and length; this confounding and the common direct center prevent interpreting distance as correctness or safe intervention. No projection follows regardless of a favorable plot. Two boundary tests verify fit/test separation and fixture balance.
+
+Frozen sources and fixture SHA256:
+
+```json
+{
+  "tools/extract-reasoning-geometry.cpp": "2cc63a4badaf3370229ceb797e99f4abf7d20292ada29ba5b3607771ced4605c",
+  "tools/capture_reasoning_geometry.py": "73fa21823774518b234f5073f07b0ffdb8732e600261e9c90d3857b9ea01ebaa",
+  "tools/prepare_reasoning_geometry.py": "65715970e3eb446707bd5d66223859c2e5aee31b28b1fb902c8488437c3bf09c",
+  "tools/analyze_reasoning_geometry.py": "fe3fe459e498e345a03058102dc4c5166f4c9c8f61e0ad180bad77d37771ec70",
+  "tools/make_geometry_fixtures.py": "d3b0295f276f2924160ddd9dd8bcc7f03c7b5ff08ae5c3e343ec11b0e18c9200",
+  "data/research/strategic-20261112/independent-geometry-cases.json": "46bf6b9d2ffb2118b2ca3ff96d6a91bba4a536ad31c3878d8012b1564c8687fe"
+}
+```
+
+### Geometry capture initialization failure: retained, no states
+
+The first helper loads the local model but fails during common sampler initialization with Experimental reasoning controls require template tags and host sampling. No endpoint states or generated completions are produced. The launcher removes only its owned capture container and restores the original server to healthy idle slots. The retained failed report and stderr remain under independent-geometry-capture. Investigation finds the temporary development include tree has acquired the newer rank/entropy sampling field since the old research image was built, making its C++ common-parameter layout incompatible with that image. This is a capture-tool ABI failure, not a geometry or token-saving result. Do not bypass the check or alter model prompts; compile against the matching older header layout and retain a separate second invocation.
+
+### Reporting clarification: independent screens are not sixty-task results
+
+The user asks where the twenty-case results originate. Clarify that the terminal-interpreter screen uses twenty newly authored tasks, not the frozen sixty-task benchmark or a benchmark subset. The twelve- and sixteen-case screens are also separate mechanism/functional checks with their own paired baselines. They cannot enter the sixty-task Top 10 or replace its quality estimate. Since the previous full-cohort result there is no new better complete sixty-task measurement: 55,781 baseline tokens versus 46,422 for the best reproduced cascade. The report now highlights this separation explicitly before the independent-screen table.
+
+### Teacher-trace geometry preflight completed: no safe projection target
+
+The matching-header capture succeeds: 144 endpoints, 5,120 dimensions at block24, exact repeated-prefix activation equality after recurrent resets, 11,071 prefill tokens including two reset probes, zero generated completion tokens. This is auxiliary capture computation, not benchmark P+C usage or a warmed throughput comparison. Original server restoration to healthy idle is confirmed. The first failed initialization remains separately retained.
+
+Fit-only ten-dimensional PCA explains 72.8493% of fit variance. On twelve test tasks, direct representations are closer to the fit-direct center than verbose representations on 10/12 tasks (mathematics 4/6, coding 6/6). However, necessary pitfall/correction controls are no farther than verbose on only 4/12 (mathematics 1/6, coding 3/6). Mean paired squared-distance excess over direct is 7.4292 for verbose and 7.5894 for necessary. Both paragraph boundaries show the concern: verbose/necessary excesses are 4.3777/5.1060 at boundary1 and 10.4806/10.0728 at boundary2. Descriptive trace-length/distance correlation is 0.5136 across repeated test states, not an independent-sample significance calculation.
+
+The representation signal therefore does not establish a safe compression target: necessary reasoning is moved away from the direct center similarly to verbose wording. Fixed teacher wording, prefix length, shared task templates and code/math domain remain confounded. No projection, dimension/layer sweep, region fitting, token-saving estimate or sixty-task promotion follows. This does not disprove Opt4Reasoning; it rejects treating this small center-distance observation as a safe local intervention. See independent-geometry-measurement.json and checksum-bound raw captures.
+
+### Prospective user-requested three-prefix readiness controller
+
+The user explicitly requests three distinct 128-token thinking prefixes with a
+Yes/No model readiness check after each; return after the first Yes, otherwise
+select the highest DeepConf-style confidence and continue that single path in
+256-token steps with another readiness check after each. The unchanged frozen
+60-task development suite remains the evaluation target. Also report reached,
+judge-Yes, final-correct and final-incorrect counts separately for direct
+attempts one, two and three. Readiness is not correctness.
+
+Frozen implementation: tools/reasoning_path_judge.py. Sample the unchanged task
+at temperature 1, top_p .95, top_k20, min_p .05 and seeds 4711/5741/6827. Stop
+at the native </think> marker before visible answer generation. Initial caps
+are 128 actual completion tokens (therefore at most 128 reasoning tokens,
+with a natural closing marker charged if emitted). Judge sees original public
+messages plus the full partial trace as JSON, no labels/tests, with thinking
+disabled and an eight-token cap. Exact Yes/No, case-insensitive and surrounding
+whitespace only, is required. All-No selection maximizes the minimum complete
+32-position mean of negative mean top-20 log probabilities; a trace shorter
+than 32 uses its whole available mean, explicitly labeled. Closing-marker
+positions are excluded. Complete actual probability coverage is mandatory;
+ties choose the earliest path. This is DeepConf-inspired, not a calibrated
+correctness probability or a faithful reproduction of the full DeepConf search.
+
+Selected paths get at most eight 256-token continuations, each judged. A Yes
+finalizes immediately through the native content continuation template. At the
+continuation limit finalize anyway, explicitly marked without a Yes; never
+silently promote that event to readiness success. Final generation cap2048;
+actual completions across discarded paths, judges and finalization share an
+8192-token ceiling. Repeated prompt prefills are additionally fully charged.
+No baseline fallback, gold-assisted routing, repair or grader changes. Text
+prefix reconstruction is not live KV resume. The original default runtime
+and its MTP2/32000/q8/FA/CUDA0 settings remain unchanged.
+
+Astra reviewed the design and highlighted self-judgment errors, full exploration
+cost, correlated confidence and exact continuation contracts. Four deterministic
+protocol tests pass, including direct positions1/2/3, selected-path continuation,
+limit exhaustion and invalid judge/logprob rejection. Independent API contract
+calls show 128/256 continuation accounting and full prefix preservation; a
+native thinking stop then content finalization returns37 for23+14. These are
+functional checks, not benchmark scores. Raw preliminary contract artifacts
+remain under /tmp/bonsai27/judge-path-probe; retain them in the identified
+functional run before the sixty-task experiment. No result-based threshold or
+prompt tuning is planned.
+
+### Three-prefix functional run completed; technical empty-window fix
+
+The identified independent two-case functional run is complete, not a benchmark:
+results/strategic-20261112/three-path-judge-functional. All issued27322P+C tokens
+are known;0/2correct, one normal selected final,134.068s diagnostic. The addition
+case's three correct partial traces receive No; a subsequent native close-only
+continuation triggers a logging exception because there are no new reasoning
+positions. The fractional-sum case completes all eight chunks and finalizes
+without any Yes; its selected answer is wrong. Do not retune the judge or select
+new warmups based on these outcomes. The original sixty-task fixture SHA is
+88832da898449ad00bc7b22533a1b2958fdf2278b05a00db8d03cd6c376a97f7 and matches
+both retained native baseline fixture objects and source hashes exactly.
+
+Before benchmark collection fix only empty continuation-confidence logging:
+a close-only continuation has score null and zero positions, rather than
+throwing. Initial paths still need nonempty confidence; continuation scores
+are diagnostics, never used to rerank or switch paths. Also derive initial
+attempts reached from saved actual calls even when protocol processing fails,
+and retain per-phase P/C/total/call-count costs. These fix accounting/protocol
+handling, not the frozen question, budgets, sampling or selection rule.
+The four preliminary API contract calls cost740actualP+C tokens, separately
+from the identified two-case run; preserve their artifacts in results before
+benchmark collection. No token-saving or quality success is inferred.
+
+### Close-only functional correction verified; sixty-task plan frozen
+
+The addition-only technical recheck completes correctly with2472actualP+C
+(2289prompt,183completion),15.556s diagnostic, all costs known and sources
+unchanged. The judge still never says Yes; after eight close-only continuation
+checks the fixed controller finalizes without readiness. No question/sampling/
+selection/budget adjustment follows. These are functional observations, not
+additional benchmark cases.
+
+Run the full original sixty tasks with all fifteen excluded family/difficulty
+warmups first. tests/run-path-judge-benchmark.py snapshots every imported
+research-tool source and retains per-call requests/responses, phase/path,
+idle checks, GPU telemetry and timestamped identified server logs. Retain known
+protocol failures as failed cases, without retry; unknown transport costs stop
+the invocation. Each invocation has1200seconds and each case240seconds. If a
+clean invocation deadline occurs between tasks, a frozen --resume operation may
+continue the same plan only with all prior costs known, unchanged source hashes
+and confirmed idle. It retains every earlier case/warmup and distinct segment
+telemetry/logs. Overall measured sixty-task time is never reset; exceeding1200
+seconds makes complete_suite_within_twenty_minutes false. Such segmentation is
+not satisfaction of the original full-suite twenty-minute goal. No new subset
+or independent screen is substituted for the sixty cases. The active runtime
+is unchanged and the current original baseline is a matched-image recorded
+measurement; any subsequent fresh baseline must be labeled separately.
+
+### Mid-run audit requested by the user: judge thinking is disabled
+
+The user asks whether the Yes/No question accidentally enables thinking. Audit
+all retained judge requests/responses, not just controller settings. The first
+76 completed judge calls (including warmups) all have enable_thinking=false,
+empty reasoning_content and two actual completion tokens per Yes/No answer.
+They consume47597prompt+152completion=47749tokens. A checksum-bound follow-up
+snapshot covers79calls:40excluded-warmup judges cost16705P+80C=16785;39measured
+judges so far cost31885P+78C=31963. All79requests disable thinking and all79raw
+responses have empty reasoning. See judge-thinking-audit-interim.json in the
+active sixty-task run. This is a mid-run configuration/accounting audit, not a
+complete benchmark result. The large judge cost is repeated input processing,
+not extra generated judge reasoning. Main thinking calls remain medium.
+
+Astra's read-only implementation review requests separate raw-judge Yes counts
+from final-answer correctness even after finalization errors, explicit close-only
+checks with zero new reasoning, and three separate time measures (case time,
+active invocation time, UTC elapsed including resume gaps). It also identifies
+that the invocation guard is logical, not an external hard supervisor. Do not
+claim a strict twenty-minute complete-suite guarantee. Before any resume,
+manually reject finalization_error and compare captured image/executable/model/
+argv identity with segment0; source/plan matching alone is insufficient.
+Retain raw partial-case costs separately if a transport failure aborts the run.
+No running source is changed in response to this review.
+
+### Objective correction and prospective latency repeats, 15:30 UTC
+
+The user clarifies that end-to-end latency at preserved quality is the primary
+objective. Actual API completion_tokens counts all newly generated thinking,
+visible answers, discarded branches and Yes/No outputs; do not add reasoning
+tokens again. Prompt tokens and actual cache counters are runtime diagnostics.
+Earlier P+C-based gate outcomes remain historical, not retroactively changed.
+The recorded full60 native baseline generated48925tokens; bounded-delimiter
+produced38043 (22.24% fewer), with697.875s vs999.506s and57/60 vs56/60.
+
+Stop the uncached three-path diagnostic deliberately:9/60 completed measured
+cases,9correct,12461actual completion tokens and507.425s. There are15 excluded
+warmups and an unknown in-flight request case-024/attempt-007. The run remains
+incomplete and unranked; final evidence capture was interrupted. Never treat
+118180P+C as generated tokens. Main repeated prefills and cache_prompt=false
+are a technical cost defect, not extra hidden judge reasoning.
+
+Astra medium independently recommends repeating unchanged Python-terminal on
+the frozen60: independent20-case results20/20 vs16/20 and78.237s vs228.446s
+including sandbox costs previously failed only the P+C gate. This justifies a
+new latency screen; it does not validate the full60 or0.5pp noninferiority.
+
+Launch the identical pinned image with two explicitly assigned GPU slots,
+main0 and judge1, cache_prompt=true, no CPU cache (--cache-ram0), CUDA0/MTP2/q8.
+Global context remains requested32000; capture actual allocated/per-slot sizes
+rather than assuming two32000 contexts. Baseline, unchanged bounded-delimiter,
+unchanged Python-terminal and path-judge-v2 each get the original15 excluded
+warmups and60 measured tasks, unchanged graders. All calls are sequential.
+Runner includes Python execution and controller overhead inside task latency.
+
+Path-judge-v2 changes cache placement and stops repeating unchanged naturally
+ended thinking: after all three No, finalize the selected naturally ended path
+with explicit natural_end_without_yes. Otherwise continue at most256 per chunk;
+natural ending remains allowed, without forcing spurious extra reasoning.
+There is no new judge prompt, confidence threshold or benchmark-informed route.
+Astra advises this technical correction; a No is never proof of incorrectness.
+Initial paths share slot0: selecting an older path may replay its prefix, and
+only actual counters establish cache reuse. No95% cache assumption is made.
+
+### Cache-separated functional pilot completed, 15:25 UTC
+
+Identified independent addition check: correct37,159actual generated tokens,
+11.904s task /17.466s invocation,7calls,585prompt and155actual cached tokens
+(26.50% weighted input cache hits). All three judges returnNo despite correct
+reasoning; explicit natural_end_without_yes finalization avoids eight redundant
+close-only checks. This is a technical pilot, not a warmed quality comparison.
+Actual slots report16128tokens each, requestedglobal32000 rounded by backend
+to32256. No implicit full32000 per-slot claim. Cache inspection shows selected
+older-path finalization reuses23/75prompttokens, not the full reasoning prefix;
+the experiment measures remaining replay rather than assuming persistent forks.
+Four protocol tests pass. Fresh baseline is now running before the prospectively
+frozen Python-terminal, bounded-delimiter and cached path-judge-v2 arms.
+
+### Further read-only Astra latency review during the frozen batch
+
+Astra recommends a later isolated V3: retain initial top20 confidence scores,
+but remove unused continuation logprobs/top_logprobs after independently
+confirming identical generated IDs/answers/finish. The earlier full observer
+showed roughly9.5% instrumentation overhead; that is not a measured V3 saving.
+Other candidates are avoiding duplicate idle polls between successfully returned
+calls and separating HTTP time from JSON persistence. Preserve complete raw
+artifacts and strict checks after any failure. Do not alter the running batch.
+The unchanged margin12 setting (independent11/12 vs11/12, no paired losses,
+14.47% latency reduction) is a secondary repeat candidate if time remains.
+Do not combine it with V3 or promote it from this tiny independent screen.
+
+### Fresh warmed two-slot baseline completed, 2026-11-12T15:43:28.421408+00:00
+
+Frozen60 completed with15excluded warmups; {"cases": 60, "correct": 56, "normal": 59, "prompt_tokens": 6856, "completion_tokens": 48925, "total_tokens": 55781, "seconds": 935.879933556891, "cached_tokens": 0, "weighted_cache_hit_rate": 0.0}.
+All issued costs known; sources unchanged; full invocation 1038.4632327040017seconds, within1200. No candidate conclusion yet.
+
+### Astra review of the new tool-flow failure, during the unchanged run
+
+One completed coding task executes a function definition successfully but prints
+nothing, then consumes the remaining7692tokens in an unsuccessful tool-result
+answer. The first500tokens plus continuation total8192; no hidden usage exists.
+Astra recommends a separate future arm that withholds compute tools only for
+explicit public requests to return source code, with ambiguous requests unchanged.
+Use independent authored complex-code and code-as-data contrast tests, fixed
+routes and strict graders before any new60. Do not add a NoThink classifier yet.
+Do not combine routing and empty-output recovery in one experiment. Empty stdout
+is not semantic success. Visible code continuation is not presumed quality-neutral:
+prior independent Unicode regressions remain relevant. No active source changes.
+
+### Python-terminal full60 completed; reject, 15:59 UTC
+
+Fresh unchanged Python-terminal:53/60correct,58normal,C46992,P34713,
+903.460s vs baseline56/60,59normal,C48925,P6856,935.880s. Only3.46% less
+latency and3.95% fewer generated tokens, with5pp lower development accuracy.
+Four paired losses (two code, two date) and one date win. Actual input cache
+hits13612/34713=39.21%; serverprefill53.948s,decode843.333s,other6.178s.
+All costs known, unchanged sources, fifteen excluded warmups, total invocation
+under1200. Independent20-case speed/quality advantage did not generalize.
+Preserve the historical pilot and this negative result without filtering cases.
+
+The queued bounded run stops before its first API call: archived pure-policy
+validation rejects the transport-only id_slot field. Zero issued/generated
+cost, incomplete unranked artifact retained. Fix only the adapter: remove
+id_slot before archived planning and insert slot0 at actual dispatch, retaining
+that actual request in raw artifacts and controller attempts. Cache remainsTrue.
+No profile policy, grader or fixture changes. New output directory for rerun.
+Also preregister unchanged native margin12 as a subsequent sixty-task latency
+repeat, based on the previously independent no-loss12-case screen, not this
+suite's answers. It gets the same fresh runtime and15excluded warmups.
+
+### Transport adapter functional recheck completed, 16:02 UTC
+
+Bounded addition recheck returns37 normally,79actual generated tokens,1.512s
+technical task time; all costs known and source hashes unchanged. This is a
+functional adapter check, not a timing comparison or an extra benchmark task.
+The corrected full bounded run uses latency-repeat60-bounded-delimiter-v2;
+retain the earlier zero-request adapter failure. The subsequent pathv2 and
+margin12 runs are frozen in batch2. Their timing comparisons use the fresh
+56/60,935.880s baseline; never mix the old999.506s timing into this cohort.
+
+### User excludes further MTP/DFlash tuning
+
+The user states MTP and DFlash2 have already been sufficiently tested and MTP2
+is optimal. Cancel the proposed2/4/8 pilot before issuing any inference or
+changing any runtime. No MTP experiment was performed in this follow-up.
+Retain n_max2, CUDA0 placement and existing draft settings. Subsequent work
+focuses on reasoning, continuation and unnecessary inference calls. Raw MTP
+counters remain useful diagnostics; they are not a new optimization search.
+
+### User refocuses the remaining search on generated-token reduction
+
+The user identifies generated tokens as the remaining major lever. Prioritize
+actual completion_tokens across all reasoning, answers, discarded branches and
+judges, with total latency as the final outcome and quality unchanged. Do not
+restart MTP/DFlash or generic runtime searches. The current bounded/path/margin12
+full60 batch directly tests this scope and remains unchanged. Cache diagnostics
+explain overhead but cannot substitute for reducing generated work.
+
+### Generated-work triage with Astra, 16:12 UTC
+
+The fresh baseline's actual server timings reconcile 914.272314 seconds of
+decode, 21.182614 seconds of prefill and 0.425006 seconds of remaining measured
+controller/HTTP/persistence time. Decode is 97.69% of the measured task time.
+This supports prioritizing generated work; it is not a claim that every emitted
+token has identical latency or that prompt processing is free.
+
+Astra rechecks the independent cached addition pilot: the judge receives the
+complete draft containing `23 + 14 = 37`, but returns No without thinking.
+There is no observed serialization or phase loss. A plausible explanation is
+that "task solved" includes the requested final output format, which the next
+finalization call is supposed to supply. This is a semantic hypothesis, not
+proof of the judge's internal reason. A later independently authored contrast
+test could distinguish solution-information readiness from complete response
+compliance. Changing that question would be a new policy, not a bug fix; the
+current three-path batch remains frozen.
+
+Astra's proposed public-code counterexample guard duplicates the prior P0--P2
+coverage study (7/18 public coding examples). It is not a new untested main
+mechanism. Existing witness() certifies only the complete narrow Boolean task;
+it does not silently execute coding benchmark examples. No new verifier arm
+is justified by that suggestion alone.
+
+Recheck primary ASAG, SyncThink and RPC sources. ASAG's attention-state signal
+still needs separate hybrid/Flash Attention integration. SyncThink's fixed
+rank/entropy component already has an independent local study. RPC prunes KV
+entries rather than reducing emitted tokens and reports a 1.2-point AIME
+quality loss in its abstract; it does not satisfy the current mechanism or
+quality goal. No duplicate experiment or external-to-local saving claim follows.
+Sources: https://proceedings.mlr.press/v306/li26ev.html,
+https://arxiv.org/abs/2601.03649, https://arxiv.org/abs/2505.13866.
+
+### Prospective rendering-readiness diagnostic, before inference
+
+With Astra, freeze one alternative question in
+data/research/strategic-20261112/independent-render-readiness-cases.json.
+It asks whether a definite answer or complete deliverable is present, allowing
+only copying/formatting next. It expressly does not certify correctness. Eight
+new independent contrast pairs cover number formatting, definite wrong result
+versus guess, alternatives, completed/open correction, code versus plan, missing
+code branches, required explanation and multipart completeness. Labels precede
+inference. A finished incorrect result intentionally has a Yes label: further
+reasoning might have corrected it, so this recognition task cannot validate safe
+stopping or the quality target.
+
+After the current full60 batch, compare the unchanged original question and
+this one candidate on identical task/draft JSON, with thinking disabled,
+temperature0, eight completion tokens and seed4711. Retain two excluded authored
+warmups per question; alternate arm order by case. Count every actual completion
+and prompt, preserve raw requests/responses and runtime identity. Candidate gate:
+16 valid outputs, zero false Yes among eight unfinished cases, and at least7/8
+true Yes. Failure ends the diagnostic without wording or threshold revision.
+Passing permits only a separate independent real-finalization test, not a new60
+or a safety/accuracy claim. No active controller or running source is changed.
+
+### Bounded-delimiter repeat completed, 16:16 UTC
+
+Fresh full60:57/60correct,60normal,C38043,P8379,cached1487 (17.75% of
+input),721.803596 measured seconds. Matched fresh baseline56/60,C48925,
+935.879934seconds:22.2422% fewer generated tokens and22.8743% less task time,
+zero paired losses and one paired win. All costs known, sources unchanged,
+15excluded warmups,809.071seconds full invocation. Generated counts and grades
+match the earlier full60 bounded arm exactly; older697.875seconds timing belongs
+to its own baseline cohort and is not substituted for this new measurement.
+The50% generation target remains unmet. Retain the earlier zero-request adapter
+failure separately; the corrected complete artifact is
+results/strategic-20261112/latency-repeat60-bounded-delimiter-v2.
+
+### Readiness diagnostic pre-inference review
+
+Astra identifies and fixes diagnostic-only accounting before any call: derive
+all-issued costs from every raw request/response, including a returned response
+whose later idle check fails; invalid or missing usage stays unknown. Freeze
+all tool modules and benchmark-import dependencies, rather than just the direct
+parser. Alternate arm order by contrast pair, balancing both readiness labels
+across orders. No timing inference is planned from this semantic diagnostic.
+The negative examples deliberately contain explicit incompleteness cues, so
+even a pass cannot establish subtle real-trace detection. The original question
+has a different semantic target: its confusion matrix against readiness labels
+is diagnostic, not evidence that it is generally worse at its own task.
+
+### Three-prefix cached screen stopped incomplete, 16:36 UTC
+
+The twenty-minute guard interrupted an in-flight request. Retain 29 completed
+measured cases, 28 correct, 33,487 actual generated tokens and 936.603406 task
+seconds. Their matched baseline cases used 36,939 generated tokens and
+713.422011 seconds. This partial result cannot meet the full-suite 50% target:
+its already-known generated count exceeds half the entire baseline's 48,925.
+It is not a complete sixty-case comparison and is excluded from rankings.
+
+Completed measured phase totals are initial reasoning 10,586 tokens (83 calls),
+continuation reasoning 15,219 (73), final answers 7,370 (29), and no-thinking
+judges 312 (156). All 156 returned judges have empty reasoning_content. Direct
+attempt 1: two Yes, both correct finals, out of 29 reached; attempt 2: zero Yes
+out of 27; attempt 3: one Yes and a correct final out of 27. These denominators
+cover only completed measured tasks, not all planned sixty.
+
+case-044/attempt-018 has no returned API usage and remains an unknown cost;
+the immediate final idle check also failed. Do not resume or reconstruct a
+complete result. The subsequent independent diagnostic confirms idle slots
+before issuing anything new. A later read-only source check finds the frozen
+sources unchanged; it does not rewrite the incomplete report or replace its
+failed finalization. See three-path-cache-partial-measurement.json for bound
+evidence and all known costs, including warmups and the partial task.
+
+### Rendering-readiness diagnostic completed; reject, 16:37 UTC
+
+Both frozen questions produce the same measured confusion counts: 16 valid
+binary outputs, five true Yes, three false No, eight true No and zero false
+Yes. Both miss the definite-but-wrong result, resolved alternative and complete
+multipart draft. The candidate fails the fixed minimum seven of eight true
+Yes. Its instruction to ignore correctness does not establish that the model
+can separate these concepts reliably. No wording or threshold revision follows.
+
+All 36 calls, including four excluded warmups, cost 72 actual generated tokens;
+all costs are known, sources unchanged, and final slots idle. This semantic
+diagnostic measures neither safe early stopping nor benchmark accuracy. The
+prepared single-prefix controller and twelve-task end-to-end pilot remain
+unrun because their prerequisite failed. Astra's pre-inference review addressed
+strict code blocks, duplicate JSON keys, integer contracts, actual controller
+source snapshots and explicit Yes-path coverage; no result is claimed for that
+unexecuted preparation. See independent-render-readiness-measurement.json.
+
+The next unchanged full sixty-case arm is native-margin12, with its earlier
+independent feasibility evidence retained. It keeps MTP-2 and the original
+grader, and adds no separate judgment generations.
+
+### Prospective fixed fallback-composition bound, before native60 completion
+
+One remaining grade-free possibility is to change only bounded-delimiter's
+existing fallback request: keep its exact first attempt, routing, budget128,
+512 completion cap and public risk checks, but use the fixed margin12/min64
+native settings on the original-request fallback. This is not a new per-case
+router and uses no references or private assertions. No controller is edited
+or run during the active source freeze.
+
+After native60 finishes, first compute only an offline reachability projection
+from its actual raw completions. The existing nine fallback cases are fixed by
+the earlier policy's observable outputs. Unchanged nonfallback generation is
+14,044; their nine first attempts add 4,608. The projected fallback completions
+must therefore total at most 5,810 to meet the integer half-budget of 24,462.
+If the fixed composition exceeds that bound or loses an original baseline-
+correct task, stop without another model run. Do not synthesize runtime savings
+by adding historical request times. A favorable projection would still require
+a fresh independent end-to-end gate with actual fallback coverage before any
+new full60, and would not itself be a measured combined-policy result.
+
+### Final code-reuse upper bound preregistration, 16:58 UTC
+
+Astra clarifies that earlier syntax-exit bounds did not completely include
+saving the final answer by returning a code block already present in reasoning.
+Before considering another inference, compute a deliberately generous bound
+using only saved fresh-baseline traces: apply the unchanged public code
+contract/detector, then pretend every generated token of each matching task
+could be removed for free, including the prefix needed to reach that block.
+This overestimates savings and uses no grades to select affected tasks. If even
+that whole-task upper bound is below 50% of all actual baseline completion
+tokens, this particular detector-triggered strategy cannot meet the goal in
+this cohort. No retokenized offset is presented as an actual API count. No
+claim about all conceivable code detectors or changed model prompts follows.
+
+### Native margin12 full60 completed, 16:56 UTC
+
+The unchanged native-margin12/min64 arm completes all sixty tasks after fifteen
+excluded warmups: 56 correct, 59 normal, 45,387 actual generated tokens and
+1,035.659357 task seconds. Baseline is 56/60, 59 normal, 48,925 generated and
+935.879934 seconds. Generation decreases 7.231475%; time increases 10.661562%.
+There are zero paired losses or wins. Full invocation remains within twenty
+minutes, every cost is known and frozen sources remain unchanged. Native server
+decode totals 1,009.077304 seconds versus baseline914.272314; fewer generated
+tokens alone did not improve this measured runtime. Sequential runs do not
+isolate the cause of changed per-token speed. No post-result margin tuning.
+Artifact: results/strategic-20261112/latency-repeat60-native-margin12.
+
+### Fixed fallback projection rejected, 17:00 UTC
+
+The nine fixed native fallbacks total16,905 generated tokens, exceeding the
+necessary5,810 bound. Together with14,044 unchanged nonfallback tokens and
+4,608 initial fallback attempts, the offline projection is35,557 tokens,
+a27.323454% saving versus48,925. All original fallback requests match their
+native arm after removing only the two native controls. This is not a measured
+combined-policy run and has no synthetic timing claim. The preregistered
+necessary gate fails; no new inference or quality-based exception follows.
+See fixed-fallback-composition-bound.json.
+
+### Code-reuse whole-task upper bound rejected, 17:00 UTC
+
+The unchanged public contract/detector finds a complete syntactic Python
+candidate in13 saved baseline tasks. All actual completion tokens of those
+entire tasks sum12,282, only25.103730% of48,925. Removing every affected task's
+entire generation for free is more generous than removing only the suffix
+and final answer after detecting a block. Even that impossible free-prefix
+case cannot reach50%, so this particular detector-triggered method is closed
+without inference. No code block is treated as semantically correct and no
+grades selected affected tasks. Other detectors/prompts are outside this bound.
+See code-reuse-whole-task-bound.json. Astra specifically reviewed this scope;
+the earlier7.716% historical P+C tail bound alone did not cover final answers.
+
+### Evidence and future logging, after all full runs
+
+The saved-evidence audit checks all four complete fresh-runtime arms: identical
+case/warmup plans, original requests and grader sources, runtime/image/model
+identities, every indexed checksum, actual usage arithmetic, row/report totals,
+saved grading decisions and per-call pre/post idle evidence. It never regrades
+or modifies reports and excludes incomplete arms. See
+fresh-latency-evidence-audit.json and tests/audit-latency-repeats.py. The summary
+retains incomplete status and unknown costs explicitly rather than ranking them.
+
+Only after the final benchmark completed, future harness logging gains explicit
+known generated and prompt totals including warmups and partial returned calls;
+the legacy P+C field remains unchanged. Direct-attempt groups also expose
+completion tokens. Idle, log capture and source verification now finalize
+independently: an idle failure still invalidates the run but no longer prevents
+retaining server logs or checking frozen sources. Historical raw reports are
+not rewritten. Controller protocol tests verify no-thinking judges, exact
+all-call completion summation, GPU slot placement, and natural-end finalization
+without an extra reasoning chunk. This is logging/protocol validation, not
+evidence of improved inference quality.
+
+Astra final review strengthens the saved-evidence audit: require index coverage
+for every consumed input, recompute correctness/normal/case aggregates from
+rows, and compare selected visible answers and normal-completion status to
+saved raw responses. All four complete arms still pass. The audit proves
+identity, accounting and saved-grade preservation, not a full replay of every
+inner controller parameter. Historical Top10 order remains based on its
+original P+C criterion; displayed completion columns do not imply reranking.
+Future direct-Yes counts now derive from returned raw direct judges even if
+subsequent finalization fails, with an explicit completed-task denominator.
+No historic report or earlier success count is rewritten.
+
+### Final native-integration prerequisite review, 17:11 UTC
+
+No new efficacy run is declared. ReBalance requires independently calibrated
+confidence/history-dependent activation steering; CATS requires category-specific
+representations and layer intervention. Their author code targets Transformers,
+not the pinned Prism MTP path. Neither an existing constant direction nor a
+new wording prompt reproduces those interventions. Sources:
+[ReBalance](https://github.com/yu-lin-li/ReBalance),
+[CATS](https://github.com/Zmfei/CATS).
+
+[DoubtLess](https://github.com/leoluolol/DoubtLess) contrasts brief and verbose
+small-model logits at each thinking step and requires shared token-to-ID
+mappings. Its two helper contexts add computation even without independent
+helper generation. The published vLLM path is not a drop-in Prism implementation.
+Before any download of helper weights or inference, compare the exact thinking
+boundary token IDs of the running Bonsai tokenizer with pinned Qwen3-0.6B
+metadata. One mismatch suffices to reject that particular off-the-shelf pair;
+matching a few IDs cannot prove complete compatibility. Save raw metadata,
+requests/responses and hashes. No benchmark tasks, labels, generation, fitting,
+threshold changes or claimed speed/quality result are involved.
+
+Astra separately reviewed all three mechanisms and recommends this static
+prerequisite check rather than an API-only approximation. Earlier constant-vector
+and teacher-geometry failures do not disprove these distinct native methods.
+
+### Published helper pair rejected; adjacent family check declared
+
+The running Bonsai tokenizer maps `<think>`/`</think>` to248068/248069;
+pinned Qwen3-0.6B maps them to151667/151668. Chat boundary IDs also differ.
+The published example pair therefore cannot be directly substituted. This
+static check generates zero tokens and downloads no helper weights. See
+contrast-tokenizer-prerequisite.json; it does not reject all possible helpers.
+
+The official Qwen3.5-0.8B configuration declares a248,320 vocabulary and hybrid
+attention. Next inspect its pinned tokenizer metadata and compare every encoded
+vocabulary token and BPE merge against the local GGUF tokenizer, without loading
+weight tensors. Equal boundary IDs alone are insufficient. Any successful
+mapping check remains only a prerequisite: hybrid recurrent-state handling,
+two helper caches, native logits composition and MTP verification/rollback
+remain unimplemented and cannot be inferred from tokenizer compatibility.
+[Official configuration](https://huggingface.co/Qwen/Qwen3.5-0.8B/blob/main/config.json).
+
+### Adjacent helper mapping result, 17:13 UTC
+
+The pinned Qwen3.5-0.8B tokenizer defines248,070 tokens: every one has the
+same ID/string in the local248,320-token GGUF vocabulary. All247,587 BPE
+merges and their order match. Bonsai has250 additional audio/padding entries
+not defined in the helper tokenizer JSON, so complete mapping equivalence is
+not established. This is a substantially nearer candidate than Qwen3-0.6B,
+not a blanket rejection of helper steering. Its output configuration already
+has248,320 logits; handling unnamed entries, pretokenization and special-token
+policies still requires explicit equivalence checks. The helper has hybrid
+linear/full attention, adding recurrent-state synchronization to the native
+integration. No helper weights were downloaded or loaded, no tokens generated,
+and no timing or quality claim follows. See adjacent-tokenizer-prerequisite.json.
+
+A future native contract must keep all helper/main state on CUDA0, verify
+alpha-zero equivalence to the original target, apply the corrected target distribution during
+MTP proposal verification, preserve native closing/EOS logits, and keep both
+persistent helper contexts synchronized to the accepted prefix, rolling back
+rejected proposals. First measure two forced-forward helper contexts
+against target decode time and memory on independent prompts; fewer tokens
+alone do not establish end-to-end savings. No production switch is enabled.
+
+### Final deployment-shape confirmation declared, 17:16 UTC
+
+The restored operational server has one slot and exactly32,000 context tokens;
+the fresh four-arm judge-compatible cohort used two aligned16,128-token slots.
+Resolve this deployment-shape difference with one final matched pair on the
+restored container: unchanged baseline, then unchanged bounded-delimiter128.
+Retain the same fifteen excluded warmups and all sixty tasks in each invocation,
+medium effort,8192 outer cap, exact original graders and all actual generation
+costs. Each invocation remains at most twenty minutes; start no other inference.
+No threshold, prompt, sampler, routing, controller or fixture changes and no
+holdout/full-original benchmark access. Freeze all tool/import code until both
+runs stop. This is confirmation and timing replication, not a new candidate or
+proof of0.5-point population noninferiority. Reject any unknown/incomplete arm
+from full-suite comparisons. Keep these times separate from the two-slot cohort.
+
+Astra final review distinguishes corrected target verification from persistent
+state commitment in the proposed helper integration: applying a correction
+only after acceptance would be too late. The corrected target distribution
+must participate in verification; committed auxiliary state follows only the
+accepted prefix. Saved static checks retain their exact analysis scripts in
+supplementary tokenizer-analysis-provenance.json without modifying the original
+evidence indices.
+
+### Final regression validation before deployment confirmation
+
+The complete `./tests/run-regressions.sh` finishes with exit0 after the logging
+and audit changes:61 unittest groups contain294 cases; shell/version/download/
+packaging fixtures also pass and are not included in that count. Retain the
+log checksum and entry-point checksum in final-regression-validation.json.
+An earlier sandbox-only invocation failed to open a local fixture listener;
+the authorized outside-sandbox complete rerun passes. These are regression
+fixtures, not additional inference or quality measurements.
+
+### Original-benchmark acceptance contract, future work only
+
+Freeze the candidate, exact sampler/runtime identity, benchmark revisions,
+original grading procedures, aggregate weighting and a paired noninferiority
+analysis before opening the independent evaluation. Keep per-family results,
+actual all-call completion tokens and warmed task times; retain caps/errors as
+failures and unknown-cost runs as incomplete. Full original benchmarks are not
+started before this deadline and remain separate from repeated development.
+
+Even under an ideal independent identical-distribution assumption, zero losses
+on60 tasks has a one-sided95% binomial upper loss bound of4.87%, far above0.5%.
+With zero losses, at least598 independent observations would be needed for
+that simple bound to fall below0.5%. This is only an explanatory loss-probability
+bound, not the full paired accuracy-difference analysis; repeated selection on
+this development suite also invalidates treating it as untouched independent
+confirmation. Aggregate wins cannot erase the need to report paired losses.
+
+### Descriptive subgroup accounting declared, 17:23 UTC
+
+Using only the already completed and audited two-slot baseline/bounded pair,
+aggregate actual completion tokens and task time by the frozen difficulty
+strata and benchmark families. Also separate bounded requests that used one
+call from those that used multiple calls. This is descriptive accounting,
+not a new policy, quality gate, learned router or task selection. Preserve all
+sixty tasks and report subgroup paired losses/wins. No new model requests or
+changes to running source files are involved.
+
+The descriptive result preserves20/20/20: generated savings are22.84%,18.71%
+and23.40% for easy/medium/hard respectively; paired losses are zero in each.
+By family, HumanEval saves38.54% and ARC38.89%, while MATH500 increases1.41%,
+BBH is unchanged, and GSM8K saves11.70%. These are small, selected development
+subgroups, not reliable family-specific deployment guarantees.
+
+The51 one-call cases use14,044 versus29,534 generated tokens (52.45% less),
+whereas the nine two-call cases use23,999 versus19,391 (23.76% more). The
+second-call subgroup is defined after execution, not an available cost-free
+router signal. Dropping or reporting only the51 favorable cases would falsify
+the full-suite comparison. Their cost contrast identifies fallback overhead as
+a remaining bottleneck, but the already tested fallback-avoidance interventions
+lose quality and the fixed native fallback composition fails the50% bound.
+No additional routing or threshold is introduced. Retain the checksum-bound
+input reports in descriptive-subgroup-accounting.json.
+
+### Cap semantics clarification from saved requests
+
+The baseline request cap is8192. Historical bounded-delimiter uses an initial
+512-token call and, when required, the unchanged8192-cap baseline replay;
+its theoretical all-call ceiling is8704, not a strict8192 aggregate ceiling.
+The audited two-slot bounded run's actual maximum is6475 generated tokens
+on one task, so none exceeds8192 in that completed measurement. The separate
+three-path judge controller explicitly enforces8192 across all calls including
+judges and finalization. Preserve these distinct protocol semantics and all
+costs; do not change the currently running policy to conceal the distinction.
+
+The future full-benchmark report must also identify the development tasks
+already used here wherever they occur in an original benchmark. Running the
+original full task lists preserves the standard aggregate, but that aggregate
+is not entirely untouched selection evidence. Report the development overlap,
+the previously unseen remainder and the independent holdout separately; do
+not silently remove tasks from a standard benchmark or call its repeated
+selection subset independent confirmation.
+
+### Restored one-slot baseline completed, 17:33 UTC
+
+All60 measured tasks complete after15 excluded warmups:56 correct,59 normal,
+48,925 completion tokens,6,856 prompt tokens, zero reported prompt cache hits,
+941.222187830048 measured task seconds. Actual generated tokens and saved
+quality outcomes match the earlier two-slot baseline; timing is newly measured
+and belongs only to this original one-slot32000 cohort. Source hashes are
+unchanged and no costs are unknown. The invocation meets its twenty-minute
+limit. The sequential unchanged bounded-delimiter arm has started; reserve
+any paired saving/quality conclusion until it completes and both evidence
+indices pass the saved-evidence audit.
+
+### Astra review: concrete future helper integration contract
+
+The existing chat API cannot supply synchronized full helper logits or atomic
+three-model rollback. A native implementation would keep two persistent helper
+contexts, with brief/verbose instructions and the same accepted main-path
+tokens. Shared helper weights and all main/helper KV and recurrent states must
+remain onCUDA0. During thinking only, compose target logits with the fixed
+helper contrast and preserve the native thinking-close and every EOS logit;
+match the reference implementation's candidate filtering and sampler order.
+
+For MTP verification, each target position sees helper distributions conditioned
+on exactly that position's preceding generated prefix. Verify using the
+corrected target distribution. After partial block acceptance, rewind main and
+both helper states, remove rejected tokens and their phase effects, then commit
+replacement/bonus tokens exactly once. Different helper instruction lengths
+require synchronization by common generated-token index, not absolute position.
+The hardest new requirement is hybrid recurrent-state rollback across all
+three contexts, not merely tokenizer matching.
+
+Before efficacy: alpha-zero exact target token/answer/usage equivalence;
+independent zero/partial/full proposal-acceptance, closing/EOS, Unicode and
+consecutive-request tests; helper logits after rollback must match clean full
+prefix replay. Then measure actualCUDA0 residency, peakVRAM and both helper
+forward costs on independent prompts. Stop on memory or time failure. Helper
+forced-forward work is a real runtime cost, not fabricated generated response
+tokens. No weights were downloaded and no native integration or efficacy
+result is claimed today. This plan preservesMTP2 and uses no benchmark labels.
+
+### Additional bounded-policy replay audit declared
+
+After the active pair finishes, reconstruct every bounded-delimiter decision
+from the saved outer request and raw ordered API responses, including excluded
+warmups. Reapply only the recorded transport slot placement, compare each
+reconstructed request with the saved raw request, consume every attempt exactly
+once and require the aggregate response to match exactly. This supplements
+index/accounting/grade-preservation auditing with host-controller replay; it
+neither regrades answers nor claims to replay internal model logits. Do not
+change any active tool/import source during the running pair.
+
+### Restored one-slot bounded confirmation completed and audited, 17:46 UTC
+
+The unchanged candidate completes all 60 measured tasks after 15 excluded
+warmups: 57 correct, 60 normal, 38,043 actual completion tokens, 8,379 prompt
+tokens, 1,487 cache hits (17.75% weighted), 654.809078478109 task seconds.
+The matched restored one-slot baseline is 56/60, 48,925 completion tokens and
+941.222187830048 seconds. Savings: 22.24220746% generated tokens and
+30.42991475% measured task time. Zero paired losses, one win (HumanEval/39).
+Both invocations finish within twenty minutes, with unchanged recorded sources
+and no unknown costs. Token counts and decisions reproduce the two-slot pair;
+these newly measured timings belong only to the original one-slot32000 cohort.
+Sequential warmed measurements remain descriptive rather than randomized
+repeated timing estimates.
+
+The final identity/index/cost audit checks all 722 baseline and 774 candidate
+indexed files, raw usage sums, unchanged original grader/fixture hashes,
+selected answers and saved quality aggregates. A separate exact host-policy
+replay reconstructs all 75 rows / 85 calls in each bounded cohort, including
+warmups, with no new inference or regrading. The generalized audit also reruns
+the earlier four-arm cohort and reproduces its previous audit output exactly.
+See deployment-latency-summary.json, deployment-evidence-audit.json and
+bounded-policy-replay-audit.json. The 50% generated-token target remains unmet;
+no production default is changed and no population half-point quality claim
+is made. Holdout and full original benchmark runs remain future work.
+
+### Final validation and disposition
+
+The final development server is healthy and idle, verified through the API and
+actual Podman identity: one GPU slot, exactly 32,000 context tokens, the original
+controls container still running. The temporary two-slot container remains
+stopped. No extra inference is issued for this check. Bind the retained health,
+slots, properties and container identity in final-runtime-state.json.
+
+After both benchmark arms stop, the audit gains an explicit cohort-prefix
+option and the supplementary bounded-policy replay becomes a reusable offline
+script. Both cohort audits and both complete bounded replays pass. Final static
+validation parses 54 changed/new Python sources and 62 JSON inputs, checks the
+regression shell syntax and passes git diff --check. The previously completed
+full regression run contains 294 unittest cases plus shell fixtures; it is
+separate from these final offline audit invocations. Documentation is rebuilt
+through tools/build-docs.mjs. No base weights are trained or changed, no MTP or
+DFlash search is performed, and original benchmark graders remain unchanged.
+
+The final measured result is a development candidate, not the requested joint
+50% generation / 0.5-point quality guarantee. Preserve the complete positive
+and negative evidence, freeze this candidate for any future independent/full
+benchmark comparison, and leave production defaults unchanged. Dynamic native
+steering and state-correct helper-logit contrast remain concrete future work,
+with no claimed efficacy or ready-to-enable implementation.

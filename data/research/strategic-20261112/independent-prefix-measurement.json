@@ -1,0 +1,43 @@
+{
+  "recorded_at": "2026-11-12T12:11:09.360645+00:00",
+  "experiment": "prefix",
+  "run": "results/strategic-20261112/independent-prefix-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 6308,
+      "seconds": 95.96689707800397,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "prefix-To": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 6828,
+      "seconds": 103.08221596200019,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": -0.08243500317057695,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 14104,
+  "known_issued_tokens_lower_bound": 14104,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 221.9836819949851,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "9243f956b03924a074bdce743690d4963028bc859df060a16910c48886242fdd",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

@@ -1,0 +1,25 @@
+{
+  "scope": "exact saved host-controller replay after indexed evidence audit; no inference or regrading",
+  "runs": [
+    {
+      "run": "results/strategic-20261112/latency-repeat60-bounded-delimiter-v2",
+      "rows": 75,
+      "measured_cases": 60,
+      "issued_calls_replayed": 85,
+      "exact_requests_and_aggregate": true,
+      "inference_calls": 0,
+      "grades_changed": false,
+      "evidence_index_sha256": "f4f1c7d1cec0812c7c4d4e5da5e1ac3ecbd57296dcedc8cb00812589f9f05eae"
+    },
+    {
+      "run": "results/strategic-20261112/deployment-repeat60-bounded-delimiter",
+      "rows": 75,
+      "measured_cases": 60,
+      "issued_calls_replayed": 85,
+      "exact_requests_and_aggregate": true,
+      "inference_calls": 0,
+      "grades_changed": false,
+      "evidence_index_sha256": "057edb93d0a97a11ac27614ac0aa92ce7c47807bd83187316c4648a3eeeb30ad"
+    }
+  ]
+}

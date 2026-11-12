@@ -304,14 +304,61 @@ costs are described in the [suite guide](docs/research/reasoning-suite.md).
 `tools/reasoning_leaderboard.py` builds a descriptive, checksum-audited ranking;
 unknown-cost partial runs cannot occupy a full-suite rank.
 The [November 12 results report](docs/research/reasoning-results-20261112.md)
-collects the baseline, Top 10 and separate native-image follow-up cohort.
+collects the baseline, Top 10, separate native-image cohort and independent
+follow-up feasibility screens. Calculator delegation increased total tokens;
+activation steering saved 5.18% on twelve authored cases. Neither advances.
+Python delegation saved 47.75% on sixteen independent cases, but lost one
+previously correct answer and is rejected. A router between the tested full
+and short endpoints cannot reach 50% even under hindsight selection on its
+independent training screen, so no router was trained.
+Terminal Python delivery saves 20.45% tokens on twenty independent tasks but
+fails its fixed 50% gate. Retrieved procedural cards and protected notation
+fail their component gates; text-marker and private-JSON compute protocols
+fail prerequisites before comparative efficacy testing.
+`tools/trace_diagnostics.py` reads finalized saved runs without model requests
+and reconciles per-attempt costs while counting descriptive text features.
+These features are neither correctness estimates nor safe stopping rules.
+Chinese reasoning passed that small gate but failed its incomplete sixty-task
+attempt. The current best reproduced zero-paired-loss candidate saves 22.24%
+actual generated tokens (16.78% historical prompt-plus-completion saving);
+the full 50%/0.5-point goal remains unmet.
+
+The final matched sixty-task pair on the restored original single slot with
+32,000 context tokens confirms bounded-delimiter at 57/60 versus 56/60,
+38,043 versus 48,925 generated tokens and 654.809 versus 941.222 task seconds:
+22.24% less generation and 30.43% less measured time. Both full arms pass the
+identity/index/cost audit; exact saved controller replay also passes. Count all generated thinking, final answers, judges and rejected
+attempts once using actual completion usage; prompt/cache counters are separate
+diagnostics. Python-terminal regresses to 53/60 for only 3.95% fewer generated
+tokens and is rejected. The three-prefix judge arm is incomplete and unranked;
+a separate readiness-question diagnostic fails its fixed prerequisite.
+The separate earlier research cohort used GPU slot0 for main reasoning and
+slot1 for readiness checks, reporting 16128 context tokens per slot after
+alignment. Its own matched time saving was 22.87%; keep those times separate.
+The development server is restored to one slot and exactly32,000 context tokens;
+production defaults remain unchanged. MTP-2 stays fixed. See
+[RESEARCH.md](RESEARCH.md) for preregistration and partial-run limitations.
+
 The optional native prototype uses
 `./tools/build-blackwell-backend.sh --reasoning-controls`, followed by
 `./image_build.sh --blackwell-source`. This alternative patch includes the
 probability hook; select it instead of `--mtp-probabilities`. It adds
-default-disabled `reasoning_end_margin`, `reasoning_end_min_tokens` and
-`reasoning_marker_penalty` request controls. Its build requires pinned-vocabulary
+default-disabled `reasoning_end_margin`, `reasoning_end_min_tokens`,
+`reasoning_marker_penalty` and `reasoning_rank_entropy_lambda` request controls.
+The last is a SyncThink-inspired research adaptation: full raw-vocabulary
+entropy, zero-based end-token rank, accepted generated reasoning tokens in the
+current block plus one, pacing ceiling 8192, and no punctuation requirement.
+Its default -1 disables it; the single preregistered research arm uses 0.8.
+Its independent twelve-case pilot saved 56.66% total tokens and 59.45% request
+time, but lost two baseline-correct answers (10/12 versus 12/12). It is rejected;
+no sixty-task evaluation or production promotion follows.
+Its build requires pinned-vocabulary
 sampler tests and retains the executable and test log in the runtime inventory.
+Native margin12 was also repeated on all 60: 56 correct, 45,387 generated
+tokens and 1,035.659 task seconds. Its 7.23% generation saving does not improve
+measured latency. The fixed fallback-combination projection reaches 27.32%
+generation saving and fails the 50% necessary gate; no combined run is claimed.
+
 This experimental build needs independent API gates and a fresh matched
 baseline before performance comparisons; it is not a deployment recommendation.
 The opt-in `--single-policy caveman` tests terse internal notes while retaining

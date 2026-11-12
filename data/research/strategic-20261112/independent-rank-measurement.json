@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-11-12T13:33:32.457118+00:00",
+  "experiment": "rank-entropy",
+  "run": "results/strategic-20261112/independent-rank-pilot/pilot/screen",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 12,
+      "correct": 12,
+      "normal": 12,
+      "total_tokens": 5748,
+      "seconds": 91.194604934979,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "rank-entropy-0.8": {
+      "cases": 12,
+      "correct": 10,
+      "normal": 12,
+      "total_tokens": 2491,
+      "seconds": 36.9771771459782,
+      "paired_losses": [
+        "rank-subsets",
+        "rank-residue"
+      ],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.5666318719554628,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 9095,
+  "known_issued_tokens_lower_bound": 9095,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 154.61871239799075,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "29e9d34bd6638b7175254cade88fbc27ab7941b7919995101a506ecbfbbdf8e2",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

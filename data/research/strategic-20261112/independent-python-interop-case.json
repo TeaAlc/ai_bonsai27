@@ -1,0 +1,10 @@
+{
+  "cases": [
+    {
+      "id": "python-interop",
+      "family": "number",
+      "prompt": "Use the python tool to compute pow(19, 113, 1009). Print the result with Python, then put only the integer on the last line of your final answer.",
+      "answer": "43"
+    }
+  ]
+}

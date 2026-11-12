@@ -1,5 +1,44 @@
 # Bonsai 2 research and measurement index
 
+Final original-deployment confirmation (one slot, exactly 32,000 context tokens):
+baseline 56/60, 48,925 generated tokens, 941.222 task seconds; unchanged
+bounded-delimiter 57/60, 38,043 tokens, 654.809 seconds. This is 22.24% fewer
+generated tokens and 30.43% less measured time, with zero paired losses and
+one gain. Both warmed full 60 arms meet the twenty-minute limit and pass the
+identity/index/all-call-cost audit; exact saved bounded-policy replay passes.
+The 50% token goal remains unmet, and 0.5-point population noninferiority is
+unestablished. The earlier two-slot cohort below has separate timings. No
+production default changes and no full-original or independent-holdout run.
+
+The completed native-margin12 repeat scores 56/60 with 45,387 generated tokens
+and 1,035.659 seconds: 7.23% fewer generated tokens but 10.66% more task time
+than its fresh baseline. It has zero paired losses and wins. The fixed
+bounded/native-fallback composition projects 35,557 tokens (27.32% saving);
+its necessary 50% gate fails, so it is not run. A generous whole-task bound
+for direct reuse of syntax-detected Python code in saved reasoning is 25.10%,
+also below target. Neither offline bound is a measured combined-policy result.
+All four complete fresh-cohort arms pass the checksum/usage/identity audit in
+`data/research/strategic-20261112/fresh-latency-evidence-audit.json`.
+
+The earlier two-slot generated-token comparison uses its own warmed cohort:
+baseline 56/60 correct, 48,925 generated tokens and 935.880 task seconds;
+bounded-delimiter 57/60, 38,043 and 721.804 seconds. This is 22.24% fewer actual
+generated tokens and 22.87% less time, with zero paired losses and one gain.
+The 50% generation goal remains unmet. Thinking, final answers, judges,
+discarded paths and retries all count once in completion_tokens. Prompt tokens
+and actual cache hits remain timing diagnostics. Older P+C figures below are
+historical measurements, not generated-token savings. MTP-2 remains fixed.
+
+A fresh Python-terminal full60 scores 53/60 with 46,992 generated tokens:
+only 3.95% fewer and four paired losses, so reject it. The cached three-prefix
+judge screen stops at its twenty-minute guard after 29 completed tasks, 28
+correct and 33,487 generated tokens; one in-flight cost is unknown. It is
+excluded from sixty-task ranking. A separate rendering-readiness diagnostic
+finds only five of eight complete drafts, below its fixed seven-of-eight gate;
+the proposed single-prefix follow-up is not run. See the
+[current results](docs/research/reasoning-results-20261112.md) and
+[experiment journal](RESEARCH.md) for complete, partial and rejected evidence.
+
 The ongoing [experiment journal](RESEARCH.md) records every followup experiment
 and negative result after the user lifted the November 11 deadline. A matched
 8192-cap baseline retained all 60 development tasks and 15 excluded warmups in
@@ -59,6 +98,57 @@ losses. Both planning arms are rejected as improvements. The conditional
 room/planning combination is ineligible. The [results report](docs/research/reasoning-results-20261112.md)
 contains baseline plus Top10 and the separate new-image table. This frozen
 series is concluded without production promotion or a claim of meeting the target.
+
+Follow-up independent screens now include end-token bias, a fixed reasoning
+prefix, Chinese reasoning, native end margins, exact calculator delegation and
+activation steering. Their known costs, paired outcomes and failures are kept
+in the [results report](docs/research/reasoning-results-20261112.md). Calculator
+delegation retained 16/16 correctness but increased tokens from 6,360 to 13,849.
+A fixed block-24 plan-style activation vector saved only 5.18% (6,308 to 5,981),
+with 11/12 correct for both endpoints. Zero-vector and MTP functional checks
+passed; an unsafe preregistered scale was removed before generation rather than
+retuned. Chinese reasoning saved 26.98% on the twelve-case gate, then failed to
+complete the sixty-task screen with multiple caps and unknown timeout cost.
+No partial score enters Top10. A fresh sixteen-case Chinese/bounded interaction
+then saved 57.28% (8,218 to 3,511 tokens) but fell from 15 to 13 correct, with
+three paired losses and one gain. Reject it; bounded-only and Chinese-only
+controls did not reduce total cost on these fresh cases. The latest user instruction resumes research
+until the joint target or 19:00 Europe/Berlin; the original holdout stays unused.
+
+An independent 24-case router-endpoint screen costs 31,553 baseline tokens
+versus 21,388 for cheap32, but loses three baseline-correct answers. Even
+hindsight no-loss selection could save only 37.19%; stop before fitting a router.
+A fixed Python delegation pilot reaches 15/16 versus 13/16, using 14,590 versus
+27,924 tokens (-47.75%) and 99.317 versus 437.209 request seconds. One previously
+correct graph-walk answer is lost after an unavailable numpy import and a
+literal unexecuted tool call; reject it despite aggregate gains. The frozen
+grader and one-tool/two-call allowance remain unchanged. A grade-free output
+deletion ceiling on the older 4096-cap cohort is only 18.51%, including required
+answers; it is not an attainable saving or a newer-cohort estimate.
+
+One fixed SyncThink-inspired native rank/entropy arm passes its real API
+functional controls and completes an independent warmed twelve-case pilot.
+It uses complete raw target-logit entropy, zero-based end-token rank and a
+generated-token clock excluding prompt prefill, with lambda 0.8 and ceiling
+8192 as a declared adaptation. The request field defaults to -1 (disabled).
+Pending UTF-8 bytes and sampler clone/copy/replay have executable tests; full
+recurrent checkpoint correctness is not established by those tests. The pilot
+saves 56.66% total tokens (2,491 versus 5,748) and 59.45% measured request time
+(36.977 versus 91.195 seconds), but scores 10/12 versus 12/12: two paired losses.
+Reject the fixed policy with no threshold sweep or sixty-task promotion.
+
+A terminal-interpreter architecture scores 20/20 versus 16/20, saving 20.45%
+actual tokens and 65.75% measured request time. It fails its fixed 50% token
+gate. Retrieved procedural cards cost 9.59% more tokens; augmented-path warmup
+coverage is deficient, making its times diagnostic only. A separate text-marker
+compute attempt aborts before measured cases because its fraction warmup fails;
+all 37,444 issued tokens remain recorded, with no effectiveness comparison.
+Protected compact notation saves only 1.47% total tokens, increases request
+time by 8.81%, and loses one previously correct answer. The separate private-JSON
+contract returns five correct final answers but fails its required phase
+separation by executing a requested literal. Both are rejected without tuning.
+Channel retokenization estimates and grade-free repeat diagnostics are retained
+separately from actual API usage; neither authorizes pruning. See [RESEARCH.md](RESEARCH.md).
 
 The [November 11 reasoning efficiency study](docs/research/reasoning-efficiency.md)
 examines DeepConf, compact reasoning, native budgets and calibrated early exits

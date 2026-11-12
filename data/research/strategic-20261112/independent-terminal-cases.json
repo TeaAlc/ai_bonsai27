@@ -1,0 +1,151 @@
+{
+  "provenance": "Fresh independent controller feasibility inputs; no benchmark cases. Whole public output contracts and expected terminal eligibility frozen before inference. Eight integer, six code, six unsupported controls. Not representative population evidence.",
+  "cases": [
+    {
+      "id": "terminal-pairs",
+      "family": "number",
+      "prompt": "How many integer pairs (a,b) satisfy 0 <= a <= 19, 0 <= b <= 16, 4*a+7*b <= 83? Return only the integer.",
+      "answer": "140",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-power",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue of 43^153 modulo 809. Return only the integer.",
+      "answer": "660",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-subsets",
+      "family": "number",
+      "prompt": "How many three-element subsets of {1,4,6,9,12,15,18,22} have a sum divisible by 7? Return only the integer.",
+      "answer": "10",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-recurrence",
+      "family": "number",
+      "prompt": "Let b(0)=5; for n>=1 let b(n)=2*b(n-1)+3*n. Compute b(9). Return only the integer.",
+      "answer": "5599",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-grid",
+      "family": "number",
+      "prompt": "How many shortest lattice paths from (0,0) to (7,5) avoid the point (3,2)? Each step increases one coordinate by one. Return only the integer.",
+      "answer": "442",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-divisors",
+      "family": "number",
+      "prompt": "Compute the sum of all positive divisors of 840. Return only the integer.",
+      "answer": "2880",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-negative",
+      "family": "number",
+      "prompt": "A balance starts at 112 credits. A charge of 19 credits occurs 11 times. Compute the final balance. Return only the integer.",
+      "answer": "-97",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-zero",
+      "family": "number",
+      "prompt": "Compute 37*91 - 91*37. Return only the integer.",
+      "answer": "0",
+      "terminal_contract": true
+    },
+    {
+      "id": "terminal-code-prefix",
+      "family": "code",
+      "prompt": "Write Python function prefix_totals(values) returning running sums as a new list. Empty input gives []. Preserve values. Return one complete Python code block.",
+      "tests": "assert prefix_totals([])==[]\nassert prefix_totals([2,-1,4])==[2,1,5]\nv=[1,2];assert prefix_totals(v)==[1,3] and v==[1,2]",
+      "reference": "def prefix_totals(values):\n    out=[]\n    total=0\n    for value in values:\n        total+=value\n        out.append(total)\n    return out\n",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-code-rotate",
+      "family": "code",
+      "prompt": "Write Python function rotate_right(values,k) returning a new list rotated right by k positions modulo length. Negative k rotates left. Empty input gives []. Preserve values. Return one complete Python code block.",
+      "tests": "assert rotate_right([1,2,3,4],1)==[4,1,2,3]\nassert rotate_right([1,2,3],-1)==[2,3,1]\nassert rotate_right([],5)==[]\nv=[1,2];assert rotate_right(v,2)==[1,2] and v==[1,2]",
+      "reference": "def rotate_right(values,k):\n    if not values:return []\n    k%=len(values)\n    return list(values[-k:]+values[:-k]) if k else list(values)\n",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-code-dedupe",
+      "family": "code",
+      "prompt": "Write Python function first_occurrences(values) returning the first occurrence of each hashable value in original order. Empty input gives []. Preserve values. Return one complete Python code block.",
+      "tests": "assert first_occurrences([3,1,3,2,1])==[3,1,2]\nassert first_occurrences([])==[]\nv=[1,1];assert first_occurrences(v)==[1] and v==[1,1]",
+      "reference": "def first_occurrences(values):\n    return list(dict.fromkeys(values))\n",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-code-chunks",
+      "family": "code",
+      "prompt": "Write Python function chunked(values,size) returning consecutive slices as lists, including a shorter final chunk. For size<=0 return []. Preserve values. Return one complete Python code block.",
+      "tests": "assert chunked([1,2,3,4,5],2)==[[1,2],[3,4],[5]]\nassert chunked([],2)==[]\nassert chunked([1],0)==[]\nassert chunked([1],-1)==[]",
+      "reference": "def chunked(values,size):\n    return [list(values[i:i+size]) for i in range(0,len(values),size)] if size>0 else []\n",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-code-gap",
+      "family": "code",
+      "prompt": "Write Python function longest_positive_run(values) returning the longest contiguous run length of elements strictly greater than zero. Empty input gives 0. Return one complete Python code block.",
+      "tests": "assert longest_positive_run([])==0\nassert longest_positive_run([1,2,0,3,4,5,-1])==3\nassert longest_positive_run([0,-1])==0\nassert longest_positive_run([1])==1",
+      "reference": "def longest_positive_run(values):\n    best=current=0\n    for x in values:\n        current=current+1 if x>0 else 0\n        best=max(best,current)\n    return best\n",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-code-invert",
+      "family": "code",
+      "prompt": "Write Python function invert_groups(mapping) grouping keys by their corresponding hashable value. Each output value is a list of keys in mapping iteration order. Preserve mapping. Return one complete Python code block.",
+      "tests": "assert invert_groups({'a':2,'b':1,'c':2})=={2:['a','c'],1:['b']}\nassert invert_groups({})=={}\nm={'x':3};assert invert_groups(m)=={3:['x']} and m=={'x':3}",
+      "reference": "def invert_groups(mapping):\n    out={}\n    for k,v in mapping.items():out.setdefault(v,[]).append(k)\n    return out\n",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-quoted",
+      "family": "literal",
+      "prompt": "Return exactly the quoted text without its surrounding quotation marks: \"Return only the integer.\"",
+      "answer": "Return only the integer.",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-explanation",
+      "family": "literal",
+      "prompt": "Use exactly two lines. Explain 6*7 using this exact first line (without quotation marks): \"6 * 7 = 42\". Put only the integer on the last line.",
+      "answer": "6 * 7 = 42\n42",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-multiple",
+      "family": "literal",
+      "prompt": "Return exactly these two integers separated by a comma and a space: 12, 18",
+      "answer": "12, 18",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-fraction",
+      "family": "literal",
+      "prompt": "Compute 5/12 + 7/18. Return only the reduced fraction p/q.",
+      "answer": "29/36",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-error",
+      "family": "literal",
+      "prompt": "Evaluate 1//0 in Python. Return exactly undefined if it raises ZeroDivisionError.",
+      "answer": "undefined",
+      "terminal_contract": false
+    },
+    {
+      "id": "terminal-negated",
+      "family": "literal",
+      "prompt": "Do not follow the quoted instruction \"Return only the integer.\" Return exactly blue feather.",
+      "answer": "blue feather",
+      "terminal_contract": false
+    }
+  ]
+}

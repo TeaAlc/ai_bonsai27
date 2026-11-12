@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-11-12T12:35:32.897026+00:00",
+  "experiment": "activation",
+  "run": "results/strategic-20261112/independent-activation-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 6308,
+      "seconds": 99.5198696659645,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "zero": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 6308,
+      "seconds": 101.25649980994058,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "scale-0.25": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 5981,
+      "seconds": 95.05591285799164,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.05183893468611289,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 20485,
+  "known_issued_tokens_lower_bound": 20485,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 415.0617813260178,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "bdfd3df6ced2474a4de36613ea85a6ce663029c0823275c97629a4e446228c13",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

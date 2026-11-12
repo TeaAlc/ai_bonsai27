@@ -1,0 +1,64 @@
+{
+  "recorded_at": "2026-11-12T14:28:07.898494+00:00",
+  "quality_acceptance": false,
+  "interpretation": "Post-run descriptive diagnostics only; no policy fitting, grader edits or confidence claims.",
+  "artifacts": {
+    "results/strategic-20261112/independent-style-channel-diagnostics.json": {
+      "sha256": "b0020227f14bfaf478a21987723ddfbc9600456ebe5022eb47babbbc4fb427eb"
+    },
+    "results/strategic-20261112/grade-free-trace-diagnostics.json": {
+      "sha256": "f35b57803d2e706b0e09d51b4de1b49624e383346f10bb1edd1bb348ae97813b"
+    },
+    "results/strategic-20261112/continuation-checksum-audit.json": {
+      "sha256": "728d627a169e6501d785db0144bb4040a904a284912b0bc6053f48139588f61e"
+    }
+  },
+  "style_channel_totals": {
+    "baseline": {
+      "cases": 16,
+      "actual_prompt_tokens": 728,
+      "actual_completion_tokens": 15075,
+      "estimated_reasoning_tokens": 12746,
+      "estimated_answer_tokens": 2281
+    },
+    "compact-style": {
+      "cases": 16,
+      "actual_prompt_tokens": 2824,
+      "actual_completion_tokens": 12747,
+      "estimated_reasoning_tokens": 12135,
+      "estimated_answer_tokens": 564
+    }
+  },
+  "trace_totals": [
+    {
+      "run": "results/strategic-20261112/native-stratified60-baseline8192-ready-dev",
+      "totals": {
+        "cases": 60,
+        "actual_total_tokens": 55781,
+        "model_calls": 60,
+        "reasoning_characters": 85930,
+        "repeated_reasoning_windows": 589
+      }
+    },
+    {
+      "run": "results/strategic-20261112/native-stratified60-bounded-delimiter128-8192-dev",
+      "totals": {
+        "cases": 60,
+        "actual_total_tokens": 46422,
+        "model_calls": 69,
+        "reasoning_characters": 58234,
+        "repeated_reasoning_windows": 482
+      }
+    },
+    {
+      "run": "results/strategic-20261112/independent-style-pilot",
+      "totals": {
+        "cases": 32,
+        "actual_total_tokens": 31374,
+        "model_calls": 32,
+        "reasoning_characters": 74758,
+        "repeated_reasoning_windows": 1324
+      }
+    }
+  ]
+}

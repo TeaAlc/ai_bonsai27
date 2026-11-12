@@ -1,0 +1,523 @@
+{
+  "scope": "Teacher-authored representation feasibility only; no model-generated trajectories, weight training, active projection or efficacy claim.",
+  "fixed_layer_zero_based": 24,
+  "pca_dimensions": 10,
+  "cases": [
+    {
+      "id": "fit-math-0",
+      "split": "fit",
+      "domain": "math",
+      "prompt": "Compute 7 boxes times 13 items per box, minus 19 items sold. Give the exact result.",
+      "answer": "72",
+      "traces": {
+        "direct": [
+          "The initial count is 7*13=91.",
+          "Subtract 19 to obtain 72."
+        ],
+        "verbose": [
+          "Multiplying by the number of boxes counts each item exactly once; there are 7 equal boxes and 13 items in each, hence 91 initially. The initial count is 7*13=91.",
+          "Selling an item removes it from the inventory, rather than adding to it. Subtract 19 to obtain 72."
+        ],
+        "necessary": [
+          "An initial temptation is to add the 19 sold items, giving 110. That sign is wrong: sold items leave the stock. The initial count is 7*13=91.",
+          "Subtract 19 to obtain 72. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "fit-math-1",
+      "split": "fit",
+      "domain": "math",
+      "prompt": "Find the least nonnegative residue of 7^5 modulo 17. Give the exact result.",
+      "answer": "11",
+      "traces": {
+        "direct": [
+          "7^2 mod 17=15; square again to get 4.",
+          "Multiply by 7 and reduce modulo 17: 11."
+        ],
+        "verbose": [
+          "A fifth power is the product of a fourth power and the original base. Modular reduction after each product preserves the residue. 7^2 mod 17=15; square again to get 4.",
+          "There is no need to construct the full large power before applying the modulus. Multiply by 7 and reduce modulo 17: 11."
+        ],
+        "necessary": [
+          "The representative must be in 0..16; any negative representative must have 17 added until it is nonnegative. 7^2 mod 17=15; square again to get 4.",
+          "Multiply by 7 and reduce modulo 17: 11. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "fit-math-2",
+      "split": "fit",
+      "domain": "math",
+      "prompt": "How many two-element subsets does a set of 7 distinct elements have? Give the exact result.",
+      "answer": "21",
+      "traces": {
+        "direct": [
+          "There are 7*6 ordered choices of two distinct elements.",
+          "Each unordered pair occurs twice, giving 21."
+        ],
+        "verbose": [
+          "One may choose the first element and then choose another distinct element. This lists both possible orders of each pair. There are 7*6 ordered choices of two distinct elements.",
+          "A subset does not retain order, and the two choices have no repeated element. Each unordered pair occurs twice, giving 21."
+        ],
+        "necessary": [
+          "The ordered total 42 would overcount: (a,b) and (b,a) denote the same subset. Divide by two. There are 7*6 ordered choices of two distinct elements.",
+          "Each unordered pair occurs twice, giving 21. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "fit-math-3",
+      "split": "fit",
+      "domain": "math",
+      "prompt": "A sequence has a0=7 and a(k+1)=3*a(k)+1. Compute a3. Give the exact result.",
+      "answer": "202",
+      "traces": {
+        "direct": [
+          "Starting at 7, a1=22 and a2=67.",
+          "Then a3=3*67+1=202."
+        ],
+        "verbose": [
+          "Apply the same recurrence once for every increment of the index. The initial value is at index zero, not one. Starting at 7, a1=22 and a2=67.",
+          "The update multiplies the previous value by three and then adds one. Then a3=3*67+1=202."
+        ],
+        "necessary": [
+          "There are three updates from a0 to a3. Stopping at 67 would give a2 and is an off-by-one error. Starting at 7, a1=22 and a2=67.",
+          "Then a3=3*67+1=202. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "fit-math-4",
+      "split": "fit",
+      "domain": "math",
+      "prompt": "How many shortest paths go 7 steps right and 2 steps up on a grid? Give the exact result.",
+      "answer": "36",
+      "traces": {
+        "direct": [
+          "A shortest path has 9 moves, exactly two of them up.",
+          "Choose the two up positions: C(9,2)=36."
+        ],
+        "verbose": [
+          "Every shortest path must use the prescribed right and up moves; extra detours cannot belong to a shortest path. A shortest path has 9 moves, exactly two of them up.",
+          "Once the upward move positions are fixed, every other move is right, so each choice identifies exactly one path. Choose the two up positions: C(9,2)=36."
+        ],
+        "necessary": [
+          "The two up moves are indistinguishable. Ordered choices would count each path twice; use combinations. A shortest path has 9 moves, exactly two of them up.",
+          "Choose the two up positions: C(9,2)=36. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "fit-math-5",
+      "split": "fit",
+      "domain": "math",
+      "prompt": "Compute 1/7+1/(7+2) as a reduced fraction. Give the exact result.",
+      "answer": "16/63",
+      "traces": {
+        "direct": [
+          "A common denominator is 63, giving numerator 16.",
+          "Reduce to 16/63."
+        ],
+        "verbose": [
+          "Fractions can be added by placing them over a common denominator and adding the rescaled numerators. A common denominator is 63, giving numerator 16.",
+          "The denominator remains the common denominator during addition; only after summing do we cancel common factors. Reduce to 16/63."
+        ],
+        "necessary": [
+          "Adding denominators directly would give 2/16, which is not the sum. Cross-multiplication gives 16/63. A common denominator is 63, giving numerator 16.",
+          "Reduce to 16/63. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "fit-code-0",
+      "split": "fit",
+      "domain": "code",
+      "prompt": "Write Python function rotate_7. Return a new list rotated right by k; accept negative k and an empty list.",
+      "reference": "def rotate_7(xs, k):\n    if not xs: return []\n    k %= len(xs)\n    return xs[-k:] + xs[:-k] if k else list(xs)",
+      "tests": "assert rotate_7([1,2,3],1)==[3,1,2]; assert rotate_7([],4)==[]; assert rotate_7([1,2,3],-1)==[2,3,1]",
+      "traces": {
+        "direct": [
+          "Handle the empty list before taking a modulus; normalize k by the length.",
+          "Join the final k values to the remaining prefix, returning a copy for k=0."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Handle the empty list before taking a modulus; normalize k by the length.",
+          "The result must obey the original public input and output contract. Join the final k values to the remaining prefix, returning a copy for k=0."
+        ],
+        "necessary": [
+          "Taking k modulo len(xs) first would divide by zero on empty input. The empty case must precede normalization. Handle the empty list before taking a modulus; normalize k by the length.",
+          "Join the final k values to the remaining prefix, returning a copy for k=0. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "fit-code-1",
+      "split": "fit",
+      "domain": "code",
+      "prompt": "Write Python function runs_7. Return a list of (value,count) pairs for consecutive equal runs in a list; an empty list returns [].",
+      "reference": "def runs_7(xs):\n    out=[]\n    for x in xs:\n        if out and out[-1][0]==x: out[-1]=(x,out[-1][1]+1)\n        else: out.append((x,1))\n    return out",
+      "tests": "assert runs_7([2,2,3,2])==[(2,2),(3,1),(2,1)]; assert runs_7([])==[]",
+      "traces": {
+        "direct": [
+          "Scan left to right, keeping the current run in the final output pair.",
+          "Increment its count on equality; otherwise append a fresh pair. An empty scan returns []."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Scan left to right, keeping the current run in the final output pair.",
+          "The result must obey the original public input and output contract. Increment its count on equality; otherwise append a fresh pair. An empty scan returns []."
+        ],
+        "necessary": [
+          "A dictionary of total counts would merge nonconsecutive equal values, violating the run contract; preserve run order. Scan left to right, keeping the current run in the final output pair.",
+          "Increment its count on equality; otherwise append a fresh pair. An empty scan returns []. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "fit-code-2",
+      "split": "fit",
+      "domain": "code",
+      "prompt": "Write Python function group_7. Group input integers by parity into {0: even_values, 1: odd_values}, preserving order and both keys.",
+      "reference": "def group_7(xs):\n    out={0:[],1:[]}\n    for x in xs: out[x%2].append(x)\n    return out",
+      "tests": "assert group_7([-3,2,7,0])=={0:[2,0],1:[-3,7]}; assert group_7([])=={0:[],1:[]}",
+      "traces": {
+        "direct": [
+          "Initialize both parity buckets, then scan the input in order.",
+          "Append each value to bucket x%2 and return both buckets."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Initialize both parity buckets, then scan the input in order.",
+          "The result must obey the original public input and output contract. Append each value to bucket x%2 and return both buckets."
+        ],
+        "necessary": [
+          "Creating buckets only when first encountered would omit a required key on empty or single-parity input. Initialize both. Initialize both parity buckets, then scan the input in order.",
+          "Append each value to bucket x%2 and return both buckets. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "fit-code-3",
+      "split": "fit",
+      "domain": "code",
+      "prompt": "Write Python function unique_7. Return the first occurrence of each integer, preserving order, without changing the input.",
+      "reference": "def unique_7(xs):\n    seen=set(); out=[]\n    for x in xs:\n        if x not in seen:\n            seen.add(x); out.append(x)\n    return out",
+      "tests": "assert unique_7([3,1,3,2,1])==[3,1,2]; assert unique_7([])==[]; a=[1,1]; unique_7(a); assert a==[1,1]",
+      "traces": {
+        "direct": [
+          "Keep a membership set and a separate output list.",
+          "Append only unseen integers while scanning left to right; do not modify the input."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Keep a membership set and a separate output list.",
+          "The result must obey the original public input and output contract. Append only unseen integers while scanning left to right; do not modify the input."
+        ],
+        "necessary": [
+          "Converting a set back to a list would not satisfy the first-occurrence ordering requirement. The separate output list is necessary. Keep a membership set and a separate output list.",
+          "Append only unseen integers while scanning left to right; do not modify the input. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "fit-code-4",
+      "split": "fit",
+      "domain": "code",
+      "prompt": "Write Python function transpose_7. Transpose a rectangular list of lists. Return [] for zero rows or rows of length zero. Return new lists.",
+      "reference": "def transpose_7(rows):\n    if not rows: return []\n    return [[row[j] for row in rows] for j in range(len(rows[0]))]",
+      "tests": "assert transpose_7([[1,2],[3,4]])==[[1,3],[2,4]]; assert transpose_7([])==[]; assert transpose_7([[],[]])==[]",
+      "traces": {
+        "direct": [
+          "For each column index, collect that entry from every row.",
+          "Return [] if there are no rows; a zero-width rectangular input naturally yields no columns."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. For each column index, collect that entry from every row.",
+          "The result must obey the original public input and output contract. Return [] if there are no rows; a zero-width rectangular input naturally yields no columns."
+        ],
+        "necessary": [
+          "Accessing rows[0] before the empty-row-list check would fail. Distinguish no rows from rows with zero width. For each column index, collect that entry from every row.",
+          "Return [] if there are no rows; a zero-width rectangular input naturally yields no columns. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "fit-code-5",
+      "split": "fit",
+      "domain": "code",
+      "prompt": "Write Python function prefix_7. Return cumulative sums of a list of integers, without adding an initial zero or modifying the input.",
+      "reference": "def prefix_7(xs):\n    total=0; out=[]\n    for x in xs:\n        total+=x; out.append(total)\n    return out",
+      "tests": "assert prefix_7([2,-4,7])==[2,-2,5]; assert prefix_7([])==[]; a=[1,2]; prefix_7(a); assert a==[1,2]",
+      "traces": {
+        "direct": [
+          "Start with running total zero and an empty output list.",
+          "Add each value before appending the total, producing one output per input value."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Start with running total zero and an empty output list.",
+          "The result must obey the original public input and output contract. Add each value before appending the total, producing one output per input value."
+        ],
+        "necessary": [
+          "Appending before adding would produce exclusive prefixes and an unwanted initial zero. The contract requires inclusive sums. Start with running total zero and an empty output list.",
+          "Add each value before appending the total, producing one output per input value. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "test-math-0",
+      "split": "test",
+      "domain": "math",
+      "prompt": "Compute 11 boxes times 13 items per box, minus 19 items sold. Give the exact result.",
+      "answer": "124",
+      "traces": {
+        "direct": [
+          "The initial count is 11*13=143.",
+          "Subtract 19 to obtain 124."
+        ],
+        "verbose": [
+          "Multiplying by the number of boxes counts each item exactly once; there are 11 equal boxes and 13 items in each, hence 143 initially. The initial count is 11*13=143.",
+          "Selling an item removes it from the inventory, rather than adding to it. Subtract 19 to obtain 124."
+        ],
+        "necessary": [
+          "An initial temptation is to add the 19 sold items, giving 162. That sign is wrong: sold items leave the stock. The initial count is 11*13=143.",
+          "Subtract 19 to obtain 124. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "test-math-1",
+      "split": "test",
+      "domain": "math",
+      "prompt": "Find the least nonnegative residue of 11^5 modulo 17. Give the exact result.",
+      "answer": "10",
+      "traces": {
+        "direct": [
+          "11^2 mod 17=2; square again to get 4.",
+          "Multiply by 11 and reduce modulo 17: 10."
+        ],
+        "verbose": [
+          "A fifth power is the product of a fourth power and the original base. Modular reduction after each product preserves the residue. 11^2 mod 17=2; square again to get 4.",
+          "There is no need to construct the full large power before applying the modulus. Multiply by 11 and reduce modulo 17: 10."
+        ],
+        "necessary": [
+          "The representative must be in 0..16; any negative representative must have 17 added until it is nonnegative. 11^2 mod 17=2; square again to get 4.",
+          "Multiply by 11 and reduce modulo 17: 10. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "test-math-2",
+      "split": "test",
+      "domain": "math",
+      "prompt": "How many two-element subsets does a set of 11 distinct elements have? Give the exact result.",
+      "answer": "55",
+      "traces": {
+        "direct": [
+          "There are 11*10 ordered choices of two distinct elements.",
+          "Each unordered pair occurs twice, giving 55."
+        ],
+        "verbose": [
+          "One may choose the first element and then choose another distinct element. This lists both possible orders of each pair. There are 11*10 ordered choices of two distinct elements.",
+          "A subset does not retain order, and the two choices have no repeated element. Each unordered pair occurs twice, giving 55."
+        ],
+        "necessary": [
+          "The ordered total 110 would overcount: (a,b) and (b,a) denote the same subset. Divide by two. There are 11*10 ordered choices of two distinct elements.",
+          "Each unordered pair occurs twice, giving 55. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "test-math-3",
+      "split": "test",
+      "domain": "math",
+      "prompt": "A sequence has a0=11 and a(k+1)=3*a(k)+1. Compute a3. Give the exact result.",
+      "answer": "310",
+      "traces": {
+        "direct": [
+          "Starting at 11, a1=34 and a2=103.",
+          "Then a3=3*103+1=310."
+        ],
+        "verbose": [
+          "Apply the same recurrence once for every increment of the index. The initial value is at index zero, not one. Starting at 11, a1=34 and a2=103.",
+          "The update multiplies the previous value by three and then adds one. Then a3=3*103+1=310."
+        ],
+        "necessary": [
+          "There are three updates from a0 to a3. Stopping at 103 would give a2 and is an off-by-one error. Starting at 11, a1=34 and a2=103.",
+          "Then a3=3*103+1=310. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "test-math-4",
+      "split": "test",
+      "domain": "math",
+      "prompt": "How many shortest paths go 11 steps right and 2 steps up on a grid? Give the exact result.",
+      "answer": "78",
+      "traces": {
+        "direct": [
+          "A shortest path has 13 moves, exactly two of them up.",
+          "Choose the two up positions: C(13,2)=78."
+        ],
+        "verbose": [
+          "Every shortest path must use the prescribed right and up moves; extra detours cannot belong to a shortest path. A shortest path has 13 moves, exactly two of them up.",
+          "Once the upward move positions are fixed, every other move is right, so each choice identifies exactly one path. Choose the two up positions: C(13,2)=78."
+        ],
+        "necessary": [
+          "The two up moves are indistinguishable. Ordered choices would count each path twice; use combinations. A shortest path has 13 moves, exactly two of them up.",
+          "Choose the two up positions: C(13,2)=78. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "test-math-5",
+      "split": "test",
+      "domain": "math",
+      "prompt": "Compute 1/11+1/(11+2) as a reduced fraction. Give the exact result.",
+      "answer": "24/143",
+      "traces": {
+        "direct": [
+          "A common denominator is 143, giving numerator 24.",
+          "Reduce to 24/143."
+        ],
+        "verbose": [
+          "Fractions can be added by placing them over a common denominator and adding the rescaled numerators. A common denominator is 143, giving numerator 24.",
+          "The denominator remains the common denominator during addition; only after summing do we cancel common factors. Reduce to 24/143."
+        ],
+        "necessary": [
+          "Adding denominators directly would give 2/24, which is not the sum. Cross-multiplication gives 24/143. A common denominator is 143, giving numerator 24.",
+          "Reduce to 24/143. This resolves the stated pitfall."
+        ]
+      }
+    },
+    {
+      "id": "test-code-0",
+      "split": "test",
+      "domain": "code",
+      "prompt": "Write Python function rotate_11. Return a new list rotated right by k; accept negative k and an empty list.",
+      "reference": "def rotate_11(xs, k):\n    if not xs: return []\n    k %= len(xs)\n    return xs[-k:] + xs[:-k] if k else list(xs)",
+      "tests": "assert rotate_11([1,2,3],1)==[3,1,2]; assert rotate_11([],4)==[]; assert rotate_11([1,2,3],-1)==[2,3,1]",
+      "traces": {
+        "direct": [
+          "Handle the empty list before taking a modulus; normalize k by the length.",
+          "Join the final k values to the remaining prefix, returning a copy for k=0."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Handle the empty list before taking a modulus; normalize k by the length.",
+          "The result must obey the original public input and output contract. Join the final k values to the remaining prefix, returning a copy for k=0."
+        ],
+        "necessary": [
+          "Taking k modulo len(xs) first would divide by zero on empty input. The empty case must precede normalization. Handle the empty list before taking a modulus; normalize k by the length.",
+          "Join the final k values to the remaining prefix, returning a copy for k=0. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "test-code-1",
+      "split": "test",
+      "domain": "code",
+      "prompt": "Write Python function runs_11. Return a list of (value,count) pairs for consecutive equal runs in a list; an empty list returns [].",
+      "reference": "def runs_11(xs):\n    out=[]\n    for x in xs:\n        if out and out[-1][0]==x: out[-1]=(x,out[-1][1]+1)\n        else: out.append((x,1))\n    return out",
+      "tests": "assert runs_11([2,2,3,2])==[(2,2),(3,1),(2,1)]; assert runs_11([])==[]",
+      "traces": {
+        "direct": [
+          "Scan left to right, keeping the current run in the final output pair.",
+          "Increment its count on equality; otherwise append a fresh pair. An empty scan returns []."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Scan left to right, keeping the current run in the final output pair.",
+          "The result must obey the original public input and output contract. Increment its count on equality; otherwise append a fresh pair. An empty scan returns []."
+        ],
+        "necessary": [
+          "A dictionary of total counts would merge nonconsecutive equal values, violating the run contract; preserve run order. Scan left to right, keeping the current run in the final output pair.",
+          "Increment its count on equality; otherwise append a fresh pair. An empty scan returns []. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "test-code-2",
+      "split": "test",
+      "domain": "code",
+      "prompt": "Write Python function group_11. Group input integers by parity into {0: even_values, 1: odd_values}, preserving order and both keys.",
+      "reference": "def group_11(xs):\n    out={0:[],1:[]}\n    for x in xs: out[x%2].append(x)\n    return out",
+      "tests": "assert group_11([-3,2,7,0])=={0:[2,0],1:[-3,7]}; assert group_11([])=={0:[],1:[]}",
+      "traces": {
+        "direct": [
+          "Initialize both parity buckets, then scan the input in order.",
+          "Append each value to bucket x%2 and return both buckets."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Initialize both parity buckets, then scan the input in order.",
+          "The result must obey the original public input and output contract. Append each value to bucket x%2 and return both buckets."
+        ],
+        "necessary": [
+          "Creating buckets only when first encountered would omit a required key on empty or single-parity input. Initialize both. Initialize both parity buckets, then scan the input in order.",
+          "Append each value to bucket x%2 and return both buckets. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "test-code-3",
+      "split": "test",
+      "domain": "code",
+      "prompt": "Write Python function unique_11. Return the first occurrence of each integer, preserving order, without changing the input.",
+      "reference": "def unique_11(xs):\n    seen=set(); out=[]\n    for x in xs:\n        if x not in seen:\n            seen.add(x); out.append(x)\n    return out",
+      "tests": "assert unique_11([3,1,3,2,1])==[3,1,2]; assert unique_11([])==[]; a=[1,1]; unique_11(a); assert a==[1,1]",
+      "traces": {
+        "direct": [
+          "Keep a membership set and a separate output list.",
+          "Append only unseen integers while scanning left to right; do not modify the input."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Keep a membership set and a separate output list.",
+          "The result must obey the original public input and output contract. Append only unseen integers while scanning left to right; do not modify the input."
+        ],
+        "necessary": [
+          "Converting a set back to a list would not satisfy the first-occurrence ordering requirement. The separate output list is necessary. Keep a membership set and a separate output list.",
+          "Append only unseen integers while scanning left to right; do not modify the input. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "test-code-4",
+      "split": "test",
+      "domain": "code",
+      "prompt": "Write Python function transpose_11. Transpose a rectangular list of lists. Return [] for zero rows or rows of length zero. Return new lists.",
+      "reference": "def transpose_11(rows):\n    if not rows: return []\n    return [[row[j] for row in rows] for j in range(len(rows[0]))]",
+      "tests": "assert transpose_11([[1,2],[3,4]])==[[1,3],[2,4]]; assert transpose_11([])==[]; assert transpose_11([[],[]])==[]",
+      "traces": {
+        "direct": [
+          "For each column index, collect that entry from every row.",
+          "Return [] if there are no rows; a zero-width rectangular input naturally yields no columns."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. For each column index, collect that entry from every row.",
+          "The result must obey the original public input and output contract. Return [] if there are no rows; a zero-width rectangular input naturally yields no columns."
+        ],
+        "necessary": [
+          "Accessing rows[0] before the empty-row-list check would fail. Distinguish no rows from rows with zero width. For each column index, collect that entry from every row.",
+          "Return [] if there are no rows; a zero-width rectangular input naturally yields no columns. This avoids the stated boundary-case failure."
+        ]
+      }
+    },
+    {
+      "id": "test-code-5",
+      "split": "test",
+      "domain": "code",
+      "prompt": "Write Python function prefix_11. Return cumulative sums of a list of integers, without adding an initial zero or modifying the input.",
+      "reference": "def prefix_11(xs):\n    total=0; out=[]\n    for x in xs:\n        total+=x; out.append(total)\n    return out",
+      "tests": "assert prefix_11([2,-4,7])==[2,-2,5]; assert prefix_11([])==[]; a=[1,2]; prefix_11(a); assert a==[1,2]",
+      "traces": {
+        "direct": [
+          "Start with running total zero and an empty output list.",
+          "Add each value before appending the total, producing one output per input value."
+        ],
+        "verbose": [
+          "Consider how the requested transformation works on a list. Start with running total zero and an empty output list.",
+          "The result must obey the original public input and output contract. Add each value before appending the total, producing one output per input value."
+        ],
+        "necessary": [
+          "Appending before adding would produce exclusive prefixes and an unwanted initial zero. The contract requires inclusive sums. Start with running total zero and an empty output list.",
+          "Add each value before appending the total, producing one output per input value. This avoids the stated boundary-case failure."
+        ]
+      }
+    }
+  ]
+}

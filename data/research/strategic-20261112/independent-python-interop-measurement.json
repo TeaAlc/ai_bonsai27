@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-11-12T13:04:18.419203+00:00",
+  "experiment": "python",
+  "run": "results/strategic-20261112/independent-python-interop",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 1,
+      "correct": 0,
+      "normal": 1,
+      "total_tokens": 181,
+      "seconds": 2.4010974729899317,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "python-once": {
+      "cases": 1,
+      "correct": 1,
+      "normal": 1,
+      "total_tokens": 786,
+      "seconds": 4.525248201010982,
+      "paired_losses": [],
+      "paired_wins": [
+        "python-interop"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": -3.3425414364640886,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 3857,
+  "known_issued_tokens_lower_bound": 3857,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 29.635922337998636,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "e5245d53b333f0214d6771cca71e8336108bcc676afb1b5136f78a9126977b5f",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

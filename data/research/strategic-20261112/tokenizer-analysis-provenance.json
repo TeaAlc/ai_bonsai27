@@ -1,0 +1,15 @@
+{
+  "purpose": "Supplementary analysis-source provenance; original evidence indices unchanged",
+  "analyses": [
+    {
+      "artifact": "results/strategic-20261112/contrast-tokenizer-prerequisite",
+      "original_index_sha256": "765c5b4c5200120b7544c19bd7a14ff164819ae87b8ad9f28bfeb745cbfa328a",
+      "analysis_source_sha256": "71c3bd64074af45adb61c67c520c57817fc7e71bb41f11099114e7d5d8a7f166"
+    },
+    {
+      "artifact": "results/strategic-20261112/adjacent-tokenizer-prerequisite",
+      "original_index_sha256": "271eadd47978c514babbe94491d5905ccc96af3bb1b7e202dc5370ffecc04126",
+      "analysis_source_sha256": "878839c07f1dab41cf24216066d6e144b682af1273a388c4866058585efe4e74"
+    }
+  ]
+}

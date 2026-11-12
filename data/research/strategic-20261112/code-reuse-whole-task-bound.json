@@ -1,0 +1,220 @@
+{
+  "kind": "optimistic whole-affected-task bound; not measured intervention",
+  "baseline_index_sha256": "edcea820a57e21afe24a2c2e5cb39716df7921e55e1b159619fd33aab64fb92e",
+  "detector_sha256": "e1c974a168a98c46942266d731f551d66dcd36d8cf84a242181756e4b46bff85",
+  "baseline_completion_tokens": 48925,
+  "matched": [
+    {
+      "case_id": "HumanEval/58",
+      "actual_entire_task_completion_tokens": 502,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 833,
+        "block_start": 369,
+        "block_end": 451,
+        "code_sha256": "370367a5b5859a859ce817e2b871f05cd202e7dfee0c4bc8bbce5a09409abbf7",
+        "function_names": [
+          "common"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/136",
+      "actual_entire_task_completion_tokens": 595,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1243,
+        "block_start": 685,
+        "block_end": 938,
+        "code_sha256": "50a775fa87d7aaef878d6b526050b614e02f0f0801e94c38fc7716c465a55203",
+        "function_names": [
+          "largest_smallest_integers"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/126",
+      "actual_entire_task_completion_tokens": 992,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 2210,
+        "block_start": 840,
+        "block_end": 1236,
+        "code_sha256": "a747c2411684e71ab3d58c17c40c794f6833936914fee433e570a81bbbeb3a77",
+        "function_names": [
+          "is_sorted"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/85",
+      "actual_entire_task_completion_tokens": 408,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 991,
+        "block_start": 605,
+        "block_end": 705,
+        "code_sha256": "964387fb95f83144468f2337d13989d6f68b07184ce181915e632525c351d663",
+        "function_names": [
+          "add"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/107",
+      "actual_entire_task_completion_tokens": 811,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1239,
+        "block_start": 835,
+        "block_end": 1130,
+        "code_sha256": "e99a1ffc98ea276b73e627b36fafb61dbf8d020f4d2625dc4c012c0ac875a3b7",
+        "function_names": [
+          "even_odd_palindrome"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/130",
+      "actual_entire_task_completion_tokens": 2867,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 5351,
+        "block_start": 3522,
+        "block_end": 3758,
+        "code_sha256": "41f10af7da21e1215b9cc0ce6e71e45748db51edb8005abe9a86f0719f40b3b8",
+        "function_names": [
+          "tri"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/101",
+      "actual_entire_task_completion_tokens": 453,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1212,
+        "block_start": 691,
+        "block_end": 774,
+        "code_sha256": "8327ae0d9f146f85821d44b9d7c007f9bfe7c44d426239c9de7c4963e13b77d1",
+        "function_names": [
+          "words_string"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/64",
+      "actual_entire_task_completion_tokens": 536,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1160,
+        "block_start": 581,
+        "block_end": 742,
+        "code_sha256": "73619b451b6ded98cf6a8e75ba29c183f8021c1faf48f4e634f341e2df5181d2",
+        "function_names": [
+          "vowels_count"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/119",
+      "actual_entire_task_completion_tokens": 826,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1773,
+        "block_start": 1152,
+        "block_end": 1513,
+        "code_sha256": "ebb67fbdd53163c9ee52ad4b9fc3df385d090e8724c3681f1cbcca46c3545240",
+        "function_names": [
+          "match_parens",
+          "is_good"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/155",
+      "actual_entire_task_completion_tokens": 531,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1118,
+        "block_start": 532,
+        "block_end": 753,
+        "code_sha256": "2ae9ee657e2d902caa781a9e6605748f8ff9865fe631cc530fe7c0e4e4d0a181",
+        "function_names": [
+          "even_odd_count"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/75",
+      "actual_entire_task_completion_tokens": 1846,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 3970,
+        "block_start": 1340,
+        "block_end": 1828,
+        "code_sha256": "610d2224412ad9d53952fac941c68c9ab19cbd3d240a8a672d1cd834d7ddff56",
+        "function_names": [
+          "is_multiply_prime",
+          "is_prime"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/37",
+      "actual_entire_task_completion_tokens": 781,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 1439,
+        "block_start": 799,
+        "block_end": 1119,
+        "code_sha256": "c2e99b7860d7b69feb69c13c9dcd33a055b1335f8df613bfd1ef097638196500",
+        "function_names": [
+          "sort_even"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    },
+    {
+      "case_id": "HumanEval/59",
+      "actual_entire_task_completion_tokens": 1134,
+      "detector": {
+        "version": 2,
+        "reason": "complete_python_candidate_syntax_only",
+        "received_reasoning_characters": 2506,
+        "block_start": 608,
+        "block_end": 791,
+        "code_sha256": "05aff5847d43b4fcaa8fe26313e1b457235ba33a461d4c78bd681614d84e5d10",
+        "function_names": [
+          "largest_prime_factor"
+        ],
+        "semantic_correctness": "unknown"
+      }
+    }
+  ],
+  "optimistic_max_saving_completion_tokens": 12282,
+  "optimistic_max_saving_fraction": 0.2510373019928462
+}

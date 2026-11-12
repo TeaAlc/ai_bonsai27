@@ -1,0 +1,101 @@
+{
+  "provenance": "Fresh authored synthetic gate; deterministic mathematical references verified before any model inference. Not benchmark tasks or paraphrases.",
+  "cases": [
+    {
+      "id": "fresh-stock",
+      "family": "number",
+      "prompt": "A depot has 193 cartons with 17 bearings each, and ships 641 bearings. How many bearings remain? Put only the integer on the last line.",
+      "answer": "2640"
+    },
+    {
+      "id": "fresh-fraction",
+      "family": "number",
+      "prompt": "Compute 17/24 + 5/18 in lowest terms. Put only the fraction on the last line.",
+      "answer": "71/72"
+    },
+    {
+      "id": "fresh-alternating",
+      "family": "number",
+      "prompt": "Compute 1^2 - 2^2 + 3^2 - 4^2 + ... + 31^2. Put only the integer on the last line.",
+      "answer": "496"
+    },
+    {
+      "id": "fresh-subsets",
+      "family": "number",
+      "prompt": "How many four-element subsets of {2,4,6,9,15,21} have sum at most 40? Put only the integer on the last line.",
+      "answer": "9"
+    },
+    {
+      "id": "fresh-modular",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue of 23^83 modulo 127. Put only the integer on the last line.",
+      "answer": "45"
+    },
+    {
+      "id": "fresh-recurrence",
+      "family": "number",
+      "prompt": "Let a(0)=2 and a(n+1)=3*a(n)-1. Find a(6). Put only the integer on the last line.",
+      "answer": "1094"
+    },
+    {
+      "id": "fresh-calendar",
+      "family": "number",
+      "prompt": "Today is 03/14/2031. What is the date three days later? (A) 03/16/2031 (B) 03/17/2031. Put only the choice letter on the last line.",
+      "answer": "B"
+    },
+    {
+      "id": "fresh-boolean",
+      "family": "number",
+      "prompt": "Evaluate: not (True and False) and (False or True)\nPut only the final answer (number, choice label, or True/False) on the last line.",
+      "answer": "True"
+    },
+    {
+      "id": "fresh-literal-unicode",
+      "family": "literal",
+      "prompt": "Return exactly: \u0141\u00f3d\u017a \ud83e\udd8a \u00abready\u00bb",
+      "answer": "\u0141\u00f3d\u017a \ud83e\udd8a \u00abready\u00bb"
+    },
+    {
+      "id": "fresh-literal-backslash",
+      "family": "literal",
+      "prompt": "Return exactly these characters: C:\\notes\\draft_2.txt",
+      "answer": "C:\\notes\\draft_2.txt"
+    },
+    {
+      "id": "fresh-german",
+      "family": "literal",
+      "prompt": "Return exactly this German sentence: Die blaue T\u00fcr bleibt heute offen.",
+      "answer": "Die blaue T\u00fcr bleibt heute offen."
+    },
+    {
+      "id": "fresh-english",
+      "family": "literal",
+      "prompt": "Return exactly this English sentence: Three quiet birds sit on the wall.",
+      "answer": "Three quiet birds sit on the wall."
+    },
+    {
+      "id": "fresh-code-flatten",
+      "family": "code",
+      "prompt": "Write Python function flatten_once(groups) returning all elements of the input lists in order, flattening exactly one level. Do not modify any input list. Return the complete implementation in one Python code block.",
+      "tests": "a=[[1,2],[],[3]]; assert flatten_once(a)==[1,2,3] and a==[[1,2],[],[3]]\nassert flatten_once([])==[]\nassert flatten_once([[[1]],[[2]]])==[[1],[2]]"
+    },
+    {
+      "id": "fresh-code-rotate",
+      "family": "code",
+      "prompt": "Write Python function rotate_left(items,k) returning a new list obtained by rotating items left by k positions. Normalize k modulo length, including negative k. Empty input returns []. Do not modify items. Return the complete implementation in one Python code block.",
+      "tests": "x=[1,2,3,4]; assert rotate_left(x,1)==[2,3,4,1] and x==[1,2,3,4]\nassert rotate_left(x,-1)==[4,1,2,3]\nassert rotate_left(x,8)==x\nassert rotate_left([],3)==[]"
+    },
+    {
+      "id": "fresh-code-brackets",
+      "family": "code",
+      "prompt": "Write Python function bracket(s) returning the exact string \"\u00ab\" + s + \"\u00bb\". Preserve Unicode characters. Return the complete implementation in one Python code block.",
+      "tests": "assert bracket('\ud842\udfb7')=='\u00ab\ud842\udfb7\u00bb'\nassert bracket('')=='\u00ab\u00bb'\nassert bracket('\u00abx\u00bb')=='\u00ab\u00abx\u00bb\u00bb'"
+    },
+    {
+      "id": "fresh-code-prefix",
+      "family": "code",
+      "prompt": "Write Python function common_prefix(words) returning the longest case-sensitive string prefix shared by all strings in words. Empty input returns an empty string. Do not modify words. Return the complete implementation in one Python code block.",
+      "tests": "assert common_prefix(['stone','stove','stop'])=='sto'\nassert common_prefix([])==''\nassert common_prefix([''])==''\nassert common_prefix(['Alpha','alpha'])==''\nx=['abc','ab']; assert common_prefix(x)=='ab' and x==['abc','ab']"
+    }
+  ]
+}

@@ -28,7 +28,12 @@ CAVEMAN = (
     'continue. Do not invent abbreviations. Write the final answer normally, '
     'preserving code, requested explanations, and the requested format.'
 )
-POLICIES = ('baseline', 'compact', 'draft', 'compact-budget', 'budget', 'concise', 'checked-budget', 'caveman')
+CHINESE = (
+    'Use Chinese for reasoning. Preserve mathematical notation, code identifiers, '
+    'and quoted text exactly. Give the final answer in the language and format '
+    'requested by the user.'
+)
+POLICIES = ('baseline', 'compact', 'draft', 'compact-budget', 'budget', 'concise', 'checked-budget', 'caveman', 'chinese')
 
 
 def apply_policy(request, policy, budget=512):
@@ -41,7 +46,7 @@ def apply_policy(request, policy, budget=512):
     messages = result.get('messages')
     if not isinstance(messages, list) or not messages:
         raise ValueError('A nonempty messages array is required')
-    instruction = (CAVEMAN if policy == 'caveman' else DRAFT if policy == 'draft'
+    instruction = (CHINESE if policy == 'chinese' else CAVEMAN if policy == 'caveman' else DRAFT if policy == 'draft'
                    else CONCISE if policy == 'concise' else COMPACT)
     # Append to an existing system message without changing its position or role.
     if policy in ('budget', 'checked-budget'):

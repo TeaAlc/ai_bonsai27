@@ -1,0 +1,10 @@
+{
+  "run": "results/strategic-20261112/independent-router-train",
+  "status": "failed",
+  "error": "ValueError: Controller requires one nonstreamed medium text completion capped at 4096 or 8192 tokens without tools or an existing budget",
+  "measured_rows": 0,
+  "total_issued_tokens": 472,
+  "unknown_usage_artifacts": [],
+  "index_sha256": "f482b08600b10582d165b96e05c882d4e11a352773aaa32847f5bbf9e95662ba",
+  "quality_acceptance": false
+}

@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-11-12T14:02:19.516669+00:00",
+  "experiment": "skills",
+  "run": "results/strategic-20261112/independent-skill-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 16,
+      "correct": 13,
+      "normal": 16,
+      "total_tokens": 14366,
+      "seconds": 233.385894120991,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false,
+      "seconds_diagnostic_only": true
+    },
+    "retrieved-skill": {
+      "cases": 16,
+      "correct": 16,
+      "normal": 16,
+      "total_tokens": 15743,
+      "seconds": 273.92601011903025,
+      "paired_losses": [],
+      "paired_wins": [
+        "skill-brackets",
+        "skill-power",
+        "skill-lattice"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": -0.09585131560629256,
+      "eligible_for_next_gate": false,
+      "seconds_diagnostic_only": true
+    }
+  },
+  "total_issued_tokens": 31053,
+  "known_issued_tokens_lower_bound": 31053,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 539.6478427340044,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "6bee67262335394f840343500b89ac6df7833df80ff6efa145868991c499e4e9",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance.",
+  "warmed_comparison_valid": false,
+  "decision": "Reject: insufficient token savings; measured times diagnostic only because augmented-path warmups were missing."
+}

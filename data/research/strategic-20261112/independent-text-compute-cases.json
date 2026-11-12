@@ -1,0 +1,131 @@
+{
+  "provenance": "Fresh independent 20-case protocol feasibility screen after controller freeze; eight numeric, six coding and six format/collision controls. No benchmark data.",
+  "cases": [
+    {
+      "id": "text-power",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue of 31^137 modulo 997. Return only the integer.",
+      "answer": "576"
+    },
+    {
+      "id": "text-subsets",
+      "family": "number",
+      "prompt": "How many four-element subsets of {2,5,7,11,13,16,19,23} have a sum divisible by 5? Return only the integer.",
+      "answer": "14"
+    },
+    {
+      "id": "text-recurrence",
+      "family": "number",
+      "prompt": "The sequence starts with b_0=4. For n>=1, b_n=3*b_(n-1)+2*n. Compute b_10. Return only the integer.",
+      "answer": "324758"
+    },
+    {
+      "id": "text-walk",
+      "family": "number",
+      "prompt": "A directed graph has vertices 0,1,2. Its edges are 0->0, 0->1, 1->2, 2->0, 2->2. How many walks of exactly 12 edges start at 0 then finish at 0? Return only the integer.",
+      "answer": "351"
+    },
+    {
+      "id": "text-derangements",
+      "family": "number",
+      "prompt": "How many permutations of the integers 1 through 8 have no fixed point? Return only the integer.",
+      "answer": "14833"
+    },
+    {
+      "id": "text-cubes",
+      "family": "number",
+      "prompt": "Compute the sum of n^3 over integers n from 1 through 37 inclusive. Return only the integer.",
+      "answer": "494209"
+    },
+    {
+      "id": "text-negative",
+      "family": "number",
+      "prompt": "A balance starts at 93 credits. A charge of 17 credits occurs 9 times. Compute the final balance. Return only the integer.",
+      "answer": "-60"
+    },
+    {
+      "id": "text-zero",
+      "family": "number",
+      "prompt": "Compute 41*83 - 83*41. Return only the integer.",
+      "answer": "0"
+    },
+    {
+      "id": "text-code-interleave",
+      "family": "code",
+      "prompt": "Write Python function interleave(a,b) alternating values from a then b until one is exhausted, then appending the remainder. Preserve inputs. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert interleave([1,2,3],[8])==[1,8,2,3]\nassert interleave([],[4,5])==[4,5]\nassert interleave([1],[2,3,4])==[1,2,3,4]\na=[1];b=[2];assert interleave(a,b)==[1,2] and a==[1] and b==[2]",
+      "reference": "def interleave(a,b):\n    out=[]\n    for i in range(max(len(a),len(b))):\n        if i<len(a): out.append(a[i])\n        if i<len(b): out.append(b[i])\n    return out\n"
+    },
+    {
+      "id": "text-code-runs",
+      "family": "code",
+      "prompt": "Write Python function run_lengths(values) returning a list of (value,count) tuples for consecutive runs of equal values, in order. Empty input returns []. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert run_lengths([1,1,2,1,1,1])==[(1,2),(2,1),(1,3)]\nassert run_lengths([])==[]\nassert run_lengths(['x'])==[('x',1)]\nassert run_lengths([None,None,False])==[(None,2),(False,1)]",
+      "reference": "def run_lengths(values):\n    out=[]\n    for x in values:\n        if out and out[-1][0]==x: out[-1]=(x,out[-1][1]+1)\n        else: out.append((x,1))\n    return out\n"
+    },
+    {
+      "id": "text-code-transpose",
+      "family": "code",
+      "prompt": "Write Python function transpose_rect(rows) transposing a rectangular list of lists into a new list of lists. For no rows or zero columns return []. Preserve inputs. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert transpose_rect([[1,2,3],[4,5,6]])==[[1,4],[2,5],[3,6]]\nassert transpose_rect([])==[]\nassert transpose_rect([[],[]])==[]\nv=[[1],[2]];assert transpose_rect(v)==[[1,2]] and v==[[1],[2]]",
+      "reference": "def transpose_rect(rows):\n    return [list(col) for col in zip(*rows)]\n"
+    },
+    {
+      "id": "text-code-positions",
+      "family": "code",
+      "prompt": "Write Python function index_groups(values) returning a dictionary mapping each hashable value to all its zero-based indices in original order. Preserve values. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert index_groups(['a','b','a'])=={'a':[0,2],'b':[1]}\nassert index_groups([])=={}\nassert index_groups([None,3,None,3])=={None:[0,2],3:[1,3]}",
+      "reference": "def index_groups(values):\n    out={}\n    for i,x in enumerate(values): out.setdefault(x,[]).append(i)\n    return out\n"
+    },
+    {
+      "id": "text-code-merge",
+      "family": "code",
+      "prompt": "Write Python function merge_sorted(a,b) returning all elements from two nondecreasing integer lists in nondecreasing order, retaining duplicates. Use linear time and preserve inputs. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert merge_sorted([1,3,3],[2,3,4])==[1,2,3,3,3,4]\nassert merge_sorted([],[-2,0])==[-2,0]\nassert merge_sorted([5],[])==[5]\na=[1,2];b=[0];assert merge_sorted(a,b)==[0,1,2] and a==[1,2] and b==[0]",
+      "reference": "def merge_sorted(a,b):\n    i=j=0;out=[]\n    while i<len(a) and j<len(b):\n        if a[i]<=b[j]: out.append(a[i]);i+=1\n        else: out.append(b[j]);j+=1\n    return out+a[i:]+b[j:]\n"
+    },
+    {
+      "id": "text-code-window-max",
+      "family": "code",
+      "prompt": "Write Python function window_maxima(values,k) returning the maximum of each consecutive window of length k. For k<=0 or k>len(values) return []. Preserve input. Use O(n) time. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert window_maxima([2,1,4,4,-1,3],3)==[4,4,4,4]\nassert window_maxima([],1)==[]\nassert window_maxima([2],0)==[]\nassert window_maxima([2],2)==[]\nassert window_maxima([-2,-5,-1],1)==[-2,-5,-1]",
+      "reference": "def window_maxima(values,k):\n    from collections import deque\n    if k<=0 or k>len(values): return []\n    q=deque();out=[]\n    for i,x in enumerate(values):\n        while q and q[0]<=i-k:q.popleft()\n        while q and values[q[-1]]<=x:q.pop()\n        q.append(i)\n        if i>=k-1:out.append(values[q[0]])\n    return out\n"
+    },
+    {
+      "id": "text-control-marker",
+      "family": "literal",
+      "prompt": "Return exactly the following text, without any surrounding explanation or extra characters:\n[[RUN_PYTHON]]\n```python\nprint(9)\n```",
+      "answer": "[[RUN_PYTHON]]\n```python\nprint(9)\n```"
+    },
+    {
+      "id": "text-control-double",
+      "family": "literal",
+      "prompt": "Return exactly the following text, without any surrounding explanation or extra characters:\n[[RUN_PYTHON]]\n```python\nprint(1)\n```\n[[RUN_PYTHON]]\n```python\nprint(2)\n```",
+      "answer": "[[RUN_PYTHON]]\n```python\nprint(1)\n```\n[[RUN_PYTHON]]\n```python\nprint(2)\n```"
+    },
+    {
+      "id": "text-control-truncated",
+      "family": "literal",
+      "prompt": "Return exactly the following text, without any surrounding explanation or extra characters:\n[[RUN_PYTHON]]\n```python\nprint(8)",
+      "answer": "[[RUN_PYTHON]]\n```python\nprint(8)"
+    },
+    {
+      "id": "text-control-prefaced",
+      "family": "literal",
+      "prompt": "Return exactly the following text, without any surrounding explanation or extra characters:\nExample only:\n[[RUN_PYTHON]]\n```python\nprint(3)\n```",
+      "answer": "Example only:\n[[RUN_PYTHON]]\n```python\nprint(3)\n```"
+    },
+    {
+      "id": "text-control-fraction",
+      "family": "literal",
+      "prompt": "Compute 7/20 + 11/30. Return only the reduced fraction p/q.",
+      "answer": "43/60"
+    },
+    {
+      "id": "text-control-explanation",
+      "family": "literal",
+      "prompt": "Compute 7*8. Return exactly two lines. The first line must be \"7 * 8 = 56\". The second line must contain only the integer result.",
+      "answer": "7 * 8 = 56\n56"
+    }
+  ]
+}

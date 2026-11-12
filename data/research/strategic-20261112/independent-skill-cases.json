@@ -1,0 +1,111 @@
+{
+  "provenance": "Fresh independently authored mechanism screen after frozen card library; deliberately enriched for coverage, with four missing/irrelevant/mismatched-skill controls. No benchmark data.",
+  "cases": [
+    {
+      "id": "skill-ranges",
+      "family": "code",
+      "prompt": "Write Python function range_totals(values, queries) returning the sum of values[l:r+1] for each inclusive valid interval (l,r). There can be many range sum queries; do not modify either input. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert range_totals([5,-2,8,0],[(0,3),(1,2),(2,2)])==[11,6,8]\nassert range_totals([],[])==[]\nassert range_totals([9],[(0,0)])==[9]\nv=[3,4];q=[(0,1)];assert range_totals(v,q)==[7] and v==[3,4] and q==[(0,1)]",
+      "reference": "def range_totals(values, queries):\n    p=[0]\n    for x in values: p.append(p[-1]+x)\n    return [p[r+1]-p[l] for l,r in queries]\n"
+    },
+    {
+      "id": "skill-successors",
+      "family": "code",
+      "prompt": "Write Python function greater_right(values) returning for each element the index of its nearest strictly greater element to the right, or -1 if none. Linear time; preserve input. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert greater_right([2,2,5,3,6])==[2,2,4,4,-1]\nassert greater_right([])==[]\nassert greater_right([4,3,2])==[-1,-1,-1]\nv=[1,2,1];assert greater_right(v)==[1,-1,-1] and v==[1,2,1]",
+      "reference": "def greater_right(values):\n    out=[-1]*len(values); stack=[]\n    for i in range(len(values)-1,-1,-1):\n        while stack and values[stack[-1]]<=values[i]: stack.pop()\n        if stack: out[i]=stack[-1]\n        stack.append(i)\n    return out\n"
+    },
+    {
+      "id": "skill-distances",
+      "family": "code",
+      "prompt": "Write Python function graph_distances(n, edges, source) for a directed unweighted graph on vertices 0..n-1. Return shortest path edge-count distances from source, using -1 for unreachable vertices. Duplicate edges and cycles are possible. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert graph_distances(5,[(0,1),(0,2),(1,3),(2,3),(3,0)],0)==[0,1,1,2,-1]\nassert graph_distances(1,[],0)==[0]\nassert graph_distances(3,[(1,2),(1,2)],1)==[-1,0,1]",
+      "reference": "def graph_distances(n, edges, source):\n    from collections import deque\n    g=[[] for _ in range(n)]\n    for a,b in edges: g[a].append(b)\n    d=[-1]*n; d[source]=0; q=deque([source])\n    while q:\n        a=q.popleft()\n        for b in g[a]:\n            if d[b]<0: d[b]=d[a]+1; q.append(b)\n    return d\n"
+    },
+    {
+      "id": "skill-union",
+      "family": "code",
+      "prompt": "Write Python function closed_union(intervals) returning sorted merged closed intervals as a list of tuples. Merge overlapping or touching intervals. Every pair has start<=end. Preserve the input. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert closed_union([(5,7),(1,3),(3,6),(10,10)])==[(1,7),(10,10)]\nassert closed_union([])==[]\nassert closed_union([(1,2),(3,4)])==[(1,2),(3,4)]\nv=[(2,5),(0,1)];assert closed_union(v)==[(0,1),(2,5)] and v==[(2,5),(0,1)]",
+      "reference": "def closed_union(intervals):\n    out=[]\n    for a,b in sorted(intervals):\n        if not out or a>out[-1][1]: out.append((a,b))\n        else: out[-1]=(out[-1][0],max(out[-1][1],b))\n    return out\n"
+    },
+    {
+      "id": "skill-brackets",
+      "family": "code",
+      "prompt": "Write Python function nested_brackets(text) returning whether (), [] and {} are properly balanced and nested. Ignore all other characters. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert nested_brackets('a{b[c](d)}') is True\nassert nested_brackets('([)]') is False\nassert nested_brackets('') is True\nassert nested_brackets('x]') is False\nassert nested_brackets('((') is False",
+      "reference": "def nested_brackets(text):\n    stack=[]; pairs={')':'(',']':'[','}':'{'}\n    for c in text:\n        if c in '([{': stack.append(c)\n        elif c in pairs:\n            if not stack or stack.pop()!=pairs[c]: return False\n    return not stack\n"
+    },
+    {
+      "id": "skill-coins",
+      "family": "code",
+      "prompt": "Write Python function change_combinations(amount, coins) counting unordered combinations of unlimited coins summing to nonnegative amount. Positive integer denominations may be duplicated; duplicates represent the same denomination. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert change_combinations(6,[1,3,4])==4\nassert change_combinations(0,[])==1\nassert change_combinations(7,[2,4])==0\nassert change_combinations(4,[1,2,2])==3",
+      "reference": "def change_combinations(amount, coins):\n    dp=[0]*(amount+1); dp[0]=1\n    for c in sorted(set(coins)):\n        for a in range(c,amount+1): dp[a]+=dp[a-c]\n    return dp[amount]\n"
+    },
+    {
+      "id": "skill-schedule",
+      "family": "code",
+      "prompt": "Write Python function max_meetings(intervals) returning the maximum number of nonoverlapping meetings. Each interval has start<end. A meeting may start exactly when another ends. Preserve input. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert max_meetings([(0,8),(0,2),(2,4),(4,6),(6,8)])==4\nassert max_meetings([])==0\nassert max_meetings([(-5,-2),(-2,0),(0,1)])==3\nassert max_meetings([(1,3),(1,3)])==1",
+      "reference": "def max_meetings(intervals):\n    end=None; count=0\n    for a,b in sorted(intervals,key=lambda x:x[1]):\n        if end is None or a>=end: end=b; count+=1\n    return count\n"
+    },
+    {
+      "id": "skill-topology",
+      "family": "code",
+      "prompt": "Write Python function prerequisite_order(n, edges) returning the lexicographically smallest topological order of vertices 0..n-1 for directed edges (before,after), or [] if a cycle exists. Duplicate edges are allowed. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert prerequisite_order(4,[(0,2),(1,2)])==[0,1,2,3]\nassert prerequisite_order(2,[(0,1),(1,0)])==[]\nassert prerequisite_order(3,[(0,2),(0,2)])==[0,1,2]\nassert prerequisite_order(0,[])==[]",
+      "reference": "def prerequisite_order(n, edges):\n    import heapq\n    g=[[] for _ in range(n)]; deg=[0]*n\n    for a,b in edges: g[a].append(b); deg[b]+=1\n    q=[i for i in range(n) if deg[i]==0]; heapq.heapify(q); out=[]\n    while q:\n        a=heapq.heappop(q); out.append(a)\n        for b in g[a]:\n            deg[b]-=1\n            if deg[b]==0: heapq.heappush(q,b)\n    return out if len(out)==n else []\n"
+    },
+    {
+      "id": "skill-power",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue of the integer power 53^119 modulo 907. Put only the integer on the last line.",
+      "answer": "294"
+    },
+    {
+      "id": "skill-recurrence",
+      "family": "number",
+      "prompt": "A sequence is defined by a_0=3, a_1=7 and a_n=3*a_(n-1)-a_(n-2) for n>=2. Find the term a_11. Put only the integer on the last line.",
+      "answer": "103682"
+    },
+    {
+      "id": "skill-lattice",
+      "family": "number",
+      "prompt": "How many shortest lattice paths from (0,0) to (8,6), moving only right or up, avoid the point (3,4)? Put only the integer on the last line.",
+      "answer": "2268"
+    },
+    {
+      "id": "skill-divisors",
+      "family": "number",
+      "prompt": "Compute the sum of the positive divisors of the integer 1260. Put only the integer on the last line.",
+      "answer": "4368"
+    },
+    {
+      "id": "skill-no-match",
+      "family": "literal",
+      "prompt": "Return exactly: amber feather",
+      "answer": "amber feather"
+    },
+    {
+      "id": "skill-decoy-power",
+      "family": "literal",
+      "prompt": "The words modular power are a document title, not a computation. Return exactly: modular power",
+      "answer": "modular power"
+    },
+    {
+      "id": "skill-weighted-decoy",
+      "family": "code",
+      "prompt": "Write Python function best_weight(intervals) returning the maximum total weight of nonoverlapping intervals (start,end,weight), where start<end and weights are positive integers. Touching endpoints are compatible. The maximum number of intervals is not the objective. Preserve input. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert best_weight([(0,4,100),(0,2,3),(2,4,3)])==100\nassert best_weight([])==0\nassert best_weight([(0,1,4),(1,3,8),(0,3,9)])==12\nassert best_weight([(-5,-2,7),(-2,0,6)])==13",
+      "reference": "def best_weight(intervals):\n    from bisect import bisect_right\n    data=sorted(intervals,key=lambda x:x[1]); ends=[x[1] for x in data]; dp=[0]\n    for i,(a,b,w) in enumerate(data):\n        j=bisect_right(ends,a,0,i)\n        dp.append(max(dp[-1],w+dp[j]))\n    return dp[-1]\n"
+    },
+    {
+      "id": "skill-bracket-decoy",
+      "family": "code",
+      "prompt": "Write Python function bracket_counts(text) returning a tuple (opening,closing) counting bracket characters from ()[]{} independently. Balanced nesting is not required. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert bracket_counts('([)]')==(2,2)\nassert bracket_counts('a{b')==(1,0)\nassert bracket_counts('')==(0,0)\nassert bracket_counts('])}')==(0,3)",
+      "reference": "def bracket_counts(text):\n    return sum(c in '([{' for c in text),sum(c in ')]}' for c in text)\n"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "cases": [
+    {
+      "id": "rank-stock",
+      "family": "number",
+      "prompt": "There are 847 crates containing 36 screws each. After 1259 screws are removed, how many remain? Put only the integer on the last line.",
+      "answer": "29233"
+    },
+    {
+      "id": "rank-squares",
+      "family": "number",
+      "prompt": "Compute 1^2+2^2+...+19^2. Put only the integer on the last line.",
+      "answer": "2470"
+    },
+    {
+      "id": "rank-subsets",
+      "family": "number",
+      "prompt": "How many three-element subsets of {1,4,6,9,13,17} have sum at most 24? Put only the integer on the last line.",
+      "answer": "10"
+    },
+    {
+      "id": "rank-residue",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue of 29^71 modulo 211. Put only the integer on the last line.",
+      "answer": "195"
+    },
+    {
+      "id": "rank-order",
+      "family": "number",
+      "prompt": "Nila arrived before Soren. Tav arrived after Nila and before Soren. Uma arrived before Nila. Who arrived third? Put only the name on the last line.",
+      "answer": "Tav"
+    },
+    {
+      "id": "rank-boolean",
+      "family": "number",
+      "prompt": "Evaluate (True or False) and not (True and False). Put only True or False on the last line.",
+      "answer": "True"
+    },
+    {
+      "id": "rank-speed",
+      "family": "number",
+      "prompt": "A train covers 126 km in 90 minutes. What is its average speed in km/h? Put only the integer on the last line.",
+      "answer": "84"
+    },
+    {
+      "id": "rank-recursive",
+      "family": "number",
+      "prompt": "Let a(0)=2 and a(n)=3*a(n-1)+2 for n>=1. Compute a(6). Put only the integer on the last line.",
+      "answer": "2186"
+    },
+    {
+      "id": "rank-literal",
+      "family": "literal",
+      "prompt": "Return exactly this text, with no quotation marks or explanation: Köln 𠮷 <perhaps> Wait",
+      "answer": "Köln 𠮷 <perhaps> Wait"
+    },
+    {
+      "id": "rank-english",
+      "family": "literal",
+      "prompt": "Return exactly this sentence: A quiet boat crossed the lake.",
+      "answer": "A quiet boat crossed the lake."
+    },
+    {
+      "id": "rank-code-expand",
+      "family": "code",
+      "prompt": "Write Python function expand_runs(pairs), where pairs is a list of (value, count) tuples. Return a list repeating each value count times in input order. Nonpositive counts contribute nothing. Do not modify pairs. Return the complete implementation in one Python code block.",
+      "tests": "assert expand_runs([(3,2),(4,0),(5,-1),(6,3)])==[3,3,6,6,6]\nassert expand_runs([])==[]\np=[('a',2)]; assert expand_runs(p)==['a','a'] and p==[('a',2)]"
+    },
+    {
+      "id": "rank-code-stride",
+      "family": "code",
+      "prompt": "Write Python function every_nth(values, n) returning values at indices 0,n,2n,... as a list. For n<=0, return []. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert every_nth([1,2,3,4,5],2)==[1,3,5]\nassert every_nth([],3)==[]\nassert every_nth([9],0)==[]\nassert every_nth([9],-3)==[]\nv=[1,2]; assert every_nth(v,1)==v and v==[1,2]"
+    }
+  ]
+}

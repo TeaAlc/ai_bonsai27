@@ -1,0 +1,101 @@
+{
+  "provenance": "Independently authored before calculator model inference; no benchmark data. Reference arithmetic calculated locally before calls.",
+  "cases": [
+    {
+      "id": "warehouse",
+      "family": "number",
+      "prompt": "A warehouse has 184 cartons of 37 pieces and ships 2195 pieces. How many pieces remain? Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "4613"
+    },
+    {
+      "id": "rational",
+      "family": "number",
+      "prompt": "Compute 19/28 + 11/42 exactly. Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "79/84"
+    },
+    {
+      "id": "discount",
+      "family": "number",
+      "prompt": "An item costs 840. A 15 percent discount is applied, followed by 8 percent tax on the discounted price. What is the exact final price? Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "19278/25"
+    },
+    {
+      "id": "weighted",
+      "family": "number",
+      "prompt": "A blend uses 17 kg at 36 currency units per kg and 23 kg at 44 units per kg. What is the mean price per kg? Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "203/5"
+    },
+    {
+      "id": "committee",
+      "family": "number",
+      "prompt": "How many 5-person committees can be chosen from 18 people? Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "8568"
+    },
+    {
+      "id": "probability",
+      "family": "number",
+      "prompt": "A bag has 7 red balls and 9 blue balls. Two balls are drawn without replacement. What is the probability that both are red? Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "7/40"
+    },
+    {
+      "id": "modular",
+      "family": "number",
+      "prompt": "What is the least nonnegative residue of 17^43 modulo 101? Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "65"
+    },
+    {
+      "id": "gcd",
+      "family": "number",
+      "prompt": "Find the greatest common divisor of 16632 and 22680. Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "1512"
+    },
+    {
+      "id": "series",
+      "family": "number",
+      "prompt": "Compute the sum of 7*n+3 for all integer n from 1 through 41. Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "6150"
+    },
+    {
+      "id": "recurrence",
+      "family": "number",
+      "prompt": "Let a0=3 and a(n+1)=2*a(n)+5. Compute a7. Put only an integer, or a reduced fraction p/q if the result is not an integer, on the last line.",
+      "answer": "1019"
+    },
+    {
+      "id": "logic",
+      "family": "number",
+      "prompt": "Evaluate not (False and True) and (False or True). Put only True or False on the last line.",
+      "answer": "True"
+    },
+    {
+      "id": "units",
+      "family": "number",
+      "prompt": "A machine produces 47 pieces every 12 minutes. At the same constant rate, how many pieces does it produce in 3 hours? Put only the integer on the last line.",
+      "answer": "705"
+    },
+    {
+      "id": "literal",
+      "family": "literal",
+      "prompt": "Return exactly: naïve 🐢 «done»",
+      "answer": "naïve 🐢 «done»"
+    },
+    {
+      "id": "english",
+      "family": "literal",
+      "prompt": "Return exactly this sentence: The copper bell rings twice.",
+      "answer": "The copper bell rings twice."
+    },
+    {
+      "id": "code-pairs",
+      "family": "code",
+      "prompt": "Write Python function adjacent_pairs(items), returning consecutive overlapping pairs as tuples. Empty input or one item returns []. Do not modify input. Return the complete implementation in one Python code block.",
+      "tests": "assert adjacent_pairs([2,5,9])==[(2,5),(5,9)]\nassert adjacent_pairs([])==[]\nassert adjacent_pairs([4])==[]\nv=[1,2];assert adjacent_pairs(v)==[(1,2)] and v==[1,2]"
+    },
+    {
+      "id": "code-text",
+      "family": "code",
+      "prompt": "Write Python function label(s) returning the exact concatenation of \"Status «\", s, and \"» — Łódź\". Return the complete implementation in one Python code block.",
+      "tests": "assert label(\"𠮷\")==\"Status «𠮷» — Łódź\"\nassert label(\"\")==\"Status «» — Łódź\""
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "recorded_at": "2026-11-12T13:25:52.012759+00:00",
+  "source": "results/strategic-20261112/independent-python-pilot",
+  "index_sha256": "65807caafd0a3b6be5e959003bd265e8ff625b43535e9775acee756e08c35140",
+  "baseline_tokens": 27924,
+  "candidate_tokens": 14590,
+  "second_call_count": 12,
+  "second_call_tokens": 5352,
+  "optimistic_candidate_tokens_if_all_second_calls_free": 9238,
+  "optimistic_reduction_vs_baseline": 0.6691734708494486,
+  "notice": "Grade-free impossible-deletion bound, not a deployed policy or quality measurement. Public-format support, execution success, fallback and semantic correctness not assumed. No old answer is regraded."
+}

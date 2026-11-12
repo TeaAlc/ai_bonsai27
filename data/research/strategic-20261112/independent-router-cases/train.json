@@ -1,0 +1,205 @@
+{
+  "provenance": "Independent deterministic authored templates; no benchmark data.",
+  "cases": [
+    {
+      "id": "modular-0",
+      "family": "number",
+      "partition": "train",
+      "template_family": "modular",
+      "prompt": "Find the least nonnegative residue of 17^61 modulo 101. Put only the exact answer on the last line.",
+      "answer": "17"
+    },
+    {
+      "id": "subsets-0",
+      "family": "number",
+      "partition": "train",
+      "template_family": "subsets",
+      "prompt": "How many four-element subsets of [1, 3, 6, 10, 14, 19, 25] have sum at most 35? Put only the exact answer on the last line.",
+      "answer": "8"
+    },
+    {
+      "id": "coins-0",
+      "family": "number",
+      "partition": "train",
+      "template_family": "coins",
+      "prompt": "How many unordered multisets of coins of values 2, 5 and 9 sum to 27? Unlimited copies are available; the empty multiset counts only for target zero. Put only the exact answer on the last line.",
+      "answer": "7"
+    },
+    {
+      "id": "fractions-0",
+      "family": "number",
+      "partition": "train",
+      "template_family": "fractions",
+      "prompt": "Compute (7/18) + (11/27) - (2/9). Use a reduced p/q fraction, or an integer if the denominator is one. Put only the exact answer on the last line.",
+      "answer": "31/54"
+    },
+    {
+      "id": "code-runs-0",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-runs",
+      "prompt": "Write Python function run_lengths_0(values) returning (value, count) tuples for each maximal adjacent run of equal values, preserving run order. Empty input returns []. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert run_lengths_0([])==[]\nassert run_lengths_0([1,1,2,1])==[(1,2),(2,1),(1,1)]\nv=['𠮷','𠮷','x']; assert run_lengths_0(v)==[('𠮷',2),('x',1)] and v==['𠮷','𠮷','x']\nassert run_lengths_0([None,None,False,False])==[(None,2),(False,2)]",
+      "reference": "def run_lengths_0(values):\n    result = []\n    for value in values:\n        if result and result[-1][0] == value:\n            result[-1] = (value, result[-1][1]+1)\n        else:\n            result.append((value, 1))\n    return result\n"
+    },
+    {
+      "id": "code-rotation-0",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-rotation",
+      "prompt": "Write Python function rotate_copy_0(values, k) returning a new list rotated left by k positions; negative k rotates right. Handle empty lists and large k. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert rotate_copy_0([],7)==[]\nassert rotate_copy_0([1,2,3,4],-1)==[4,1,2,3]\nassert rotate_copy_0([1,2,3],7)==[2,3,1]\nv=[1,2]; r=rotate_copy_0(v,0); r.append(3); assert v==[1,2]",
+      "reference": "def rotate_copy_0(values, k):\n    if not values:\n        return []\n    k %= len(values)\n    return values[k:] + values[:k]\n"
+    },
+    {
+      "id": "modular-1",
+      "family": "number",
+      "partition": "train",
+      "template_family": "modular",
+      "prompt": "Find the least nonnegative residue of 19^73 modulo 103. Put only the exact answer on the last line.",
+      "answer": "60"
+    },
+    {
+      "id": "subsets-1",
+      "family": "number",
+      "partition": "train",
+      "template_family": "subsets",
+      "prompt": "How many four-element subsets of [1, 4, 7, 11, 15, 20, 26] have sum at most 38? Put only the exact answer on the last line.",
+      "answer": "8"
+    },
+    {
+      "id": "coins-1",
+      "family": "number",
+      "partition": "train",
+      "template_family": "coins",
+      "prompt": "How many unordered multisets of coins of values 2, 5 and 9 sum to 31? Unlimited copies are available; the empty multiset counts only for target zero. Put only the exact answer on the last line.",
+      "answer": "8"
+    },
+    {
+      "id": "fractions-1",
+      "family": "number",
+      "partition": "train",
+      "template_family": "fractions",
+      "prompt": "Compute (8/19) + (12/28) - (2/10). Use a reduced p/q fraction, or an integer if the denominator is one. Put only the exact answer on the last line.",
+      "answer": "432/665"
+    },
+    {
+      "id": "code-runs-1",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-runs",
+      "prompt": "Write Python function run_lengths_1(values) returning (value, count) tuples for each maximal adjacent run of equal values, preserving run order. Empty input returns []. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert run_lengths_1([])==[]\nassert run_lengths_1([1,1,2,1])==[(1,2),(2,1),(1,1)]\nv=['𠮷','𠮷','x']; assert run_lengths_1(v)==[('𠮷',2),('x',1)] and v==['𠮷','𠮷','x']\nassert run_lengths_1([None,None,False,False])==[(None,2),(False,2)]",
+      "reference": "def run_lengths_1(values):\n    result = []\n    for value in values:\n        if result and result[-1][0] == value:\n            result[-1] = (value, result[-1][1]+1)\n        else:\n            result.append((value, 1))\n    return result\n"
+    },
+    {
+      "id": "code-rotation-1",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-rotation",
+      "prompt": "Write Python function rotate_copy_1(values, k) returning a new list rotated left by k positions; negative k rotates right. Handle empty lists and large k. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert rotate_copy_1([],7)==[]\nassert rotate_copy_1([1,2,3,4],-1)==[4,1,2,3]\nassert rotate_copy_1([1,2,3],7)==[2,3,1]\nv=[1,2]; r=rotate_copy_1(v,0); r.append(3); assert v==[1,2]",
+      "reference": "def rotate_copy_1(values, k):\n    if not values:\n        return []\n    k %= len(values)\n    return values[k:] + values[:k]\n"
+    },
+    {
+      "id": "modular-2",
+      "family": "number",
+      "partition": "train",
+      "template_family": "modular",
+      "prompt": "Find the least nonnegative residue of 21^85 modulo 107. Put only the exact answer on the last line.",
+      "answer": "77"
+    },
+    {
+      "id": "subsets-2",
+      "family": "number",
+      "partition": "train",
+      "template_family": "subsets",
+      "prompt": "How many four-element subsets of [1, 5, 8, 12, 16, 21, 27] have sum at most 41? Put only the exact answer on the last line.",
+      "answer": "8"
+    },
+    {
+      "id": "coins-2",
+      "family": "number",
+      "partition": "train",
+      "template_family": "coins",
+      "prompt": "How many unordered multisets of coins of values 2, 5 and 9 sum to 35? Unlimited copies are available; the empty multiset counts only for target zero. Put only the exact answer on the last line.",
+      "answer": "10"
+    },
+    {
+      "id": "fractions-2",
+      "family": "number",
+      "partition": "train",
+      "template_family": "fractions",
+      "prompt": "Compute (9/20) + (13/29) - (2/11). Use a reduced p/q fraction, or an integer if the denominator is one. Put only the exact answer on the last line.",
+      "answer": "4571/6380"
+    },
+    {
+      "id": "code-runs-2",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-runs",
+      "prompt": "Write Python function run_lengths_2(values) returning (value, count) tuples for each maximal adjacent run of equal values, preserving run order. Empty input returns []. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert run_lengths_2([])==[]\nassert run_lengths_2([1,1,2,1])==[(1,2),(2,1),(1,1)]\nv=['𠮷','𠮷','x']; assert run_lengths_2(v)==[('𠮷',2),('x',1)] and v==['𠮷','𠮷','x']\nassert run_lengths_2([None,None,False,False])==[(None,2),(False,2)]",
+      "reference": "def run_lengths_2(values):\n    result = []\n    for value in values:\n        if result and result[-1][0] == value:\n            result[-1] = (value, result[-1][1]+1)\n        else:\n            result.append((value, 1))\n    return result\n"
+    },
+    {
+      "id": "code-rotation-2",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-rotation",
+      "prompt": "Write Python function rotate_copy_2(values, k) returning a new list rotated left by k positions; negative k rotates right. Handle empty lists and large k. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert rotate_copy_2([],7)==[]\nassert rotate_copy_2([1,2,3,4],-1)==[4,1,2,3]\nassert rotate_copy_2([1,2,3],7)==[2,3,1]\nv=[1,2]; r=rotate_copy_2(v,0); r.append(3); assert v==[1,2]",
+      "reference": "def rotate_copy_2(values, k):\n    if not values:\n        return []\n    k %= len(values)\n    return values[k:] + values[:k]\n"
+    },
+    {
+      "id": "modular-3",
+      "family": "number",
+      "partition": "train",
+      "template_family": "modular",
+      "prompt": "Find the least nonnegative residue of 23^97 modulo 109. Put only the exact answer on the last line.",
+      "answer": "32"
+    },
+    {
+      "id": "subsets-3",
+      "family": "number",
+      "partition": "train",
+      "template_family": "subsets",
+      "prompt": "How many four-element subsets of [1, 6, 9, 13, 17, 22, 28] have sum at most 44? Put only the exact answer on the last line.",
+      "answer": "7"
+    },
+    {
+      "id": "coins-3",
+      "family": "number",
+      "partition": "train",
+      "template_family": "coins",
+      "prompt": "How many unordered multisets of coins of values 2, 5 and 9 sum to 39? Unlimited copies are available; the empty multiset counts only for target zero. Put only the exact answer on the last line.",
+      "answer": "12"
+    },
+    {
+      "id": "fractions-3",
+      "family": "number",
+      "partition": "train",
+      "template_family": "fractions",
+      "prompt": "Compute (10/21) + (14/30) - (2/12). Use a reduced p/q fraction, or an integer if the denominator is one. Put only the exact answer on the last line.",
+      "answer": "163/210"
+    },
+    {
+      "id": "code-runs-3",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-runs",
+      "prompt": "Write Python function run_lengths_3(values) returning (value, count) tuples for each maximal adjacent run of equal values, preserving run order. Empty input returns []. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert run_lengths_3([])==[]\nassert run_lengths_3([1,1,2,1])==[(1,2),(2,1),(1,1)]\nv=['𠮷','𠮷','x']; assert run_lengths_3(v)==[('𠮷',2),('x',1)] and v==['𠮷','𠮷','x']\nassert run_lengths_3([None,None,False,False])==[(None,2),(False,2)]",
+      "reference": "def run_lengths_3(values):\n    result = []\n    for value in values:\n        if result and result[-1][0] == value:\n            result[-1] = (value, result[-1][1]+1)\n        else:\n            result.append((value, 1))\n    return result\n"
+    },
+    {
+      "id": "code-rotation-3",
+      "family": "code",
+      "partition": "train",
+      "template_family": "code-rotation",
+      "prompt": "Write Python function rotate_copy_3(values, k) returning a new list rotated left by k positions; negative k rotates right. Handle empty lists and large k. Do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert rotate_copy_3([],7)==[]\nassert rotate_copy_3([1,2,3,4],-1)==[4,1,2,3]\nassert rotate_copy_3([1,2,3],7)==[2,3,1]\nv=[1,2]; r=rotate_copy_3(v,0); r.append(3); assert v==[1,2]",
+      "reference": "def rotate_copy_3(values, k):\n    if not values:\n        return []\n    k %= len(values)\n    return values[k:] + values[:k]\n"
+    }
+  ]
+}

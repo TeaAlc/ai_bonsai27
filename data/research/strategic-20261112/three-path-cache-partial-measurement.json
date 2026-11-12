@@ -1,0 +1,71 @@
+{
+  "artifact": "results/strategic-20261112/latency-repeat60-three-path-judge",
+  "report_sha256": "47fa83ce30e5db689805df4cd787913138fedebfa5c899943648406fe6949f51",
+  "evidence_index_sha256": "de54bab752b25cf6525c7b6dce355f71c5924da9843ad67559add19451110f3d",
+  "status": "incomplete",
+  "claim": "Incomplete development run; never rank as a 60-task result",
+  "totals": {
+    "cases": 29,
+    "correct": 28,
+    "normal": 29,
+    "prompt_tokens": 186116,
+    "completion_tokens": 33487,
+    "total_tokens": 219603,
+    "seconds": 936.6034055209311,
+    "cached_tokens": 105745,
+    "weighted_cache_hit_rate": 0.5681671645640354
+  },
+  "unknown_cost_artifacts": [
+    "case-044/attempt-018/request.json"
+  ],
+  "direct_attempts": {
+    "1": {
+      "reached": 29,
+      "judge_yes": 2,
+      "final_correct": 2,
+      "final_incorrect": 0,
+      "total_tokens": 1405,
+      "seconds": 9.870188064989634
+    },
+    "2": {
+      "reached": 27,
+      "judge_yes": 0,
+      "final_correct": 0,
+      "final_incorrect": 0,
+      "total_tokens": 0,
+      "seconds": 0
+    },
+    "3": {
+      "reached": 27,
+      "judge_yes": 1,
+      "final_correct": 1,
+      "final_incorrect": 0,
+      "total_tokens": 1508,
+      "seconds": 13.287253988994053
+    }
+  },
+  "error": "TimeoutError: timed out",
+  "finalization_error": "Server idle not confirmed",
+  "finished_at": "2026-11-12T16:36:08.552968+00:00",
+  "all_known_actual_generated_including_warmups_and_partial": 40925,
+  "all_known_actual_prompt_including_warmups_and_partial": 222829,
+  "completed_measured_phase_costs": {
+    "initial": {
+      "calls": 83,
+      "completion_tokens": 10586
+    },
+    "judge": {
+      "calls": 156,
+      "completion_tokens": 312
+    },
+    "continue": {
+      "calls": 73,
+      "completion_tokens": 15219
+    },
+    "finalize": {
+      "calls": 29,
+      "completion_tokens": 7370
+    }
+  },
+  "later_read_only_source_check_unchanged": true
+}

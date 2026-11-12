@@ -1,0 +1,39 @@
+{
+  "run": "results/strategic-20261112/independent-end-bias-pilot",
+  "index_sha256": "fae77f93e72c8fcd1e25d9a2dbb8b0ae55a92d4b1f830979814811462f67b3b8",
+  "report_sha256": "67d6d64c198a09cb777eaa9f1a9a46711853ca205e23bfb39276c964c4ec819c",
+  "aggregates": {
+    "0": {
+      "n": 8,
+      "correct": 6,
+      "normal": 8,
+      "total_tokens": 5883,
+      "seconds": 94.74056954306434
+    },
+    "2": {
+      "n": 8,
+      "correct": 6,
+      "normal": 8,
+      "total_tokens": 5883,
+      "seconds": 94.0279308220197
+    },
+    "5": {
+      "n": 8,
+      "correct": 6,
+      "normal": 8,
+      "total_tokens": 5883,
+      "seconds": 94.67057697396376
+    },
+    "8": {
+      "n": 8,
+      "correct": 7,
+      "normal": 8,
+      "total_tokens": 5654,
+      "seconds": 90.03970798800583
+    }
+  },
+  "known_issued_tokens_including_warmups": 24151,
+  "unknown_cost_calls": 0,
+  "selected_arm": null,
+  "reason": "No arm reaches preregistered20% token savings; no benchmark arm. Synthetic failures include strict requested-code-block format. Timings diagnostic only; arithmetic warmups do not cover code shape. Original runner source retained; robustness limitations disclosed."
+}

@@ -1,0 +1,18 @@
+{
+  "run": "results/strategic-20261112/native-stratified60-chinese8192-dev",
+  "status": "incomplete",
+  "error": "TimeoutError: timed out",
+  "measured_rows": 24,
+  "known_rows": 23,
+  "correct_known": 19,
+  "normal_known": 19,
+  "known_measured_token_lower_bound": 50360,
+  "total_tokens": null,
+  "unknown_usage_cases": [
+    "math500/test/intermediate_algebra/345.json"
+  ],
+  "elapsed_seconds": 1155.2685725380143,
+  "quality_acceptance": false,
+  "ranked": false,
+  "index_sha256": "56ebb474fa8b3e04e9ea8cf03124766f1d9fc6796a6f44bb7d5587060d6a5c74"
+}

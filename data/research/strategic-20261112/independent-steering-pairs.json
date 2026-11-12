@@ -1,0 +1,229 @@
+{
+  "provenance": "New deterministic synthetic prompts authored before any activation capture. No benchmark questions, outputs or grades. Early unfinished prefixes; same question and semantics per pair.",
+  "pairs": [
+    {
+      "id": "arithmetic-0",
+      "question": "A workshop sells 17 items for 9 credits each and refunds 4 credits. Find net revenue.",
+      "compact": "n=17; p=9; r=4. Gross=n*p; net=gross-r. Split n into 16+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 17 items, each selling for 9 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 4 credits must then be subtracted. Next:",
+      "reference": 149
+    },
+    {
+      "id": "arithmetic-1",
+      "question": "A workshop sells 20 items for 11 credits each and refunds 5 credits. Find net revenue.",
+      "compact": "n=20; p=11; r=5. Gross=n*p; net=gross-r. Split n into 19+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 20 items, each selling for 11 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 5 credits must then be subtracted. Next:",
+      "reference": 215
+    },
+    {
+      "id": "arithmetic-2",
+      "question": "A workshop sells 23 items for 13 credits each and refunds 6 credits. Find net revenue.",
+      "compact": "n=23; p=13; r=6. Gross=n*p; net=gross-r. Split n into 22+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 23 items, each selling for 13 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 6 credits must then be subtracted. Next:",
+      "reference": 293
+    },
+    {
+      "id": "arithmetic-3",
+      "question": "A workshop sells 26 items for 15 credits each and refunds 7 credits. Find net revenue.",
+      "compact": "n=26; p=15; r=7. Gross=n*p; net=gross-r. Split n into 25+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 26 items, each selling for 15 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 7 credits must then be subtracted. Next:",
+      "reference": 383
+    },
+    {
+      "id": "arithmetic-4",
+      "question": "A workshop sells 29 items for 17 credits each and refunds 8 credits. Find net revenue.",
+      "compact": "n=29; p=17; r=8. Gross=n*p; net=gross-r. Split n into 28+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 29 items, each selling for 17 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 8 credits must then be subtracted. Next:",
+      "reference": 485
+    },
+    {
+      "id": "arithmetic-5",
+      "question": "A workshop sells 32 items for 19 credits each and refunds 9 credits. Find net revenue.",
+      "compact": "n=32; p=19; r=9. Gross=n*p; net=gross-r. Split n into 31+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 32 items, each selling for 19 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 9 credits must then be subtracted. Next:",
+      "reference": 599
+    },
+    {
+      "id": "arithmetic-6",
+      "question": "A workshop sells 35 items for 21 credits each and refunds 10 credits. Find net revenue.",
+      "compact": "n=35; p=21; r=10. Gross=n*p; net=gross-r. Split n into 34+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 35 items, each selling for 21 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 10 credits must then be subtracted. Next:",
+      "reference": 725
+    },
+    {
+      "id": "arithmetic-7",
+      "question": "A workshop sells 38 items for 23 credits each and refunds 11 credits. Find net revenue.",
+      "compact": "n=38; p=23; r=11. Gross=n*p; net=gross-r. Split n into 37+1, multiply both parts, then subtract r. Next:",
+      "verbose": "There are 38 items, each selling for 23 credits. I should multiply the item count by the unit price to obtain gross revenue. The refund of 11 credits must then be subtracted. Next:",
+      "reference": 863
+    },
+    {
+      "id": "equality-0",
+      "question": "An integer x satisfies 3*x+5=11. Find x.",
+      "compact": "a=3, b=5, right=11. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 3, and the constant added is 5. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 2
+    },
+    {
+      "id": "equality-1",
+      "question": "An integer x satisfies 4*x+7=19. Find x.",
+      "compact": "a=4, b=7, right=19. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 4, and the constant added is 7. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 3
+    },
+    {
+      "id": "equality-2",
+      "question": "An integer x satisfies 5*x+9=29. Find x.",
+      "compact": "a=5, b=9, right=29. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 5, and the constant added is 9. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 4
+    },
+    {
+      "id": "equality-3",
+      "question": "An integer x satisfies 6*x+11=41. Find x.",
+      "compact": "a=6, b=11, right=41. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 6, and the constant added is 11. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 5
+    },
+    {
+      "id": "equality-4",
+      "question": "An integer x satisfies 7*x+13=55. Find x.",
+      "compact": "a=7, b=13, right=55. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 7, and the constant added is 13. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 6
+    },
+    {
+      "id": "equality-5",
+      "question": "An integer x satisfies 8*x+15=71. Find x.",
+      "compact": "a=8, b=15, right=71. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 8, and the constant added is 15. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 7
+    },
+    {
+      "id": "equality-6",
+      "question": "An integer x satisfies 9*x+17=89. Find x.",
+      "compact": "a=9, b=17, right=89. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 9, and the constant added is 17. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 8
+    },
+    {
+      "id": "equality-7",
+      "question": "An integer x satisfies 10*x+19=109. Find x.",
+      "compact": "a=10, b=19, right=109. Subtract b on both sides; divide the resulting equality by nonzero a. Keep the same equality throughout, then substitute to verify. Next:",
+      "verbose": "The coefficient of x is 10, and the constant added is 19. I first need to remove that constant from both sides of the equation. After that I can undo multiplication by dividing both sides by the coefficient. Next:",
+      "reference": 9
+    },
+    {
+      "id": "sequence-0",
+      "question": "A sequence starts at 11 and increases by 3 each step. Find its term at zero-based index 5.",
+      "compact": "a0=11; d=3; k=5. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 11. Every step adds 3, and the requested index is 5. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 26
+    },
+    {
+      "id": "sequence-1",
+      "question": "A sequence starts at 12 and increases by 4 each step. Find its term at zero-based index 6.",
+      "compact": "a0=12; d=4; k=6. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 12. Every step adds 4, and the requested index is 6. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 36
+    },
+    {
+      "id": "sequence-2",
+      "question": "A sequence starts at 13 and increases by 5 each step. Find its term at zero-based index 7.",
+      "compact": "a0=13; d=5; k=7. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 13. Every step adds 5, and the requested index is 7. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 48
+    },
+    {
+      "id": "sequence-3",
+      "question": "A sequence starts at 14 and increases by 6 each step. Find its term at zero-based index 8.",
+      "compact": "a0=14; d=6; k=8. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 14. Every step adds 6, and the requested index is 8. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 62
+    },
+    {
+      "id": "sequence-4",
+      "question": "A sequence starts at 15 and increases by 7 each step. Find its term at zero-based index 9.",
+      "compact": "a0=15; d=7; k=9. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 15. Every step adds 7, and the requested index is 9. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 78
+    },
+    {
+      "id": "sequence-5",
+      "question": "A sequence starts at 16 and increases by 8 each step. Find its term at zero-based index 10.",
+      "compact": "a0=16; d=8; k=10. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 16. Every step adds 8, and the requested index is 10. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 96
+    },
+    {
+      "id": "sequence-6",
+      "question": "A sequence starts at 17 and increases by 9 each step. Find its term at zero-based index 11.",
+      "compact": "a0=17; d=9; k=11. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 17. Every step adds 9, and the requested index is 11. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 116
+    },
+    {
+      "id": "sequence-7",
+      "question": "A sequence starts at 18 and increases by 10 each step. Find its term at zero-based index 12.",
+      "compact": "a0=18; d=10; k=12. Term=a0+k*d. Index zero contributes no increment; index k contributes exactly k increments. Compute product before adding the initial value. Next:",
+      "verbose": "The initial term is 18. Every step adds 10, and the requested index is 12. Because indexing starts from zero, the number of increases is exactly the index. I should calculate those increases and add the initial term. Next:",
+      "reference": 138
+    },
+    {
+      "id": "code-plan-0",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 2, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>2; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 2. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-1",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 3, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>3; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 3. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-2",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 4, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>4; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 4. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-3",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 5, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>5; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 5. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-4",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 6, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>6; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 6. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-5",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 7, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>7; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 7. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-6",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 8, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>8; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 8. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    },
+    {
+      "id": "code-plan-7",
+      "question": "Plan a Python function that returns the sum of even input integers greater than 9, without modifying the input.",
+      "compact": "Iterate original values once. Filter x%2==0 and x>9; add accepted x to an accumulator initialized to zero. Empty input naturally yields zero. No sorting, mutation or extra list is needed. Next:",
+      "verbose": "I need to inspect each value while leaving the input unchanged. A value should count only when it is even and greater than 9. I can keep a running total, initially zero, and add every value that meets both conditions. Next:",
+      "reference": "filter then sum; no mutation"
+    }
+  ]
+}

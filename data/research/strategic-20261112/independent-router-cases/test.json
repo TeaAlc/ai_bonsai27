@@ -1,0 +1,105 @@
+{
+  "provenance": "Independent deterministic authored templates; no benchmark data.",
+  "cases": [
+    {
+      "id": "recurrence-0",
+      "family": "number",
+      "partition": "test",
+      "template_family": "recurrence",
+      "prompt": "Let a_0=2 and a_(k+1)=2*a_k+k+1 for k>=0. Find a_8. Put only the exact answer on the last line.",
+      "answer": "1014"
+    },
+    {
+      "id": "digit-arrangements-0",
+      "family": "number",
+      "partition": "test",
+      "template_family": "digit-arrangements",
+      "prompt": "Using distinct digits chosen from [0, 1, 3, 7, 8], how many 4-digit positive integers are divisible by 3? A leading zero is forbidden. Put only the exact answer on the last line.",
+      "answer": "36"
+    },
+    {
+      "id": "code-intervals-0",
+      "family": "code",
+      "partition": "test",
+      "template_family": "code-intervals",
+      "prompt": "Write Python function merge_spans_0(intervals) returning sorted merged closed intervals as (start,end) tuples. Normalize reversed endpoints. Merge overlapping or touching intervals. Handle empty input without modifying the original list. Return the complete implementation in one Python code block.",
+      "tests": "assert merge_spans_0([])==[]\nassert merge_spans_0([(5,2),(1,3),(8,9),(9,10)])==[(1,5),(8,10)]\nassert merge_spans_0([(2,2),(2,2),(-1,-3)])==[(-3,-1),(2,2)]\nv=[(3,1),(9,7)]; assert merge_spans_0(v)==[(1,3),(7,9)] and v==[(3,1),(9,7)]",
+      "reference": "def merge_spans_0(intervals):\n    result = []\n    for a,b in sorted((min(a,b),max(a,b)) for a,b in intervals):\n        if result and a <= result[-1][1]:\n            result[-1] = (result[-1][0],max(result[-1][1],b))\n        else:\n            result.append((a,b))\n    return result\n"
+    },
+    {
+      "id": "recurrence-1",
+      "family": "number",
+      "partition": "test",
+      "template_family": "recurrence",
+      "prompt": "Let a_0=3 and a_(k+1)=2*a_k+k+1 for k>=0. Find a_9. Put only the exact answer on the last line.",
+      "answer": "2549"
+    },
+    {
+      "id": "digit-arrangements-1",
+      "family": "number",
+      "partition": "test",
+      "template_family": "digit-arrangements",
+      "prompt": "Using distinct digits chosen from [0, 1, 3, 7, 8], how many 5-digit positive integers are divisible by 7? A leading zero is forbidden. Put only the exact answer on the last line.",
+      "answer": "10"
+    },
+    {
+      "id": "code-intervals-1",
+      "family": "code",
+      "partition": "test",
+      "template_family": "code-intervals",
+      "prompt": "Write Python function merge_spans_1(intervals) returning sorted merged closed intervals as (start,end) tuples. Normalize reversed endpoints. Merge overlapping or touching intervals. Handle empty input without modifying the original list. Return the complete implementation in one Python code block.",
+      "tests": "assert merge_spans_1([])==[]\nassert merge_spans_1([(5,2),(1,3),(8,9),(9,10)])==[(1,5),(8,10)]\nassert merge_spans_1([(2,2),(2,2),(-1,-3)])==[(-3,-1),(2,2)]\nv=[(3,1),(9,7)]; assert merge_spans_1(v)==[(1,3),(7,9)] and v==[(3,1),(9,7)]",
+      "reference": "def merge_spans_1(intervals):\n    result = []\n    for a,b in sorted((min(a,b),max(a,b)) for a,b in intervals):\n        if result and a <= result[-1][1]:\n            result[-1] = (result[-1][0],max(result[-1][1],b))\n        else:\n            result.append((a,b))\n    return result\n"
+    },
+    {
+      "id": "recurrence-2",
+      "family": "number",
+      "partition": "test",
+      "template_family": "recurrence",
+      "prompt": "Let a_0=4 and a_(k+1)=2*a_k+k+1 for k>=0. Find a_10. Put only the exact answer on the last line.",
+      "answer": "6132"
+    },
+    {
+      "id": "digit-arrangements-2",
+      "family": "number",
+      "partition": "test",
+      "template_family": "digit-arrangements",
+      "prompt": "Using distinct digits chosen from [0, 1, 3, 7, 8], how many 4-digit positive integers are divisible by 9? A leading zero is forbidden. Put only the exact answer on the last line.",
+      "answer": "18"
+    },
+    {
+      "id": "code-intervals-2",
+      "family": "code",
+      "partition": "test",
+      "template_family": "code-intervals",
+      "prompt": "Write Python function merge_spans_2(intervals) returning sorted merged closed intervals as (start,end) tuples. Normalize reversed endpoints. Merge overlapping or touching intervals. Handle empty input without modifying the original list. Return the complete implementation in one Python code block.",
+      "tests": "assert merge_spans_2([])==[]\nassert merge_spans_2([(5,2),(1,3),(8,9),(9,10)])==[(1,5),(8,10)]\nassert merge_spans_2([(2,2),(2,2),(-1,-3)])==[(-3,-1),(2,2)]\nv=[(3,1),(9,7)]; assert merge_spans_2(v)==[(1,3),(7,9)] and v==[(3,1),(9,7)]",
+      "reference": "def merge_spans_2(intervals):\n    result = []\n    for a,b in sorted((min(a,b),max(a,b)) for a,b in intervals):\n        if result and a <= result[-1][1]:\n            result[-1] = (result[-1][0],max(result[-1][1],b))\n        else:\n            result.append((a,b))\n    return result\n"
+    },
+    {
+      "id": "recurrence-3",
+      "family": "number",
+      "partition": "test",
+      "template_family": "recurrence",
+      "prompt": "Let a_0=5 and a_(k+1)=2*a_k+k+1 for k>=0. Find a_11. Put only the exact answer on the last line.",
+      "answer": "14323"
+    },
+    {
+      "id": "digit-arrangements-3",
+      "family": "number",
+      "partition": "test",
+      "template_family": "digit-arrangements",
+      "prompt": "Using distinct digits chosen from [0, 1, 3, 7, 8], how many 5-digit positive integers are divisible by 11? A leading zero is forbidden. Put only the exact answer on the last line.",
+      "answer": "16"
+    },
+    {
+      "id": "code-intervals-3",
+      "family": "code",
+      "partition": "test",
+      "template_family": "code-intervals",
+      "prompt": "Write Python function merge_spans_3(intervals) returning sorted merged closed intervals as (start,end) tuples. Normalize reversed endpoints. Merge overlapping or touching intervals. Handle empty input without modifying the original list. Return the complete implementation in one Python code block.",
+      "tests": "assert merge_spans_3([])==[]\nassert merge_spans_3([(5,2),(1,3),(8,9),(9,10)])==[(1,5),(8,10)]\nassert merge_spans_3([(2,2),(2,2),(-1,-3)])==[(-3,-1),(2,2)]\nv=[(3,1),(9,7)]; assert merge_spans_3(v)==[(1,3),(7,9)] and v==[(3,1),(9,7)]",
+      "reference": "def merge_spans_3(intervals):\n    result = []\n    for a,b in sorted((min(a,b),max(a,b)) for a,b in intervals):\n        if result and a <= result[-1][1]:\n            result[-1] = (result[-1][0],max(result[-1][1],b))\n        else:\n            result.append((a,b))\n    return result\n"
+    }
+  ]
+}

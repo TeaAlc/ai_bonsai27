@@ -1,0 +1,71 @@
+{
+  "recorded_at": "2026-11-12T12:19:44.970050+00:00",
+  "experiment": "native-end",
+  "run": "results/strategic-20261112/independent-native-end-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 6308,
+      "seconds": 102.4641110280063,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "margin-8": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 6308,
+      "seconds": 102.12110900093103,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "margin-12": {
+      "cases": 12,
+      "correct": 11,
+      "normal": 12,
+      "total_tokens": 5440,
+      "seconds": 87.64009890897432,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.13760304375396326,
+      "eligible_for_next_gate": false
+    },
+    "margin-16": {
+      "cases": 12,
+      "correct": 10,
+      "normal": 12,
+      "total_tokens": 3913,
+      "seconds": 62.94729334805743,
+      "paired_losses": [
+        "subsets"
+      ],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.3796766011414078,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 23857,
+  "known_issued_tokens_lower_bound": 23857,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 396.3876629009901,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "715c76adbd8decb57df7bc919b12759b03842279423b6f9b9bd2808182ff3356",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

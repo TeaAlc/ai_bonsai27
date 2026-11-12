@@ -1,0 +1,86 @@
+{
+  "functional_gate": {
+    "run": "results/strategic-20261112/independent-python-functional-v2",
+    "report_sha256": "6cbc87cbf78de98320babc463cb221aa639698f160e562937a5cad25c3ef378c",
+    "passed": true,
+    "tests": [
+      {
+        "name": "integer",
+        "passed": true,
+        "seconds": 0.3616479139891453
+      },
+      {
+        "name": "fraction",
+        "passed": true,
+        "seconds": 0.38601104498957284
+      },
+      {
+        "name": "loop",
+        "passed": true,
+        "seconds": 0.3530965550162364
+      },
+      {
+        "name": "modular",
+        "passed": true,
+        "seconds": 0.2749531829904299
+      },
+      {
+        "name": "unicode",
+        "passed": true,
+        "seconds": 0.32799390802392736
+      },
+      {
+        "name": "syntax-error",
+        "passed": true,
+        "seconds": 0.33970457801478915
+      },
+      {
+        "name": "timeout",
+        "passed": true,
+        "seconds": 2.2531554820016026
+      },
+      {
+        "name": "output-overflow",
+        "passed": true,
+        "seconds": 0.4140542999957688
+      },
+      {
+        "name": "network-disabled",
+        "passed": true,
+        "seconds": 0.4110417920164764
+      },
+      {
+        "name": "root-read-only",
+        "passed": true,
+        "seconds": 0.38807162700686604
+      }
+    ],
+    "sources": {
+      "tests/probe-python-compute.py": "8d515ed3655394f7741cb2676aa01516ed9df27b9debee4f4fcbf87c8d7ffa52",
+      "tools/python_compute.py": "270b2f0516113cf19b7e9e1742c733e35c29471eb5b9e8fb3bdf2cf6b3e2ce2f"
+    }
+  },
+  "reference_gate": {
+    "run": "results/strategic-20261112/independent-python-reference-validation",
+    "report_sha256": "5a09c2e26aa4695fcedf2d691197f0008f4bc0ccc44f671f810ec0540f400d7d",
+    "report": {
+      "passed": true,
+      "fixture_sha256": "e5a35855d10d66d371f2b78ad48c0d8325689f463958ba565691f8962bc8948f",
+      "cases": [
+        {
+          "id": "compute-code-runs",
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_f6a50e8aa2ca4739afed1d214d2db97f\n",
+          "stderr": ""
+        },
+        {
+          "id": "compute-code-zip",
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_63b2a52af6f54ac487014e987d188c09\n",
+          "stderr": ""
+        }
+      ]
+    }
+  },
+  "quality_acceptance": false
+}

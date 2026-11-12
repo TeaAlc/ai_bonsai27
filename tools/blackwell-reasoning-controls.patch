@@ -1,10 +1,11 @@
 --- a/common/common.h
 +++ b/common/common.h
-@@ -293,6 +293,11 @@
+@@ -293,6 +293,12 @@
      std::string               reasoning_budget_message;        // message injected before end tag when budget exhausted
      bool                      reasoning_control = false;       // create the budget sampler on demand so reasoning can be ended at runtime
  
 +    // Experimental, opt-in inference controls. Negative margin disables stopping.
++    float reasoning_rank_entropy_lambda = -1.0f; // opt-in raw full-vocabulary stopping
 +    float reasoning_end_margin = -1.0f;
 +    int32_t reasoning_end_min_tokens = 64;
 +    float reasoning_marker_penalty = 0.0f;
@@ -23,13 +24,16 @@
  #include <string>
  #include <vector>
  
-@@ -64,11 +66,57 @@
+@@ -64,11 +66,72 @@
      // for forcing
      size_t force_pos;         // next position in forced_tokens to force
  
 +    // All fields are copied by clone, including accepted boundary state. Apply
 +    // remains stateless: accepting the forced end tag naturally reaches DONE
 +    // even when MTP restores a checkpoint before replaying accepted tokens.
++    float rank_entropy_lambda = -1.0f;
++    int32_t generated_reasoning_tokens = 0;
++    std::string utf8_pending;
 +    float end_margin = -1.0f;
 +    int32_t min_tokens = 64;
 +    float marker_penalty = 0.0f;
@@ -49,6 +53,8 @@
 +
 +static void common_reasoning_control_rearm(common_reasoning_budget_ctx * ctx) {
 +    ctx->block_tokens = 0;
++    ctx->generated_reasoning_tokens = 0;
++    ctx->utf8_pending.clear();
 +    ctx->terminal_punctuation = false;
 +    ctx->boundary = false;
 +}
@@ -59,6 +65,16 @@
 +        return;
 +    }
 +    ++ctx->block_tokens;
++    ++ctx->generated_reasoning_tokens;
++    // Boundary detection needs only the final UTF-8 codepoint. Preserve its
++    // lead/continuation bytes across tokens; long valid prefixes must not latch
++    // stopping off permanently. This mirrors the backend's UTF-8 boundary rule.
++    ctx->utf8_pending += piece;
++    if (common_utf8_is_complete(ctx->utf8_pending)) {
++        ctx->utf8_pending.clear();
++    } else if (ctx->utf8_pending.size() > 4) {
++        ctx->utf8_pending.erase(0, ctx->utf8_pending.size() - 4);
++    }
 +    ++ctx->controls.accepted_tokens;
 +    if (std::find(ctx->marker_ids.begin(), ctx->marker_ids.end(), token) != ctx->marker_ids.end()) {
 +        ++ctx->controls.marked_tokens;
@@ -81,7 +97,7 @@
  }
  
  static void common_reasoning_budget_accept(struct llama_sampler * smpl, llama_token token) {
-@@ -80,6 +128,7 @@
+@@ -80,6 +143,7 @@
              if (ctx->start_matcher.advance(token) >= 0) {
                  ctx->state = REASONING_BUDGET_COUNTING;
                  ctx->remaining = ctx->budget;
@@ -89,7 +105,7 @@
                  COM_TRC("activated, budget=%d tokens\n", ctx->budget);
  
                  if (ctx->remaining <= 0) {
-@@ -102,9 +151,13 @@
+@@ -102,9 +166,13 @@
              }
  
              bool utf8_complete = true;
@@ -104,7 +120,7 @@
              }
  
              if (ctx->state == REASONING_BUDGET_WAITING_UTF8) {
-@@ -149,6 +202,7 @@
+@@ -149,6 +217,7 @@
              if (ctx->start_matcher.advance(token) >= 0) {
                  ctx->state = REASONING_BUDGET_COUNTING;
                  ctx->remaining = ctx->budget;
@@ -112,11 +128,56 @@
                  ctx->end_matcher.reset();
                  ctx->end_match = -1;
                  COM_TRC("re-activated on new start tag, budget=%d tokens\n", ctx->budget);
-@@ -166,8 +220,51 @@
+@@ -166,8 +235,96 @@
  static void common_reasoning_budget_apply(struct llama_sampler * smpl, llama_token_data_array * cur_p) {
      auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
  
 +    if (ctx->state == REASONING_BUDGET_COUNTING && ctx->controls.enabled) {
++        // The policy is evaluated before other samplers on the complete raw
++        // target distribution. Apply has no state mutation: MTP may discard it.
++        if (ctx->rank_entropy_lambda >= 0.0f && ctx->generated_reasoning_tokens >= 1 &&
++                ctx->utf8_pending.empty() && ctx->vocab != nullptr &&
++                cur_p->size == (size_t) llama_vocab_n_tokens(ctx->vocab)) {
++            double best = -INFINITY;
++            double end = -INFINITY;
++            bool valid = true;
++            for (size_t i = 0; i < cur_p->size; ++i) {
++                const auto & candidate = cur_p->data[i];
++                if (std::isnan(candidate.logit) || candidate.logit == INFINITY) {
++                    valid = false;
++                    break;
++                }
++                best = std::max(best, (double) candidate.logit);
++                if (candidate.id == ctx->end_token) { end = candidate.logit; }
++            }
++            if (valid && std::isfinite(best) && std::isfinite(end)) {
++                double sum = 0.0;
++                double weighted = 0.0;
++                size_t rank = 0;
++                for (size_t i = 0; i < cur_p->size; ++i) {
++                    const double logit = cur_p->data[i].logit;
++                    rank += logit > end; // zero based, ties share rank
++                    if (std::isfinite(logit)) {
++                        const double delta = logit - best;
++                        const double weight = std::exp(delta);
++                        sum += weight;
++                        weighted += weight * delta;
++                    }
++                }
++                const double entropy = std::max(0.0, std::log(sum) - weighted / sum);
++                const int32_t step = std::min(ctx->generated_reasoning_tokens + 1, 8192);
++                const double threshold = std::floor(step * std::exp(-ctx->rank_entropy_lambda * entropy));
++                if (rank <= threshold) {
++                    for (size_t i = 0; i < cur_p->size; ++i) {
++                        if (cur_p->data[i].id != ctx->end_token) { cur_p->data[i].logit = -INFINITY; }
++                    }
++                    cur_p->sorted = false;
++                    COM_TRC("rank-entropy candidate: step=%d rank=%zu entropy=%.8f threshold=%.0f (apply attempt, not emitted count)\n",
++                            step, rank, entropy, threshold);
++                    return;
++                }
++            }
++        }
 +        // Inspect raw target logits before the marker penalty and sampler chain.
 +        if (ctx->end_margin >= 0.0f && ctx->boundary && ctx->block_tokens >= ctx->min_tokens) {
 +            float best = -INFINITY;
@@ -165,7 +226,7 @@
          return;
      }
  
-@@ -193,6 +290,10 @@
+@@ -193,6 +350,10 @@
      ctx->end_matcher.reset();
      ctx->force_pos = 0;
      ctx->end_match = -1;
@@ -176,10 +237,13 @@
  }
  
  static struct llama_sampler * common_reasoning_budget_init_state(
-@@ -253,6 +354,15 @@
+@@ -253,6 +414,18 @@
              /* .remaining     = */ budget,
              /* .state         = */ initial_state,
              /* .force_pos     = */ 0,
++            /* .rank_entropy_lambda = */ -1.0f,
++            /* .generated_reasoning_tokens = */ 0,
++            /* .utf8_pending = */ {},
 +            /* .end_margin    = */ -1.0f,
 +            /* .min_tokens    = */ 64,
 +            /* .marker_penalty = */ 0.0f,
@@ -192,7 +256,7 @@
              /* .end_match     = */ -1,
          }
      );
-@@ -308,3 +418,33 @@
+@@ -308,3 +481,42 @@
  
      return true;
  }
@@ -200,19 +264,21 @@
 +
 +void common_reasoning_budget_configure(struct llama_sampler * smpl,
 +        float end_margin, int32_t min_tokens, float marker_penalty,
-+        const llama_tokens & marker_ids) {
++        const llama_tokens & marker_ids, float rank_entropy_lambda) {
 +    if (!smpl || !std::isfinite(end_margin) || end_margin < -1.0f ||
-+            min_tokens < 0 || !std::isfinite(marker_penalty) || marker_penalty < 0.0f) {
++            min_tokens < 0 || !std::isfinite(marker_penalty) || marker_penalty < 0.0f ||
++            !std::isfinite(rank_entropy_lambda) || rank_entropy_lambda < -1.0f) {
 +        throw std::invalid_argument("Invalid experimental reasoning controls");
 +    }
 +    auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
-+    if ((end_margin >= 0.0f || marker_penalty > 0.0f) && ctx->end_matcher.seqs.empty()) {
++    if ((end_margin >= 0.0f || marker_penalty > 0.0f || rank_entropy_lambda >= 0.0f) && ctx->end_matcher.seqs.empty()) {
 +        throw std::invalid_argument("Experimental reasoning controls require an end sequence");
 +    }
-+    if (end_margin >= 0.0f && (ctx->vocab == nullptr ||
++    if ((end_margin >= 0.0f || rank_entropy_lambda >= 0.0f) && (ctx->vocab == nullptr ||
 +            ctx->end_matcher.seqs.empty() || ctx->end_matcher.seqs.front().size() != 1)) {
 +        throw std::invalid_argument("End-margin control requires a vocabulary and single-token first end tag");
 +    }
++    ctx->rank_entropy_lambda = rank_entropy_lambda;
 +    ctx->end_margin = end_margin;
 +    ctx->min_tokens = min_tokens;
 +    ctx->marker_penalty = marker_penalty;
@@ -220,7 +286,14 @@
 +    std::sort(ctx->marker_ids.begin(), ctx->marker_ids.end());
 +    ctx->marker_ids.erase(std::unique(ctx->marker_ids.begin(), ctx->marker_ids.end()), ctx->marker_ids.end());
 +    ctx->end_token = ctx->end_matcher.seqs.empty() ? LLAMA_TOKEN_NULL : ctx->end_matcher.seqs.front().front();
-+    ctx->controls.enabled = end_margin >= 0.0f || marker_penalty > 0.0f;
++    ctx->controls.enabled = end_margin >= 0.0f || marker_penalty > 0.0f || rank_entropy_lambda >= 0.0f;
++}
++
++void common_reasoning_budget_generation_begin(struct llama_sampler * smpl) {
++    if (smpl) {
++        auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
++        ctx->generated_reasoning_tokens = 0;
++    }
 +}
 +
 +common_reasoning_control_stats common_reasoning_budget_stats(const struct llama_sampler * smpl) {
@@ -228,7 +301,7 @@
 +}
 --- a/common/reasoning-budget.h
 +++ b/common/reasoning-budget.h
-@@ -47,6 +47,23 @@
+@@ -47,6 +47,26 @@
  // was recorded. Cleared when a new start sequence re-arms the sampler.
  const llama_tokens * common_reasoning_budget_get_end_match(const struct llama_sampler * smpl);
  
@@ -246,7 +319,10 @@
 +// Margin stopping requires a real vocabulary and a single-token first end tag.
 +void common_reasoning_budget_configure(struct llama_sampler * smpl,
 +        float end_margin, int32_t min_tokens, float marker_penalty,
-+        const llama_tokens & marker_ids);
++        const llama_tokens & marker_ids, float rank_entropy_lambda = -1.0f);
++
++// Exclude generation-prompt tokens from the rank policy pacing clock.
++void common_reasoning_budget_generation_begin(struct llama_sampler * smpl);
 +common_reasoning_control_stats common_reasoning_budget_stats(const struct llama_sampler * smpl);
 +
  // Manually transition the reasoning budget sampler into the FORCING state.
@@ -254,11 +330,11 @@
  bool common_reasoning_budget_force(struct llama_sampler * smpl);
 --- a/common/sampling.cpp
 +++ b/common/sampling.cpp
-@@ -308,14 +308,45 @@
+@@ -308,8 +308,13 @@
          }
      }
  
-+    const bool experimental_control = params.reasoning_end_margin >= 0.0f || params.reasoning_marker_penalty > 0.0f;
++    const bool experimental_control = params.reasoning_end_margin >= 0.0f || params.reasoning_marker_penalty > 0.0f || params.reasoning_rank_entropy_lambda >= 0.0f;
 +    if (experimental_control && (params.reasoning_budget_start.empty() || params.reasoning_budget_end.empty() || params.backend_sampling)) {
 +        throw std::invalid_argument("Experimental reasoning controls require template tags and host sampling");
 +    }
@@ -269,10 +345,10 @@
          rbudget = common_reasoning_budget_init(
              vocab,
              {params.reasoning_budget_start},
-             params.reasoning_budget_end,
+@@ -317,10 +322,38 @@
              params.reasoning_budget_forced,
              params.reasoning_budget_tokens < 0 ? INT_MAX : params.reasoning_budget_tokens);
-+
+ 
 +        if (experimental_control) {
 +            llama_tokens marker_ids;
 +            if (params.reasoning_marker_penalty > 0.0f) {
@@ -292,16 +368,23 @@
 +            }
 +            try {
 +                common_reasoning_budget_configure(rbudget, params.reasoning_end_margin,
-+                        params.reasoning_end_min_tokens, params.reasoning_marker_penalty, marker_ids);
++                        params.reasoning_end_min_tokens, params.reasoning_marker_penalty, marker_ids,
++                        params.reasoning_rank_entropy_lambda);
 +            } catch (...) {
 +                llama_sampler_free(rbudget);
 +                throw;
 +            }
 +        }
- 
++
          for (const auto & token : prefill_tokens) {
              llama_sampler_accept(rbudget, token);
-@@ -941,3 +972,8 @@
+             LOG_DBG("%s: reasoning-budget accepted prefill token (%d)\n", __func__, token);
+         }
++        common_reasoning_budget_generation_begin(rbudget);
+     }
+ 
+     // logit bias: user biases + model suppress tokens (-INFINITY)
+@@ -941,3 +974,8 @@
  
      return samplers;
  }
@@ -339,7 +422,7 @@
  #include <cstddef>
  #include <cstdio>
  #include <string>
-@@ -358,7 +359,122 @@
+@@ -358,7 +359,234 @@
      GGML_ASSERT(common_utf8_is_complete(std::string("hello\xC3\xA9", 7)));    // ASCII + complete 2-byte
  }
  
@@ -452,6 +535,118 @@
 +    catch (const std::invalid_argument &) { rejected = true; }
 +    GGML_ASSERT(rejected);
 +    llama_sampler_free(invalid);
++    // Rank/entropy policy: actual full vocabulary with hand-computed sparse
++    // distributions. No top-k approximation and no sentence-boundary gate.
++    auto rank_make = [&]() {
++        auto * sampler = common_reasoning_budget_init(vocab, {start}, {end}, {end[0]}, INT32_MAX);
++        common_reasoning_budget_configure(sampler, -1.0f, 64, 0.0f, {}, 0.8f);
++        return sampler;
++    };
++    auto full = [&]() {
++        std::vector<llama_token_data> values;
++        for (llama_token id = 0; id < llama_vocab_n_tokens(vocab); ++id) {
++            values.push_back({id, -INFINITY, 0.0f});
++        }
++        return values;
++    };
++    auto * ranked = rank_make();
++    data = full(); data[other].logit = 1; data[end[0]].logit = 0;
++    apply(ranked, data); // IDLE
++    GGML_ASSERT(data[other].logit == 1);
++    accept(ranked, "<|im_start|>");
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); // no generated reasoning yet
++    GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, other);
++    // Three nearly uniform logits: H near ln(3), step=2 gives threshold=0.
++    // The end token has rank=1 and must not stop yet.
++    data = full(); data[other].logit = 0.01f; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isfinite(data[other].logit));
++    auto * rank_checkpoint = llama_sampler_clone(ranked);
++    llama_sampler_accept(ranked, other);
++    // Step=3 gives floor(3*exp(-0.8*ln(3)))=1, so rank=1 now stops.
++    data = full(); data[other].logit = 0.01f; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isinf(data[other].logit) && data[end[0]].logit == 0);
++    GGML_ASSERT(common_reasoning_budget_get_state(ranked) == REASONING_BUDGET_COUNTING);
++    llama_sampler_accept(ranked, end[0]);
++    GGML_ASSERT(common_reasoning_budget_get_state(ranked) == REASONING_BUDGET_DONE);
++    // A discarded apply attempt must not end the checkpoint. Replay uses its
++    // accepted-step clock, not speculative evaluations or the old branch.
++    llama_sampler_copy(rank_checkpoint, ranked);
++    data = full(); data[other].logit = 0.01f; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isfinite(data[other].logit));
++    // Equal best logits share zero-based rank zero even at threshold zero.
++    data = full(); data[other].logit = 0; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isinf(data[other].logit) && data[end[0]].logit == 0);
++    // Nonfinite and truncated distributions must never create a decision.
++    data = full(); data[end[0]].logit = 0; data[other].logit = INFINITY;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == INFINITY);
++    data = full(); data[end[0]].logit = 0; data[other].logit = NAN;
++    apply(ranked, data); GGML_ASSERT(std::isnan(data[other].logit));
++    data = candidates(); apply(ranked, data); GGML_ASSERT(data[0].logit == 10);
++    // High full-vocabulary entropy suppresses rank=1 even after two steps.
++    data = full();
++    for (auto & candidate : data) { candidate.logit = 0; }
++    data[other].logit = 0.01f;
++    apply(ranked, data); GGML_ASSERT(std::isfinite(data[other].logit));
++    // Exclude prompt prefill from pacing, preserve active phase.
++    common_reasoning_budget_generation_begin(ranked);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, other);
++    apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    llama_sampler_accept(ranked, end[0]);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0); // DONE
++    llama_sampler_reset(ranked);
++    GGML_ASSERT(common_reasoning_budget_stats(ranked).accepted_tokens == 0);
++    // Actual byte tokens: incomplete euro sign blocks stopping across a clone;
++    // the completed codepoint permits it. Replaying the checkpoint must retain
++    // the pending lead byte rather than accepting an orphan continuation.
++    llama_token lead = LLAMA_TOKEN_NULL, middle = LLAMA_TOKEN_NULL, last = LLAMA_TOKEN_NULL;
++    llama_token long_partial = LLAMA_TOKEN_NULL;
++    for (llama_token id = 0; id < llama_vocab_n_tokens(vocab); ++id) {
++        const auto piece = common_token_to_piece(vocab, id, false);
++        if (piece == std::string("\xE2", 1)) { lead = id; }
++        if (piece == std::string("\x82", 1)) { middle = id; }
++        if (piece == std::string("\xAC", 1)) { last = id; }
++        if (piece.size() > 16 && !common_utf8_is_complete(piece)) { long_partial = id; }
++    }
++    GGML_ASSERT(lead != LLAMA_TOKEN_NULL && middle != LLAMA_TOKEN_NULL && last != LLAMA_TOKEN_NULL);
++    accept(ranked, "<|im_start|>");
++    llama_sampler_accept(ranked, lead);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_copy(ranked, rank_checkpoint);
++    llama_sampler_accept(ranked, middle);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, last);
++    apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    llama_sampler_copy(rank_checkpoint, ranked);
++    llama_sampler_accept(ranked, middle);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, last);
++    apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    // If this vocabulary contains a merged long incomplete token, ensure its
++    // valid prefix does not leave a permanent sentinel after completion.
++    if (long_partial != LLAMA_TOKEN_NULL) {
++        llama_sampler_reset(ranked); accept(ranked, "<|im_start|>");
++        llama_sampler_accept(ranked, long_partial);
++        data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++        apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++        // ASCII establishes a complete backend boundary even for malformed
++        // preceding bytes; this is boundary detection, not UTF-8 validation.
++        llama_sampler_accept(ranked, other);
++        apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    }
++    llama_sampler_free(rank_checkpoint);
++    llama_sampler_free(ranked);
 +    llama_model_free(model);
 +    printf("Experimental control vocabulary, phase, margin, clone/copy/replay tests passed\n");
 +}
@@ -556,7 +751,7 @@
 +            // The pinned speculative sampler uses absolute batch indices. Reject
 +            // probabilities and experimental controls for sub-batches until fixed.
 +            const auto & sampling = slot.task->params.sampling;
-+            if (off != 0 && (sampling.n_probs > 0 || sampling.reasoning_end_margin >= 0.0f || sampling.reasoning_marker_penalty > 0.0f)) {
++            if (off != 0 && (sampling.n_probs > 0 || sampling.reasoning_end_margin >= 0.0f || sampling.reasoning_marker_penalty > 0.0f || sampling.reasoning_rank_entropy_lambda >= 0.0f)) {
 +                send_error(slot, "Speculative probabilities and reasoning controls require an unsplit verification batch", ERROR_TYPE_NOT_SUPPORTED);
 +                slot.release();
 +                return;
@@ -619,10 +814,14 @@
  
 --- a/tools/server/server-schema.cpp
 +++ b/tools/server/server-schema.cpp
-@@ -377,6 +377,16 @@
+@@ -377,6 +377,20 @@
              }
          }));
  
++    add((new field_num("reasoning_rank_entropy_lambda", params.sampling.reasoning_rank_entropy_lambda))
++        ->set_hard_limits(-1.0, 2.0)
++        ->set_desc("Experimental raw full-vocabulary rank/entropy stopping (-1 disables; research lambda 0.8)"));
++
 +    add((new field_num("reasoning_end_margin", params.sampling.reasoning_end_margin))
 +        ->set_hard_limits(-1.0, 20.0)
 +        ->set_desc("Experimental raw end-logit margin at sentence boundaries (-1 disables)"));
@@ -638,27 +837,29 @@
  
 --- a/tools/server/server-task.cpp
 +++ b/tools/server/server-task.cpp
-@@ -82,6 +82,9 @@
+@@ -82,6 +82,10 @@
              {"timings_per_token",         timings_per_token},
              {"post_sampling_probs",       post_sampling_probs},
              {"backend_sampling",          sampling.backend_sampling},
++            {"reasoning_rank_entropy_lambda", sampling.reasoning_rank_entropy_lambda},
 +            {"reasoning_end_margin",      sampling.reasoning_end_margin},
 +            {"reasoning_end_min_tokens",  sampling.reasoning_end_min_tokens},
 +            {"reasoning_marker_penalty",  sampling.reasoning_marker_penalty},
              {"lora",                      lora},
          };
      }
-@@ -141,6 +144,9 @@
+@@ -141,6 +145,10 @@
          {"timings_per_token",         timings_per_token},
          {"post_sampling_probs",       post_sampling_probs},
          {"backend_sampling",          sampling.backend_sampling},
-+        {"reasoning_end_margin",      sampling.reasoning_end_margin},
++        {"reasoning_rank_entropy_lambda", sampling.reasoning_rank_entropy_lambda},
++            {"reasoning_end_margin",      sampling.reasoning_end_margin},
 +        {"reasoning_end_min_tokens",  sampling.reasoning_end_min_tokens},
 +        {"reasoning_marker_penalty",  sampling.reasoning_marker_penalty},
          {"lora",                      lora},
      };
  }
-@@ -319,19 +325,27 @@
+@@ -319,19 +327,27 @@
  //
  json server_task_result_cmpl_final::to_json() {
      GGML_ASSERT(is_updated && "update() must be called before to_json()");

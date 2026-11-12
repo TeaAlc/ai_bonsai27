@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "command": "./tests/run-regressions.sh",
+  "exit_code": 0,
+  "log_path": "/tmp/bonsai27/regressions-final-reviewed-20261112.log",
+  "log_sha256": "f017041117e37248c60508edd8dd61d1d1fe81bec04ddb313a4f79bcb708e5d4",
+  "regression_entry_sha256": "f0416b75960ac3d02047a4a8476603a9ed1c306be4f6aa4502a2ed6d366e70be",
+  "unittest_groups": 61,
+  "unittest_cases": 294,
+  "shell_and_non_unittest_fixtures": "also passed; not included in unittest count",
+  "scope": "Offline regression fixtures; no additional model quality claim"
+}

@@ -90,6 +90,12 @@ class ReasoningTests(unittest.TestCase):
         self.assertTrue(caveman['messages'][0]['content'].startswith('Return JSON.\n\n'))
         self.assertEqual({key: value for key, value in caveman.items() if key != 'messages'},
                          {key: value for key, value in request.items() if key != 'messages'})
+        chinese = apply_policy(request, 'chinese')
+        self.assertEqual(request, original)
+        self.assertEqual(chinese['messages'][1:], request['messages'][1:])
+        self.assertTrue(chinese['messages'][0]['content'].startswith('Return JSON.\n\nUse Chinese'))
+        self.assertEqual({key: value for key, value in chinese.items() if key != 'messages'},
+                         {key: value for key, value in request.items() if key != 'messages'})
         for value in (0, True, 4097, '512'):
             with self.assertRaises(ValueError):
                 apply_policy(request, 'compact-budget', value)

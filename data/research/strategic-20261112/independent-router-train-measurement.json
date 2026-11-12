@@ -1,0 +1,56 @@
+{
+  "recorded_at": "2026-11-12T13:02:48.213827+00:00",
+  "experiment": "router-endpoints",
+  "run": "results/strategic-20261112/independent-router-train-v2",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 24,
+      "correct": 16,
+      "normal": 24,
+      "total_tokens": 31553,
+      "seconds": 488.2054274890106,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "cheap32": {
+      "cases": 24,
+      "correct": 21,
+      "normal": 24,
+      "total_tokens": 21388,
+      "seconds": 328.93107122695073,
+      "paired_losses": [
+        "modular-1",
+        "modular-2",
+        "modular-3"
+      ],
+      "paired_wins": [
+        "code-runs-0",
+        "code-rotation-0",
+        "code-runs-1",
+        "code-rotation-1",
+        "code-runs-2",
+        "code-rotation-2",
+        "code-runs-3",
+        "code-rotation-3"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.3221563718188445,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 53833,
+  "known_issued_tokens_lower_bound": 53833,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 845.8810933329805,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "fe5d6b9a1102b32659bdea4ea1146aad46167b3498462915eaae2cbfcbcd9fa0",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

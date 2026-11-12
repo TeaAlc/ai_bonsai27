@@ -1,0 +1,58 @@
+{
+  "recorded_at": "2026-11-12T13:42:31.991665+00:00",
+  "run": "results/strategic-20261112/independent-terminal-stream-functional-v2",
+  "report_sha256": "625dad97a8ed3d280bc830ca630b68d6b417fd44ef7c54876f63693d1d46a53d",
+  "sources": {
+    "tests/probe-terminal-compute.py": "09754c98aed3fa319502002a6c8b269d4a46c6687efebbfced3b0bbec378f6e6",
+    "tools/python_compute.py": "69293826262200e4a62e3a68dbdf11927129cfa04bcbc96fadb2b508f7a69c82",
+    "tools/python_terminal.py": "0db538deaef4231c8dfff84ce2a13b91ccbcbe376cccb6d5e584906974fd087f"
+  },
+  "cases": [
+    {
+      "name": "integer",
+      "passed": true,
+      "seconds": 0.5109063129930291
+    },
+    {
+      "name": "zero",
+      "passed": true,
+      "seconds": 0.44824839898501523
+    },
+    {
+      "name": "stderr",
+      "passed": true,
+      "seconds": 0.4431683470029384
+    },
+    {
+      "name": "mixed",
+      "passed": true,
+      "seconds": 0.42844534301548265
+    },
+    {
+      "name": "unicode-streams",
+      "passed": true,
+      "seconds": 0.3929436659964267
+    },
+    {
+      "name": "invalid-individual-streams",
+      "passed": true,
+      "seconds": 0.46285818397882394
+    },
+    {
+      "name": "error",
+      "passed": true,
+      "seconds": 0.5087114369962364
+    },
+    {
+      "name": "timeout",
+      "passed": true,
+      "seconds": 2.267951917980099
+    },
+    {
+      "name": "overflow",
+      "passed": true,
+      "seconds": 0.553290398005629
+    }
+  ],
+  "quality_acceptance": false
+}

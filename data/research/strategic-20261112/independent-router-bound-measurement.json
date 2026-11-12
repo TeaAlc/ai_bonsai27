@@ -1,0 +1,210 @@
+{
+  "cases": 24,
+  "baseline_correct": 16,
+  "baseline_measured_tokens": 31553,
+  "counterfactual_oracle_tokens": 19819,
+  "counterfactual_oracle_reduction": 0.3718822298989003,
+  "oracle_selection": [
+    {
+      "id": "modular-0",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 733
+    },
+    {
+      "id": "subsets-0",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 1183
+    },
+    {
+      "id": "coins-0",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 971
+    },
+    {
+      "id": "fractions-0",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 284
+    },
+    {
+      "id": "code-runs-0",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 199
+    },
+    {
+      "id": "code-rotation-0",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 212
+    },
+    {
+      "id": "modular-1",
+      "oracle_endpoint": "baseline",
+      "baseline_correct": true,
+      "cheap_correct": false,
+      "cheap_loses_baseline": true,
+      "oracle_tokens": 1545
+    },
+    {
+      "id": "subsets-1",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 1086
+    },
+    {
+      "id": "coins-1",
+      "oracle_endpoint": "baseline",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 1037
+    },
+    {
+      "id": "fractions-1",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 487
+    },
+    {
+      "id": "code-runs-1",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 210
+    },
+    {
+      "id": "code-rotation-1",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 212
+    },
+    {
+      "id": "modular-2",
+      "oracle_endpoint": "baseline",
+      "baseline_correct": true,
+      "cheap_correct": false,
+      "cheap_loses_baseline": true,
+      "oracle_tokens": 1607
+    },
+    {
+      "id": "subsets-2",
+      "oracle_endpoint": "baseline",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 2322
+    },
+    {
+      "id": "coins-2",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 1114
+    },
+    {
+      "id": "fractions-2",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 404
+    },
+    {
+      "id": "code-runs-2",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 210
+    },
+    {
+      "id": "code-rotation-2",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 212
+    },
+    {
+      "id": "modular-3",
+      "oracle_endpoint": "baseline",
+      "baseline_correct": true,
+      "cheap_correct": false,
+      "cheap_loses_baseline": true,
+      "oracle_tokens": 1666
+    },
+    {
+      "id": "subsets-3",
+      "oracle_endpoint": "baseline",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 1928
+    },
+    {
+      "id": "coins-3",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 1311
+    },
+    {
+      "id": "fractions-3",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": true,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 425
+    },
+    {
+      "id": "code-runs-3",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 249
+    },
+    {
+      "id": "code-rotation-3",
+      "oracle_endpoint": "cheap32",
+      "baseline_correct": false,
+      "cheap_correct": true,
+      "cheap_loses_baseline": false,
+      "oracle_tokens": 212
+    }
+  ],
+  "training_endpoint_bound_feasible": false,
+  "run": "results/strategic-20261112/independent-router-train-v2",
+  "fixtures": "data/research/strategic-20261112/independent-router-cases/train.json",
+  "fixture_sha256": "f39fa0aeeb43bdcf6bf3572958f67103c4d518e5dd1a0c6996453ea294572dab",
+  "actual_all_evaluation_tokens": 53833,
+  "evidence_index_sha256": "fe5d6b9a1102b32659bdea4ea1146aad46167b3498462915eaae2cbfcbcd9fa0",
+  "quality_acceptance": false,
+  "deployed_router_measured": false,
+  "interpretation": "The oracle uses observed correctness and costs retrospectively. It is an optimistic endpoint-selection bound, not deployable routing or measured production savings."
+}

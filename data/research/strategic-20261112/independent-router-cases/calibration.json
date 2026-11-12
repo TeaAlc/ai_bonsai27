@@ -1,0 +1,105 @@
+{
+  "provenance": "Independent deterministic authored templates; no benchmark data.",
+  "cases": [
+    {
+      "id": "lattice-0",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "lattice",
+      "prompt": "Count lattice paths from (0,0) to (5,6) using only unit steps right or up, never visiting (2,3). Put only the exact answer on the last line.",
+      "answer": "262"
+    },
+    {
+      "id": "logic-0",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "logic",
+      "prompt": "Evaluate the Python Boolean expression: not ((True and False) or (False and not True)). Use True or False. Put only the exact answer on the last line.",
+      "answer": "True"
+    },
+    {
+      "id": "code-chunks-0",
+      "family": "code",
+      "partition": "calibration",
+      "template_family": "code-chunks",
+      "prompt": "Write Python function chunk_copy_0(values, k) returning successive list chunks of length k, including a shorter final chunk. Raise ValueError for k<=0 even for an empty input. Return independent list slices and do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert chunk_copy_0([1,2,3,4,5],2)==[[1,2],[3,4],[5]]\nassert chunk_copy_0([],3)==[]\nv=[1,2]; r=chunk_copy_0(v,8); r[0].append(3); assert v==[1,2]\nfor k in (0,-1):\n    try: chunk_copy_0([1],k)\n    except ValueError: pass\n    else: raise AssertionError('missing ValueError')",
+      "reference": "def chunk_copy_0(values, k):\n    if k <= 0:\n        raise ValueError('k must be positive')\n    return [values[i:i+k] for i in range(0,len(values),k)]\n"
+    },
+    {
+      "id": "lattice-1",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "lattice",
+      "prompt": "Count lattice paths from (0,0) to (6,7) using only unit steps right or up, never visiting (2,3). Put only the exact answer on the last line.",
+      "answer": "1016"
+    },
+    {
+      "id": "logic-1",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "logic",
+      "prompt": "Evaluate the Python Boolean expression: (True or False) and not (True and (False or True)). Use True or False. Put only the exact answer on the last line.",
+      "answer": "False"
+    },
+    {
+      "id": "code-chunks-1",
+      "family": "code",
+      "partition": "calibration",
+      "template_family": "code-chunks",
+      "prompt": "Write Python function chunk_copy_1(values, k) returning successive list chunks of length k, including a shorter final chunk. Raise ValueError for k<=0 even for an empty input. Return independent list slices and do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert chunk_copy_1([1,2,3,4,5],2)==[[1,2],[3,4],[5]]\nassert chunk_copy_1([],3)==[]\nv=[1,2]; r=chunk_copy_1(v,8); r[0].append(3); assert v==[1,2]\nfor k in (0,-1):\n    try: chunk_copy_1([1],k)\n    except ValueError: pass\n    else: raise AssertionError('missing ValueError')",
+      "reference": "def chunk_copy_1(values, k):\n    if k <= 0:\n        raise ValueError('k must be positive')\n    return [values[i:i+k] for i in range(0,len(values),k)]\n"
+    },
+    {
+      "id": "lattice-2",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "lattice",
+      "prompt": "Count lattice paths from (0,0) to (7,8) using only unit steps right or up, never visiting (2,3). Put only the exact answer on the last line.",
+      "answer": "3915"
+    },
+    {
+      "id": "logic-2",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "logic",
+      "prompt": "Evaluate the Python Boolean expression: not (False or (True and not False)) or (True and True). Use True or False. Put only the exact answer on the last line.",
+      "answer": "True"
+    },
+    {
+      "id": "code-chunks-2",
+      "family": "code",
+      "partition": "calibration",
+      "template_family": "code-chunks",
+      "prompt": "Write Python function chunk_copy_2(values, k) returning successive list chunks of length k, including a shorter final chunk. Raise ValueError for k<=0 even for an empty input. Return independent list slices and do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert chunk_copy_2([1,2,3,4,5],2)==[[1,2],[3,4],[5]]\nassert chunk_copy_2([],3)==[]\nv=[1,2]; r=chunk_copy_2(v,8); r[0].append(3); assert v==[1,2]\nfor k in (0,-1):\n    try: chunk_copy_2([1],k)\n    except ValueError: pass\n    else: raise AssertionError('missing ValueError')",
+      "reference": "def chunk_copy_2(values, k):\n    if k <= 0:\n        raise ValueError('k must be positive')\n    return [values[i:i+k] for i in range(0,len(values),k)]\n"
+    },
+    {
+      "id": "lattice-3",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "lattice",
+      "prompt": "Count lattice paths from (0,0) to (8,9) using only unit steps right or up, never visiting (2,3). Put only the exact answer on the last line.",
+      "answer": "15070"
+    },
+    {
+      "id": "logic-3",
+      "family": "number",
+      "partition": "calibration",
+      "template_family": "logic",
+      "prompt": "Evaluate the Python Boolean expression: (not True or False) == (True and not (False or True)). Use True or False. Put only the exact answer on the last line.",
+      "answer": "True"
+    },
+    {
+      "id": "code-chunks-3",
+      "family": "code",
+      "partition": "calibration",
+      "template_family": "code-chunks",
+      "prompt": "Write Python function chunk_copy_3(values, k) returning successive list chunks of length k, including a shorter final chunk. Raise ValueError for k<=0 even for an empty input. Return independent list slices and do not modify values. Return the complete implementation in one Python code block.",
+      "tests": "assert chunk_copy_3([1,2,3,4,5],2)==[[1,2],[3,4],[5]]\nassert chunk_copy_3([],3)==[]\nv=[1,2]; r=chunk_copy_3(v,8); r[0].append(3); assert v==[1,2]\nfor k in (0,-1):\n    try: chunk_copy_3([1],k)\n    except ValueError: pass\n    else: raise AssertionError('missing ValueError')",
+      "reference": "def chunk_copy_3(values, k):\n    if k <= 0:\n        raise ValueError('k must be positive')\n    return [values[i:i+k] for i in range(0,len(values),k)]\n"
+    }
+  ]
+}

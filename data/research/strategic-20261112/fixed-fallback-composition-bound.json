@@ -1,0 +1,59 @@
+{
+  "kind": "offline composition projection; no new inference or synthetic timing",
+  "baseline_index_sha256": "edcea820a57e21afe24a2c2e5cb39716df7921e55e1b159619fd33aab64fb92e",
+  "bounded_index_sha256": "f4f1c7d1cec0812c7c4d4e5da5e1ac3ecbd57296dcedc8cb00812589f9f05eae",
+  "native_index_sha256": "d0e572c19bc285eb0a4d7a463d718428538d039b03f43bb56fc541d44864bf57",
+  "fallbacks": [
+    {
+      "case_id": "HumanEval/32",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 1780
+    },
+    {
+      "case_id": "HumanEval/136",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 595
+    },
+    {
+      "case_id": "HumanEval/130",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 2231
+    },
+    {
+      "case_id": "HumanEval/127",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 744
+    },
+    {
+      "case_id": "HumanEval/59",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 1134
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/1422.json",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 1369
+    },
+    {
+      "case_id": "math500/test/intermediate_algebra/345.json",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 5931
+    },
+    {
+      "case_id": "math500/test/algebra/892.json",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 1912
+    },
+    {
+      "case_id": "math500/test/number_theory/1002.json",
+      "first_completion_tokens": 512,
+      "native_fallback_completion_tokens": 1209
+    }
+  ],
+  "projected_completion_tokens": 35557,
+  "baseline_completion_tokens": 48925,
+  "saving_fraction": 0.27323454266734803,
+  "projected_correct": 57,
+  "projected_paired_losses": [],
+  "meets_fifty_percent_necessary_bound": false
+}

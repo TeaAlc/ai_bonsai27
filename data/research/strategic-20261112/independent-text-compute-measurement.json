@@ -1,0 +1,43 @@
+{
+  "recorded_at": "2026-11-12T14:16:47.498777+00:00",
+  "experiment": "text-compute",
+  "run": "results/strategic-20261112/independent-text-compute-pilot",
+  "status": "failed",
+  "error": "RuntimeError: Missing preregistered text-compute warmup coverage; no measured requests issued",
+  "arms": {
+    "baseline": {
+      "cases": 0,
+      "correct": 0,
+      "normal": 0,
+      "total_tokens": 0,
+      "seconds": 0,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": false,
+      "token_reduction": null,
+      "eligible_for_next_gate": false
+    },
+    "text-compute": {
+      "cases": 0,
+      "correct": 0,
+      "normal": 0,
+      "total_tokens": 0,
+      "seconds": 0,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": false,
+      "token_reduction": null,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 37444,
+  "known_issued_tokens_lower_bound": 37444,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 608.2400277410052,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "0484654d850bac23a916de2a9b9c18b5e12b12f6e0f8da0ab08210199c9202bd",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

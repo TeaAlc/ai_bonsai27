@@ -1,0 +1,79 @@
+{
+  "recorded_at": "2026-11-12T12:44:54.144563+00:00",
+  "experiment": "language-bounded",
+  "run": "results/strategic-20261112/independent-combination-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 16,
+      "correct": 15,
+      "normal": 16,
+      "total_tokens": 8218,
+      "seconds": 134.18596709199483,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "bounded": {
+      "cases": 16,
+      "correct": 16,
+      "normal": 16,
+      "total_tokens": 8257,
+      "seconds": 132.95046771099442,
+      "paired_losses": [],
+      "paired_wins": [
+        "fresh-code-rotate"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": -0.004745680214164105,
+      "eligible_for_next_gate": false
+    },
+    "chinese": {
+      "cases": 16,
+      "correct": 16,
+      "normal": 16,
+      "total_tokens": 9645,
+      "seconds": 182.3103069299541,
+      "paired_losses": [],
+      "paired_wins": [
+        "fresh-code-rotate"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": -0.17364322219518136,
+      "eligible_for_next_gate": false
+    },
+    "chinese-bounded": {
+      "cases": 16,
+      "correct": 13,
+      "normal": 16,
+      "total_tokens": 3511,
+      "seconds": 50.082669973926386,
+      "paired_losses": [
+        "fresh-alternating",
+        "fresh-subsets",
+        "fresh-modular"
+      ],
+      "paired_wins": [
+        "fresh-code-rotate"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.5727670966171818,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 31859,
+  "known_issued_tokens_lower_bound": 31859,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 546.5356450419931,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "f371a00f7376eb74cbf5abac32104129613277323a159edf0d6c32de0b3e844d",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

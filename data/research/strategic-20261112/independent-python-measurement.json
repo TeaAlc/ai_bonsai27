@@ -1,0 +1,49 @@
+{
+  "recorded_at": "2026-11-12T13:14:39.855987+00:00",
+  "experiment": "python",
+  "run": "results/strategic-20261112/independent-python-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 16,
+      "correct": 13,
+      "normal": 15,
+      "total_tokens": 27924,
+      "seconds": 437.20856681803707,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "python-once": {
+      "cases": 16,
+      "correct": 15,
+      "normal": 16,
+      "total_tokens": 14590,
+      "seconds": 99.31681248699897,
+      "paired_losses": [
+        "compute-walk"
+      ],
+      "paired_wins": [
+        "compute-power",
+        "compute-power-sum",
+        "compute-code-zip"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.4775103853316144,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 45404,
+  "known_issued_tokens_lower_bound": 45404,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 561.2677251939895,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "65807caafd0a3b6be5e959003bd265e8ff625b43535e9775acee756e08c35140",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

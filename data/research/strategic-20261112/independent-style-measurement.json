@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-11-12T14:27:18.918104+00:00",
+  "experiment": "compact-style",
+  "run": "results/strategic-20261112/independent-style-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 16,
+      "correct": 15,
+      "normal": 16,
+      "total_tokens": 15803,
+      "seconds": 256.00452210599906,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "compact-style": {
+      "cases": 16,
+      "correct": 15,
+      "normal": 16,
+      "total_tokens": 15571,
+      "seconds": 278.5522009159904,
+      "paired_losses": [
+        "style-knights"
+      ],
+      "paired_wins": [
+        "style-code-median"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.014680756818325591,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 33062,
+  "known_issued_tokens_lower_bound": 33062,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 563.235309723008,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "9efe2133679d9983d626ba4ea09f8536a6ef398a7d63bf5572ce951a032e7535",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

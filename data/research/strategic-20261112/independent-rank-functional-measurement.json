@@ -1,0 +1,242 @@
+{
+  "recorded_at": "2026-11-12T13:30:38.473069+00:00",
+  "run": "results/strategic-20261112/independent-rank-functional",
+  "image": "sha256:8732e3592e1a95eef3920904702ac9443e608c38289d845febfeb95be64b08c6",
+  "evidence_index_sha256": "0b256c7bb8c784e0108717b1dd2444230c0bd320bc84d924c2d50282743948ca",
+  "report": {
+    "status": "completed",
+    "rows": [
+      {
+        "id": "warm-number",
+        "arm": "old-image",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 79,
+          "prompt_tokens": 27,
+          "total_tokens": 106,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-literal",
+        "arm": "old-image",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 35,
+          "prompt_tokens": 15,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-code",
+        "arm": "old-image",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 49,
+          "prompt_tokens": 31,
+          "total_tokens": 80,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "transition",
+        "arm": "old-image",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 315,
+          "prompt_tokens": 30,
+          "total_tokens": 345,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-number",
+        "arm": "disabled",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 79,
+          "prompt_tokens": 27,
+          "total_tokens": 106,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-literal",
+        "arm": "disabled",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 35,
+          "prompt_tokens": 15,
+          "total_tokens": 50,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-code",
+        "arm": "disabled",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 49,
+          "prompt_tokens": 31,
+          "total_tokens": 80,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "transition",
+        "arm": "disabled",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 315,
+          "prompt_tokens": 30,
+          "total_tokens": 345,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-number",
+        "arm": "rank-on",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 36,
+          "prompt_tokens": 27,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-literal",
+        "arm": "rank-on",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 34,
+          "prompt_tokens": 15,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-code",
+        "arm": "rank-on",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 49,
+          "prompt_tokens": 31,
+          "total_tokens": 80,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "transition",
+        "arm": "rank-on",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 87,
+          "prompt_tokens": 30,
+          "total_tokens": 117,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-number",
+        "arm": "rank-off",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 36,
+          "prompt_tokens": 27,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-literal",
+        "arm": "rank-off",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 34,
+          "prompt_tokens": 15,
+          "total_tokens": 49,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "warm-code",
+        "arm": "rank-off",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 49,
+          "prompt_tokens": 31,
+          "total_tokens": 80,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "id": "transition",
+        "arm": "rank-off",
+        "passed": true,
+        "usage": {
+          "completion_tokens": 87,
+          "prompt_tokens": 30,
+          "total_tokens": 117,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ],
+    "non_greedy_end_evidence": [
+      {
+        "id": "warm-number",
+        "raw_best_minus_end_logprob": 17.01632915796654
+      },
+      {
+        "id": "warm-literal",
+        "raw_best_minus_end_logprob": 14.370338565669954
+      },
+      {
+        "id": "transition",
+        "raw_best_minus_end_logprob": 16.06211165015702
+      }
+    ],
+    "complete_recurrent_rollback_proven": false,
+    "original_restored": true,
+    "sources_unchanged": true,
+    "total_issued_tokens": 1780,
+    "known_issued_tokens_lower_bound": 1780,
+    "unknown_usage_artifacts": [],
+    "elapsed_seconds": 104.79245067099691
+  },
+  "quality_acceptance": false,
+  "interpretation": "Functional controls only; exact disabled text/usage equivalence and MTP on/off semantic/usage equality on four controls. Complete recurrent rollback is not proven."
+}

@@ -1,0 +1,96 @@
+{
+  "recorded_at": "2026-11-12T17:13:17.236677+00:00",
+  "purpose": "Metadata-only compatibility prerequisite; no model generation",
+  "helper_repository": "Qwen/Qwen3.5-0.8B",
+  "helper_revision": "2fc06364715b967f1860aea9cf38778875588b17",
+  "helper_vocab_size": 248320,
+  "bonsai_token_count": 248320,
+  "helper_defined_token_count": 248070,
+  "shared_token_id_mismatch_count": 0,
+  "mismatch_examples": [],
+  "bonsai_tokens_absent_from_helper_count": 250,
+  "absent_examples": [
+    {
+      "bonsai_id": 248070,
+      "token": "<|audio_start|>"
+    },
+    {
+      "bonsai_id": 248071,
+      "token": "<|audio_end|>"
+    },
+    {
+      "bonsai_id": 248072,
+      "token": "<tts_pad>"
+    },
+    {
+      "bonsai_id": 248073,
+      "token": "<tts_text_bos>"
+    },
+    {
+      "bonsai_id": 248074,
+      "token": "<tts_text_eod>"
+    },
+    {
+      "bonsai_id": 248075,
+      "token": "<tts_text_bos_single>"
+    },
+    {
+      "bonsai_id": 248076,
+      "token": "<|audio_pad|>"
+    },
+    {
+      "bonsai_id": 248077,
+      "token": "[PAD248077]"
+    },
+    {
+      "bonsai_id": 248078,
+      "token": "[PAD248078]"
+    },
+    {
+      "bonsai_id": 248079,
+      "token": "[PAD248079]"
+    },
+    {
+      "bonsai_id": 248080,
+      "token": "[PAD248080]"
+    },
+    {
+      "bonsai_id": 248081,
+      "token": "[PAD248081]"
+    }
+  ],
+  "bpe_merge_order_identical": true,
+  "bonsai_merge_count": 247587,
+  "helper_merge_count": 247587,
+  "helper_pre_tokenizer": {
+    "type": "Sequence",
+    "pretokenizers": [
+      {
+        "type": "Split",
+        "pattern": {
+          "Regex": "(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\\r\\n\\p{L}\\p{N}]?[\\p{L}\\p{M}]+|\\p{N}| ?[^\\s\\p{L}\\p{M}\\p{N}]+[\\r\\n]*|\\s*[\\r\\n]+|\\s+(?!\\S)|\\s+"
+        },
+        "behavior": "Isolated",
+        "invert": false
+      },
+      {
+        "type": "ByteLevel",
+        "add_prefix_space": false,
+        "trim_offsets": false,
+        "use_regex": false
+      }
+    ]
+  },
+  "helper_hybrid_attention": true,
+  "generated_tokens": 0,
+  "weights_loaded": false,
+  "helper_weights_downloaded": false,
+  "limitations": [
+    "Matching vocabulary and merge order do not prove identical pretokenization or special-token policy.",
+    "No native helper-logit integration, recurrent-state rollback, memory, latency or quality test."
+  ],
+  "token_id_mapping_compatible": false,
+  "decision": "Direct mapping prerequisite fails",
+  "artifact": "results/strategic-20261112/adjacent-tokenizer-prerequisite",
+  "evidence_index_sha256": "271eadd47978c514babbe94491d5905ccc96af3bb1b7e202dc5370ffecc04126"
+}

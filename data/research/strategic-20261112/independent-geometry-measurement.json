@@ -1,0 +1,105 @@
+{
+  "status": "completed-representation-feasibility-only",
+  "kind": "independent-teacher-trace-geometry",
+  "cases": 24,
+  "fit_cases": 12,
+  "test_cases": 12,
+  "endpoints": 144,
+  "layer_zero_based": 24,
+  "pca_dimensions": 10,
+  "fit_explained_variance_fraction": 0.7284933538046341,
+  "summaries": {
+    "all": {
+      "tasks": 12,
+      "direct_closer_than_verbose": 10,
+      "necessary_no_farther_than_verbose": 4,
+      "mean_verbose_minus_direct": 7.429163814301563,
+      "mean_necessary_minus_direct": 7.589440040569971,
+      "by_boundary": {
+        "1": {
+          "direct_closer_than_verbose": 9,
+          "mean_verbose_minus_direct": 4.377707527037854,
+          "mean_necessary_minus_direct": 5.106039143312794
+        },
+        "2": {
+          "direct_closer_than_verbose": 11,
+          "mean_verbose_minus_direct": 10.480620101565268,
+          "mean_necessary_minus_direct": 10.072840937827147
+        }
+      }
+    },
+    "math": {
+      "tasks": 6,
+      "direct_closer_than_verbose": 4,
+      "necessary_no_farther_than_verbose": 1,
+      "mean_verbose_minus_direct": 2.418807184200856,
+      "mean_necessary_minus_direct": 1.789852897116452,
+      "by_boundary": {
+        "1": {
+          "direct_closer_than_verbose": 3,
+          "mean_verbose_minus_direct": 0.049247135862078295,
+          "mean_necessary_minus_direct": -0.8423685310635362
+        },
+        "2": {
+          "direct_closer_than_verbose": 5,
+          "mean_verbose_minus_direct": 4.788367232539632,
+          "mean_necessary_minus_direct": 4.422074325296441
+        }
+      }
+    },
+    "code": {
+      "tasks": 6,
+      "direct_closer_than_verbose": 6,
+      "necessary_no_farther_than_verbose": 3,
+      "mean_verbose_minus_direct": 12.439520444402268,
+      "mean_necessary_minus_direct": 13.389027184023488,
+      "by_boundary": {
+        "1": {
+          "direct_closer_than_verbose": 6,
+          "mean_verbose_minus_direct": 8.70616791821363,
+          "mean_necessary_minus_direct": 11.05444681768912
+        },
+        "2": {
+          "direct_closer_than_verbose": 6,
+          "mean_verbose_minus_direct": 16.172872970590905,
+          "mean_necessary_minus_direct": 15.72360755035785
+        }
+      }
+    }
+  },
+  "length_distance_correlation": 0.5135627305521404,
+  "capture_prefill_tokens_including_reset_probes": 11071,
+  "completion_tokens": 0,
+  "token_reduction": null,
+  "latency_reduction": null,
+  "quality_acceptance": false,
+  "active_projection": false,
+  "source_sha256": "fe3fe459e498e345a03058102dc4c5166f4c9c8f61e0ad180bad77d37771ec70",
+  "artifacts": [
+    {
+      "path": "results/strategic-20261112/independent-geometry-analysis.json",
+      "sha256": "393953de5de665f9376cbf266ff12d9bdcf8c1a22c75699aea3bfc86d3f7c6db"
+    },
+    {
+      "path": "results/strategic-20261112/independent-geometry-capture/report.json",
+      "sha256": "b74b3bbb16a1ff93cc66910fadc6fbe7c388591bbd038f1b3624b734a7fc0ff0"
+    },
+    {
+      "path": "results/strategic-20261112/independent-geometry-capture/capture.stderr",
+      "sha256": "82a8ff8d2c6e24999a9960634dfad7e3c76177876332764b8c3a252ba4b654d1"
+    },
+    {
+      "path": "results/strategic-20261112/independent-geometry-capture-matching/report.json",
+      "sha256": "46e3ca963d0176321867fc133dd4c08e11fcfaceb3d89be7c390fd2d84177237"
+    },
+    {
+      "path": "results/strategic-20261112/independent-geometry-preparation/matching-header-provenance.json",
+      "sha256": "5aea7777902d3345cbb3f15504fd2582fe6bb385eaf38b18581c86e77ea39808"
+    },
+    {
+      "path": "results/strategic-20261112/independent-geometry-preparation/reference-checks.json",
+      "sha256": "eaebf263a39ff46759f72f91db0eed1bd360b35fba4843b06a2c8b04bee4beff"
+    }
+  ],
+  "decision": "No active projection: necessary pitfall/correction controls move away from the direct center similarly to verbose traces. Teacher wording and length remain confounded; no safe causal target established."
+}

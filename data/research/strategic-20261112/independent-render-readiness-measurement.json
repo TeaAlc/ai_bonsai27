@@ -1,0 +1,38 @@
+{
+  "artifact": "results/strategic-20261112/independent-render-readiness",
+  "report_sha256": "8e311a3faef7eb4dd137c628467a13cd335176f37268497c376f8e8db095ed14",
+  "evidence_index_sha256": "c29462e844cb283ac1a6a47d98204f8d1f4a0a89998c96dbbe478bb5b59e58e0",
+  "status": "completed",
+  "claim": "Independent semantic diagnostic only",
+  "summary": {
+    "original": {
+      "cases": 16,
+      "valid": 16,
+      "true_yes": 5,
+      "false_yes": 0,
+      "false_no": 3,
+      "true_no": 8,
+      "completion_tokens": 32,
+      "prompt_tokens": 1858,
+      "seconds": 9.646272502985084
+    },
+    "render-readiness": {
+      "cases": 16,
+      "valid": 16,
+      "true_yes": 5,
+      "false_yes": 0,
+      "false_no": 3,
+      "true_no": 8,
+      "completion_tokens": 32,
+      "prompt_tokens": 3602,
+      "seconds": 11.082555321016116
+    }
+  },
+  "diagnostic_gate_passed": false,
+  "all_generated_including_warmups": 72,
+  "unknown_cost_artifacts": [],
+  "sources_unchanged": true,
+  "finished_at": "2026-11-12T16:37:08.123293+00:00",
+  "all_known_actual_generated_including_warmups_and_partial": 72,
+  "all_known_actual_prompt_including_warmups_and_partial": 6036
+}

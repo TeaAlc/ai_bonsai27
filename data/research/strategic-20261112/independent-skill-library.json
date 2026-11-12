@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "provenance": "Independently authored textbook algorithm cards, frozen before evaluation fixture construction. No benchmark trajectories, solutions, task IDs or tests are indexed.",
+  "retrieval": "Top one BM25 card with at least two distinct matching trigger words; fixed k1=1.2, b=0.75; ties resolved by card ID. No generated query or embedding model.",
+  "cards": [
+    {
+      "id": "prefix-differences",
+      "triggers": "range interval sum sums queries query cumulative prefix array subarray",
+      "text": "Trigger: many interval-sum queries on an unchanged sequence. Do: build p=[0]; append p[-1]+x for each x. Inclusive [l,r] sums to p[r+1]-p[l]. Avoid: applying this unchanged to updates or exclusive endpoints. Check: empty intervals and endpoint convention; keep the input unchanged. Cost: O(n+q)."
+    },
+    {
+      "id": "monotonic-successor",
+      "triggers": "next greater larger right stack nearest strictly element elements",
+      "text": "Trigger: nearest strictly greater element to the right. Do: scan indices right-to-left; pop stack entries whose values are <= current; remaining top is the nearest valid index; push current. Avoid: retaining equal values for a strict query. Check: missing successor and requested index versus value. Cost: O(n)."
+    },
+    {
+      "id": "unweighted-bfs",
+      "triggers": "shortest path paths unweighted graph directed edges distance distances reach reachable",
+      "text": "Trigger: shortest edge-count distance in an unweighted graph. Do: BFS with deque; assign distance and mark visited when enqueuing, starting at zero. Avoid: DFS for shortest paths or repeated queue insertion. Check: directed edges, source equals target, disconnected vertices, cycles. Weighted graphs need a different algorithm. Cost: O(V+E)."
+    },
+    {
+      "id": "merge-intervals",
+      "triggers": "merge overlapping intervals closed touching union endpoints sorted",
+      "text": "Trigger: union of closed intervals. Do: sort a copy by start; append a new interval when start>last_end, otherwise extend last_end=max(last_end,end). Avoid: changing the caller's input or assuming already sorted. Check: closed versus half-open endpoints and whether touching intervals merge; empty input. Cost: O(n log n)."
+    },
+    {
+      "id": "balanced-delimiters",
+      "triggers": "balanced brackets parentheses delimiters nested nesting opening closing",
+      "text": "Trigger: validate properly nested bracket types. Do: push opening brackets; for each closer require matching stack top and pop; finish with empty stack. Avoid: merely counting each type, which misses crossed nesting. Check: empty input, unmatched closers, and requested handling of nonbracket characters. Cost: O(n)."
+    },
+    {
+      "id": "coin-combinations",
+      "triggers": "coin coins denominations combinations unordered ways change amount unlimited",
+      "text": "Trigger: count unordered sums from distinct positive unlimited coin denominations. Do: dp[0]=1; for each coin c, visit amounts a=c..target ascending and add dp[a-c]. Avoid: amount-first iteration, which counts ordered sequences. Check: target zero, duplicate denominations, and invalid coins; finite supply needs another recurrence. Cost: O(target*coins)."
+    },
+    {
+      "id": "interval-scheduling",
+      "triggers": "maximum nonoverlapping intervals activities schedule compatible meetings select selection",
+      "text": "Trigger: maximize count of compatible intervals with equal value. Do: sort by finish time; greedily accept each interval whose start meets the previous accepted finish. Avoid: longest-duration or earliest-start selection. Check: whether touching endpoints conflict and whether zero-length intervals are permitted. Unequal weights need dynamic programming. Cost: O(n log n)."
+    },
+    {
+      "id": "topological-order",
+      "triggers": "topological dependency dependencies prerequisites directed acyclic graph ordering order cycle",
+      "text": "Trigger: order directed prerequisites or detect a cycle. Do: compute indegrees; repeatedly remove zero-indegree vertices, decrementing outgoing neighbors. A cycle exists if fewer than all vertices are removed. Avoid: reversing prerequisite edges. Check: isolated vertices, duplicate edges, and requested deterministic tie order. Cost: O(V+E), or a heap for smallest-first ties."
+    },
+    {
+      "id": "modular-powers",
+      "triggers": "power exponent residue modulo modular raised nonnegative integer",
+      "text": "Trigger: nonnegative integer exponent modulo positive m. Do: repeated squaring: result=1 mod m; while e>0 multiply result by base mod m on odd e, square base mod m, halve e. Avoid: forming the huge full power or using floating-point exponentiation. Python pow(base,e,m) implements this directly. Check: exponent zero and modulus one."
+    },
+    {
+      "id": "linear-recurrence",
+      "triggers": "recurrence sequence term terms initial defined recursively recursive index",
+      "text": "Trigger: finite-index recurrence from initial terms. Do: keep only the needed previous terms; iterate from the first undefined index through the requested index, updating simultaneously for multi-term recurrences. Avoid: off-by-one initial indexing or overwriting a value still needed. Check: requested initial index and the first derived term; use exact integers."
+    },
+    {
+      "id": "restricted-lattice",
+      "triggers": "lattice grid paths shortest avoid point right up monotone",
+      "text": "Trigger: shortest right/up paths on a rectangular lattice. Do: unrestricted count is binomial(dx+dy,dx). For one forbidden reachable point, subtract paths to that point times paths from it to the destination. Avoid: applying the single-point subtraction independently to multiple obstacles without inclusion-exclusion or DP. Check: forbidden endpoints and out-of-rectangle points."
+    },
+    {
+      "id": "divisor-product",
+      "triggers": "sum positive divisors divisor prime factorization factors number integer",
+      "text": "Trigger: sum of positive divisors. Do: factor n into prime powers p^a; multiply (1+p+...+p^a) across distinct primes. Avoid: counting only proper divisors unless requested or treating a composite remaining factor as prime. Check: n=1 gives 1; for positive n use exact integer arithmetic."
+    }
+  ]
+}

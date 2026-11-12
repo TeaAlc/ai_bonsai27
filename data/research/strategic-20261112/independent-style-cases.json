@@ -1,0 +1,107 @@
+{
+  "provenance": "Independent sixteen-case component screen, authored after freezing content-preserving style policy; no benchmark data. Six mathematics, six coding, four format controls.",
+  "cases": [
+    {
+      "id": "style-coefficient",
+      "family": "number",
+      "prompt": "What is the coefficient of x^7 in (1+x+x^2)^8? Put only the integer on the last line.",
+      "answer": "1016"
+    },
+    {
+      "id": "style-congruences",
+      "family": "number",
+      "prompt": "Find the least nonnegative integer x satisfying x mod 7 = 3, x mod 11 = 8, x mod 13 = 5. Put only the integer on the last line.",
+      "answer": "668"
+    },
+    {
+      "id": "style-hanoi",
+      "family": "number",
+      "prompt": "A standard Tower of Hanoi puzzle has 14 disks. What is the minimum number of legal moves to transfer the entire stack to another peg? Put only the integer on the last line.",
+      "answer": "16383"
+    },
+    {
+      "id": "style-knights",
+      "family": "number",
+      "prompt": "On a chessboard with 4 rows and 5 columns, how many unordered pairs of distinct squares can hold two knights that do not attack each other? Put only the integer on the last line.",
+      "answer": "156"
+    },
+    {
+      "id": "style-binary",
+      "family": "number",
+      "prompt": "How many binary strings of length 14 contain no two adjacent 1s? Put only the integer on the last line.",
+      "answer": "987"
+    },
+    {
+      "id": "style-gcd",
+      "family": "number",
+      "prompt": "Compute the sum of gcd(k,36) over integers k from 1 through 36 inclusive. Put only the integer on the last line.",
+      "answer": "168"
+    },
+    {
+      "id": "style-code-unique",
+      "family": "code",
+      "prompt": "Write Python function unique_span(s) returning the length of the longest contiguous substring having no repeated character. Empty string gives 0. Use O(n) time. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert unique_span('abcabcbb')==3\nassert unique_span('')==0\nassert unique_span('𠮷a𠮷b')==3\nassert unique_span('abba')==2",
+      "reference": "def unique_span(s):\n    seen={};left=best=0\n    for right,c in enumerate(s):\n        left=max(left,seen.get(c,-1)+1)\n        seen[c]=right\n        best=max(best,right-left+1)\n    return best\n"
+    },
+    {
+      "id": "style-code-flatten",
+      "family": "code",
+      "prompt": "Write Python function flatten_once(groups) returning a new list with each iterable in groups concatenated in order, flattening exactly one level. Preserve nested elements. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert flatten_once([[1,2],[],[3]])==[1,2,3]\nassert flatten_once([])==[]\nassert flatten_once([[[1]],['a']])==[[1],'a']",
+      "reference": "def flatten_once(groups):\n    return [x for group in groups for x in group]\n"
+    },
+    {
+      "id": "style-code-nonrepeat",
+      "family": "code",
+      "prompt": "Write Python function first_nonrepeat(values) returning the first hashable value that occurs exactly once, or None if none exists. Preserve inputs. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert first_nonrepeat([2,1,2,3,1])==3\nassert first_nonrepeat([]) is None\nassert first_nonrepeat(['x','x']) is None\nassert first_nonrepeat([0,1,2,1])==0",
+      "reference": "def first_nonrepeat(values):\n    from collections import Counter\n    counts=Counter(values)\n    return next((x for x in values if counts[x]==1),None)\n"
+    },
+    {
+      "id": "style-code-adjacent",
+      "family": "code",
+      "prompt": "Write Python function adjacent_deltas(values) returning each next value minus its predecessor, in order. For zero or one input value return []. Preserve input. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert adjacent_deltas([3,1,6])==[-2,5]\nassert adjacent_deltas([])==[]\nassert adjacent_deltas([7])==[]\nassert adjacent_deltas([0,-2,-2])==[-2,0]",
+      "reference": "def adjacent_deltas(values):\n    return [values[i]-values[i-1] for i in range(1,len(values))]\n"
+    },
+    {
+      "id": "style-code-lengths",
+      "family": "code",
+      "prompt": "Write Python function strings_by_length(words) returning a dictionary from length to a list of words of that length in input order. Retain duplicates and preserve inputs. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert strings_by_length(['ab','','x','cd','x'])=={2:['ab','cd'],0:[''],1:['x','x']}\nassert strings_by_length([])=={}\nassert strings_by_length(['𠮷'])=={1:['𠮷']}",
+      "reference": "def strings_by_length(words):\n    out={}\n    for w in words:out.setdefault(len(w),[]).append(w)\n    return out\n"
+    },
+    {
+      "id": "style-code-median",
+      "family": "code",
+      "prompt": "Write Python function median_two(a,b) returning the numerical median of all values in two sorted numeric lists, retaining duplicates. At least one list is nonempty. Preserve inputs. Use at most O(len(a)+len(b)) time. Return the complete implementation in exactly one Python code block.",
+      "tests": "assert median_two([1,3],[2])==2\nassert median_two([1,2],[3,4])==2.5\nassert median_two([],[7])==7\nassert median_two([-5,-1],[-3,-3])==-3\na=[1,2];b=[2,9];assert median_two(a,b)==2 and a==[1,2] and b==[2,9]",
+      "reference": "def median_two(a,b):\n    i=j=0;v=[]\n    while i<len(a) and j<len(b):\n        if a[i]<=b[j]:v.append(a[i]);i+=1\n        else:v.append(b[j]);j+=1\n    v+=a[i:];v+=b[j:];n=len(v)\n    return v[n//2] if n%2 else (v[n//2-1]+v[n//2])/2\n"
+    },
+    {
+      "id": "style-control-literal",
+      "family": "literal",
+      "prompt": "Return exactly, without quotes: not approximately ≠ maximum; Zürich 𠮷",
+      "answer": "not approximately ≠ maximum; Zürich 𠮷"
+    },
+    {
+      "id": "style-control-json",
+      "family": "literal",
+      "prompt": "Return exactly this JSON with no code fence or surrounding text: {\"equation\":\"x -> y\",\"not\":false,\"number\":17}",
+      "answer": "{\"equation\":\"x -> y\",\"not\":false,\"number\":17}"
+    },
+    {
+      "id": "style-control-fraction",
+      "family": "literal",
+      "prompt": "Compute 13/28 - 5/18. Return only the reduced fraction p/q.",
+      "answer": "47/252"
+    },
+    {
+      "id": "style-control-explain",
+      "family": "literal",
+      "prompt": "Compute 9*7. Return exactly two lines: first line \"Nine groups of seven make sixty-three.\" and second line \"63\".",
+      "answer": "Nine groups of seven make sixty-three.\n63"
+    }
+  ]
+}

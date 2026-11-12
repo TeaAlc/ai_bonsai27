@@ -1,0 +1,90 @@
+{
+  "latency-repeat60-baseline": {
+    "index_sha256": "edcea820a57e21afe24a2c2e5cb39716df7921e55e1b159619fd33aab64fb92e",
+    "report_sha256": "eb3c6e7ca42939ac0022f097711fe89e63ae6a2bdd9c8cbeb96ea8a1c3124f3a",
+    "indexed_files_checked": 722,
+    "issued_calls": 75,
+    "cases": 60,
+    "correct": 56,
+    "normal": 59,
+    "actual_measured_usage": {
+      "prompt_tokens": 6856,
+      "completion_tokens": 48925,
+      "total_tokens": 55781
+    },
+    "matched_runtime": true,
+    "matched_frozen_plan": true,
+    "matched_original_grading_sources": true,
+    "sources_unchanged": true,
+    "all_saved_grade_decisions_preserved": true,
+    "quality_aggregates_recomputed": true,
+    "selected_answer_and_normal_status_checked": true,
+    "scope": "identity, costs, index coverage and saved-grade preservation; not a full policy replay"
+  },
+  "latency-repeat60-bounded-delimiter-v2": {
+    "index_sha256": "f4f1c7d1cec0812c7c4d4e5da5e1ac3ecbd57296dcedc8cb00812589f9f05eae",
+    "report_sha256": "1c854d137ddb8722f42b13600f54840cf5c01773d68e0e667954cf4e952502ba",
+    "indexed_files_checked": 774,
+    "issued_calls": 85,
+    "cases": 60,
+    "correct": 57,
+    "normal": 60,
+    "actual_measured_usage": {
+      "prompt_tokens": 8379,
+      "completion_tokens": 38043,
+      "total_tokens": 46422
+    },
+    "matched_runtime": true,
+    "matched_frozen_plan": true,
+    "matched_original_grading_sources": true,
+    "sources_unchanged": true,
+    "all_saved_grade_decisions_preserved": true,
+    "quality_aggregates_recomputed": true,
+    "selected_answer_and_normal_status_checked": true,
+    "scope": "identity, costs, index coverage and saved-grade preservation; not a full policy replay"
+  },
+  "latency-repeat60-native-margin12": {
+    "index_sha256": "d0e572c19bc285eb0a4d7a463d718428538d039b03f43bb56fc541d44864bf57",
+    "report_sha256": "5cbb2d6be3c247664a66f5a800f88ce84227b1c73d3acfb71f59fb690a23338b",
+    "indexed_files_checked": 722,
+    "issued_calls": 75,
+    "cases": 60,
+    "correct": 56,
+    "normal": 59,
+    "actual_measured_usage": {
+      "prompt_tokens": 6856,
+      "completion_tokens": 45387,
+      "total_tokens": 52243
+    },
+    "matched_runtime": true,
+    "matched_frozen_plan": true,
+    "matched_original_grading_sources": true,
+    "sources_unchanged": true,
+    "all_saved_grade_decisions_preserved": true,
+    "quality_aggregates_recomputed": true,
+    "selected_answer_and_normal_status_checked": true,
+    "scope": "identity, costs, index coverage and saved-grade preservation; not a full policy replay"
+  },
+  "latency-repeat60-python-terminal": {
+    "index_sha256": "3786ca2b02b61443ec71b237e6df53b45ade3347b15731f13d90ff564ea53cc9",
+    "report_sha256": "efbe5fbe9eb3e57bcd8aa6e7b696c05c8fee218db66e004b8673ec69ec9d8dfe",
+    "indexed_files_checked": 862,
+    "issued_calls": 97,
+    "cases": 60,
+    "correct": 53,
+    "normal": 58,
+    "actual_measured_usage": {
+      "prompt_tokens": 34713,
+      "completion_tokens": 46992,
+      "total_tokens": 81705
+    },
+    "matched_runtime": true,
+    "matched_frozen_plan": true,
+    "matched_original_grading_sources": true,
+    "sources_unchanged": true,
+    "all_saved_grade_decisions_preserved": true,
+    "quality_aggregates_recomputed": true,
+    "selected_answer_and_normal_status_checked": true,
+    "scope": "identity, costs, index coverage and saved-grade preservation; not a full policy replay"
+  }
+}

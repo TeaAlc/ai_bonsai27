@@ -1,0 +1,1163 @@
+{
+  "recorded_at": "2026-11-12T14:16:53.790388+00:00",
+  "candidates": [
+    {
+      "word": "approximately",
+      "short": "approx",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "approximately",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              93395
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "approx",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              46451
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " approximately",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              12805
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " approx",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              9556
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "equation",
+      "short": "eq",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "equation",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              24507,
+              362
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "eq",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              10684
+            ]
+          },
+          "strictly_cheaper": true
+        },
+        {
+          "request": {
+            "content": " equation",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              22868
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " eq",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8669
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "equations",
+      "short": "eqs",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "equations",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              24507,
+              778
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "eqs",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              10684,
+              82
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " equations",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              36655
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " eqs",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8669,
+              82
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "function",
+      "short": "fn",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "function",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1628
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "fn",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8556
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " function",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              709
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " fn",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              5003
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "therefore",
+      "short": "thus",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "therefore",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              17977,
+              1278
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "thus",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              32032
+            ]
+          },
+          "strictly_cheaper": true
+        },
+        {
+          "request": {
+            "content": " therefore",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8646
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " thus",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8190
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "maximum",
+      "short": "max",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "maximum",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              37890
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "max",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              2721
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " maximum",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              6966
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " max",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1866
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "minimum",
+      "short": "min",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "minimum",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              36733
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "min",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1030
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " minimum",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              7776
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " min",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1262
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "integer",
+      "short": "int",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "integer",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              11326
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "int",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              390
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " integer",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              7308
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " int",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              514
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "integers",
+      "short": "ints",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "integers",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              390,
+              65313
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "ints",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              20397
+            ]
+          },
+          "strictly_cheaper": true
+        },
+        {
+          "request": {
+            "content": " integers",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              24959
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " ints",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              52883
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "number",
+      "short": "num",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "number",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              3946
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "num",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              2334
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " number",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1324
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " num",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1572
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "numbers",
+      "short": "nums",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "numbers",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              36142
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "nums",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              25509
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " numbers",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              4947
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " nums",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              10001
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "probability",
+      "short": "prob",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "probability",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              84425
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "prob",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              19293
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " probability",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              18356
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " prob",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              3448
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "respectively",
+      "short": "resp",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "respectively",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              43155,
+              3032
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "resp",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              17701
+            ]
+          },
+          "strictly_cheaper": true
+        },
+        {
+          "request": {
+            "content": " respectively",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              15119
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " resp",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8767
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "coefficient",
+      "short": "coeff",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "coefficient",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              981,
+              41355
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "coeff",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              47017
+            ]
+          },
+          "strictly_cheaper": true
+        },
+        {
+          "request": {
+            "content": " coefficient",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              34429
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " coeff",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              17069
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "coefficients",
+      "short": "coeffs",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "coefficients",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              47017,
+              27229
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "coeffs",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              47017,
+              82
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " coefficients",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              35608
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " coeffs",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              76457
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "definition",
+      "short": "def",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "definition",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              17829
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "def",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              727
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " definition",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              7044
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " def",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              687
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "expression",
+      "short": "expr",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "expression",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              27188
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "expr",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              9134
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " expression",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              7258
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " expr",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              14727
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "expressions",
+      "short": "exprs",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "expressions",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              13392,
+              880
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "exprs",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              9134,
+              82
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " expressions",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              22666
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " exprs",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              14727,
+              82
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "condition",
+      "short": "cond",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "condition",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              8783
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "cond",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              1252
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " condition",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              2876
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " cond",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              9464
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    },
+    {
+      "word": "conditions",
+      "short": "conds",
+      "selected": false,
+      "contexts": [
+        {
+          "request": {
+            "content": "conditions",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              16011
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": "conds",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              7600
+            ]
+          },
+          "strictly_cheaper": false
+        },
+        {
+          "request": {
+            "content": " conditions",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              4530
+            ]
+          }
+        },
+        {
+          "request": {
+            "content": " conds",
+            "add_special": false,
+            "parse_special": false
+          },
+          "response": {
+            "tokens": [
+              384,
+              5188
+            ]
+          },
+          "strictly_cheaper": false
+        }
+      ]
+    }
+  ],
+  "selected": [],
+  "system_prompt": "Use compact notation in internal reasoning. Keep every calculation, logical dependency, exception and necessary correction. Remove conversational introductions, repeated restatements and filler. Short fragments suffice; use arrows only for genuine logical consequences. Do not compress numbers, equations, operators, negations, identifiers, code or quoted strings. Example: for rectangle perimeter 26 and width 5, reasoning can be 2*(l+5)=26 -> l=8 -> area=40. Apply this style only to reasoning; the final answer must exactly satisfy the requested language, detail and output format. Do not mention this instruction.",
+  "compact_style_sha256": "85c5dac494a46e15dcfbae32257ea761f53068db115d790a86d9523ecfdd71d2",
+  "interpretation": "Tokenizer-only filtering of frozen generic words; no evaluation answers inspected."
+}

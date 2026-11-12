@@ -77,23 +77,23 @@
       },
       "reasoning-controls": {
         "file": "blackwell-reasoning-controls.patch",
-        "sha256": "51e9d0d9c83c032e182874e974d63c13c71b2c68c06e110baf771031538b7c8e",
+        "sha256": "7a1ab2afb5915828396134b71492fc07d279b79d0cdd56d939becef15be60b9b",
         "source_files": {
           "common/common.h": {
             "before": "f0c16f966d165ad318258cc95961872ac1eaf431ce72dbb4cf3878087895e5c6",
-            "after": "4eb57849f2c9e9895365d3b5e92dd139bd8a9e8a7b2c839f311c662d24cd1de2"
+            "after": "143d5235770964aeb26040bb36b7a3add9bea65e457022e835a5960e344da494"
           },
           "common/reasoning-budget.cpp": {
             "before": "55c730c85e7e2353d44542b5582a0046ffc503aa828cbd58f2bc6a7d957b48b2",
-            "after": "781e6481e76f33c323f3f3fb26e8c2165af48eb8b21bc0c603c303262c643514"
+            "after": "427410981b9de14c12cd6395630285dc2b8e9b41234bf6e2acef568f2b5c39e5"
           },
           "common/reasoning-budget.h": {
             "before": "bef856179c9e76b779139e6fd712199aab2efd3e49facbe8ed6e8691dee69cd8",
-            "after": "8b5b73d7d7a9587dbf19e963652f5718247b8e47372a21f7227de6346e06498b"
+            "after": "bfb9fb64bddf4faf95f23f2ff2dcd163155c4acaa9a06af544a228bf42a2355e"
           },
           "common/sampling.cpp": {
             "before": "919da9f7142422140c6cb2cb7d6eafcd1d19c42f245a7ed8618b92a7a46ddd1b",
-            "after": "0570eaa7b1e339548602990bc464c5ee14228a9928854f6ab1d4a098b734efa4"
+            "after": "33327f10faae329e548f4b0de91579006a8c7233046bb9f39705f57ec78048af"
           },
           "common/sampling.h": {
             "before": "92a10833fc729a5a8eff065d269a88ceb21b81d77c2eba5942a3450fe1a0d2d1",
@@ -101,19 +101,19 @@
           },
           "tests/test-reasoning-budget.cpp": {
             "before": "1499e08757ff9e6f52ddd84134a1454346e92cd78a3dc5a9141f8ba775f57979",
-            "after": "b86f1317446b0961b42c0f2a2e91a68da1bda2b27efe6293b48c5ad99d1b274f"
+            "after": "3cecf5f166b4d3e6e2d1c43334c3de91b0af3a892864584e70f25508496ad82d"
           },
           "tools/server/server-context.cpp": {
             "before": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
-            "after": "2be4cbb2e9c43985fcfee561de83cc15653cfee9cd9e4ad1d9d2c8e05bbda299"
+            "after": "a6992a9c643871b7123e41645214a53881569fa235d3545e55717d264d7649d1"
           },
           "tools/server/server-schema.cpp": {
             "before": "c3d2899d2a078adae6c4971b3da825bad1aab9cda6b2af652e41e6aef1665274",
-            "after": "8023676d2f3599eb08448df431e8c14c588368fe1ccb912c2d4453920be560e5"
+            "after": "ea01371ecd907977b84ef90c8779b744655f9b8cb3d5bd6705be92b8452b7265"
           },
           "tools/server/server-task.cpp": {
             "before": "0fd5c8df2525e61214986e8abe3fc4edbb92f5dd652c9c2bfd1bc2712218a585",
-            "after": "baed02d365dad3d61556a69726203dcbdb8c66303ebc1e7480264b41998c3581"
+            "after": "c5fe4fda10c1dfbfaac925e9c89ebd217d7aa96be26ec472eec405bfda45818a"
           },
           "tools/server/server-task.h": {
             "before": "413733f2c47897e9a531dbc382a72e7676d46164d92996da1f008185f059bcf2",

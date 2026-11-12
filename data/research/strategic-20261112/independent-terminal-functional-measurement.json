@@ -1,0 +1,45 @@
+{
+  "recorded_at": "2026-11-12T13:39:29.377935+00:00",
+  "fixture_sha256": "e693f47f81526794a6a938b8d14e425c8c76c3477cd357b3c4b9268abb38993c",
+  "reference_report_sha256": "382fea3691c6fced39c5b90f6d86e5a6fe0477c5a9b8ebbd7346adabe2067a4a",
+  "references_unchanged": true,
+  "stream_report_sha256": "0fa049db800ed8c9bc7056078652ee1a0d7f7f5b0c72f855fc8efd908d3a85a0",
+  "streams": [
+    {
+      "name": "stdout",
+      "passed": true,
+      "seconds": 0.4985361530270893
+    },
+    {
+      "name": "zero",
+      "passed": true,
+      "seconds": 0.4530149430211168
+    },
+    {
+      "name": "stderr",
+      "passed": true,
+      "seconds": 0.41774003600585274
+    },
+    {
+      "name": "mixed",
+      "passed": true,
+      "seconds": 0.41010206600185484
+    },
+    {
+      "name": "error",
+      "passed": true,
+      "seconds": 0.4082692720112391
+    },
+    {
+      "name": "timeout",
+      "passed": true,
+      "seconds": 2.2829115109925624
+    },
+    {
+      "name": "overflow",
+      "passed": true,
+      "seconds": 0.4834072780213319
+    }
+  ],
+  "quality_acceptance": false
+}

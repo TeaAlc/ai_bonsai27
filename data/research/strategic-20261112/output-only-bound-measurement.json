@@ -1,0 +1,501 @@
+{
+  "kind": "Grade-free, impossible-free-deletion output-only upper bound",
+  "run": "/home/codex/develop/bonsai27/results/strategic-20261111/stratified60-confidence-native-v2-dev",
+  "run_status": "incomplete",
+  "cases": 60,
+  "actual_total_tokens": 49818,
+  "removable_upper_bound_tokens": 9223,
+  "output_only_upper_bound_fraction": 0.18513388734995384,
+  "source_index_sha256": "0ff8384cb572b76c624399895f8fe46009c6118b58ee0adca89d94f5eacbb59a",
+  "analysis_sha256": "fcecd15525cf28d7e3700169130303e36ae717f01256856eea2a20157d596a4b",
+  "rows": [
+    {
+      "artifact": "15-baseline",
+      "total_tokens": 651,
+      "completion_tokens": 502,
+      "removable_upper_bound_tokens": 143,
+      "answer_characters": 282,
+      "boundary_present": true
+    },
+    {
+      "artifact": "16-baseline",
+      "total_tokens": 859,
+      "completion_tokens": 673,
+      "removable_upper_bound_tokens": 202,
+      "answer_characters": 596,
+      "boundary_present": true
+    },
+    {
+      "artifact": "17-baseline",
+      "total_tokens": 3819,
+      "completion_tokens": 3529,
+      "removable_upper_bound_tokens": 469,
+      "answer_characters": 1316,
+      "boundary_present": true
+    },
+    {
+      "artifact": "18-baseline",
+      "total_tokens": 761,
+      "completion_tokens": 595,
+      "removable_upper_bound_tokens": 213,
+      "answer_characters": 673,
+      "boundary_present": true
+    },
+    {
+      "artifact": "19-baseline",
+      "total_tokens": 1264,
+      "completion_tokens": 992,
+      "removable_upper_bound_tokens": 373,
+      "answer_characters": 1004,
+      "boundary_present": true
+    },
+    {
+      "artifact": "20-baseline",
+      "total_tokens": 4223,
+      "completion_tokens": 4096,
+      "removable_upper_bound_tokens": 0,
+      "answer_characters": 0,
+      "boundary_present": false
+    },
+    {
+      "artifact": "21-baseline",
+      "total_tokens": 485,
+      "completion_tokens": 408,
+      "removable_upper_bound_tokens": 89,
+      "answer_characters": 251,
+      "boundary_present": true
+    },
+    {
+      "artifact": "22-baseline",
+      "total_tokens": 1058,
+      "completion_tokens": 811,
+      "removable_upper_bound_tokens": 311,
+      "answer_characters": 942,
+      "boundary_present": true
+    },
+    {
+      "artifact": "23-baseline",
+      "total_tokens": 3132,
+      "completion_tokens": 2867,
+      "removable_upper_bound_tokens": 349,
+      "answer_characters": 932,
+      "boundary_present": true
+    },
+    {
+      "artifact": "24-baseline",
+      "total_tokens": 595,
+      "completion_tokens": 453,
+      "removable_upper_bound_tokens": 138,
+      "answer_characters": 455,
+      "boundary_present": true
+    },
+    {
+      "artifact": "25-baseline",
+      "total_tokens": 691,
+      "completion_tokens": 536,
+      "removable_upper_bound_tokens": 172,
+      "answer_characters": 528,
+      "boundary_present": true
+    },
+    {
+      "artifact": "26-baseline",
+      "total_tokens": 1023,
+      "completion_tokens": 826,
+      "removable_upper_bound_tokens": 281,
+      "answer_characters": 989,
+      "boundary_present": true
+    },
+    {
+      "artifact": "27-baseline",
+      "total_tokens": 624,
+      "completion_tokens": 531,
+      "removable_upper_bound_tokens": 139,
+      "answer_characters": 419,
+      "boundary_present": true
+    },
+    {
+      "artifact": "28-baseline",
+      "total_tokens": 1209,
+      "completion_tokens": 920,
+      "removable_upper_bound_tokens": 428,
+      "answer_characters": 1459,
+      "boundary_present": true
+    },
+    {
+      "artifact": "29-baseline",
+      "total_tokens": 1952,
+      "completion_tokens": 1846,
+      "removable_upper_bound_tokens": 391,
+      "answer_characters": 1149,
+      "boundary_present": true
+    },
+    {
+      "artifact": "30-baseline",
+      "total_tokens": 256,
+      "completion_tokens": 173,
+      "removable_upper_bound_tokens": 71,
+      "answer_characters": 254,
+      "boundary_present": true
+    },
+    {
+      "artifact": "31-baseline",
+      "total_tokens": 930,
+      "completion_tokens": 781,
+      "removable_upper_bound_tokens": 217,
+      "answer_characters": 639,
+      "boundary_present": true
+    },
+    {
+      "artifact": "32-baseline",
+      "total_tokens": 1227,
+      "completion_tokens": 1134,
+      "removable_upper_bound_tokens": 138,
+      "answer_characters": 438,
+      "boundary_present": true
+    },
+    {
+      "artifact": "33-baseline",
+      "total_tokens": 245,
+      "completion_tokens": 160,
+      "removable_upper_bound_tokens": 48,
+      "answer_characters": 161,
+      "boundary_present": true
+    },
+    {
+      "artifact": "34-baseline",
+      "total_tokens": 305,
+      "completion_tokens": 266,
+      "removable_upper_bound_tokens": 109,
+      "answer_characters": 209,
+      "boundary_present": true
+    },
+    {
+      "artifact": "35-baseline",
+      "total_tokens": 477,
+      "completion_tokens": 402,
+      "removable_upper_bound_tokens": 182,
+      "answer_characters": 373,
+      "boundary_present": true
+    },
+    {
+      "artifact": "36-baseline",
+      "total_tokens": 166,
+      "completion_tokens": 125,
+      "removable_upper_bound_tokens": 3,
+      "answer_characters": 1,
+      "boundary_present": true
+    },
+    {
+      "artifact": "37-baseline",
+      "total_tokens": 1448,
+      "completion_tokens": 1369,
+      "removable_upper_bound_tokens": 509,
+      "answer_characters": 951,
+      "boundary_present": true
+    },
+    {
+      "artifact": "38-baseline",
+      "total_tokens": 4238,
+      "completion_tokens": 4096,
+      "removable_upper_bound_tokens": 0,
+      "answer_characters": 0,
+      "boundary_present": false
+    },
+    {
+      "artifact": "39-baseline",
+      "total_tokens": 210,
+      "completion_tokens": 138,
+      "removable_upper_bound_tokens": 48,
+      "answer_characters": 88,
+      "boundary_present": true
+    },
+    {
+      "artifact": "40-baseline",
+      "total_tokens": 1284,
+      "completion_tokens": 1234,
+      "removable_upper_bound_tokens": 217,
+      "answer_characters": 523,
+      "boundary_present": true
+    },
+    {
+      "artifact": "41-baseline",
+      "total_tokens": 389,
+      "completion_tokens": 331,
+      "removable_upper_bound_tokens": 96,
+      "answer_characters": 223,
+      "boundary_present": true
+    },
+    {
+      "artifact": "42-baseline",
+      "total_tokens": 917,
+      "completion_tokens": 850,
+      "removable_upper_bound_tokens": 385,
+      "answer_characters": 703,
+      "boundary_present": true
+    },
+    {
+      "artifact": "43-baseline",
+      "total_tokens": 388,
+      "completion_tokens": 332,
+      "removable_upper_bound_tokens": 135,
+      "answer_characters": 313,
+      "boundary_present": true
+    },
+    {
+      "artifact": "44-baseline",
+      "total_tokens": 1922,
+      "completion_tokens": 1805,
+      "removable_upper_bound_tokens": 383,
+      "answer_characters": 753,
+      "boundary_present": true
+    },
+    {
+      "artifact": "45-baseline",
+      "total_tokens": 407,
+      "completion_tokens": 301,
+      "removable_upper_bound_tokens": 151,
+      "answer_characters": 350,
+      "boundary_present": true
+    },
+    {
+      "artifact": "46-baseline",
+      "total_tokens": 346,
+      "completion_tokens": 299,
+      "removable_upper_bound_tokens": 115,
+      "answer_characters": 172,
+      "boundary_present": true
+    },
+    {
+      "artifact": "47-baseline",
+      "total_tokens": 1291,
+      "completion_tokens": 1209,
+      "removable_upper_bound_tokens": 478,
+      "answer_characters": 899,
+      "boundary_present": true
+    },
+    {
+      "artifact": "48-baseline",
+      "total_tokens": 279,
+      "completion_tokens": 215,
+      "removable_upper_bound_tokens": 99,
+      "answer_characters": 183,
+      "boundary_present": true
+    },
+    {
+      "artifact": "49-baseline",
+      "total_tokens": 292,
+      "completion_tokens": 228,
+      "removable_upper_bound_tokens": 113,
+      "answer_characters": 204,
+      "boundary_present": true
+    },
+    {
+      "artifact": "50-baseline",
+      "total_tokens": 889,
+      "completion_tokens": 759,
+      "removable_upper_bound_tokens": 316,
+      "answer_characters": 737,
+      "boundary_present": true
+    },
+    {
+      "artifact": "51-baseline",
+      "total_tokens": 154,
+      "completion_tokens": 81,
+      "removable_upper_bound_tokens": 5,
+      "answer_characters": 3,
+      "boundary_present": true
+    },
+    {
+      "artifact": "52-baseline",
+      "total_tokens": 396,
+      "completion_tokens": 270,
+      "removable_upper_bound_tokens": 75,
+      "answer_characters": 210,
+      "boundary_present": true
+    },
+    {
+      "artifact": "53-baseline",
+      "total_tokens": 486,
+      "completion_tokens": 416,
+      "removable_upper_bound_tokens": 107,
+      "answer_characters": 219,
+      "boundary_present": true
+    },
+    {
+      "artifact": "54-baseline",
+      "total_tokens": 249,
+      "completion_tokens": 171,
+      "removable_upper_bound_tokens": 62,
+      "answer_characters": 138,
+      "boundary_present": true
+    },
+    {
+      "artifact": "55-baseline",
+      "total_tokens": 218,
+      "completion_tokens": 145,
+      "removable_upper_bound_tokens": 61,
+      "answer_characters": 136,
+      "boundary_present": true
+    },
+    {
+      "artifact": "56-baseline",
+      "total_tokens": 344,
+      "completion_tokens": 242,
+      "removable_upper_bound_tokens": 96,
+      "answer_characters": 192,
+      "boundary_present": true
+    },
+    {
+      "artifact": "57-baseline",
+      "total_tokens": 105,
+      "completion_tokens": 64,
+      "removable_upper_bound_tokens": 3,
+      "answer_characters": 4,
+      "boundary_present": true
+    },
+    {
+      "artifact": "58-baseline",
+      "total_tokens": 1093,
+      "completion_tokens": 937,
+      "removable_upper_bound_tokens": 191,
+      "answer_characters": 444,
+      "boundary_present": true
+    },
+    {
+      "artifact": "59-baseline",
+      "total_tokens": 496,
+      "completion_tokens": 335,
+      "removable_upper_bound_tokens": 106,
+      "answer_characters": 244,
+      "boundary_present": true
+    },
+    {
+      "artifact": "60-baseline",
+      "total_tokens": 89,
+      "completion_tokens": 48,
+      "removable_upper_bound_tokens": 3,
+      "answer_characters": 4,
+      "boundary_present": true
+    },
+    {
+      "artifact": "61-baseline",
+      "total_tokens": 279,
+      "completion_tokens": 128,
+      "removable_upper_bound_tokens": 62,
+      "answer_characters": 124,
+      "boundary_present": true
+    },
+    {
+      "artifact": "62-baseline",
+      "total_tokens": 340,
+      "completion_tokens": 185,
+      "removable_upper_bound_tokens": 88,
+      "answer_characters": 191,
+      "boundary_present": true
+    },
+    {
+      "artifact": "63-baseline",
+      "total_tokens": 115,
+      "completion_tokens": 74,
+      "removable_upper_bound_tokens": 3,
+      "answer_characters": 5,
+      "boundary_present": true
+    },
+    {
+      "artifact": "64-baseline",
+      "total_tokens": 689,
+      "completion_tokens": 547,
+      "removable_upper_bound_tokens": 165,
+      "answer_characters": 334,
+      "boundary_present": true
+    },
+    {
+      "artifact": "65-baseline",
+      "total_tokens": 304,
+      "completion_tokens": 149,
+      "removable_upper_bound_tokens": 30,
+      "answer_characters": 52,
+      "boundary_present": true
+    },
+    {
+      "artifact": "66-baseline",
+      "total_tokens": 110,
+      "completion_tokens": 69,
+      "removable_upper_bound_tokens": 3,
+      "answer_characters": 4,
+      "boundary_present": true
+    },
+    {
+      "artifact": "67-baseline",
+      "total_tokens": 128,
+      "completion_tokens": 87,
+      "removable_upper_bound_tokens": 3,
+      "answer_characters": 4,
+      "boundary_present": true
+    },
+    {
+      "artifact": "68-baseline",
+      "total_tokens": 755,
+      "completion_tokens": 599,
+      "removable_upper_bound_tokens": 159,
+      "answer_characters": 349,
+      "boundary_present": true
+    },
+    {
+      "artifact": "69-baseline",
+      "total_tokens": 366,
+      "completion_tokens": 265,
+      "removable_upper_bound_tokens": 71,
+      "answer_characters": 312,
+      "boundary_present": true
+    },
+    {
+      "artifact": "70-baseline",
+      "total_tokens": 480,
+      "completion_tokens": 385,
+      "removable_upper_bound_tokens": 112,
+      "answer_characters": 492,
+      "boundary_present": true
+    },
+    {
+      "artifact": "71-baseline",
+      "total_tokens": 336,
+      "completion_tokens": 245,
+      "removable_upper_bound_tokens": 40,
+      "answer_characters": 170,
+      "boundary_present": true
+    },
+    {
+      "artifact": "72-baseline",
+      "total_tokens": 1087,
+      "completion_tokens": 994,
+      "removable_upper_bound_tokens": 50,
+      "answer_characters": 247,
+      "boundary_present": true
+    },
+    {
+      "artifact": "73-baseline",
+      "total_tokens": 502,
+      "completion_tokens": 415,
+      "removable_upper_bound_tokens": 132,
+      "answer_characters": 519,
+      "boundary_present": true
+    },
+    {
+      "artifact": "74-baseline",
+      "total_tokens": 445,
+      "completion_tokens": 319,
+      "removable_upper_bound_tokens": 85,
+      "answer_characters": 433,
+      "boundary_present": true
+    }
+  ],
+  "quality_acceptance": false,
+  "limitations": [
+    "This older 4096-cap observer cohort is not the new 8192-cap baseline.",
+    "Capped failures remain charged; all sixty returned requests are included.",
+    "Deletes all answer tokens, including required correct output and EOS, at zero cost.",
+    "Not a measured intervention, attainable saving or quality estimate.",
+    "No grades, answers, case IDs or difficulty labels are consulted."
+  ]
+}

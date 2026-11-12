@@ -1,0 +1,14 @@
+{
+  "recorded_at": "2026-11-12T17:48:52.059693+00:00",
+  "container": "bonsai-reasoning-controls-dev",
+  "container_id": "2fcfca1fe7c5709ee2a996a6a71780c4ca2b30e770dfd43828317cae9cb40bb9",
+  "base_url": "http://127.0.0.1:8090",
+  "healthy": true,
+  "idle": true,
+  "slots": 1,
+  "context_tokens": 32000,
+  "new_inference_calls": 0,
+  "artifact": "results/strategic-20261112/final-runtime-state",
+  "evidence_index_sha256": "bed0dc8fdbe12e3fe83d2130faf5d36190af69e1abb798761518aa568cd8a76c",
+  "container_id_verified_by_inspect": true
+}

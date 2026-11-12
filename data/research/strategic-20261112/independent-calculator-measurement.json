@@ -1,0 +1,43 @@
+{
+  "recorded_at": "2026-11-12T12:25:15.298114+00:00",
+  "experiment": "calculator",
+  "run": "results/strategic-20261112/independent-calculator-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 16,
+      "correct": 16,
+      "normal": 16,
+      "total_tokens": 6360,
+      "seconds": 99.81606738001574,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "calculator-once": {
+      "cases": 16,
+      "correct": 16,
+      "normal": 16,
+      "total_tokens": 13849,
+      "seconds": 124.42671148406225,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": -1.17751572327044,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 23601,
+  "known_issued_tokens_lower_bound": 23601,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 255.0833340229874,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "e14e8831f95ad8caaba576a3fa08aa02cc26496fb1a19c11253fa49aba5db308",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

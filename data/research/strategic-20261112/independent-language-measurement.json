@@ -1,0 +1,28 @@
+{
+  "run": "results/strategic-20261112/independent-language-pilot",
+  "report_sha256": "b68936ce10b07bf0888114d3bf4dd0de3ef536df81a70cbdf643939404befe89",
+  "aggregates": {
+    "baseline": {
+      "n": 12,
+      "correct": 11,
+      "normal": 12,
+      "visible_internal_tags": 0,
+      "total_tokens": 6308,
+      "seconds": 99.68771717094933
+    },
+    "chinese": {
+      "n": 12,
+      "correct": 12,
+      "normal": 12,
+      "visible_internal_tags": 0,
+      "total_tokens": 4606,
+      "seconds": 75.73407831709483
+    }
+  },
+  "total_issued_tokens": 12028,
+  "unknown_usage_artifacts": [],
+  "sources_unchanged": true,
+  "idle": true,
+  "token_reduction": 0.26981610653138877,
+  "selected": "chinese"
+}

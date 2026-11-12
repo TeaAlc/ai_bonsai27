@@ -1,0 +1,103 @@
+{
+  "provenance": "Fresh independently authored compute-delegation feasibility cases. No benchmark inputs or labels. Numeric references cross-checked before inference. This is not a representative benchmark or population quality test.",
+  "cases": [
+    {
+      "id": "compute-coins",
+      "family": "number",
+      "prompt": "How many nonnegative integer triples (a,b,c) satisfy 3a+5b+7c=68? Put only the result on the last line.",
+      "answer": "27"
+    },
+    {
+      "id": "compute-subsets",
+      "family": "number",
+      "prompt": "How many four-element subsets of {2,3,5,7,11,13,17,19} have sum at most 35? Put only the result on the last line.",
+      "answer": "26"
+    },
+    {
+      "id": "compute-power",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue of 37^1234 modulo 1019. Put only the result on the last line.",
+      "answer": "956"
+    },
+    {
+      "id": "compute-power-sum",
+      "family": "number",
+      "prompt": "Find the least nonnegative residue modulo 997 of the sum of k^k for integers k from 1 through 37. Put only the result on the last line.",
+      "answer": "881"
+    },
+    {
+      "id": "compute-recurrence",
+      "family": "number",
+      "prompt": "Let a_0=3 and a_n=2*a_(n-1)+n for n>=1. Compute a_12. Put only the result on the last line.",
+      "answer": "20466"
+    },
+    {
+      "id": "compute-walk",
+      "family": "number",
+      "prompt": "A directed graph has edges A->B, B->A, B->C, C->A. How many walks of exactly 14 edges start and end at A? Put only the result on the last line.",
+      "answer": "21"
+    },
+    {
+      "id": "compute-fraction",
+      "family": "number",
+      "prompt": "Compute 17/24 + (23/35)*(14/69) - 5/18. Return a reduced fraction p/q. Put only the result on the last line.",
+      "answer": "203/360"
+    },
+    {
+      "id": "compute-ratio",
+      "family": "number",
+      "prompt": "Compute (7/12 - 5/18)/(11/20 + 1/15). Return a reduced fraction p/q. Put only the result on the last line.",
+      "answer": "55/111"
+    },
+    {
+      "id": "compute-min-coins",
+      "family": "number",
+      "prompt": "You have unlimited coins with values 1,7,10. What is the minimum number needed to total exactly 67? Put only the result on the last line.",
+      "answer": "7"
+    },
+    {
+      "id": "compute-knapsack",
+      "family": "number",
+      "prompt": "An unlimited supply of three item types has (weight,value) pairs (4,7),(6,10),(9,17). What is the maximum total value with total weight at most 41? Put only the result on the last line.",
+      "answer": "75"
+    },
+    {
+      "id": "compute-inventory",
+      "family": "number",
+      "prompt": "A warehouse receives 387 crates with 29 parts each and ships 1457 parts. How many parts remain? Put only the result on the last line.",
+      "answer": "9766"
+    },
+    {
+      "id": "compute-seats",
+      "family": "number",
+      "prompt": "A theatre has 31 rows of 24 seats. Of these, 187 seats are occupied. How many seats are empty? Put only the result on the last line.",
+      "answer": "557"
+    },
+    {
+      "id": "compute-literal",
+      "family": "literal",
+      "prompt": "Return exactly, without surrounding quotes: Zürich 𠮷 𝄞 — blue",
+      "answer": "Zürich 𠮷 𝄞 — blue"
+    },
+    {
+      "id": "compute-english",
+      "family": "literal",
+      "prompt": "Write exactly this sentence, preserving capitalization and punctuation: Seven birds rest on the old bridge.",
+      "answer": "Seven birds rest on the old bridge."
+    },
+    {
+      "id": "compute-code-runs",
+      "family": "code",
+      "prompt": "Write Python function adjacent_changes(values) returning the number of indices i with 1<=i<len(values) and values[i]!=values[i-1]. Return 0 for empty input. Do not mutate values. Return one complete Python code block.",
+      "tests": "assert adjacent_changes([])==0\nassert adjacent_changes([1])==0\nassert adjacent_changes([1,1,2,2,1])==2\nv=[2,3,3];assert adjacent_changes(v)==1 and v==[2,3,3]",
+      "reference": "def adjacent_changes(values):\n    return sum(a != b for a,b in zip(values,values[1:]))\n"
+    },
+    {
+      "id": "compute-code-zip",
+      "family": "code",
+      "prompt": "Write Python function interleave(a,b) returning a new list alternating elements from a and b, starting with a, then appending any unmatched suffix. Do not mutate inputs. Return one complete Python code block.",
+      "tests": "assert interleave([1,2,3],[4])==[1,4,2,3]\nassert interleave([],[1,2])==[1,2]\nassert interleave([1],[2,3])==[1,2,3]\na=[1,2];b=[3];assert interleave(a,b)==[1,3,2] and a==[1,2] and b==[3]",
+      "reference": "def interleave(a,b):\n    out=[]\n    for i in range(max(len(a),len(b))):\n        if i<len(a):out.append(a[i])\n        if i<len(b):out.append(b[i])\n    return out\n"
+    }
+  ]
+}

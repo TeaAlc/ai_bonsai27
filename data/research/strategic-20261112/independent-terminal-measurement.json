@@ -1,0 +1,48 @@
+{
+  "recorded_at": "2026-11-12T13:46:47.542432+00:00",
+  "experiment": "python-terminal",
+  "run": "results/strategic-20261112/independent-terminal-pilot",
+  "status": "completed",
+  "error": null,
+  "arms": {
+    "baseline": {
+      "cases": 20,
+      "correct": 16,
+      "normal": 20,
+      "total_tokens": 13815,
+      "seconds": 228.4462667920161,
+      "paired_losses": [],
+      "paired_wins": [],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.0,
+      "eligible_for_next_gate": false
+    },
+    "python-terminal": {
+      "cases": 20,
+      "correct": 20,
+      "normal": 20,
+      "total_tokens": 10990,
+      "seconds": 78.23721892700996,
+      "paired_losses": [],
+      "paired_wins": [
+        "terminal-grid",
+        "terminal-code-rotate",
+        "terminal-code-dedupe",
+        "terminal-code-invert"
+      ],
+      "visible_internal_tags": 0,
+      "complete": true,
+      "token_reduction": 0.20448787549764746,
+      "eligible_for_next_gate": false
+    }
+  },
+  "total_issued_tokens": 27695,
+  "known_issued_tokens_lower_bound": 27695,
+  "unknown_usage_artifacts": [],
+  "elapsed_seconds": 338.50871950399596,
+  "selected_for_next_gate": null,
+  "evidence_index_sha256": "733cffcda7a516b741489e11bc0d8c162a171f31ddc8e54db9b3e76fc1382de9",
+  "quality_acceptance": false,
+  "interpretation": "Independent synthetic feasibility only. This cannot establish 0.5 percentage-point noninferiority or full-benchmark performance."
+}

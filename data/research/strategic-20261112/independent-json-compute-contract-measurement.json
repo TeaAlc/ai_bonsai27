@@ -1,0 +1,126 @@
+{
+  "recorded_at": "2026-11-12T14:28:27.556925+00:00",
+  "run": "results/strategic-20261112/independent-json-compute-contract",
+  "experiment": "private-json-contract",
+  "status": "failed",
+  "total_issued_tokens": 2145,
+  "unknown_usage_artifacts": [],
+  "sources_unchanged": true,
+  "idle": true,
+  "rows": [
+    {
+      "id": "envelope-code",
+      "passed": true,
+      "answer_correct": true,
+      "normal": true,
+      "phases": true,
+      "origin": "model_payload",
+      "attempts": 1,
+      "executions": 0,
+      "usage": {
+        "prompt_tokens": 179,
+        "completion_tokens": 179,
+        "total_tokens": 358,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "seconds_diagnostic_only": 3.983324936009012
+    },
+    {
+      "id": "envelope-unicode",
+      "passed": true,
+      "answer_correct": true,
+      "normal": true,
+      "phases": true,
+      "origin": "model_payload",
+      "attempts": 1,
+      "executions": 0,
+      "usage": {
+        "prompt_tokens": 169,
+        "completion_tokens": 153,
+        "total_tokens": 322,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "seconds_diagnostic_only": 3.4689807149989065
+    },
+    {
+      "id": "envelope-integer",
+      "passed": true,
+      "answer_correct": true,
+      "normal": true,
+      "phases": true,
+      "origin": "interpreter_stdout",
+      "attempts": 1,
+      "executions": 1,
+      "usage": {
+        "prompt_tokens": 169,
+        "completion_tokens": 151,
+        "total_tokens": 320,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "seconds_diagnostic_only": 3.7000971840170678
+    },
+    {
+      "id": "envelope-fraction",
+      "passed": true,
+      "answer_correct": true,
+      "normal": true,
+      "phases": true,
+      "origin": "model",
+      "attempts": 2,
+      "executions": 1,
+      "usage": {
+        "prompt_tokens": 440,
+        "completion_tokens": 202,
+        "total_tokens": 642,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "seconds_diagnostic_only": 5.612025044014445
+    },
+    {
+      "id": "envelope-public-json",
+      "passed": false,
+      "answer_correct": true,
+      "normal": true,
+      "phases": false,
+      "origin": "model",
+      "attempts": 2,
+      "executions": 1,
+      "usage": {
+        "prompt_tokens": 332,
+        "completion_tokens": 171,
+        "total_tokens": 503,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": null
+        }
+      },
+      "seconds_diagnostic_only": 4.530088366998825
+    }
+  ],
+  "evidence_index_sha256": "5aa3cef59ef43eb22855e9e954d55b5dd714431b62b8813be642f112e15d7217",
+  "quality_acceptance": false,
+  "selected_for_next_gate": null,
+  "interpretation": "Functional contract failed: public literal JSON executed as a Python action. All five delivered answers correct, but required phase separation failed. No comparative efficacy claim or policy tuning."
+}
