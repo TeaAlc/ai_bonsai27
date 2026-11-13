@@ -1,0 +1,26 @@
+{
+  "created_at": "2026-11-13T05:59:45.389461+00:00",
+  "arms": [
+    "baseline",
+    "bounded-delimiter",
+    "bounded-fallback-margin12",
+    "bounded-fallback-margin12-64",
+    "bounded-fallback-margin12-128",
+    "bounded-live-continuation"
+  ],
+  "fixture_sha256": "4ea800fe90a1f97bb4fe0e44751680038d4e2316bc89ec9ade07001cd1e5f116",
+  "tasks": 120,
+  "tasks_per_tier": 40,
+  "coding_per_tier": 12,
+  "completion_cap": 8192,
+  "budget": 128,
+  "temperature": 0,
+  "seed": 4711,
+  "request_timeout_seconds": 240,
+  "suite_deadline_seconds": 2380,
+  "reasoning_effort": "medium",
+  "cache_prompt": true,
+  "container": "bonsai-reasoning-followup-dev",
+  "base_url": "http://127.0.0.1:8090",
+  "notice": "Original dev60 plus frozen holdout60, now development data. Same six fixed policies. No outcome selection. Warmups excluded independently for every arm. No concurrent inference."
+}

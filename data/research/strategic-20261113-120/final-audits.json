@@ -1,0 +1,32 @@
+{
+  "baseline": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 689, in <module>\n    main()\n    ~~~~^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 444, in main\n    print(json.dumps(audit(args.audit)))\n                     ~~~~~^^^^^^^^^^^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 222, in audit\n    raise ValueError('Incomplete run')\nValueError: Incomplete run\n"
+  },
+  "bounded-delimiter": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 689, in <module>\n    main()\n    ~~~~^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 444, in main\n    print(json.dumps(audit(args.audit)))\n                     ~~~~~^^^^^^^^^^^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 222, in audit\n    raise ValueError('Incomplete run')\nValueError: Incomplete run\n"
+  },
+  "bounded-fallback-margin12": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 689, in <module>\n    main()\n    ~~~~^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 444, in main\n    print(json.dumps(audit(args.audit)))\n                     ~~~~~^^^^^^^^^^^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 222, in audit\n    raise ValueError('Incomplete run')\nValueError: Incomplete run\n"
+  },
+  "bounded-fallback-margin12-64": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 689, in <module>\n    main()\n    ~~~~^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 444, in main\n    print(json.dumps(audit(args.audit)))\n                     ~~~~~^^^^^^^^^^^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 222, in audit\n    raise ValueError('Incomplete run')\nValueError: Incomplete run\n"
+  },
+  "bounded-fallback-margin12-128": {
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "Traceback (most recent call last):\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 689, in <module>\n    main()\n    ~~~~^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 444, in main\n    print(json.dumps(audit(args.audit)))\n                     ~~~~~^^^^^^^^^^^^\n  File \"/home/codex/develop/bonsai27/tests/reasoning_benchmark.py\", line 222, in audit\n    raise ValueError('Incomplete run')\nValueError: Incomplete run\n"
+  },
+  "bounded-live-continuation": {
+    "exit_code": 0,
+    "stdout": "{\"status\": \"passed\", \"requests\": 136}\n",
+    "stderr": ""
+  }
+}

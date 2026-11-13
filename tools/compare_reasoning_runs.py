@@ -61,6 +61,10 @@ def load_screen(directory):
     fixtures = read(directory / 'fixtures.json')
     if sha(directory / 'fixtures.json') != sources[report['fixture_source']]:
         raise ValueError('Fixture source mismatch')
+    if fixtures.get('schema_version') == 3:
+        from reasoning_suite import expanded_suite
+        if fixtures != expanded_suite():
+            raise ValueError('120-task fixture differs from frozen expansion')
     cases = {case['id']: case for case in fixtures['cases']}
     if report['single_policy'] in CONTROLLERS and sources['tools/strategic_reasoning.py'] != sha(Path(__file__).with_name('strategic_reasoning.py')):
         raise ValueError('Controller replay requires the measured implementation')
@@ -173,7 +177,7 @@ def load_screen(directory):
             measured[row['case_id']] = (row, request)
     full = len(report['rows']) == report['expected_requests'] == len(plan)
     expected = {case['id'] for case in cases.values() if case['split'] == 'dev'}
-    full = full and set(measured) == expected and len(expected) == 60
+    full = full and set(measured) == expected and len(expected) in (60, 120)
     warmup_ids = [row['case_id'] for row in report['rows'] if row['warmup']]
     expected_warmups = {case['id'] for case in cases.values() if case['split'] == 'warmup'}
     if report['single_policy'] in CONTROLLERS:
@@ -219,13 +223,14 @@ def compare(baseline, candidate):
                          'normal': sum(row[label + '_normal'] for row in pairs),
                          'total_tokens': sum(row[label + '_tokens'] for row in pairs),
                          'request_seconds': sum(row[label + '_seconds'] for row in pairs)}
-    full = lf and rf and len(pairs) == 60
+    full = lf and rf and len(pairs) == len(ld) == len(rd)
     return {'kind': 'Descriptive checksum-bound development comparison; no population quality guarantee',
             'source_sha256': sha(Path(__file__)), 'baseline_run': str(baseline.resolve()),
             'candidate_run': str(candidate.resolve()), 'baseline_status': left['status'],
             'candidate_status': right['status'], 'baseline_index_sha256': sha(baseline / 'evidence-index.json'),
             'candidate_index_sha256': sha(candidate / 'evidence-index.json'),
-            'max_tokens': left.get('max_tokens', 4096), 'full_sixty_task_coverage': full,
+            'max_tokens': left.get('max_tokens', 4096), 'full_sixty_task_coverage': full and len(pairs) == 60,
+            'full_suite_coverage': full, 'suite_tasks': len(ld),
             'paired_tasks': len(pairs), 'totals_on_retained_pairs': totals,
             'whole_suite_token_reduction': 1 - totals['candidate']['total_tokens'] / totals['baseline']['total_tokens'] if full else None,
             'whole_suite_time_reduction': 1 - totals['candidate']['request_seconds'] / totals['baseline']['request_seconds'] if full else None,

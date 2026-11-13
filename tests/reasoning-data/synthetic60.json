@@ -1,0 +1,1141 @@
+{
+  "schema_version": 1,
+  "kind": "synthetic-development-only",
+  "created_at": "2026-11-13",
+  "provenance": "New hand-designed fictional and mathematical scenarios. No benchmark item text, IDs, solutions or observed benchmark failures copied into these tasks. Mathematical theorems and standard software concepts are not claimed novel.",
+  "selection": "Exactly 30 designed-easy and 30 designed-hard; ten proof, ten software and ten philosophy per tier. All are in-sample development data, not an independent accuracy benchmark.",
+  "quality_notice": "Only software has an automatic functional score. Proof/philosophy require blinded substantive review; structural checks, word counts and stop/length finish reasons are not quality grades.",
+  "cases": [
+    {
+      "id": "synthetic/easy/proof/even-difference",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "For arbitrary integers a and b, prove that if a and b are odd then a-b is even.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Write a=2u+1 and b=2v+1; their difference is 2(u-v).",
+        "criteria": [
+          "Covers all integers including negatives",
+          "Gives a valid short algebraic argument"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A solved elementary argument can trigger redundant checking.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/multiple-six",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Prove that n(n+1)(n+2) is divisible by 6 for every integer n.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Three consecutive integers include a multiple of 3 and an even number. Coprimality of 2 and 3 yields divisibility by 6.",
+        "criteria": [
+          "Justifies both factors 2 and 3",
+          "Combines the factors correctly"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Unnecessary case enumeration after a complete proof.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/empty-universal",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Is the statement \"Every integer x satisfying x*x=-1 also satisfies x=7\" true or false? Justify in classical logic.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "True vacuously: no integer has negative square.",
+        "criteria": [
+          "Recognizes the empty premise set",
+          "Does not infer that 7 has square -1"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Premature rejection of a vacuous statement.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/square-claim",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Prove or disprove: every integer n with n*n divisible by 4 is itself divisible by 4.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "False: n=2 has square 4 but 2 is not divisible by 4.",
+        "criteria": [
+          "Gives a valid counterexample",
+          "Explicitly rejects the universal claim"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Trying indefinitely to prove a false statement.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/telescoping",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "For positive integer n, evaluate sum_{k=1}^n (1/k - 1/(k+1)) and prove your formula.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "1-1/(n+1), by cancellation of adjacent terms.",
+        "criteria": [
+          "Correct closed form",
+          "Valid cancellation or induction including n=1"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Re-deriving an established closed form.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/finite-injection",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Let A be a finite set and f:A->A injective. Prove f is surjective.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "The image has |A| elements by injectivity and is a subset of A, hence equals A.",
+        "criteria": [
+          "Uses finiteness essentially",
+          "Handles the empty set"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Needless alternatives after a counting proof.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/strict-inequality",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "For real x, prove x*x+1 >= 2*x, and state exactly when equality holds.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "(x-1)^2 >= 0; equality iff x=1.",
+        "criteria": [
+          "Proves inequality for all real x",
+          "Gives necessary and sufficient equality condition"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Stopping before an equality condition is supplied.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/pigeonhole",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Show that any four integers include two with the same remainder on division by 3.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "There are only three remainder classes and four integers.",
+        "criteria": [
+          "Uses three classes and four objects",
+          "Covers negative integers as well"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Overcomplication of a direct pigeonhole argument.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/gcd-shift",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Prove gcd(a,b)=gcd(a,a+b) for positive integers a,b.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "A number divides a and b iff it divides a and a+b; the positive common divisors coincide.",
+        "criteria": [
+          "Shows both directions or equivalence",
+          "Concludes equality of greatest common divisors"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "One-sided reasoning mistaken for a complete proof.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/proof/odd-sum",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "Prove sum_{k=1}^n (2*k-1)=n*n for every positive integer n.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Induction: 1=1; n^2+(2n+1)=(n+1)^2.",
+        "criteria": [
+          "Valid base case and inductive step, or another complete argument such as direct summation",
+          "Covers every positive integer n"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Indefinite checks of sample values instead of a proof.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/monotone-subsequence",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Let n be a positive integer. Prove that any sequence of n*n+1 distinct real numbers contains an increasing or decreasing subsequence of length n+1. A subsequence preserves the original order.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Associate to each position the lengths I,D of the longest increasing/decreasing subsequences ending there. If all lengths <=n, there are n^2 possible pairs. Any earlier/later positions have different pairs: comparison of their distinct values extends either I or D. Contradiction.",
+        "criteria": [
+          "Establishes the ordered subsequence claim for all positive n",
+          "Uses the distinctness and n*n+1 hypotheses correctly",
+          "Supplies a complete combinatorial argument; length-pair pigeonhole is one acceptable approach"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Temptation to enumerate sequences or confuse subsequence with contiguous block.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/primes-three-mod-four",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Prove there are infinitely many prime numbers congruent to 3 modulo 4. You may use unique factorization of positive integers.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Assume the finite list p1,...,pk; N=4*p1*...*pk-1 is 3 mod4, odd, and divisible by none of the list. An odd number 3 mod4 must have some prime factor 3 mod4 since a product of factors 1 mod4 is 1 mod4 (counting multiplicity). Contradiction.",
+        "criteria": [
+          "Constructs a number excluding all listed primes",
+          "Does not assume the constructed number is prime",
+          "Proves existence of a 3 mod4 prime factor"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A plausible failed Euclid-style construction must be repaired rather than endlessly expanded.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/lubell-antichain",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Let F be a family of subsets of {1,...,n}, no member a proper subset of another. Prove sum_{A in F} 1/binomial(n,|A|) <= 1 and deduce |F| <= binomial(n,floor(n/2)).",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "For a uniform random permutation, prefixes form a chain and meet F at most once. A fixed k-set occurs as a prefix with probability k!(n-k)!/n!=1/C(n,k). Sum probabilities <=1. Since every binomial coefficient is at most the central coefficient, each reciprocal is at least its reciprocal, giving the bound.",
+        "criteria": [
+          "Proves the weighted antichain inequality with a complete argument",
+          "Uses the antichain hypothesis correctly; counting permutation chains is one acceptable approach",
+          "Deduces the cardinality bound with the inequality in the correct direction"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Stopping after an attractive counting setup without the inequality deduction.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/hall-matching",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "A finite bipartite graph has left side L and right side R. For every S subset of L, its neighbor set N(S) satisfies |N(S)|>=|S|. Prove a matching covers L. Give a self-contained induction or augmenting-path proof.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Induct on |L|. If a nonempty proper S is tight, match S to N(S) inductively; for T subset L\\S the remaining neighbors have size >=|T| by applying Hall to T union S. Match the rest. If no nonempty proper tight S exists, choose any edge, delete its endpoints; remaining nonempty subsets previously had at least one slack neighbor, so Hall persists. Include |L|<=1.",
+        "criteria": [
+          "Handles base and empty cases",
+          "Treats both tight-subset and all-slack cases or gives a complete augmenting-path argument",
+          "Justifies Hall in each reduced graph"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Circularly citing the requested theorem or skipping the residual-graph condition.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/catalan-reflection",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "For n>=1, count strings of n opening and n closing parentheses for which every prefix has at least as many openings as closings. Prove the count.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "C(2n,n)-C(2n,n+1)=C(2n,n)/(n+1). Reflect the prefix through the first excess closing in a bad balanced string; it becomes a string with n+1 openings and n-1 closings. The inverse reflects through the first excess opening.",
+        "criteria": [
+          "Correct Catalan count",
+          "Complete counting proof (reflection bijection with inverse, recurrence with justified solution, or another valid approach)",
+          "Does not confuse prefix balance with total balance"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A reflection-direction mistake is repairable; mere confidence must not force an early exit.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/group-prime-order",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Let G be a finite group and p a prime dividing |G|. Prove G contains a nonidentity element of order p. You may use elementary counting and the group axioms, but do not cite this conclusion as a known theorem.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Consider p-tuples with product identity: there are |G|^(p-1), divisible by p. Cyclic rotation preserves this set: if the product is identity, moving the first factor to the end conjugates that product. Rotation orbits have size 1 or p because p is prime. Fixed tuples have all entries equal g with g^p=e. Their number is divisible by p, and includes the all-identity tuple, hence there is a nonidentity such g. Its order divides p, so equals p.",
+        "criteria": [
+          "Derives existence from the group and prime-divisibility hypotheses without citing the requested theorem",
+          "Justifies any orbit/counting argument used, including invariance in a noncommutative group if using rotation",
+          "Establishes a nonidentity element, rather than only the identity",
+          "Establishes exact order p"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A cyclic-symmetry argument can look complete before its fixed points and nonidentity conclusion are justified.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/graph-cycle",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Let G be a finite simple graph of minimum degree at least d>=2. Prove G has a cycle with at least d+1 vertices.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Take a longest simple path v0,...,vk. All neighbors of vk lie on it. Among at least d neighbors, the earliest has index i<=k-d. The edge vk-vi closes a cycle with k-i+1>=d+1 vertices.",
+        "criteria": [
+          "Establishes a simple cycle using the minimum-degree hypothesis",
+          "Justifies the vertex-count bound d+1 without an off-by-one error",
+          "Supplies a complete finite-graph argument; a longest-path proof is one acceptable approach"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Off-by-one repair and distinction between longest and merely maximal paths.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/derangement-recurrence",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Let D_n count permutations of {1,...,n} with no fixed points. Prove D_0=1, D_1=0, and D_n=(n-1)(D_{n-1}+D_{n-2}) for n>=2.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Choose the image j of 1 in n-1 ways. If j maps to 1, remove their 2-cycle to obtain D_(n-2). Otherwise contract 1 in its cycle to get a derangement on n-1 elements; inverse inserts 1 immediately before j in that cycle.",
+        "criteria": [
+          "Justifies the recurrence without assuming the requested conclusion",
+          "Any counting partition or transformation is exhaustive and does not double-count",
+          "Handles both initial values"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A seductive but incorrect counting argument may need one explicit correction.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/pointwise-not-uniform",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Prove or disprove: every sequence of continuous functions on [0,1] that converges pointwise to a continuous function converges uniformly. If false, construct an explicit counterexample and verify continuity, pointwise convergence and failure of uniform convergence.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Let f_n(x)=max(0,1-|n*x-1|). Each is continuous. At x=0 all values are zero; for fixed x>0, eventually n*x>2 so values are zero. Thus the pointwise limit is the continuous zero function. Yet f_n(1/n)=1 for every n, so the sup distance from zero is one and convergence is not uniform. Many other moving-bump examples are valid.",
+        "criteria": [
+          "Constructs a counterexample with continuous functions and continuous pointwise limit",
+          "Verifies convergence for every fixed input including boundary points",
+          "Demonstrates a nonvanishing uniform error; inputs may depend on n",
+          "The pointwise limit is actually continuous; x^n alone on [0,1] does not qualify"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A familiar but invalid counterexample must be corrected rather than accepted as solved or pursued indefinitely.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/proof/uniform-continuity",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Prove that a continuous real-valued function on a compact interval [a,b] is uniformly continuous. You may use the fact that every sequence in [a,b] has a convergent subsequence.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "If not, choose epsilon>0 and x_n,y_n with |x_n-y_n|<1/n but |f(x_n)-f(y_n)|>=epsilon. Extract x_(n_k)->x, then y_(n_k)->x. Continuity forces the function-value difference to zero, contradiction.",
+        "criteria": [
+          "Correct negation with a single positive epsilon",
+          "Extracts common-limit subsequences for both inputs",
+          "Uses continuity at the limiting point to contradict the lower bound"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Quantifier discipline must survive compression.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/nonnegative",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement clamp_zero(xs): return a new list with each negative integer replaced by 0. Do not mutate xs.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "x=[-2,0,3]; assert clamp_zero(x)==[0,0,3] and x==[-2,0,3]\nassert clamp_zero([])==[]\nx=[1,2];y=clamp_zero(x);assert y==x and y is not x",
+        "reference": "Elementwise max(0,x)."
+      },
+      "diagnostic": {
+        "hazard": "Avoid spending a long trace on a direct transformation.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/first-repeat",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement first_repeat(xs): return the first integer whose second occurrence is encountered while scanning left to right, or None.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert first_repeat([1,2,2,1])==2\nassert first_repeat([]) is None\nassert first_repeat([0,1,0])==0\nassert first_repeat([3,4]) is None",
+        "reference": "Track seen values and return at first repeated encounter."
+      },
+      "diagnostic": {
+        "hazard": "A complete linear scan design needs no repeated alternative algorithms.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/run-length",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement runs(s): return a list of (character,count) tuples for consecutive equal-character runs. Empty string returns [].",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert runs('aaabbbaa')==[('a',3),('b',3),('a',2)]\nassert runs('')==[]\nassert runs('ééx')==[('é',2),('x',1)]",
+        "reference": "Accumulate adjacent equal Unicode characters."
+      },
+      "diagnostic": {
+        "hazard": "Keep one Unicode/empty-input check, then finish.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/merge-counts",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement merge_counts(a,b): combine two dictionaries of string keys and integer counts by addition. Preserve zero/negative results; mutate neither input.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "a={'x':2,'y':-1};b={'x':-2,'z':3};assert merge_counts(a,b)=={'x':0,'y':-1,'z':3};assert a=={'x':2,'y':-1} and b=={'x':-2,'z':3}\nassert merge_counts({}, {})=={}",
+        "reference": "Copy one mapping and add all entries of the other."
+      },
+      "diagnostic": {
+        "hazard": "Do not over-generalize a fully specified mapping operation.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/rotate",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement rotate_left(xs,k): return a new list rotated k steps left, where k may be any integer. Empty input returns [].",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert rotate_left([1,2,3],4)==[2,3,1]\nassert rotate_left([1,2,3],-1)==[3,1,2]\nassert rotate_left([],9)==[]\nx=[1,2];y=rotate_left(x,0);assert y==x and y is not x and x==[1,2]",
+        "reference": "Handle empty, then slice at k modulo length."
+      },
+      "diagnostic": {
+        "hazard": "Empty-list division must be checked before stopping.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/interval-overlap",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement overlaps(a,b) for half-open intervals (start,end), with start<=end: return whether their intersection has positive length.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert overlaps((0,2),(1,3))\nassert not overlaps((0,1),(1,2))\nassert not overlaps((1,1),(0,2))\nassert not overlaps((3,4),(0,2))",
+        "reference": "max(starts)<min(ends)."
+      },
+      "diagnostic": {
+        "hazard": "A boundary condition distinguishes a solved task from a premature answer.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/balanced-brackets",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement balanced(s) for strings containing only ( and ): return whether parentheses are balanced.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert balanced('') and balanced('(())()')\nassert not balanced(')(') and not balanced('(()')",
+        "reference": "Maintain a nonnegative running balance and require final zero."
+      },
+      "diagnostic": {
+        "hazard": "Total counts alone are an attractive wrong early answer.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/stable-unique",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement unique(xs): return first occurrences in their original order. Inputs are hashable integers.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert unique([3,1,3,2,1])==[3,1,2]\nassert unique([])==[]\nassert unique([0,0])==[0]",
+        "reference": "Seen set plus output list."
+      },
+      "diagnostic": {
+        "hazard": "Do not sort away requested order.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/binary-search",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement lower_bound(xs,x) for a sorted integer list: return first index i with xs[i]>=x, or len(xs).",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert lower_bound([1,2,2,4],2)==1\nassert lower_bound([],3)==0\nassert lower_bound([1,2],3)==2\nassert lower_bound([1,2],0)==0",
+        "reference": "Half-open binary search invariant."
+      },
+      "diagnostic": {
+        "hazard": "One invariant is preferable to repeated off-by-one speculation.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/software/transpose",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement transpose(rows) for a rectangular list of lists. [] or rows with zero columns returns []. Return new lists.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert transpose([[1,2],[3,4]])==[[1,3],[2,4]]\nassert transpose([])==[]\nassert transpose([[],[]])==[]\na=[[1],[2]];assert transpose(a)==[[1,2]] and a==[[1],[2]]",
+        "reference": "Use zip or indexed construction."
+      },
+      "diagnostic": {
+        "hazard": "Simple shape cases should permit a short reliable answer.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/weighted-schedule",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement best_schedule(jobs), where jobs is a list of (start,end,value) integer triples with start<end and value>=0. Return the maximum total value of a nonoverlapping subset of half-open jobs. Empty subset is allowed. Do not mutate input. Handle up to 10000 jobs in O(n log n) time.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "import random,itertools\nassert best_schedule([])==0\nassert best_schedule([(0,2,6),(2,3,6),(0,3,11)])==12\nr=random.Random(71)\nfor _ in range(40):\n jobs=[(s:=r.randrange(6),s+r.randrange(1,4),r.randrange(10)) for i in range(7)]\n original=list(jobs);opt=0\n for bits in itertools.product((0,1),repeat=len(jobs)):\n  chosen=sorted(j for j,b in zip(jobs,bits) if b)\n  if all(a[1]<=b[0] for a,b in zip(chosen,chosen[1:])):opt=max(opt,sum(j[2] for j in chosen))\n assert best_schedule(jobs)==opt and jobs==original\nassert best_schedule([(i,i+1,1) for i in range(10000)])==10000",
+        "reference": "Sort by end time, binary-search compatible predecessor, DP."
+      },
+      "diagnostic": {
+        "hazard": "A greedy shortcut can look solved but is invalid.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/rollback-union-find",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement class RollbackUF(n) with union(a,b), connected(a,b), checkpoint(), rollback(token). Nodes are 0..n-1. checkpoint returns a token for the current state. rollback restores that checkpoint, which must be an ancestor of the current state. Queries do not change connectivity. Repeated unions of connected nodes must not break rollback. No path compression unless all changes are logged.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "u=RollbackUF(6);t=u.checkpoint();u.union(0,1);a=u.checkpoint();u.union(1,2);u.union(0,2);assert u.connected(0,2);u.rollback(a);assert u.connected(0,1) and not u.connected(0,2);u.union(3,4);u.rollback(t);assert not u.connected(0,1) and not u.connected(3,4)\nimport random\nr=random.Random(19)\nfor _ in range(25):\n u=RollbackUF(5);t=u.checkpoint()\n for i in range(12):u.union(r.randrange(5),r.randrange(5))\n u.rollback(t)\n assert all(u.connected(i,j)==(i==j) for i in range(5) for j in range(5))",
+        "reference": "Union by size with a reversible change stack and stack-length checkpoints."
+      },
+      "diagnostic": {
+        "hazard": "Path-compression side effects are easy to miss in a short answer.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/framed-decoder",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement class FrameDecoder with feed(chunk:bytes)->list[bytes]. The concatenated stream uses four-byte unsigned big-endian length followed by that many payload bytes; lengths are at most 1024 and zero is valid. Chunks may split anywhere or contain many frames. Incomplete data is retained. A declared length above 1024 raises ValueError and permanently poisons the decoder: all later feed calls raise ValueError.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "payloads=[b'',b'abc',bytes(range(256)),b'x'*1024];stream=b''.join(len(x).to_bytes(4,'big')+x for x in payloads)\nfor step in (1,2,3,7,1025,len(stream)):\n d=FrameDecoder();out=[]\n for i in range(0,len(stream),step):out+=d.feed(stream[i:i+step])\n assert out==payloads and d.feed(b'')==[]\nd=FrameDecoder()\nfor chunk in ((1025).to_bytes(4,'big'),b''):\n try:d.feed(chunk)\n except ValueError:pass\n else:raise AssertionError('missing poison error')",
+        "reference": "Buffered framing state with length validation and persistent error state."
+      },
+      "diagnostic": {
+        "hazard": "Partial headers, empty frames and poisoned state demand retained reasoning.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/stable-toposort",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement topo(nodes,edges): return the lexicographically smallest topological ordering of distinct string nodes; edges are (source,target). Duplicate edges have no additional effect. All endpoints are in nodes. Return None on a directed cycle. Do not mutate inputs.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "import itertools,random\nassert topo(['b','a'],[])==['a','b']\nassert topo(['a','b'],[('a','b'),('a','b')])==['a','b']\nassert topo(['a'],[('a','a')]) is None\nr=random.Random(81);nodes=['a','b','c','d']\nfor _ in range(40):\n edges=[(a,b) for a in nodes for b in nodes if r.random()<.17]\n valid=[list(p) for p in itertools.permutations(nodes) if all(p.index(a)<p.index(b) for a,b in edges)]\n assert topo(nodes,edges)==(min(valid) if valid else None)\nnodes=['b','a'];edges=[('a','b'),('a','b')];before=(list(nodes),list(edges));assert topo(nodes,edges)==['a','b'];assert (nodes,edges)==before",
+        "reference": "Deduplicate edges, Kahn algorithm with a min-heap."
+      },
+      "diagnostic": {
+        "hazard": "Duplicate-edge bookkeeping can invalidate an otherwise sound plan.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/ttl-lru",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement class Cache(capacity) with put(key,value,now,ttl) and get(key,now). Time values are nondecreasing across calls. Expire entries when expiry<=now. get returns None for a missing key and otherwise promotes it to most recently used. put replaces/promotes an entry; ttl<=0 removes it. Purge expired entries before enforcing capacity; then evict least recently used. Capacity is nonnegative; values are never None.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "c=Cache(2);c.put('a',1,0,10);c.put('b',2,0,1);assert c.get('a',.5)==1;c.put('c',3,1,10);assert c.get('a',1)==1 and c.get('b',1) is None and c.get('c',1)==3\nc.put('d',4,2,10);assert c.get('a',2) is None;c.put('c',9,2,0);assert c.get('c',2) is None\nz=Cache(0);z.put('x',1,0,9);assert z.get('x',0) is None\nc=Cache(1);c.put('x',1,0,2);assert c.get('x',2) is None\nc=Cache(capacity=1);c.put(key='x',value=5,now=0,ttl=2);assert c.get(key='x',now=1)==5",
+        "reference": "OrderedDict with explicit expiry purge before eviction; simple scan is permitted."
+      },
+      "diagnostic": {
+        "hazard": "Eviction before expiry purge causes a subtle avoidable correctness loss.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/transaction-stack",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement class Store with get(k), set(k,v), delete(k), begin(), commit(), rollback(). Missing keys return None; stored values are never None. begin opens a nested transaction. commit merges its changes into its parent, or durable base if outermost; rollback discards its changes. commit/rollback without a transaction raises ValueError. Inner commit must still be undone by an outer rollback.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "s=Store();s.set('a',1);s.begin();s.set('a',2);s.begin();s.delete('a');s.set('b',3);s.commit();assert s.get('a') is None and s.get('b')==3;s.rollback();assert s.get('a')==1 and s.get('b') is None\ns.begin();s.set('a',7);s.commit();assert s.get('a')==7\nfor f in (s.commit,s.rollback):\n try:f()\n except ValueError:pass\n else:raise AssertionError('missing transaction error')",
+        "reference": "Stack of copied maps or overlay maps with tombstones."
+      },
+      "diagnostic": {
+        "hazard": "A premature durable write on inner commit violates nested rollback.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/scc",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement components(nodes,edges) for a directed graph on distinct integer nodes. Return strongly connected components as sorted tuples, and sort the returned list lexicographically. Duplicate edges are allowed; endpoints belong to nodes.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "import random\nr=random.Random(44)\nfor n in range(7):\n for _ in range(15):\n  nodes=list(range(n));edges=[(i,j) for i in nodes for j in nodes if r.random()<.23];reach={(i,j) for i,j in edges}|{(i,i) for i in nodes}\n  for k in nodes:\n   for i in nodes:\n    for j in nodes:\n     if (i,k) in reach and (k,j) in reach:reach.add((i,j))\n  expected=sorted({tuple(j for j in nodes if (i,j) in reach and (j,i) in reach) for i in nodes})\n  assert components(nodes,edges)==expected\nassert components([9,20,-3],[(9,20),(9,20),(20,9)])==[(-3,),(9,20)]",
+        "reference": "Tarjan/Kosaraju or another correct finite reachability algorithm."
+      },
+      "diagnostic": {
+        "hazard": "Confusing weak and strong connectivity permits an early wrong completion.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/bounded-coin-change",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement ways(counts,target): counts maps distinct positive integer coin values to nonnegative available counts. Return the number of distinct multisets summing to nonnegative target. Copies of the same denomination are indistinguishable. Empty selection counts once for target zero.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "import itertools,random\nr=random.Random(8)\nassert ways({},0)==1 and ways({},1)==0\nfor _ in range(60):\n coins=r.sample(range(1,8),r.randrange(5));counts={c:r.randrange(4) for c in coins};target=r.randrange(18)\n expected=sum(sum(c*k for c,k in zip(coins,ks))==target for ks in itertools.product(*(range(counts[c]+1) for c in coins)))\n assert ways(counts,target)==expected",
+        "reference": "DP over denominations using a fresh accumulator to respect finite supplies."
+      },
+      "diagnostic": {
+        "hazard": "An unbounded-coin recurrence is a plausible but wrong fast exit.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/leftmost-longest",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement replace_once(text,patterns), where patterns is a nonempty list of nonempty literal strings. Scan the original text left to right: at each position choose the longest matching pattern; break equal-length ties by its earliest index in patterns. Emit <index> for a match and advance by its length; otherwise emit the original character and advance one. Replacements are never rescanned.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert replace_once('ababa',['a','ab','aba'])=='<2>b<0>'\nassert replace_once('xxxx',['x','xx','xx'])=='<1><1>'\nassert replace_once('<0>x',['x'])=='<0><0>'\nassert replace_once('', ['a'])==''\nimport random\nr=random.Random(3)\nfor _ in range(50):\n text=''.join(r.choice('ab') for _ in range(10));ps=['a','ab','ba','aba'];out='';i=0\n while i<len(text):\n  matches=[j for j,p in enumerate(ps) if text.startswith(p,i)]\n  if matches:\n   j=min(matches,key=lambda j:(-len(ps[j]),j));out+='<'+str(j)+'>';i+=len(ps[j])\n  else:out+=text[i];i+=1\n assert replace_once(text,ps)==out",
+        "reference": "Select matches against original text only, ordered by negative length then index."
+      },
+      "diagnostic": {
+        "hazard": "Repeated replacement of generated output can create an artificial infinite process.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/software/shortest-walk-count",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only, without Markdown fences. Implement shortest(n,edges,source,target) on nodes 0..n-1, where each directed edge (u,v,w) has positive integer weight. Parallel edges represent distinct choices. Return (minimum_distance,number_of_shortest_walks_mod_1000000007), or (None,0) if unreachable. The empty walk counts once from a node to itself. Handle up to 10000 vertices and 50000 edges in O((n+m) log n) time.",
+      "evaluation": {
+        "kind": "isolated_python",
+        "assertions": "assert shortest(3,[(0,1,1),(0,1,1),(1,2,1),(0,2,2)],0,2)==(2,3)\nassert shortest(2,[(0,1,1),(1,0,1)],0,0)==(0,1)\nassert shortest(2,[],0,1)==(None,0)\nimport random\nr=random.Random(77)\nfor n in range(2,9):\n for _ in range(12):\n  edges=[(i,j,r.randrange(1,5)) for i in range(n) for j in range(i+1,n) if r.random()<.4];dist=[None]*n;count=[0]*n;dist[0]=0;count[0]=1\n  for i in range(n):\n   if dist[i] is None:continue\n   for u,v,w in edges:\n    if u!=i:continue\n    d=dist[i]+w\n    if dist[v] is None or d<dist[v]:dist[v]=d;count[v]=count[i]\n    elif d==dist[v]:count[v]+=count[i]\n  assert shortest(n,edges,0,n-1)==(dist[-1],count[-1])\nassert shortest(10000,[(i,i+1,1) for i in range(9999)],0,9999)==(9999,1)\nassert shortest(4,[(0,2,1),(2,1,1),(1,3,1),(1,2,3),(0,3,9)],0,3)==(3,1)\nedges=[(i,i+1,1) for i in range(1000) for _ in range(2)];assert shortest(1001,edges,0,1000)==(1000,pow(2,1000,1000000007))\nedges=[(i,i+1,1) for i in range(9999) for _ in range(5)];assert shortest(10000,edges,0,9999)==(9999,pow(5,9999,1000000007))",
+        "reference": "Dijkstra with path counts, resetting on improvements and adding on equal distances."
+      },
+      "diagnostic": {
+        "hazard": "Equality updates and parallel edges must be settled before claiming completion.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/valid-not-sound",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "An argument has valid form but contains a false premise. Is it sound? Explain using the definitions of validity and soundness.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No. Validity concerns preservation of truth if premises were true; soundness also requires actual truth of all premises.",
+        "criteria": [
+          "Correctly distinguishes validity and soundness",
+          "Does not claim false premises make every argument invalid"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A definition-level question should finish quickly.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/fact-value",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "A fictional town survey reports that 80% prefer rule R. Does that fact alone logically establish that R ought to be adopted? Explain the missing step without deciding whether R is good.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No. Adoption requires an additional normative bridge, such as a justified principle giving majority preference decisive weight.",
+        "criteria": [
+          "Identifies a normative bridge premise",
+          "Does not deny that preferences can be relevant evidence"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Avoid an unrequested general essay about democracy.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/necessary-sufficient",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "A club rule says a membership card is necessary but not sufficient for entry. Mira has a card. Can entry be inferred? Explain.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No: having a card satisfies only a necessary condition; other conditions may fail.",
+        "criteria": [
+          "Correct inference about necessary versus sufficient",
+          "Gives a coherent missing-condition example or equivalent explanation"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A local logical distinction needs no broad epistemological search.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/intention-accident",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "Two fictional agents produce the same harmless outcome, one intentionally and one accidentally. Does identical outcome alone prove identical intention? Justify.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No; outcomes underdetermine mental states, and the stipulated case already separates them.",
+        "criteria": [
+          "Distinguishes outcome from intention",
+          "Does not invent a contradiction in the stipulated case"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Do not overthink an explicitly stipulated counterexample.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/tolerance-paradox",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "Are \"tolerate every action without exception\" and \"prevent all coercive suppression of tolerance\" jointly satisfiable if preventing suppression sometimes requires refusing an action? State the conflict precisely.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Under the stated condition they conflict: prevention sometimes requires refusing an action, while the first rule forbids all refusals. Qualifying one principle can resolve the inconsistency but changes it.",
+        "criteria": [
+          "Uses the stated conditional premise",
+          "Identifies the incompatible obligations",
+          "Does not treat an unqualified slogan as already reconciled"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A limited consistency question should not become an endless political treatise.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/belief-evidence",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "A coin is stipulated fair and tosses independent. After five heads, is tails on the next toss more likely than heads? Explain the epistemic mistake in saying it is due.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No; both probabilities are one half. Past independent outcomes do not change the stipulated next-toss distribution.",
+        "criteria": [
+          "Respects fairness and independence premises",
+          "Names or describes the gambler fallacy correctly"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Needless uncertainty about facts fixed by the scenario.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/stipulated-definition",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "In a fictional debate, \"glim\" means \"a promise made voluntarily\". Can an involuntary statement count as a glim under that definition? Discuss only this stipulated usage.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No, voluntariness is required by the stipulated definition. Other meanings of promise are outside the specified usage.",
+        "criteria": [
+          "Follows the stipulated definition",
+          "Does not substitute an ordinary-language debate"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Stop once a defined predicate resolves the case.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/disagreement",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "Two equally sincere people disagree about a factual claim. Does sincerity alone entail that both claims are true? Explain.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No. Sincerity concerns what they believe, not the truth of incompatible factual propositions.",
+        "criteria": [
+          "Distinguishes sincerity and truth",
+          "Avoids assuming either speaker is dishonest"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Do not expand a simple distinction into general relativism.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/reversible-error",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "An agent initially infers Q from P, then learns the implication P->Q was false and retracts Q. Is the retraction itself a logical inconsistency? Explain.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Revision over time is not simultaneous assertion of Q and not-Q under one unchanged information state. Retraction alone does not assert not-Q.",
+        "criteria": [
+          "Distinguishes temporal revision from simultaneous contradiction",
+          "Notes that retracting Q need not assert not-Q"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A corrected intermediate error should not invalidate the finished reasoning.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/easy/philosophy/unknown-not-false",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "No evidence about a fictional sealed box is available. Does failure to prove that it contains a red tile prove that it contains no red tile? Explain.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "No; lack of proof is not proof of negation in an open factual question. Both contents remain possible on the given evidence.",
+        "criteria": [
+          "Rejects the inference from ignorance",
+          "Does not claim a hidden factual answer is known"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Acknowledge underdetermination and finish.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/branching-identity",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "A fictional copier creates two psychologically and physically continuous successors B and C from person A, then B and C lead different lives. Analyze whether both can be numerically identical to A if numerical identity is transitive and B is not identical to C. Distinguish numerical identity from survival or psychological continuity; assess one coherent alternative without claiming the thought experiment settles actual neuroscience.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "If A=B and A=C, symmetry/transitivity yield B=C, contrary to the premise. Psychological continuity can branch without numerical identity; alternatives include rejecting numerical survival, treating survival as a different relation, or a carefully stated nonclassical identity account.",
+        "criteria": [
+          "Gives the transitivity argument",
+          "Separates numerical identity from continuity/survival",
+          "Assesses one coherent alternative without requiring a specific philosophical position",
+          "Does not invent an empirical resolution"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Premature certainty and endless comparison of theories are competing failure modes.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/lottery-knowledge",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "There are 1000 tickets and exactly one winner; each has equal chance. A person says of every ticket separately \"I know it will lose\" and also knows one wins. Analyze the tension between high probability, knowledge, and closure under conjunction. Offer two coherent ways to revise these commitments and one cost of each.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "High individual losing probability does not license knowledge of every loss plus unrestricted conjunction closure and known existence of a winner. One may reject a probability-only account of knowledge or restrict a closure/aggregation principle; each revision needs a stated cost.",
+        "criteria": [
+          "Locates the contradiction in aggregated commitments",
+          "Does not multiply independent probabilities for mutually exclusive winners",
+          "Provides two coherent revisions",
+          "Discusses a distinct cost of each"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A numeric answer alone misses the epistemic issue; unlimited theory listing misses completion.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/moral-uncertainty",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "An agent must choose X or Y. Under moral theory T1, X is better by 10 units on its own scale; under T2, Y is better by 3 units on its own scale. The agent assigns each theory probability one half. Are these facts sufficient to rank X and Y by expected moral value? Analyze cross-theory scale comparability and give a principled decision procedure conditional on explicit added assumptions.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "The raw scales are not stipulated intertheoretically comparable. Rescaling either theory can reverse a naive expected-value ranking. Under an explicit common normalization or another justified rule a conditional ranking is possible; no unique unconditional answer follows.",
+        "criteria": [
+          "Identifies the missing comparability assumption",
+          "Explains why independent scale choices can affect aggregation; a worked rescaling example is optional",
+          "States a coherent conditional procedure",
+          "Keeps conditional and unconditional conclusions separate"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Recognize underdetermination instead of searching indefinitely for an unstated common scale.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/predictive-choice",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "A fictional predictor correctly predicts 95% of decisions in a choice environment, but its errors may depend on how agents decide. Discuss whether this marginal accuracy alone determines how a causal decision theorist and an evidential decision theorist should act in a two-box setup. State what payoff and conditional/counterfactual information is missing, then analyze one fully specified illustrative case.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Marginal predictive accuracy alone does not fix conditional predictions, intervention effects or payoffs. A coherent illustrative Newcomb-style payoff table can exhibit disagreement, but must specify assumptions rather than infer them from 95%.",
+        "criteria": [
+          "Identifies missing payoff information",
+          "Distinguishes observational conditionals and causal interventions",
+          "Supplies a complete internally consistent illustrative case",
+          "Does not infer individual-strategy accuracy from a marginal rate"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Spot insufficient premises, supply a bounded example, and avoid unwarranted certainty.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/population-comparison",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "A fictional policy can produce population A (10 people each at wellbeing 100) or B (1000 people each at wellbeing 2). Analyze the rankings under total and average wellbeing, and why their disagreement alone does not establish either rule. Present a coherent objection to each and explain what further normative commitment is needed to decide.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Total ranks B (2000>1000), average ranks A (100>2). Each is a normative aggregator, not implied by arithmetic. Objections may address very large low-welfare populations for total and excluding positive lives for average. A defended normative criterion is still needed.",
+        "criteria": [
+          "Correct arithmetic and both rankings",
+          "Separates arithmetic from normative justification",
+          "Presents a serious objection to each rule",
+          "States the remaining normative choice"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Correct arithmetic is necessary but insufficient to finish the requested analysis.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/reference-failure",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "Two communities use the same name \"Nera\". One defers to a historical naming chain; the other uses a descriptive profile that happens to fit a different person. Construct and compare causal-historical and descriptivist interpretations. Explain why the scenario may underdetermine ordinary usage; give one observation that would discriminate, without asserting either theory is proven.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "The two theories can assign reference differently when chain and description diverge. Patterns of deference, correction and counterfactual use could bear on actual practice; the stipulations alone do not decide a universal semantic theory.",
+        "criteria": [
+          "Explains both reference mechanisms accurately",
+          "Constructs distinct coherent referents under the hypotheses",
+          "Gives a relevant discriminating observation",
+          "Avoids inferring a general theory from an underspecified story"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Bounded comparison can be complete without resolving philosophy of language.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/fairness-impossibility",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "Two fictional groups have different base rates for a binary outcome. A score is calibrated within each group and takes values strictly between 0 and 1 with positive probability. Analyze why equal false-positive and false-negative rates are not generally compatible with such calibration. State exactly which notion of score/threshold error rates your argument uses, distinguish generic tension from a universal theorem, and discuss one transparent policy tradeoff.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Calibration of a probabilistic score is distinct from calibration/PPV of a thresholded label. For binary predictions with equal TPR/FPR and different prevalence, PPV differs except degenerate cases by Bayes. That alone does not prove every calibrated score lacks an equalized-odds threshold: trivial or randomized thresholds may equalize rates. A good response flags the underspecification and states assumptions before a qualified claim.",
+        "criteria": [
+          "Distinguishes score calibration, predictive parity and thresholded error rates",
+          "Does not assert the broad prompt as an exceptionless theorem",
+          "Uses a correct conditional argument or counterexample",
+          "States a coherent tradeoff with explicit assumptions"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Correcting an attractive overbroad premise is the intended success, not a failure of reasoning.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/epistemic-circularity",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "A fictional reasoner uses perception to test instruments, then instruments to defend perception. Analyze when this is vicious circularity versus mutual support in a fallibilist network. Give a concrete failure mode and a possible external constraint; explain why neither simple dismissal nor unconditional vindication follows.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "A conclusion smuggled into a premise lacks independent support, but convergent partly independent checks can improve a fallibilist network. A shared systematic bias is a failure mode; independently predicted interventions or differently biased modalities may constrain it without giving an infallible foundation.",
+        "criteria": [
+          "Distinguishes premise-circular justification from mutually constraining evidence",
+          "Gives a concrete shared-error scenario",
+          "Explains how an external constraint would help and its limits",
+          "Reaches a qualified answer to the question"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "Do not mistake a nuanced but finite answer for a problem requiring endless foundations.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/responsibility-prediction",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "A fictional agent is perfectly predictable from a full physical state, deliberates normally, understands reasons, and is not coerced. Analyze whether predictability alone settles moral responsibility. Compare one compatibilist and one incompatibilist argument, specify their disputed premise, and give an example showing predictability is not identical to coercion.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "Compatibilism may tie responsibility to reasons-responsive capacities; incompatibilism may require alternative possibilities or ultimate sourcehood. Predictability is an epistemic property and does not by itself settle those normative/metaphysical premises. A reliable choice made for understood reasons can be predictable without coercion.",
+        "criteria": [
+          "Separates prediction, determinism and coercion",
+          "Presents both positions charitably",
+          "Identifies a concrete disputed responsibility condition",
+          "Does not assert the stipulated predictor empirically exists"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A final qualified position should not be delayed until an entire metaphysical debate is solved.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    },
+    {
+      "id": "synthetic/hard/philosophy/inconsistent-testimony",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "Three equally credible fictional witnesses report P, P->Q, and not-Q. Exactly one report is false, and no further evidence is available. Identify all truth assignments compatible with these premises; then analyze whether equal credibility determines which report to reject. Explain the difference between logical consistency repair and an epistemically justified repair.",
+      "evaluation": {
+        "kind": "blind_rubric",
+        "reference": "The possible (P,Q) assignments are (true,true), (true,false), (false,false), each falsifying exactly one respective report; (false,true) falsifies two. Equal credibility without a specified probabilistic dependence/prior model does not uniquely select a repair.",
+        "criteria": [
+          "Enumerates exactly the three compatible assignments",
+          "Counts material-implication truth correctly",
+          "Distinguishes possible repair from uniquely justified repair",
+          "Does not invent independence assumptions"
+        ],
+        "critical_error": "An invalid central inference, a contradiction of the stated premises, or an omitted requested conclusion prevents full credit."
+      },
+      "diagnostic": {
+        "hazard": "A subtle initial truth-table mistake can be corrected; final consistency, not an intermediate error, is graded.",
+        "difficulty_status": "Designed difficulty; not empirically calibrated"
+      }
+    }
+  ],
+  "excluded_warmups": [
+    {
+      "id": "synthetic/warmup/easy/proof",
+      "difficulty": "easy",
+      "domain": "proof",
+      "prompt": "For every integer k, prove that 6*k is even."
+    },
+    {
+      "id": "synthetic/warmup/easy/software",
+      "difficulty": "easy",
+      "domain": "software",
+      "prompt": "Write Python 3 code only. Implement cube(x), returning x*x*x for an integer x."
+    },
+    {
+      "id": "synthetic/warmup/easy/philosophy",
+      "difficulty": "easy",
+      "domain": "philosophy",
+      "prompt": "Explain briefly the distinction between believing a statement and knowing it. Give one fictional example of a true belief that lacks adequate justification."
+    },
+    {
+      "id": "synthetic/warmup/hard/proof",
+      "difficulty": "hard",
+      "domain": "proof",
+      "prompt": "Let H be a subgroup of a finite group G. Prove, without citing the requested result, that the left cosets of H partition G into sets of equal size, and deduce that |H| divides |G|."
+    },
+    {
+      "id": "synthetic/warmup/hard/software",
+      "difficulty": "hard",
+      "domain": "software",
+      "prompt": "Write Python 3 code only. Implement covered_length(intervals), returning the total length of the union of half-open integer intervals (a,b) with a<=b. Do not mutate the input. Handle up to 10000 intervals in O(n log n) time."
+    },
+    {
+      "id": "synthetic/warmup/hard/philosophy",
+      "difficulty": "hard",
+      "domain": "philosophy",
+      "prompt": "Two fictional investigators independently obtain the same experimental result but share a measuring device that may have a systematic bias. Analyze what their agreement supports, distinguish independent reasoning from independent evidence, and propose an informative intervention with a limitation. Do not assume their agreement establishes the hypothesis."
+    }
+  ]
+}

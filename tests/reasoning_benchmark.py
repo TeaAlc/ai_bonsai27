@@ -182,21 +182,28 @@ def validate_fixtures(fixtures, split):
         raise ValueError('Duplicate fixture IDs')
     if set(fixtures.get('excluded_ids', ())).intersection(row['id'] for row in fixtures['cases']):
         raise ValueError('Excluded historical ID reintroduced')
-    if fixtures.get('schema_version') != 2:
+    factor = 2 if fixtures.get('schema_version') == 3 else 1
+    if factor == 2:
+        from reasoning_suite import expanded_suite
+        if split != 'dev' or fixtures != expanded_suite():
+            raise ValueError('120-task fixtures must exactly preserve the frozen expansion')
+    if fixtures.get('schema_version') not in (2, 3):
         if len(cases) != 20 or len(warmups) != 4:
             raise ValueError('Legacy fixtures require 20 tasks and four warmups')
         return
-    if len(cases) != 60 or len(warmups) != 15:
-        raise ValueError('Stratified fixtures require 60 tasks and 15 warmups')
-    quotas = {'humaneval': 6, 'math500': 6, 'gsm8k': 2, 'bbh': 4, 'arc': 2}
+    if len(cases) != 60 * factor or len(warmups) != 15:
+        raise ValueError('Stratified fixtures require the declared 60/120 tasks and 15 warmups')
+    quotas = {key: value * factor for key, value in
+              {'humaneval': 6, 'math500': 6, 'gsm8k': 2, 'bbh': 4, 'arc': 2}.items()}
     for difficulty in ('easy', 'medium', 'hard'):
         tier = [row for row in cases if row.get('difficulty') == difficulty]
-        if len(tier) != 20 or any(sum(row['family'] == family for row in tier) != count for family, count in quotas.items()):
+        if len(tier) != 20 * factor or any(sum(row['family'] == family for row in tier) != count for family, count in quotas.items()):
             raise ValueError('Each tier requires 20 tasks with six coding tasks and the frozen family quotas')
         if any(sum(row['family'] == family and row.get('difficulty') == difficulty for row in warmups) != 1 for family in quotas):
             raise ValueError('Each tested family and difficulty requires an excluded warmup')
         math_rows = [row for row in tier if row['family'] == 'math500']
         expected = {'easy': {1: 3, 2: 3}, 'medium': {3: 6}, 'hard': {4: 3, 5: 3}}[difficulty]
+        expected = {level: count * factor for level, count in expected.items()}
         if {level: sum(row.get('published_level') == level for row in math_rows) for level in expected} != expected:
             raise ValueError('Wrong published MATH level balance')
     if any(not row.get('difficulty_reason') or row.get('difficulty_method') not in ('published_level', 'structural_rubric') for row in cases + warmups):
@@ -261,7 +268,7 @@ def audit(directory):
     if digest(fixtures_path) != sources[report.get('fixture_source', 'tests/reasoning-data/cases.json')]:
         raise ValueError('Fixture source mismatch')
     fixtures = json.loads(fixtures_path.read_text())
-    if fixtures.get('schema_version') == 2:
+    if fixtures.get('schema_version') in (2, 3):
         validate_fixtures(fixtures, report['split'])
     cases = {case['id']: case for case in fixtures['cases']}
     selected = [case for case in fixtures['cases'] if case['split'] in ('warmup', report['split'])]
@@ -440,8 +447,8 @@ def main():
         parser.error('--observe-confidence requires --single-policy baseline')
     if not args.container or not args.output:
         parser.error('--container and --output are required for identified measurements')
-    if not 60 <= args.deadline_seconds <= 1200 or not 1 <= args.request_timeout <= 240:
-        parser.error('Deadline must be 60–1200 seconds; request timeout 1–240 seconds')
+    if not 60 <= args.deadline_seconds <= 2400 or not 1 <= args.request_timeout <= 240:
+        parser.error('Deadline must be 60–2400 seconds; request timeout 1–240 seconds')
     directory = args.output.resolve()
     directory.mkdir(parents=True, exist_ok=False)
     started = time.monotonic()
@@ -453,6 +460,8 @@ def main():
     cases = [row for row in fixtures['cases'] if row['split'] == args.split]
     warmups = [row for row in fixtures['cases'] if row['split'] == 'warmup']
     validate_fixtures(fixtures, args.split)
+    if len(cases) <= 60 and args.deadline_seconds > 1200:
+        parser.error('Suites of at most 60 tasks retain the 1200-second ceiling')
     if args.candidate in CONTROLLERS:
         # The ordinary BBH warmup can be a date task and bypass the conservative
         # controller. Explicitly warm the fast boolean route before timings.
@@ -484,9 +493,13 @@ def main():
             'Broad experimental policies accept unverified answers and have no calibrated quality guarantee.')
     if args.observe_confidence:
         report['confidence_notice'] = 'Passive uncalibrated observation; no pruning, threshold selection or quality guarantee.'
-    if fixtures.get('schema_version') == 2:
+    if fixtures.get('schema_version') in (2, 3):
         source_paths.extend([ROOT / 'tests/build-reasoning-strata.py', ROOT / 'tests/build-reasoning-cases.py',
                              ROOT / 'tests/reasoning-data/sources.json'])
+    if fixtures.get('schema_version') == 3:
+        source_paths.extend([ROOT / 'tools/reasoning_suite.py', ROOT / 'tests/build-reasoning-120.py',
+                             ROOT / 'tests/reasoning-data/stratified60.json',
+                             ROOT / 'tests/run-reasoning-benchmark120.sh'])
     sources = {str(path.relative_to(ROOT)): digest(path) for path in source_paths}
     atomic_json(directory / 'sources.json', sources)
     shutil.copyfile(fixture_path, directory / 'fixtures.json')

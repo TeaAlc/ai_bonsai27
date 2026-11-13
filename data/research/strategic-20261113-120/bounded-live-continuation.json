@@ -1,0 +1,12 @@
+{
+  "policy": "bounded-live-continuation",
+  "exit_code": 0,
+  "tasks": 120,
+  "correct": 108,
+  "normal": 120,
+  "completion_tokens": 55169,
+  "seconds": 1090.3830701190163,
+  "evidence_index_sha256": "43debd5a282fb5124f83786a390d7c74c9fd9e60cb3baae01d74626bca699c56",
+  "image_id": "sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8",
+  "finished_at": "2026-11-13T08:44:40.163373+00:00"
+}

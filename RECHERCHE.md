@@ -1,5 +1,28 @@
 # Bonsai 2 research and measurement index
 
+The [expanded 120-task comparison](docs/research/reasoning-expanded-20261113.md)
+evaluates the same six fixed configurations on 40 tasks per difficulty.
+Baseline scores 114/120 with 96,443 generated tokens and 1832.08 task seconds;
+bounded scores 115/120 with 83,706 and 1538.83. Interval128 preserves every
+bounded-correct answer at 80,386 tokens (3.97% fewer) and 1538.91 seconds,
+so the extra generation saving does not establish a latency gain. Dense/64
+lose two/one correct answers; their advantage on the earlier 60 tasks does not transfer.
+Live continuation completes normally on all tasks but scores only 108/120.
+All cap failures and attempt costs remain in the descriptive results. The
+strict normal-completion audit rejects the five capped arms, while full
+coverage/checksum replay is separately verified. The former holdout60 is now
+development data. The original 50% target and population quality tolerance of
+0.5 percentage points remain unestablished.
+
+The new [synthetic termination suite](docs/research/synthetic-reasoning-60.md)
+contains 60 authored development tasks: 30 easy and 30 hard, with ten proof,
+software and philosophy tasks in each tier. Private evaluation data stays out
+of inference requests. Twenty software tasks use restricted executable checks;
+forty prose tasks require blinded substantive review. Difficulty is not yet
+empirically calibrated and no synthetic model accuracy is claimed. This material
+supports generic stopping/cap-recovery development without adding original
+benchmark questions to the in-sample set.
+
 The completed [bounded-delimiter follow-up](docs/research/reasoning-followup-20261112.md)
 measures six fixed configurations on all 60 tasks and repeats the selected
 candidate and reference in reverse order. Fallback-only margin12 with interval64

@@ -1,0 +1,275 @@
+{
+  "kind": "Synthetic private-check harness validation against authored reference programs; NOT model benchmark accuracy",
+  "reference_programs": 20,
+  "passed": 20,
+  "exit_code": 0,
+  "stdout": "{\"tasks\": 60, \"easy\": 30, \"hard\": 30, \"functional_tasks\": 20, \"blind_review_tasks\": 40, \"issued_inference_requests\": 0}\n",
+  "stderr": "",
+  "sha256": {
+    "tests/reasoning-data/synthetic60.json": "5058074e6da99e1ee3242f535ecf7aa5af6d948ae3cb5d878d6045602ba7fcd8",
+    "tests/reasoning-data/synthetic-reference-code.json": "e29d1d38ddc8b15bf0f464ecaea3e9a6b3409646963de47ac7634a1989f8a9e9",
+    "tools/synthetic_reasoning_suite.py": "6e06c394e29d90e314ba53d68f3980b736517a6bccea0576d89ff963a09dd3ee"
+  },
+  "results": [
+    {
+      "response_id": "reference-nonnegative",
+      "case_id": "synthetic/easy/software/nonnegative",
+      "answer_sha256": "2d6bcd1a4aecfed97dc13a8506259f45c75874add2bcec0ff27f537d983de643",
+      "task_sha256": "ec579e381340f97834da5f981ff09ba58e4fc74a2b31cd89b32b90422c1a8012",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_569879fd1e6b40c2844c0912dee0189d\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-first-repeat",
+      "case_id": "synthetic/easy/software/first-repeat",
+      "answer_sha256": "e91c22b1aea80e08043e27b4b26cd1fea1bd949af5ae5715b4927fcd7cd4f656",
+      "task_sha256": "27b1f118c20ec1caf135ab54966de90d9008dc83ed7bacf54d9efeb6bcb0e5bb",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_30d7c8ee0a0b4783b9d48620a0173412\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-run-length",
+      "case_id": "synthetic/easy/software/run-length",
+      "answer_sha256": "698bff30c77a3100993bdd11f9fff614c95eeb7be53a8fbc9efc0e59b8618a40",
+      "task_sha256": "b9c1ff845993375f49d327ad8a15f70eaff4c604b527d89f4999929f7ab3e391",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_c7e7e17ea2ae4117a0299378fff515cb\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-merge-counts",
+      "case_id": "synthetic/easy/software/merge-counts",
+      "answer_sha256": "731e99ebe73ee4b9413e1e52c760f99d76f7825eb9771023ec3f69503ddf3863",
+      "task_sha256": "0ee2fc698b59cdb52466cbabd6536e0e230912fc20b12556caf227713b258438",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_56da8c2f74654be688031eb06d0b6eef\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-rotate",
+      "case_id": "synthetic/easy/software/rotate",
+      "answer_sha256": "e99193f7a6014dfa9f22961da86d1cff446d8667e98453f9ab7cb0f97fbcee78",
+      "task_sha256": "da159f011cd2e65705b451ac14c2c2a4a045dbf6e0539751f94253ffe3d71cc5",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_e347da3f533844d3b1d6a4fca6337d31\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-interval-overlap",
+      "case_id": "synthetic/easy/software/interval-overlap",
+      "answer_sha256": "ab6536fdb8308880d877fb87dc27c0308ab54ed84c81ad00bc2daf0b8c6534db",
+      "task_sha256": "a968232ba93954ded98ce7c9cccd1d94be027882b22b8f49c2b35ad35f995572",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_81a1a31fe3c5418887d82ab354a1f742\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-balanced-brackets",
+      "case_id": "synthetic/easy/software/balanced-brackets",
+      "answer_sha256": "54d38248be0405a6c410f6ab689da194096146ad3388d7c6072142e8fe384d6a",
+      "task_sha256": "b29aa13a002ea64857afc175b0d9a4b6e8aadbbc4f0929ade87ba1c07a5b6d5f",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_8b4497bb59a148178391c8275a065710\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-stable-unique",
+      "case_id": "synthetic/easy/software/stable-unique",
+      "answer_sha256": "5ac9a721189e6a9628c6dea2e16d26544438a212412379c8008de69d6a26be97",
+      "task_sha256": "6d8f4a1090e8cfbc29f7c48797f81f7d9113dd4e7d62e1a4cd8e140b4b2dc592",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_a14d360334884bf5b40d50c65da81404\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-binary-search",
+      "case_id": "synthetic/easy/software/binary-search",
+      "answer_sha256": "ee0513bbd37d0dbb0a53b2d6244ee2e9919d54019244544360f19983874748cc",
+      "task_sha256": "acd5edbe0960cff92b0c06a53663c10d2417daf9bbb207b88154df8076a7cc3a",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_eea7b11912a64254bf1cd8c1704b8840\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-transpose",
+      "case_id": "synthetic/easy/software/transpose",
+      "answer_sha256": "2389311f77c730a1255dbe211bc27e33150343df567c765db168d2c95e1f123c",
+      "task_sha256": "45ddf89adbc03b0a95b0007b6617c710eed34f153c050e4cc2f8b72d150467fb",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_8e8e2b42212d4a08a62edcf948551e6b\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-weighted-schedule",
+      "case_id": "synthetic/hard/software/weighted-schedule",
+      "answer_sha256": "592350dfba7eea68ba219c0f8ffd4174f5a0a34542bc0ed17156a4a69c73d2e5",
+      "task_sha256": "adc8a88d6d6d65fa58b66e8e0077a358a6846b0383bfaa40019295f73f1e0b0c",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_754385467d3642759a07e6c1bc67d3cf\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-rollback-union-find",
+      "case_id": "synthetic/hard/software/rollback-union-find",
+      "answer_sha256": "e96621f015fa9ec254d019ad9d5c711b980523a97aff221c0cc04b5b046e67bf",
+      "task_sha256": "de77ce7284ce61af370b4fe9786ab7e082afd77469b1032f12a7843a729ccfca",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_5934fd6ac6de40a48e5c965bd609c74f\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-framed-decoder",
+      "case_id": "synthetic/hard/software/framed-decoder",
+      "answer_sha256": "3c8d50db43602fc85f167441b5db3121a4074d303921692d2dc7c374a356d507",
+      "task_sha256": "c3799d325f47c1e89a19c63e91078d0d6ef0f8d89309b1a2eb67c15209317c55",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_128ef48fa47a4d788381f416c7c1d515\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-stable-toposort",
+      "case_id": "synthetic/hard/software/stable-toposort",
+      "answer_sha256": "471f17c7087b4b2eeea393d6b16280f7388a306024b3fe5623a5ea765468cd53",
+      "task_sha256": "3049c21ad2ffdab00c012cde073c4813047f61fc33c688455a666926b278af7a",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_bf2afec91b134dd89b6a2427cc23d70b\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-ttl-lru",
+      "case_id": "synthetic/hard/software/ttl-lru",
+      "answer_sha256": "52f12a52d8351174fba48fb72c03b54e40421a452971c940339be67c5f1db7b1",
+      "task_sha256": "730a4285b93adc3c7ba2b14f3dfbb48f4a27a64bf928d2ce829787145ca3c73d",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_efda7e1fc04e43b0980a34a056b5c408\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-transaction-stack",
+      "case_id": "synthetic/hard/software/transaction-stack",
+      "answer_sha256": "bde62a805d9a4b74e80c72435049785912fd555691ba9599299d733bf89f7a55",
+      "task_sha256": "2a323cc0e5d940bdd9b6abbc207309179d748b7bb74e6e7b856eebb724b2c9b8",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_68be8d1c504e4556b982f633414eed8f\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-scc",
+      "case_id": "synthetic/hard/software/scc",
+      "answer_sha256": "b0c5cb19a24499392ba949a64d2f47216f18c1f8aa50defb2fad67ccf23e3312",
+      "task_sha256": "3a629b06de350f8e6e9aeb263751b93475533a82e20526302574b698da739210",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_6ff258b25d47433a816dbc9a6777a93c\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-bounded-coin-change",
+      "case_id": "synthetic/hard/software/bounded-coin-change",
+      "answer_sha256": "a1ec6d6224d5c7cabc24c9a39cd532e1215906ce49af4b58af4eb9ba75fee614",
+      "task_sha256": "c2abcd2db4ebf682ff43f2cca2aa3605ae4661a26eb366c8784699636e93baaa",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_c6c9d1d14c224138a92bbce060911d69\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-leftmost-longest",
+      "case_id": "synthetic/hard/software/leftmost-longest",
+      "answer_sha256": "ec9cbb146bfb3a8e3e34468ce6d6213e7f7887efb82a33839f88bf97972b7448",
+      "task_sha256": "0d7ce37090df3f9751e271d7ef906e58d9ed368af0a981ac7cadcedca07acbf2",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_22f2746de174483b88fd82ead6ec04c4\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    },
+    {
+      "response_id": "reference-shortest-walk-count",
+      "case_id": "synthetic/hard/software/shortest-walk-count",
+      "answer_sha256": "f77792d930c43a5257cc743d42f1b2eca825e71cb0f9c2bbd67e7e2d38fbebce",
+      "task_sha256": "58e5babf7a0e4b0ab616a03125e272f9b5cd019a6edf2193699fbfa04e19c8b9",
+      "functional_result": {
+        "passed": true,
+        "stdout": "BONSAI_ASSERTIONS_COMPLETED_006ac61aac6a4c7488082c7c8b5c428e\n",
+        "stderr": ""
+      },
+      "markdown_fenced": false,
+      "notice": "Private executable checks only; not proof of correctness on every input."
+    }
+  ]
+}

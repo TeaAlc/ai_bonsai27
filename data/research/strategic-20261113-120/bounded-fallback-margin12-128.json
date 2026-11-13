@@ -1,0 +1,12 @@
+{
+  "policy": "bounded-fallback-margin12-128",
+  "exit_code": 1,
+  "tasks": 120,
+  "correct": 115,
+  "normal": 119,
+  "completion_tokens": 80386,
+  "seconds": 1538.9121304397704,
+  "evidence_index_sha256": "1133cf1db67b6ea55aff0915d6e8bb73d16dec932a06a0659814224d4d25db70",
+  "image_id": "sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8",
+  "finished_at": "2026-11-13T08:24:51.344507+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "finished_at": "2026-11-13T08:47:19.078331+00:00",
+  "kind": "Post-inference offline validation; no model accuracy measurement",
+  "checks": [
+    {
+      "command": "PYTHONDONTWRITEBYTECODE=1 bash tests/run-regressions.sh",
+      "exit_code": 0,
+      "log": "results/strategic-20261113-120/offline-regressions.log",
+      "log_sha256": "c8c731152728ed9253b63147f20d0487eaa58c853e6744e03b1b026df5bae8d4"
+    },
+    {
+      "command": "Python AST checks for six new entry points/helpers",
+      "exit_code": 0
+    },
+    {
+      "command": "bash -n tests/run-reasoning-benchmark120.sh tests/run-regressions.sh",
+      "exit_code": 0
+    },
+    {
+      "command": "synthetic public request + excluded warmup export at cap8192",
+      "exit_code": 0,
+      "measured_requests": 60,
+      "excluded_warmups": 6,
+      "issued_inference_requests": 0
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0
+    }
+  ],
+  "synthetic_suite_tests": 6,
+  "synthetic_reference_programs_passed": 20,
+  "synthetic_model_runs": 0,
+  "production_runtime_changes": false
+}

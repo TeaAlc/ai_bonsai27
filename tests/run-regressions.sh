@@ -2,6 +2,8 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 python3 -B tests/test-reasoning-benchmark.py
+python3 -B tests/test-reasoning-suite.py
+python3 -B tests/test-synthetic-reasoning-suite.py
 python3 -B tests/test-strategic-reasoning.py
 python3 -B tests/test-reasoning-variants.py
 python3 -B tests/test-reasoning-experiments.py

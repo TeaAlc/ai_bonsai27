@@ -1,0 +1,396 @@
+{
+  "generator_sha256": "1380bbfdfdcf8ccc8d94dd371b1a8812ae8a5144f34c2f2909d7eb765af4dc40",
+  "notice": "Nested development comparison. Old totals use one frozen matched 60-task cohort, not mixed repeat timings. Added60 consumes former holdout. No population quality guarantee.",
+  "rows": [
+    {
+      "policy": "baseline",
+      "cohorts": {
+        "previous60": {
+          "tasks": 60,
+          "correct": 56,
+          "normal": 59,
+          "completion_tokens": 48925,
+          "seconds": 877.0059446570813
+        },
+        "repeated60": {
+          "tasks": 60,
+          "correct": 56,
+          "normal": 59,
+          "completion_tokens": 48925,
+          "seconds": 962.8030799139524
+        },
+        "added60": {
+          "tasks": 60,
+          "correct": 58,
+          "normal": 59,
+          "completion_tokens": 47518,
+          "seconds": 869.2790456930816
+        },
+        "all120": {
+          "tasks": 120,
+          "correct": 114,
+          "normal": 118,
+          "completion_tokens": 96443,
+          "seconds": 1832.082125607034
+        }
+      },
+      "old_run_index_sha256": "f266bff5b0e8c66beccb88d9c394b858fecc58bccfccea9ab34f7ec5fa3d7293",
+      "new_run_index_sha256": "1187d4070a2c27d4b08bc41d88699dfb01fc6444744d2ae5d0d1ff243c80dfb1",
+      "repeated60_paired": {
+        "tasks": 60,
+        "completion_reduction": 0.0,
+        "time_reduction": -0.09782959372119038,
+        "accuracy_difference_percentage_points": 0.0,
+        "paired_losses": [],
+        "paired_wins": [],
+        "exact_mcnemar_two_sided_p": 1.0,
+        "bootstrap": {
+          "seed": 20261112,
+          "replicates": 10000,
+          "method": "Paired task bootstrap within fixed difficulty strata; percentile95%, exploratory",
+          "intervals": {
+            "completion_reduction": [
+              0.0,
+              0.0
+            ],
+            "time_reduction": [
+              -0.11009916088635688,
+              -0.08415914266328522
+            ],
+            "accuracy_difference_percentage_points": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "zero_paired_loss_one_sided_95pct_iid_upper": 0.04870291331009746,
+        "zero_loss_bound_caveat": "Hypothetical IID diagnostic only; adaptive development reuse and selection invalidate confirmatory coverage. This bounds joint paired-loss probability, not net accuracy noninferiority."
+      }
+    },
+    {
+      "policy": "bounded-delimiter",
+      "cohorts": {
+        "previous60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 38043,
+          "seconds": 658.0401465619798
+        },
+        "repeated60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 38043,
+          "seconds": 695.8958916109405
+        },
+        "added60": {
+          "tasks": 60,
+          "correct": 58,
+          "normal": 59,
+          "completion_tokens": 45663,
+          "seconds": 842.9375089548994
+        },
+        "all120": {
+          "tasks": 120,
+          "correct": 115,
+          "normal": 119,
+          "completion_tokens": 83706,
+          "seconds": 1538.8334005658398
+        }
+      },
+      "old_run_index_sha256": "c55375664e9b4ff8340470cf1e97587e76ea292b669dcc455d42ceee62663d0a",
+      "new_run_index_sha256": "76d14450a78a6d3bc2728dd95b0f982d27943e1c8d3d1ab46a4a629ad706b600",
+      "repeated60_paired": {
+        "tasks": 60,
+        "completion_reduction": 0.0,
+        "time_reduction": -0.05752801747240377,
+        "accuracy_difference_percentage_points": 0.0,
+        "paired_losses": [],
+        "paired_wins": [],
+        "exact_mcnemar_two_sided_p": 1.0,
+        "bootstrap": {
+          "seed": 20261112,
+          "replicates": 10000,
+          "method": "Paired task bootstrap within fixed difficulty strata; percentile95%, exploratory",
+          "intervals": {
+            "completion_reduction": [
+              0.0,
+              0.0
+            ],
+            "time_reduction": [
+              -0.07672371879228175,
+              -0.037060064187053175
+            ],
+            "accuracy_difference_percentage_points": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "zero_paired_loss_one_sided_95pct_iid_upper": 0.04870291331009746,
+        "zero_loss_bound_caveat": "Hypothetical IID diagnostic only; adaptive development reuse and selection invalidate confirmatory coverage. This bounds joint paired-loss probability, not net accuracy noninferiority."
+      }
+    },
+    {
+      "policy": "bounded-fallback-margin12",
+      "cohorts": {
+        "previous60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 35557,
+          "seconds": 616.0841798619658
+        },
+        "repeated60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 35557,
+          "seconds": 687.9228929030069
+        },
+        "added60": {
+          "tasks": 60,
+          "correct": 56,
+          "normal": 59,
+          "completion_tokens": 48188,
+          "seconds": 936.2940233049158
+        },
+        "all120": {
+          "tasks": 120,
+          "correct": 113,
+          "normal": 119,
+          "completion_tokens": 83745,
+          "seconds": 1624.2169162079226
+        }
+      },
+      "old_run_index_sha256": "f79aaa57735f5d3d087edb2c00988ab03ec36b21f1e06d2bf02409556d7c0d8e",
+      "new_run_index_sha256": "b9c6da73d0a630b6cbe9758335228a064c515551022c493448b1aa2a07c82540",
+      "repeated60_paired": {
+        "tasks": 60,
+        "completion_reduction": 0.0,
+        "time_reduction": -0.11660535262752014,
+        "accuracy_difference_percentage_points": 0.0,
+        "paired_losses": [],
+        "paired_wins": [],
+        "exact_mcnemar_two_sided_p": 1.0,
+        "bootstrap": {
+          "seed": 20261112,
+          "replicates": 10000,
+          "method": "Paired task bootstrap within fixed difficulty strata; percentile95%, exploratory",
+          "intervals": {
+            "completion_reduction": [
+              0.0,
+              0.0
+            ],
+            "time_reduction": [
+              -0.13155338600551458,
+              -0.10449402857128769
+            ],
+            "accuracy_difference_percentage_points": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "zero_paired_loss_one_sided_95pct_iid_upper": 0.04870291331009746,
+        "zero_loss_bound_caveat": "Hypothetical IID diagnostic only; adaptive development reuse and selection invalidate confirmatory coverage. This bounds joint paired-loss probability, not net accuracy noninferiority."
+      }
+    },
+    {
+      "policy": "bounded-fallback-margin12-64",
+      "cohorts": {
+        "previous60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 35733,
+          "seconds": 615.2077030709479
+        },
+        "repeated60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 35733,
+          "seconds": 682.6039335158421
+        },
+        "added60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 59,
+          "completion_tokens": 48815,
+          "seconds": 944.2987069521041
+        },
+        "all120": {
+          "tasks": 120,
+          "correct": 114,
+          "normal": 119,
+          "completion_tokens": 84548,
+          "seconds": 1626.9026404679462
+        }
+      },
+      "old_run_index_sha256": "526e09c744a83ed2b69ff9975ba629f3e65ff29c605ba63cd0617dcbe557be99",
+      "new_run_index_sha256": "dd579dacece660fab4f9804c703a822bf9d1f2261d8cc767ce38f16f58da8fe8",
+      "repeated60_paired": {
+        "tasks": 60,
+        "completion_reduction": 0.0,
+        "time_reduction": -0.1095503682877681,
+        "accuracy_difference_percentage_points": 0.0,
+        "paired_losses": [],
+        "paired_wins": [],
+        "exact_mcnemar_two_sided_p": 1.0,
+        "bootstrap": {
+          "seed": 20261112,
+          "replicates": 10000,
+          "method": "Paired task bootstrap within fixed difficulty strata; percentile95%, exploratory",
+          "intervals": {
+            "completion_reduction": [
+              0.0,
+              0.0
+            ],
+            "time_reduction": [
+              -0.12092909637847435,
+              -0.10074333964284388
+            ],
+            "accuracy_difference_percentage_points": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "zero_paired_loss_one_sided_95pct_iid_upper": 0.04870291331009746,
+        "zero_loss_bound_caveat": "Hypothetical IID diagnostic only; adaptive development reuse and selection invalidate confirmatory coverage. This bounds joint paired-loss probability, not net accuracy noninferiority."
+      }
+    },
+    {
+      "policy": "bounded-fallback-margin12-128",
+      "cohorts": {
+        "previous60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 35358,
+          "seconds": 633.2675290311163
+        },
+        "repeated60": {
+          "tasks": 60,
+          "correct": 57,
+          "normal": 60,
+          "completion_tokens": 35358,
+          "seconds": 680.0715464469395
+        },
+        "added60": {
+          "tasks": 60,
+          "correct": 58,
+          "normal": 59,
+          "completion_tokens": 45028,
+          "seconds": 858.840583992831
+        },
+        "all120": {
+          "tasks": 120,
+          "correct": 115,
+          "normal": 119,
+          "completion_tokens": 80386,
+          "seconds": 1538.9121304397704
+        }
+      },
+      "old_run_index_sha256": "be05a955247edd5bb5a2ce4ac78a49d62323920f666e5824ee47ca29d912fb4a",
+      "new_run_index_sha256": "1133cf1db67b6ea55aff0915d6e8bb73d16dec932a06a0659814224d4d25db70",
+      "repeated60_paired": {
+        "tasks": 60,
+        "completion_reduction": 0.0,
+        "time_reduction": -0.07390875936341179,
+        "accuracy_difference_percentage_points": 0.0,
+        "paired_losses": [],
+        "paired_wins": [],
+        "exact_mcnemar_two_sided_p": 1.0,
+        "bootstrap": {
+          "seed": 20261112,
+          "replicates": 10000,
+          "method": "Paired task bootstrap within fixed difficulty strata; percentile95%, exploratory",
+          "intervals": {
+            "completion_reduction": [
+              0.0,
+              0.0
+            ],
+            "time_reduction": [
+              -0.08977871909834556,
+              -0.05917965897986417
+            ],
+            "accuracy_difference_percentage_points": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "zero_paired_loss_one_sided_95pct_iid_upper": 0.04870291331009746,
+        "zero_loss_bound_caveat": "Hypothetical IID diagnostic only; adaptive development reuse and selection invalidate confirmatory coverage. This bounds joint paired-loss probability, not net accuracy noninferiority."
+      }
+    },
+    {
+      "policy": "bounded-live-continuation",
+      "cohorts": {
+        "previous60": {
+          "tasks": 60,
+          "correct": 54,
+          "normal": 60,
+          "completion_tokens": 25202,
+          "seconds": 480.3165197960334
+        },
+        "repeated60": {
+          "tasks": 60,
+          "correct": 54,
+          "normal": 60,
+          "completion_tokens": 25202,
+          "seconds": 495.9712198810885
+        },
+        "added60": {
+          "tasks": 60,
+          "correct": 54,
+          "normal": 60,
+          "completion_tokens": 29967,
+          "seconds": 594.4118502379279
+        },
+        "all120": {
+          "tasks": 120,
+          "correct": 108,
+          "normal": 120,
+          "completion_tokens": 55169,
+          "seconds": 1090.3830701190163
+        }
+      },
+      "old_run_index_sha256": "7fc88e9083ffb0246e49d09d0a8bd6afce3087195012a8c3fbbbf470d26f3c60",
+      "new_run_index_sha256": "43debd5a282fb5124f83786a390d7c74c9fd9e60cb3baae01d74626bca699c56",
+      "repeated60_paired": {
+        "tasks": 60,
+        "completion_reduction": 0.0,
+        "time_reduction": -0.032592466508757356,
+        "accuracy_difference_percentage_points": 0.0,
+        "paired_losses": [],
+        "paired_wins": [],
+        "exact_mcnemar_two_sided_p": 1.0,
+        "bootstrap": {
+          "seed": 20261112,
+          "replicates": 10000,
+          "method": "Paired task bootstrap within fixed difficulty strata; percentile95%, exploratory",
+          "intervals": {
+            "completion_reduction": [
+              0.0,
+              0.0
+            ],
+            "time_reduction": [
+              -0.03766599461420569,
+              -0.026285158607624454
+            ],
+            "accuracy_difference_percentage_points": [
+              0.0,
+              0.0
+            ]
+          }
+        },
+        "zero_paired_loss_one_sided_95pct_iid_upper": 0.04870291331009746,
+        "zero_loss_bound_caveat": "Hypothetical IID diagnostic only; adaptive development reuse and selection invalidate confirmatory coverage. This bounds joint paired-loss probability, not net accuracy noninferiority."
+      }
+    }
+  ]
+}

@@ -271,6 +271,16 @@ actual usage, latency, paired quality regressions and identified evidence.
 Its small sample cannot prove a quality loss below 0.5 percentage points.
 Run it against an LLM-only container (`BONSAI_IMAGE_ENABLED=0`); production
 reasoning and GPU defaults are unchanged.
+The separate expanded fixture uses **120 tasks: 40 per difficulty**, retaining
+the previous 60 tasks and consuming the frozen holdout as development data.
+Run `tests/run-reasoning-benchmark120.sh`; its outer deadline is 2390 seconds,
+while the original 60-task wrapper retains its 20-minute limit.
+The [synthetic termination suite](docs/research/synthetic-reasoning-60.md)
+adds 30 easy and 30 hard authored development probes. Each tier contains ten
+proof, ten software and ten philosophy tasks. Its public-request exporter
+excludes private answers and checks; software is graded in restricted containers,
+while proof and philosophy require blinded substantive review. These probes
+are in-sample development material, not independent quality evidence.
 The [strategic reasoning proposal](docs/research/strategic-reasoning.md)
 describes adaptive exits and retained alternative paths. Its
 [executable API prototype](docs/research/strategic-reasoning-prototype.md)
@@ -311,6 +321,14 @@ versus bounded at 57/60, 38,043 and 651.688: 6.07% fewer tokens and 5.70% less
 measured time. Its native controls remain opt-in. The 50% original target and
 0.5-point population quality tolerance are unestablished. The protocol and
 complete statistics are in `data/research/strategic-20261112-followup/`.
+The [expanded 120-task comparison](docs/research/reasoning-expanded-20261113.md)
+changes that ranking: dense/64 lose two/one bounded-correct answers.
+Interval128 matches bounded at 115/120 with 80,386 versus 83,706 generated
+tokens (3.97% fewer), but task time is effectively equal (1538.91/1538.83 s).
+The original baseline scores 114/120 with 96,443 tokens and 1832.08 s.
+Live continuation scores 108/120 despite normal completion of every task.
+All arms have full coverage; capped tasks remain charged and scored as failures.
+The 50% target and 0.5-point population quality tolerance remain unestablished.
 The [experiment journal](RESEARCH.md) is updated after each experiment, including
 failed and incomplete runs. Passive trace diagnostics and checksum-bound
 comparisons live in `tools/reasoning_diagnostics.py` and

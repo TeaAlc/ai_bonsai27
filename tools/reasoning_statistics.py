@@ -229,7 +229,7 @@ def main():
         parser.error('Derived statistics must remain outside immutable run directories')
     loaded = [load_screen(path) for path in paths]
     if any(not full for report, identity, rows, full in loaded):
-        raise ValueError('Whole-suite statistics require all sixty measured tasks and excluded warmups')
+        raise ValueError('Whole-suite statistics require all declared measured tasks and excluded warmups')
     fingerprints = {(sha(path / 'fixtures.json'), grader_fingerprint(path)) for path in paths}
     if len(fingerprints) != 1:
         raise ValueError('Original fixtures and graders must agree')

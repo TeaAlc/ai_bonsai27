@@ -1,0 +1,12 @@
+{
+  "policy": "bounded-delimiter",
+  "exit_code": 1,
+  "tasks": 120,
+  "correct": 115,
+  "normal": 119,
+  "completion_tokens": 83706,
+  "seconds": 1538.8334005658398,
+  "evidence_index_sha256": "76d14450a78a6d3bc2728dd95b0f982d27943e1c8d3d1ab46a4a629ad706b600",
+  "image_id": "sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8",
+  "finished_at": "2026-11-13T06:59:44.381361+00:00"
+}

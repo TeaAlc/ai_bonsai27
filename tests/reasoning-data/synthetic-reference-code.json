@@ -1,0 +1,102 @@
+[
+  {
+    "response_id": "reference-nonnegative",
+    "case_id": "synthetic/easy/software/nonnegative",
+    "answer": "def clamp_zero(xs): return [max(0,x) for x in xs]"
+  },
+  {
+    "response_id": "reference-first-repeat",
+    "case_id": "synthetic/easy/software/first-repeat",
+    "answer": "def first_repeat(xs):\n seen=set()\n for x in xs:\n  if x in seen:return x\n  seen.add(x)\n return None"
+  },
+  {
+    "response_id": "reference-run-length",
+    "case_id": "synthetic/easy/software/run-length",
+    "answer": "def runs(s):\n out=[]\n for c in s:\n  if out and out[-1][0]==c:out[-1]=(c,out[-1][1]+1)\n  else:out.append((c,1))\n return out"
+  },
+  {
+    "response_id": "reference-merge-counts",
+    "case_id": "synthetic/easy/software/merge-counts",
+    "answer": "def merge_counts(a,b):\n out=dict(a)\n for k,v in b.items():out[k]=out.get(k,0)+v\n return out"
+  },
+  {
+    "response_id": "reference-rotate",
+    "case_id": "synthetic/easy/software/rotate",
+    "answer": "def rotate_left(xs,k):\n if not xs:return []\n k%=len(xs)\n return xs[k:]+xs[:k]"
+  },
+  {
+    "response_id": "reference-interval-overlap",
+    "case_id": "synthetic/easy/software/interval-overlap",
+    "answer": "def overlaps(a,b): return max(a[0],b[0])<min(a[1],b[1])"
+  },
+  {
+    "response_id": "reference-balanced-brackets",
+    "case_id": "synthetic/easy/software/balanced-brackets",
+    "answer": "def balanced(s):\n n=0\n for c in s:\n  n+=1 if c=='(' else -1\n  if n<0:return False\n return n==0"
+  },
+  {
+    "response_id": "reference-stable-unique",
+    "case_id": "synthetic/easy/software/stable-unique",
+    "answer": "def unique(xs): return list(dict.fromkeys(xs))"
+  },
+  {
+    "response_id": "reference-binary-search",
+    "case_id": "synthetic/easy/software/binary-search",
+    "answer": "from bisect import bisect_left\ndef lower_bound(xs,x):return bisect_left(xs,x)"
+  },
+  {
+    "response_id": "reference-transpose",
+    "case_id": "synthetic/easy/software/transpose",
+    "answer": "def transpose(rows):return [list(x) for x in zip(*rows)]"
+  },
+  {
+    "response_id": "reference-weighted-schedule",
+    "case_id": "synthetic/hard/software/weighted-schedule",
+    "answer": "from bisect import bisect_right\ndef best_schedule(jobs):\n jobs=sorted(jobs,key=lambda x:x[1]);ends=[j[1] for j in jobs];dp=[0]\n for i,(s,e,v) in enumerate(jobs):dp.append(max(dp[-1],v+dp[bisect_right(ends,s,0,i)]))\n return dp[-1]"
+  },
+  {
+    "response_id": "reference-rollback-union-find",
+    "case_id": "synthetic/hard/software/rollback-union-find",
+    "answer": "class RollbackUF:\n def __init__(self,n):self.parent=list(range(n));self.size=[1]*n;self.log=[]\n def root(self,a):\n  while self.parent[a]!=a:a=self.parent[a]\n  return a\n def connected(self,a,b):return self.root(a)==self.root(b)\n def union(self,a,b):\n  a,b=self.root(a),self.root(b)\n  if a==b:return\n  if self.size[a]<self.size[b]:a,b=b,a\n  self.log.append((a,b,self.size[a]));self.parent[b]=a;self.size[a]+=self.size[b]\n def checkpoint(self):return len(self.log)\n def rollback(self,t):\n  while len(self.log)>t:\n   a,b,size=self.log.pop();self.parent[b]=b;self.size[a]=size"
+  },
+  {
+    "response_id": "reference-framed-decoder",
+    "case_id": "synthetic/hard/software/framed-decoder",
+    "answer": "class FrameDecoder:\n def __init__(self):self.buf=b'';self.poison=False\n def feed(self,chunk):\n  if self.poison:raise ValueError()\n  self.buf+=chunk;out=[]\n  while len(self.buf)>=4:\n   size=int.from_bytes(self.buf[:4],'big')\n   if size>1024:self.poison=True;raise ValueError()\n   if len(self.buf)<4+size:break\n   out.append(self.buf[4:4+size]);self.buf=self.buf[4+size:]\n  return out"
+  },
+  {
+    "response_id": "reference-stable-toposort",
+    "case_id": "synthetic/hard/software/stable-toposort",
+    "answer": "import heapq\ndef topo(nodes,edges):\n adj={x:set() for x in nodes};deg={x:0 for x in nodes}\n for a,b in set(edges):adj[a].add(b);deg[b]+=1\n heap=[x for x in nodes if deg[x]==0];heapq.heapify(heap);out=[]\n while heap:\n  x=heapq.heappop(heap);out.append(x)\n  for y in adj[x]:\n   deg[y]-=1\n   if deg[y]==0:heapq.heappush(heap,y)\n return out if len(out)==len(nodes) else None"
+  },
+  {
+    "response_id": "reference-ttl-lru",
+    "case_id": "synthetic/hard/software/ttl-lru",
+    "answer": "from collections import OrderedDict\nclass Cache:\n def __init__(self,capacity):self.capacity=capacity;self.data=OrderedDict()\n def purge(self,now):\n  for k in list(self.data):\n   if self.data[k][1]<=now:del self.data[k]\n def get(self,key,now):\n  k=key\n  self.purge(now)\n  if k not in self.data:return None\n  self.data.move_to_end(k);return self.data[k][0]\n def put(self,key,value,now,ttl):\n  k,v=key,value\n  self.purge(now);self.data.pop(k,None)\n  if ttl>0:self.data[k]=(v,now+ttl)\n  while len(self.data)>self.capacity:self.data.popitem(last=False)"
+  },
+  {
+    "response_id": "reference-transaction-stack",
+    "case_id": "synthetic/hard/software/transaction-stack",
+    "answer": "class Store:\n def __init__(self):self.stack=[{}]\n def get(self,k):return self.stack[-1].get(k)\n def set(self,k,v):self.stack[-1][k]=v\n def delete(self,k):self.stack[-1].pop(k,None)\n def begin(self):self.stack.append(dict(self.stack[-1]))\n def commit(self):\n  if len(self.stack)==1:raise ValueError()\n  current=self.stack.pop();self.stack[-1]=current\n def rollback(self):\n  if len(self.stack)==1:raise ValueError()\n  self.stack.pop()"
+  },
+  {
+    "response_id": "reference-scc",
+    "case_id": "synthetic/hard/software/scc",
+    "answer": "def components(nodes,edges):\n adj={x:set() for x in nodes}\n for a,b in edges:adj[a].add(b)\n reach={}\n for x in nodes:\n  seen={x};todo=[x]\n  while todo:\n   for y in adj[todo.pop()]:\n    if y not in seen:seen.add(y);todo.append(y)\n  reach[x]=seen\n return sorted({tuple(sorted(y for y in nodes if y in reach[x] and x in reach[y])) for x in nodes})"
+  },
+  {
+    "response_id": "reference-bounded-coin-change",
+    "case_id": "synthetic/hard/software/bounded-coin-change",
+    "answer": "def ways(counts,target):\n dp=[0]*(target+1);dp[0]=1\n for coin,count in counts.items():\n  nxt=[0]*(target+1)\n  for x in range(target+1):\n   for k in range(min(count,(target-x)//coin)+1):nxt[x+k*coin]+=dp[x]\n  dp=nxt\n return dp[target]"
+  },
+  {
+    "response_id": "reference-leftmost-longest",
+    "case_id": "synthetic/hard/software/leftmost-longest",
+    "answer": "def replace_once(text,patterns):\n out=[];i=0\n while i<len(text):\n  matches=[j for j,p in enumerate(patterns) if text.startswith(p,i)]\n  if matches:\n   j=min(matches,key=lambda j:(-len(patterns[j]),j));out.append('<'+str(j)+'>');i+=len(patterns[j])\n  else:out.append(text[i]);i+=1\n return ''.join(out)"
+  },
+  {
+    "response_id": "reference-shortest-walk-count",
+    "case_id": "synthetic/hard/software/shortest-walk-count",
+    "answer": "import heapq\ndef shortest(n,edges,source,target):\n adj=[[] for _ in range(n)]\n for u,v,w in edges:adj[u].append((v,w))\n dist=[float('inf')]*n;count=[0]*n;dist[source]=0;count[source]=1;heap=[(0,source)]\n while heap:\n  d,u=heapq.heappop(heap)\n  if d!=dist[u]:continue\n  for v,w in adj[u]:\n   nd=d+w\n   if nd<dist[v]:dist[v]=nd;count[v]=count[u];heapq.heappush(heap,(nd,v))\n   elif nd==dist[v]:count[v]=(count[v]+count[u])%1000000007\n return (None,0) if dist[target]==float('inf') else (dist[target],count[target])"
+  }
+]

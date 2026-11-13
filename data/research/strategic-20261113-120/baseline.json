@@ -1,0 +1,12 @@
+{
+  "policy": "baseline",
+  "exit_code": null,
+  "tasks": 120,
+  "correct": 114,
+  "normal": 118,
+  "completion_tokens": 96443,
+  "seconds": 1832.082125607034,
+  "evidence_index_sha256": "1187d4070a2c27d4b08bc41d88699dfb01fc6444744d2ae5d0d1ff243c80dfb1",
+  "image_id": "sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8",
+  "finished_at": "2026-11-13T06:32:17.527370+00:00"
+}

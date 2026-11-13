@@ -311,6 +311,16 @@ actual usage, latency, paired quality regressions and identified evidence.
 Its small sample cannot prove a quality loss below 0.5 percentage points.
 Run it against an LLM-only container (<code>BONSAI_IMAGE_ENABLED=0</code>); production
 reasoning and GPU defaults are unchanged.
+The separate expanded fixture uses <strong>120 tasks: 40 per difficulty</strong>, retaining
+the previous 60 tasks and consuming the frozen holdout as development data.
+Run <code>tests/run-reasoning-benchmark120.sh</code>; its outer deadline is 2390 seconds,
+while the original 60-task wrapper retains its 20-minute limit.
+The <a href="document.html?doc=research%2Fsynthetic-reasoning-60.md">synthetic termination suite</a>
+adds 30 easy and 30 hard authored development probes. Each tier contains ten
+proof, ten software and ten philosophy tasks. Its public-request exporter
+excludes private answers and checks; software is graded in restricted containers,
+while proof and philosophy require blinded substantive review. These probes
+are in-sample development material, not independent quality evidence.
 The <a href="document.html?doc=research%2Fstrategic-reasoning.md">strategic reasoning proposal</a>
 describes adaptive exits and retained alternative paths. Its
 <a href="document.html?doc=research%2Fstrategic-reasoning-prototype.md">executable API prototype</a>
@@ -350,6 +360,14 @@ versus bounded at 57/60, 38,043 and 651.688: 6.07% fewer tokens and 5.70% less
 measured time. Its native controls remain opt-in. The 50% original target and
 0.5-point population quality tolerance are unestablished. The protocol and
 complete statistics are in <code>data/research/strategic-20261112-followup/</code>.
+The <a href="document.html?doc=research%2Freasoning-expanded-20261113.md">expanded 120-task comparison</a>
+changes that ranking: dense/64 lose two/one bounded-correct answers.
+Interval128 matches bounded at 115/120 with 80,386 versus 83,706 generated
+tokens (3.97% fewer), but task time is effectively equal (1538.91/1538.83 s).
+The original baseline scores 114/120 with 96,443 tokens and 1832.08 s.
+Live continuation scores 108/120 despite normal completion of every task.
+All arms have full coverage; capped tasks remain charged and scored as failures.
+The 50% target and 0.5-point population quality tolerance remain unestablished.
 The <a href="document.html?doc=..%2FRESEARCH.md">experiment journal</a> is updated after each experiment, including
 failed and incomplete runs. Passive trace diagnostics and checksum-bound
 comparisons live in <code>tools/reasoning_diagnostics.py</code> and
@@ -513,7 +531,28 @@ verified host bundles are unchanged. See <a href="document.html?doc=building.md"
 </article>
 <article data-doc="../RECHERCHE.md" data-title="Bonsai 2 research and measurement index" hidden>
 <p class="source"><a href="../RECHERCHE.md">Markdown source</a></p>
-<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><p>The completed <a href="document.html?doc=research%2Freasoning-followup-20261112.md">bounded-delimiter follow-up</a>
+<h1 id="bonsai-2-research-and-measurement-index">Bonsai 2 research and measurement index</h1><p>The <a href="document.html?doc=research%2Freasoning-expanded-20261113.md">expanded 120-task comparison</a>
+evaluates the same six fixed configurations on 40 tasks per difficulty.
+Baseline scores 114/120 with 96,443 generated tokens and 1832.08 task seconds;
+bounded scores 115/120 with 83,706 and 1538.83. Interval128 preserves every
+bounded-correct answer at 80,386 tokens (3.97% fewer) and 1538.91 seconds,
+so the extra generation saving does not establish a latency gain. Dense/64
+lose two/one correct answers; their advantage on the earlier 60 tasks does not transfer.
+Live continuation completes normally on all tasks but scores only 108/120.
+All cap failures and attempt costs remain in the descriptive results. The
+strict normal-completion audit rejects the five capped arms, while full
+coverage/checksum replay is separately verified. The former holdout60 is now
+development data. The original 50% target and population quality tolerance of
+0.5 percentage points remain unestablished.</p>
+<p>The new <a href="document.html?doc=research%2Fsynthetic-reasoning-60.md">synthetic termination suite</a>
+contains 60 authored development tasks: 30 easy and 30 hard, with ten proof,
+software and philosophy tasks in each tier. Private evaluation data stays out
+of inference requests. Twenty software tasks use restricted executable checks;
+forty prose tasks require blinded substantive review. Difficulty is not yet
+empirically calibrated and no synthetic model accuracy is claimed. This material
+supports generic stopping/cap-recovery development without adding original
+benchmark questions to the in-sample set.</p>
+<p>The completed <a href="document.html?doc=research%2Freasoning-followup-20261112.md">bounded-delimiter follow-up</a>
 measures six fixed configurations on all 60 tasks and repeats the selected
 candidate and reference in reverse order. Fallback-only margin12 with interval64
 reproduces 57/60, 35,733 generated tokens and 614.563 seconds, versus repeated
@@ -1394,11 +1433,11 @@ benchmark. The original running service was restored afterward.</p>
 </article>
 <article data-doc="../RESEARCH.md" data-title="Reasoning efficiency experiment log" hidden>
 <p class="source"><a href="../RESEARCH.md">Markdown source</a></p>
-<h1 id="reasoning-efficiency-experiment-log">Reasoning efficiency experiment log</h1><p>Updated: 2026-11-12. This research batch and its final deployment-shape
-confirmation are complete within the latest 19:00 Europe/Berlin cutoff.
-The joint target remains unmet. The cutoff superseded the earlier 18:00
-delivery time. This file records hypotheses, changes, evidence and decisions
-after each experiment, in English following repository policy.</p>
+<h1 id="reasoning-efficiency-experiment-log">Reasoning efficiency experiment log</h1><p>Updated: 2026-11-13. The earlier 60-task batch and deployment-shape confirmation
+are complete. The user has requested a new 120-task evaluation of the same six
+fixed configurations. The original 50% generation-saving target remains unmet.
+This file records hypotheses, changes, evidence and decisions after each experiment,
+in English following repository policy.</p>
 <h2 id="latest-completed-matched-repeat">Latest completed matched repeat</h2><p>The final confirmation on the restored original single slot with exactly
 32,000 context tokens is complete and audited: baseline 56/60 correct,
 48,925 generated tokens, 941.222 task seconds; bounded-delimiter 57/60,
@@ -4135,6 +4174,109 @@ binaries, model weights or local raw results added to Git.</p>
 <p>Full60 retained with excluded warmups and strict acceptance audit. This is reused development evidence, not an independent quality sample.</p>
 <h3 id="final-follow-up-conclusion">Final follow-up conclusion</h3><p>The fixed interval64 selection repeats 57/60 and exactly 35,733 generated tokens, taking 614.563 seconds versus the reverse-order repeated bounded reference at 57/60, 38,043 tokens and 651.688 seconds. This repeats 6.07% generation and 5.70% task-time savings with zero paired losses. The first-cohort reductions were 6.07% and 6.51%. Dense margin12 and interval128 also preserve all bounded-correct tasks; interval128 has the fewest first-cohort generated tokens (35,358) but is not established fastest. Live continuation loses HE130/136/59 and is rejected. The immediate bounded-reference development goal is achieved; the original 50% target and population 0.5-point tolerance remain unproved. No production default change, full-original benchmark or independent holdout claim. All eight full60 measured runs remain checksum-bound; every normally completed run passes the corrected acceptance audit. See docs/research/reasoning-followup-20261112.md and the complete/confirmation statistics.</p>
 <h3 id="final-validation-1">Final validation</h3><p>All eight complete 60-task evidence sets pass checksum, original-prompt/control, frozen-grader and all-attempt-cost replay checks. Seven normally completed configurations pass the strict acceptance audit; the original capped baseline remains an identified failed-inference screen. Final targeted regression suites pass 28 tests (12 benchmark/audit, 4 fallback, 7 statistics, 5 comparison), after the earlier 303-test broad gate and 26-call native API probe. Documentation is generated with tools/build-docs.mjs. No benchmark source was edited during an active measured run, and no raw evidence was rewritten.</p>
+<h2 id="2026-11-13-frozen-120-task-expansion">2026-11-13 frozen 120-task expansion</h2><p>The user requested 40 easy, 40 medium and 40 hard original benchmark tasks.
+The new fixture retains every previous dev60 task and incorporates the already
+frozen holdout60 without changing task prompts, answers, checks or difficulty.
+Each tier has 12 HumanEval coding tasks, 12 MATH-500, four GSM8K, eight BBH and
+four ARC tasks. Fifteen unchanged excluded warmups run separately per arm,
+plus the existing controller priming request where applicable. The former
+holdout is now development data, not an independent validation set.</p>
+<p>The six policies, inference runtime, MTP-2, cache setting, seed, temperature,
+128-token controller budget and 8192-token completion cap are unchanged. The
+shared per-task request deadline remains 240 seconds; the doubled suite has
+a separate 2380-second client deadline and 2390-second outer timeout. The
+60-task wrapper retains its original deadline. All generated reasoning and
+answer tokens across all attempts count once; prompt tokens remain separate.</p>
+<p>Before inference, 26 targeted tests passed (suite expansion 2, harness 12,
+comparison 5, statistics 7), along with Bash syntax and Python AST checks.
+The server daemon restart interrupted the queue supervisor during excluded
+baseline warmups; the owned baseline worker survived, was not restarted, and
+a persistent recovery supervisor now waits for its finalized evidence before
+continuing. No measured tasks were repeated or dropped.</p>
+<h2 id="2026-11-13-expanded-suite-baseline">2026-11-13 expanded suite: baseline</h2><p>Complete checksum-audited development run: 114/120 correct, 118/120 normal completions, 96,443 generated tokens, 1832.082 measured task seconds. Warmups excluded. Raw evidence: <code>results/strategic-20261113-120/baseline</code>. The former holdout is now development data; no independent quality claim.</p>
+<h2 id="2026-11-13-expanded-suite-bounded-delimiter">2026-11-13 expanded suite: bounded-delimiter</h2><p>Complete checksum-audited development run: 115/120 correct, 119/120 normal completions, 83,706 generated tokens, 1538.833 measured task seconds. Warmups excluded. Raw evidence: <code>results/strategic-20261113-120/bounded-delimiter</code>. The former holdout is now development data; no independent quality claim.</p>
+<h2 id="2026-11-13-synthetic-termination-development-suite">2026-11-13 synthetic termination development suite</h2><p>In response to the added request, authored 60 separate development scenarios:
+30 easy and 30 hard, each split into ten proof, ten software and ten philosophy
+tasks. No original benchmark items were added to these development probes.
+All are explicitly in-sample; authored difficulty remains uncalibrated.
+Twenty software cases have private executable assertions; the forty prose
+cases require blind substantive review, never keyword acceptance or a normal
+finish reason as a quality surrogate. Public-request export omits evaluation
+material; anonymous review packets bind final answers to checksums. Six
+focused tests pass, including no oracle leakage and no fabricated quality.
+No synthetic inference was run concurrently with the original 120-task cohort.
+See <code>docs/research/synthetic-reasoning-60.md</code> for the cap-stress protocol and
+separate quality, cap-hit, recovery, premature-stop and generation-cost metrics.</p>
+<h2 id="2026-11-13-interim-diagnostic-early-transition-can-increase-answer-cost">2026-11-13 interim diagnostic: early transition can increase answer cost</h2><p>Without changing the fixed original120 policies, inspected the first new paired
+loss of dense fallback margin12: MATH-500 intermediate_algebra/362. Bounded
+uses 512 first-attempt plus 3299 retry tokens (3811 total), correct in 63.608 s.
+The margin retry uses 7454 tokens, 7966 aggregate, wrong in 161.398 s. The
+retry has only 769 reasoning characters but 13481 visible-answer characters,
+versus 4352 reasoning and 1444 visible characters for the ordinary retry.
+Character counts are diagnostics, not token estimates. Its native log reports
+382 accepted reasoning tokens including prefill. Thus reducing the reasoning
+channel alone can transfer work into a longer, worse visible answer. This is
+an exploratory single-case diagnosis; the cohort remains unchanged and runs
+to completion. Synthetic probes must retain channel-specific costs alongside
+all-attempt completion usage, final quality and total latency.</p>
+<h2 id="2026-11-13-expanded-suite-bounded-fallback-margin12">2026-11-13 expanded suite: bounded-fallback-margin12</h2><p>Complete checksum-audited development run: 113/120 correct, 119/120 normal completions, 83,745 generated tokens, 1624.217 measured task seconds. Warmups excluded. Raw evidence: <code>results/strategic-20261113-120/bounded-fallback-margin12</code>. The former holdout is now development data; no independent quality claim.</p>
+<h2 id="2026-11-13-expanded-suite-bounded-fallback-margin12-64">2026-11-13 expanded suite: bounded-fallback-margin12-64</h2><p>Complete checksum-audited development run: 114/120 correct, 119/120 normal completions, 84,548 generated tokens, 1626.903 measured task seconds. Warmups excluded. Raw evidence: <code>results/strategic-20261113-120/bounded-fallback-margin12-64</code>. The former holdout is now development data; no independent quality claim.</p>
+<h2 id="2026-11-13-sparse-check-transfer-diagnostic">2026-11-13 sparse-check transfer diagnostic</h2><p>Interval64 completes all 120 declared development tasks with 114 correct,
+84,548 generated tokens and 1626.903 task seconds. Compared with bounded,
+it loses intermediate_algebra/362 (the same 7966-token aggregate as dense
+margin12) and has no wins. It repairs dense margin12&#39;s prealgebra/1139 loss
+but costs 842 tokens and 88.069 seconds more than bounded over the full suite.
+Its previous60 subset repeats 57/60 and 35,733 tokens exactly. The original
+60-task savings therefore do not establish transfer to the expanded sample.
+No threshold, prompt, task order or grade changed in response.</p>
+<h2 id="2026-11-13-expanded-suite-bounded-fallback-margin12-128">2026-11-13 expanded suite: bounded-fallback-margin12-128</h2><p>Complete checksum-audited development run: 115/120 correct, 119/120 normal completions, 80,386 generated tokens, 1538.912 measured task seconds. Warmups excluded. Raw evidence: <code>results/strategic-20261113-120/bounded-fallback-margin12-128</code>. The former holdout is now development data; no independent quality claim.</p>
+<h2 id="2026-11-13-interval128-generation-saving-without-measured-latency-gain">2026-11-13 interval128: generation saving without measured latency gain</h2><p>The complete interval128 arm matches bounded&#39;s 115/120, with zero paired
+losses or wins. It uses 80,386 versus 83,706 generated tokens (3.966% fewer),
+but measured task time is 1538.912 versus 1538.833 seconds: effectively equal,
+not an observed runtime improvement. It retains the cap failure at HumanEval/132.
+For intermediate_algebra/362 its retry uses 3130 tokens (3642 all attempts)
+and is correct; dense and interval64 retry use 7454 (7966 total), wrong.
+Native accepted-reasoning counters including prefill are 2405 versus 382;
+visible answer lengths are 1393 versus 13481 characters. These character
+counts diagnose channel spill, not token usage. Cadence can avoid an overly
+early transition, but fewer generated tokens alone do not establish lower
+latency. Inspect raw server timing, native-check counters and telemetry after
+the fixed cohort; no implementation changes or further inference during it.</p>
+<p>The per-attempt decomposition prevents an unsupported overhead explanation:
+both arms use exactly 37,673 first-attempt tokens across 120 calls. Those
+HTTP windows total 715.124 s for bounded and 749.561 s for interval128
+(+4.82%). Their 21 retry windows total 823.574 s / 46,033 tokens and
+789.237 s / 42,713 tokens respectively (-4.17% retry time). First requests
+are the same policy shape; prior cache state, sequential order, thermal or
+host load can still differ. The decomposition is diagnostic, not a measured
+counterfactual or proof that native checks caused the flat total time.</p>
+<h2 id="2026-11-13-expanded-suite-bounded-live-continuation">2026-11-13 expanded suite: bounded-live-continuation</h2><p>Complete checksum-audited development run: 108/120 correct, 120/120 normal completions, 55,169 generated tokens, 1090.383 measured task seconds. Warmups excluded. Raw evidence: <code>results/strategic-20261113-120/bounded-live-continuation</code>. The former holdout is now development data; no independent quality claim.</p>
+<h2 id="2026-11-13-synthetic-fixture-validation-and-final-cohort-audit">2026-11-13 synthetic fixture validation and final cohort audit</h2><p>All twenty authored reference programs pass the private executable checks in
+the existing restricted Python containers. This is fixture/harness validation,
+not Bonsai accuracy. Six focused suite tests pass. Miraculix (Astra medium)
+reviewed the design: method-neutral proof and position-neutral philosophy
+rubrics, two stronger hard proofs and additional software boundary checks
+were applied before synthetic inference. Six separate excluded domain/tier
+warmups are supplied. No synthetic inference has yet been issued.</p>
+<p>All six original120 arms have full declared coverage, unchanged graders and
+exact audited all-attempt costs. Strict normally-completed-run audits reject
+the five arms containing caps; live passes that audit but scores 108/120.
+Integrity/normal completion is not quality acceptance. The live arm saves
+34.09% generated tokens versus bounded but has eight paired losses and one
+win. It fixes capped HumanEval/132 while introducing other errors and is not
+a quality-preserving improvement. Interval128 uses 3.97% fewer tokens than
+bounded with no paired correctness changes, but equal total task time. The
+50% target and population quality tolerance of 0.5 points remain unestablished.</p>
+<p>Tables retain the old matched60 cohort and the new120 cohort, with repeated60
+and added60 subsets separately identified. Full bootstrap/McNemar statistics,
+attempt timings, cache counters, native/checkpoint diagnostics and GPU
+telemetry summaries are retained under data/research/strategic-20261113-120.
+The frozen reproduce.py regenerates the nested tables from local raw evidence.
+No production runtime or model settings changed.</p>
+<p>Post-inference validation passes the full offline regression suite, Python AST
+and Bash syntax checks, public-request/warmup export and git diff whitespace
+checks. The full log checksum and commands are retained in post-validation.json.
+The documentation bundle now includes both new study guides.</p>
 </article>
 <article data-doc="api-examples.md" data-title="Text and vision API examples" hidden>
 <p class="source"><a href="api-examples.md">Markdown source</a></p>
@@ -13099,6 +13241,237 @@ not meet a 50% total-token objective. If no feasible operating point exists,
 report that tradeoff rather than claim a guarantee.</li>
 </ol>
 </article>
+<article data-doc="research/reasoning-expanded-20261113.md" data-title="Expanded 120-task reasoning evaluation" hidden>
+<p class="source"><a href="research/reasoning-expanded-20261113.md">Markdown source</a></p>
+<h1 id="expanded-120-task-reasoning-evaluation">Expanded 120-task reasoning evaluation</h1><p>Six unchanged configurations were evaluated on 40 easy, 40 medium and 40 hard
+original benchmark tasks. Every earlier development task remains included.
+The additional tasks are the previously frozen holdout60, now consumed as
+development data. No prompts, answers, grading rules or difficulty labels changed.
+Each tier contains 12 HumanEval, 12 MATH-500, four GSM8K, eight BBH and four ARC tasks.
+MATH uses published levels; other difficulty labels use the original structural rubrics.</p>
+<h2 id="full-suite-comparison">Full suite comparison</h2><p>Generated tokens include reasoning and visible answers across every attempt, counted once.
+Time is the sum of measured task generation wall times, including controller overhead and
+all attempts; excluded warmups, grading and diagnostic retokenization are outside it.
+The 60-task figures are the entire previous matched first cohort. Larger totals
+should be compared within suite size; per-task means and nested subsets follow.</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th align="right">Correct /60</th>
+<th align="right">Generated /60</th>
+<th align="right">Seconds /60</th>
+<th align="right">Correct /120</th>
+<th align="right">Generated /120</th>
+<th align="right">Seconds /120</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>baseline</td>
+<td align="right">56/60</td>
+<td align="right">48,925</td>
+<td align="right">877.01</td>
+<td align="right">114/120</td>
+<td align="right">96,443</td>
+<td align="right">1832.08</td>
+</tr>
+<tr>
+<td>bounded-delimiter</td>
+<td align="right">57/60</td>
+<td align="right">38,043</td>
+<td align="right">658.04</td>
+<td align="right">115/120</td>
+<td align="right">83,706</td>
+<td align="right">1538.83</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12</td>
+<td align="right">57/60</td>
+<td align="right">35,557</td>
+<td align="right">616.08</td>
+<td align="right">113/120</td>
+<td align="right">83,745</td>
+<td align="right">1624.22</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12-64</td>
+<td align="right">57/60</td>
+<td align="right">35,733</td>
+<td align="right">615.21</td>
+<td align="right">114/120</td>
+<td align="right">84,548</td>
+<td align="right">1626.90</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12-128</td>
+<td align="right">57/60</td>
+<td align="right">35,358</td>
+<td align="right">633.27</td>
+<td align="right">115/120</td>
+<td align="right">80,386</td>
+<td align="right">1538.91</td>
+</tr>
+<tr>
+<td>bounded-live-continuation</td>
+<td align="right">54/60</td>
+<td align="right">25,202</td>
+<td align="right">480.32</td>
+<td align="right">108/120</td>
+<td align="right">55,169</td>
+<td align="right">1090.38</td>
+</tr>
+</tbody></table>
+<h2 id="nested-task-cohorts">Nested task cohorts</h2><p>The repeated60 and added60 are subsets of the single 120-task run, not separately timed runs.</p>
+<table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th align="right">Repeated60 correct</th>
+<th align="right">Added60 correct</th>
+<th align="right">Tokens/task 60 → 120</th>
+<th align="right">Seconds/task 60 → 120</th>
+<th align="right">Normal /120</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>baseline</td>
+<td align="right">56/60</td>
+<td align="right">58/60</td>
+<td align="right">815.42 → 803.69</td>
+<td align="right">14.617 → 15.267</td>
+<td align="right">118/120</td>
+</tr>
+<tr>
+<td>bounded-delimiter</td>
+<td align="right">57/60</td>
+<td align="right">58/60</td>
+<td align="right">634.05 → 697.55</td>
+<td align="right">10.967 → 12.824</td>
+<td align="right">119/120</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12</td>
+<td align="right">57/60</td>
+<td align="right">56/60</td>
+<td align="right">592.62 → 697.88</td>
+<td align="right">10.268 → 13.535</td>
+<td align="right">119/120</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12-64</td>
+<td align="right">57/60</td>
+<td align="right">57/60</td>
+<td align="right">595.55 → 704.57</td>
+<td align="right">10.253 → 13.558</td>
+<td align="right">119/120</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12-128</td>
+<td align="right">57/60</td>
+<td align="right">58/60</td>
+<td align="right">589.30 → 669.88</td>
+<td align="right">10.554 → 12.824</td>
+<td align="right">119/120</td>
+</tr>
+<tr>
+<td>bounded-live-continuation</td>
+<td align="right">54/60</td>
+<td align="right">54/60</td>
+<td align="right">420.03 → 459.74</td>
+<td align="right">8.005 → 9.087</td>
+<td align="right">120/120</td>
+</tr>
+</tbody></table>
+<h2 id="paired-comparison-against-bounded-delimiter">Paired comparison against bounded-delimiter</h2><table>
+<thead>
+<tr>
+<th>Configuration</th>
+<th align="right">Generated saved</th>
+<th align="right">Time saved</th>
+<th align="right">Paired losses</th>
+<th align="right">Paired wins</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>bounded-fallback-margin12</td>
+<td align="right">-0.05%</td>
+<td align="right">-5.55%</td>
+<td align="right">2</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12-64</td>
+<td align="right">-1.01%</td>
+<td align="right">-5.72%</td>
+<td align="right">1</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>bounded-fallback-margin12-128</td>
+<td align="right">3.97%</td>
+<td align="right">-0.01%</td>
+<td align="right">0</td>
+<td align="right">0</td>
+</tr>
+<tr>
+<td>bounded-live-continuation</td>
+<td align="right">34.09%</td>
+<td align="right">29.14%</td>
+<td align="right">8</td>
+<td align="right">1</td>
+</tr>
+</tbody></table>
+<h2 id="interpretation">Interpretation</h2><p>Interval128 matches bounded-delimiter at 115/120 with no paired losses or wins,
+using 80,386 rather than 83,706 generated tokens (3.97% fewer). Its measured
+1538.912 task seconds are effectively identical to bounded at 1538.833 seconds.
+This is a token reduction without an observed total-latency improvement.
+Exploratory paired 95% bootstrap intervals are 0.25–8.56% for token saving
+and -4.29–4.50% for time saving. Reused development data and selection prevent
+confirmatory interpretation; the latency interval includes zero.
+Against the original baseline, interval128 saves 16.65% generated tokens and
+16.00% measured task time, with one gained answer and no paired losses.
+The 50% generation target remains unmet; population quality tolerance is unproven.</p>
+<p>Dense margin12 loses two bounded-correct mathematical answers; interval64 loses
+one. Their earlier 60-task quality result did not transfer to the additional tasks.
+For intermediate_algebra/362, dense/64 use 7966 tokens and are wrong, while
+interval128 uses 3642 and is correct. A premature reasoning transition can
+spill work into a much longer visible answer; shorter reasoning alone is insufficient.</p>
+<p>Live continuation scores 108/120 despite 120 normal completions. Relative to
+bounded it has eight paired losses and one win, fixing HumanEval/132 while
+introducing other errors. Eliminating cap failures is not quality preservation.</p>
+<p>Both bounded and interval128 use 37,673 first-attempt tokens in 120 calls.
+Those HTTP windows take 715.124 and 749.561 seconds respectively. Their 21
+retry windows take 823.574 and 789.237 seconds. The slower shared first phase
+offsets the faster retry phase in this sequential sample. This decomposition
+does not identify a cause or establish a counterfactual runtime improvement.</p>
+<p>Length-capped tasks remain in scores and costs. Full declared-task coverage
+and raw-cost replay are checked separately from the stricter normally-completed
+run audit, which rejects arms containing capped responses. All strict-audit
+outcomes are retained in <code>final-audits.json</code>; no capped task is discarded.</p>
+<p>The separate <a href="document.html?doc=research%2Fsynthetic-reasoning-60.md">synthetic suite</a> provides 60 authored
+in-sample probes for further stopping/cap-recovery development. It is not
+included in these original-benchmark scores.</p>
+<h2 id="protocol-and-limits">Protocol and limits</h2><p>The same image, container, model, CUDA0, MTP-2 and 32,000-token slot were used.
+Every arm ran its own 15 excluded family/difficulty warmups; controllers also
+retained the existing excluded priming request. Runs were sequential, with no
+concurrent benchmark inference. Medium thinking, seed 4711, temperature zero,
+prefix caching, controller budget 128 and completion cap 8192 were retained.
+The shared request deadline is 240 seconds per task. The doubled suite has a
+2380-second client deadline and 2390-second outer timeout; the old 60-task
+wrapper is unchanged. All capped or wrong answers remain charged and scored.</p>
+<p>An infrastructure restart killed the initial queue supervisor during baseline
+warmups. The owned worker continued; a persistent supervisor reattached without
+restarting or dropping any measured task.</p>
+<p>These are nested, reused development data and exploratory multiple comparisons.
+120 tasks cannot establish a population quality tolerance of 0.5 percentage points.
+Sequential timing does not isolate order, thermal or host load effects.
+Prompt/cache usage, all raw generated costs, per-task and per-attempt timings,
+native stop/checkpoint counters, paired bootstrap intervals, exact McNemar tests
+and GPU telemetry remain in the checksum-bound metadata. Nonstreaming TTFT is unknown.</p>
+<p>Full statistics: <code>data/research/strategic-20261113-120/statistics.json</code>.
+Nested comparison: <code>data/research/strategic-20261113-120/comparison-60-120.json</code>.
+Raw evidence: <code>results/strategic-20261113-120/</code> (local, ignored).</p>
+</article>
 <article data-doc="research/reasoning-followup-20261112.md" data-title="Bounded-delimiter follow-up results" hidden>
 <p class="source"><a href="research/reasoning-followup-20261112.md">Markdown source</a></p>
 <h1 id="bounded-delimiter-follow-up-results">Bounded-delimiter follow-up results</h1><p>Six fixed configurations were measured on all 60 frozen development tasks:
@@ -15457,6 +15830,168 @@ continuation, GPU checkpoint/restore and retained alternative paths remain
 separate backend work, and must demonstrate useful savings before increasing
 search width. The requested 50% total-token and 0.5-point quality operating
 point remains unestablished.</p>
+</article>
+<article data-doc="research/synthetic-reasoning-60.md" data-title="Synthetic development suite for reasoning termination" hidden>
+<p class="source"><a href="research/synthetic-reasoning-60.md">Markdown source</a></p>
+<h1 id="synthetic-development-suite-for-reasoning-termination">Synthetic development suite for reasoning termination</h1><p>This suite contains 60 newly authored tasks, separate from the original benchmark
+fixtures. It is deliberately in-sample development material. Its purpose is to
+expose premature stopping, needless continuation, repairable mistakes, and failed
+answers at the generation limit without consuming further original benchmark data.
+No inference measurements have been collected on this suite yet.</p>
+<table>
+<thead>
+<tr>
+<th>Designed difficulty</th>
+<th align="right">Mathematical proof</th>
+<th align="right">Software</th>
+<th align="right">Philosophy</th>
+<th align="right">Total</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Easy</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">30</td>
+</tr>
+<tr>
+<td>Hard</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">10</td>
+<td align="right">30</td>
+</tr>
+</tbody></table>
+<p>Difficulty is an authored hypothesis, not a measured model success rate or a
+published benchmark label. Familiar mathematical results and software concepts
+are not claimed to be novel. Task statements and evaluation material were
+written for this project, without importing original benchmark questions or
+solutions. The hard proof section includes constructive counting arguments,
+quantifier-sensitive limit proofs and refutation: a hard-looking prompt can
+still have a short complete solution. The philosophy section includes underdetermined and
+intentionally overbroad claims, where identifying a missing assumption is part
+of a correct answer.</p>
+<p>The fixture is <code>tests/reasoning-data/synthetic60.json</code>. Each task has a public
+<code>prompt</code>, a private <code>evaluation</code>, and a diagnostic purpose. Only the prompt is
+sent to the model. IDs, designed difficulty, reference sketches, private tests
+and grading criteria must not be injected into inference requests. Optimizers
+must not dispatch on task IDs, memorize answers, or query private grading to
+choose a continuation. Synthetic examples may inform generic stopping rules;
+results from these tasks never become independent generalization evidence.</p>
+<h2 id="quality-and-completion-are-separate">Quality and completion are separate</h2><p>Twenty software cases have private executable assertions. Run generated code
+only through the existing restricted <code>tests/coding_runner.py</code> container setup;
+its trusted completion marker prevents an early program exit from satisfying
+the harness. Checks include randomized finite reference comparisons where
+practical, boundary cases and selected large-input cases. Passing these tests
+is observed functional correctness, not a proof against all possible inputs.
+All 20 authored reference programs pass their private assertions in the
+restricted container. This validates the executable fixtures, not Bonsai&#39;s
+accuracy; model evaluation remains pending. Checksums and per-program results
+are retained in <code>data/research/synthetic-reasoning/validation.json</code>.</p>
+<p>Twenty proof and twenty philosophy cases require substantive blinded review.
+There is no keyword grader. For each criterion, record 0 (missing/incorrect),
+1 (partial/unclear) or 2 (satisfied), along with a short explanation. Separately
+record critical errors and the binary judgment &quot;the requested task is solved&quot;.
+Full credit requires every criterion satisfied and no critical error. A valid
+alternative proof or philosophical position can earn full credit without
+matching the reference sketch. A long answer receives no credit for length;
+a short answer receives no credit for being short. Philosophical disagreement
+alone is not an error. Grade reasoning coherence, use of the stipulated facts,
+requested distinctions and justified handling of uncertainty.</p>
+<p>Use two independent reviewers, blinded to policy, generation cap, latency,
+reasoning trace and designed difficulty. Resolve disagreements before unblinding.
+The exporter randomizes answers and binds them to SHA256 checksums; keep its
+private identity key away from reviewers. Human or independently instructed
+model reviewers are possible, but their identity and disagreement rate must
+be reported. Model-only grading remains a fallible proxy. Missing reviews stay
+unknown; never report an overall 60-task accuracy from the 20 executable cases.
+Review the final visible answer. An intermediate mistake corrected before the
+answer is not by itself a failure. A <code>stop</code> finish reason is not a quality grade.</p>
+<h2 id="predeclared-experiment-protocol">Predeclared experiment protocol</h2><p>Keep model/runtime/MTP-2 fixed and use the same public requests for all policies.
+Begin with baseline, bounded-delimiter128, and the selected 120-task follow-up
+candidate after that cohort finishes. Do not run these requests concurrently
+with the original benchmark cohort. Run and retain excluded warmups for both
+difficulty levels and all three domains for every configuration and tested
+budget shape. Keep original benchmark grading and synthetic grading separate.
+Six separate public warmup prompts are supplied in <code>excluded_warmups</code>, one per
+domain/difficulty cell. They are not part of the 60 measured tasks or their
+quality denominators. Repeat warmups for each tested policy and budget shape.</p>
+<p>Use completion cap 8192 for the main comparison. A separate, declared stress
+matrix may use caps 128, 256, 512, 1024, 2048 and 4096 on the same 60 tasks;
+those are intentional output-cap stress tests, not replacements for the main
+accuracy comparison. Reasoning-transition budgets and aggregate generated-token
+caps are different controls and must be logged separately.
+The current bounded-controller API accepts outer caps 4096 and 8192 only;
+smaller exported caps are direct-request stress probes. Comparing a controller
+at those caps requires a separately versioned, validated policy extension,
+not a silent change to the frozen original-benchmark controller.
+Include every retry,
+stop-judge call and final-answer generation in aggregate costs. A task whose
+last attempt hits its cap remains a failure, with its returned costs retained.
+A timed-out call with unknown usage must stay unknown rather than be assigned
+zero or a guessed cap. Never silently discard cases, rerun only failures or
+change a deadline after inspecting outcomes.</p>
+<p>Report by domain and difficulty, including:</p>
+<ul>
+<li>All generated tokens, reasoning/visible estimates, prompt/cache counters,
+per-attempt costs, task wall time, and p50/p90/p95 task distributions.</li>
+<li>First-attempt and any-attempt cap-hit rates; terminal cap failures;
+returned cap hits followed by a normal, quality-approved answer; unknown costs.</li>
+<li>Normal completion separately from quality-approved completion. Count
+premature-stop errors only after substantive quality assessment.</li>
+<li>Quality-approved answers per 1000 generated tokens and per minute, with
+all attempted tasks in denominators and unknown quality disclosed.</li>
+<li>Paired wins/losses and paired task bootstrap intervals, stratified by the
+fixed domain/difficulty cells. These are exploratory development statistics.</li>
+<li>Native stop triggers/checks, checkpoint positions, retry reasons and tokens
+spent after the first proposed stop. Preserve raw responses for review.</li>
+</ul>
+<p>A reduction in cap failures alone is insufficient: an optimizer could emit a
+short wrong answer on every task. The useful objective is more quality-approved
+answers within the budget, alongside shorter easy-task latency and no new
+premature-stop failures. A private post-hoc quality oracle may diagnose an
+experiment; it must not make online stop decisions for the evaluated policy.</p>
+<h2 id="export-and-review">Export and review</h2><p>Validate the suite and write public requests without issuing inference:</p>
+<pre><code class="language-bash">python3 -B tools/synthetic_reasoning_suite.py \
+  --requests /tmp/bonsai27/synthetic60-requests.jsonl \
+  --warmup-requests /tmp/bonsai27/synthetic60-warmups.jsonl --completion-cap 8192
+</code></pre>
+<p>For blinded proof/philosophy reviews, supply JSONL rows with <code>response_id</code>,
+<code>case_id</code> and the final visible <code>answer</code>. Response IDs must be unique; multiple
+policies may answer the same case. Software cases remain with their isolated
+functional grader, not in the prose-review packet.</p>
+<pre><code class="language-bash">python3 -B tools/synthetic_reasoning_suite.py \
+  --review-answers /tmp/bonsai27/synthetic-answers.jsonl \
+  --review-output /tmp/bonsai27/synthetic-blind-review
+</code></pre>
+<p><code>packet.json</code> contains prompts, answers, private substantive rubrics and empty
+review fields, without response/policy IDs, costs or difficulty labels.
+<code>private-key.json</code> maps blinded IDs back to source answers and must be kept
+separate. A review packet is an artifact for assessment, not a model prompt
+for the evaluated Bonsai configuration.</p>
+<p>Grade software answers with the existing restricted Python container (requires
+the locally prepared <code>python:3.12-slim</code> image and Podman):</p>
+<pre><code class="language-bash">python3 -B tools/synthetic_reasoning_suite.py \
+  --grade-software /tmp/bonsai27/synthetic-answers.jsonl \
+  --grade-output /tmp/bonsai27/synthetic-code-grades
+</code></pre>
+<p>This performs no model inference. It produces per-answer checksum-bound
+functional results; prose answers are omitted and remain ungraded. Markdown
+fences are recorded separately from functional correctness.</p>
+<h2 id="independent-design-review">Independent design review</h2><p>Miraculix (Astra medium) reviewed the authored cases before synthetic inference.
+The review found no plainly false reference proof or wrong asserted numeric
+answer, and identified improvements that were applied: proof-method-neutral
+rubrics, removal of philosophical position bias, cyclic/backwards-edge and
+modulus/large-scale shortest-path checks, input-preservation and fresh-list
+checks, and duplicate/nonconsecutive-node SCC checks. Two elementary cases in
+the designed-hard proof section were replaced by a finite-group counting proof
+and a continuous moving-bump counterexample. Difficulty is still uncalibrated.</p>
+<p>An observed original-suite diagnostic motivates an additional channel check:
+an early native reasoning transition can cause a much longer and wrong visible
+answer. Report tokens before/after the reasoning boundary where observable,
+visible-answer repetition and output-format compliance separately from quality.
+A smaller reasoning channel alone is never treated as an efficiency gain.</p>
 </article>
 <article data-doc="testing.md" data-title="User tests and benchmarks" hidden>
 <p class="source"><a href="testing.md">Markdown source</a></p>
