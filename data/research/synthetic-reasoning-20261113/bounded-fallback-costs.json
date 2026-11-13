@@ -1,0 +1,61 @@
+{
+  "kind": "execution-only-diagnostic",
+  "quality": null,
+  "cells": {
+    "easy/proof": {
+      "tasks": 10,
+      "baseline_tokens": 6973,
+      "bounded_tokens": 10333,
+      "first_cap_tasks": 7,
+      "multiple_attempt_tasks": 7,
+      "relative_token_change": 0.48185859744729664
+    },
+    "hard/proof": {
+      "tasks": 10,
+      "baseline_tokens": 36592,
+      "bounded_tokens": 41712,
+      "first_cap_tasks": 10,
+      "multiple_attempt_tasks": 10,
+      "relative_token_change": 0.13992129427197209
+    },
+    "easy/software": {
+      "tasks": 10,
+      "baseline_tokens": 3366,
+      "bounded_tokens": 2551,
+      "first_cap_tasks": 0,
+      "multiple_attempt_tasks": 1,
+      "relative_token_change": -0.2421271538918598
+    },
+    "hard/software": {
+      "tasks": 10,
+      "baseline_tokens": 20169,
+      "bounded_tokens": 5291,
+      "first_cap_tasks": 1,
+      "multiple_attempt_tasks": 1,
+      "relative_token_change": -0.7376667162477069
+    },
+    "easy/philosophy": {
+      "tasks": 10,
+      "baseline_tokens": 12518,
+      "bounded_tokens": 17076,
+      "first_cap_tasks": 9,
+      "multiple_attempt_tasks": 9,
+      "relative_token_change": 0.3641156734302604
+    },
+    "hard/philosophy": {
+      "tasks": 10,
+      "baseline_tokens": 40761,
+      "bounded_tokens": 45881,
+      "first_cap_tasks": 10,
+      "multiple_attempt_tasks": 10,
+      "relative_token_change": 0.12561026471381953
+    }
+  },
+  "counts": {
+    "multiple_attempt_tasks": 38,
+    "first_cap_tasks": 37
+  },
+  "first_attempt_tokens_on_retried_tasks": 19368,
+  "fallback_attempt_tokens": 96684,
+  "notice": "All measured attempts charged. This does not judge answer correctness or compare hypothetical omitted calls."
+}

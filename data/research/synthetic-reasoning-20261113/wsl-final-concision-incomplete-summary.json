@@ -1,0 +1,26 @@
+{
+  "kind": "incomplete-development-concision16-not-a-full-comparison",
+  "at": "2026-11-13T13:13:04.220265+00:00",
+  "status": "incomplete",
+  "complete_acceptance_audit_rejection": "Incomplete synthetic inference run",
+  "indexed_files_verified": 143,
+  "baseline_all16_generated_tokens": 35783,
+  "baseline_all16_task_seconds": 838.7583194500185,
+  "baseline_quality": "not graded in this abandoned component comparison",
+  "candidate_measured_tasks_issued": 12,
+  "candidate_measured_responses_returned": 11,
+  "unissued_tasks": 4,
+  "known_returned_measured_generated_token_lower_bound": 38942,
+  "total_candidate_generated_tokens": null,
+  "unknown_cost_tasks": 1,
+  "explicit_returned_caps": 4,
+  "error": "TimeoutError: timed out",
+  "server_idle_in_original_finalization": false,
+  "server_idle_observed_later": true,
+  "notice": "No complete16 quality/time/token saving claim. No retries, recovered-response substitution, deadline extension or omitted failure. Known generated work is a lower bound; task_generation_seconds includes the timed-out wait.",
+  "source_bindings": {
+    "results/final-concision-component-20261113/wsl-final-concision/evidence-index.json": "1fd8b10cf92a6c73e40b9f61686479dfd5cecdf3b46dcff9034a92a670fe1aa2",
+    "results/final-concision-component-20261113/wsl-baseline/evidence-index.json": "18763a21acacd2ecb07ed3d627d832516256a5fd7a58b08e6b2d71474728c789",
+    "results/final-concision-component-20261113/wsl-post-deadline-diagnostic/idle-slots.json": "0913a8fccdd8e3e9073810ccb05abb2f58f516d3710457ce7ad08f5aced33903"
+  }
+}

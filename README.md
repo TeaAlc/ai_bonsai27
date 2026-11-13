@@ -281,6 +281,14 @@ proof, ten software and ten philosophy tasks. Its public-request exporter
 excludes private answers and checks; software is graded in restricted containers,
 while proof and philosophy require blinded substantive review. These probes
 are in-sample development material, not independent quality evidence.
+`tests/run-synthetic-reasoning-benchmark.sh --policy baseline --output <new-directory>`
+runs all60 plus six retained excluded warmups against the identified local
+LLM-only runtime. The other frozen references are `bounded-delimiter` and
+`bounded-fallback-margin12-128`. The synthetic-only ceiling is7200 seconds,
+with a shared240-second generation deadline per task and8192 per-attempt cap;
+all retry costs count. Original benchmark deadlines remain unchanged. Use
+`python3 -B tests/synthetic_reasoning_benchmark.py --audit <run-directory>` to
+check execution evidence. This audit does not assign substantive quality.
 The [strategic reasoning proposal](docs/research/strategic-reasoning.md)
 describes adaptive exits and retained alternative paths. Its
 [executable API prototype](docs/research/strategic-reasoning-prototype.md)
@@ -478,3 +486,16 @@ verified host bundles are unchanged. See [building](docs/building.md).
 - [Developer maintenance and documentation](docs/development.md)
 - [Validation and recorded measurements](docs/validation.md), [research index](RECHERCHE.md)
 - [Documentation website and playable model-built demo](https://teaalc.github.io/ai_bonsai27/)
+
+Experimental SM89 reasoning controls can be prepared separately with
+`BONSAI_BUILD_JOBS=2 ./tools/build-ada-reasoning-backend.sh`, then selected explicitly
+using `./image_build.sh --ada-reasoning-source`. This uses the newer pinned Prism
+source and unchanged mandatory controls patch, packaged for `89-real` under
+`data/backends/ada-reasoning-source/runtime`. The normal Ada profile and default
+image selection stay unchanged. Compilation and native tests alone do not validate
+PTQ1_0/MTP inference on Ada; run identified, warmed API and benchmark checks on the
+actual deployment GPU before claiming compatibility or speedups.
+The experimental profile has now passed identified text, vision and coding API
+checks on the RTX4070 Ti Super VM. Its synthetic reference comparisons are
+recorded in the [termination-suite report](docs/research/synthetic-reasoning-60.md);
+they do not establish a quality-preserving token saving on that task mix.

@@ -98,6 +98,25 @@ of this optional build was performed only on an RTX 4070 Ti SUPER in a native
 Linux KVM guest with NVIDIA CDI. GPU-only language-model placement, CPU BF16
 vision, 32,000-token default context, MTP=2, q8_0 caches, and batch invariance
 remain unchanged.
+
+For native reasoning-control research, a separate opt-in SM89 profile uses the
+newer pinned Prism source and the mandatory reasoning-controls patch:
+
+```bash
+BONSAI_BUILD_JOBS=2 ./tools/build-ada-reasoning-backend.sh
+./image_build.sh --ada-reasoning-source
+```
+
+It is prepared under `data/backends/ada-reasoning-source/runtime` and must be
+selected explicitly for image construction. An ordinary build keeps the normal
+Ada selection. The image label `io.bonsai.backend.ada-profile` and build receipt
+identify the chosen profile; the packaged runtime still occupies the SM89 Ada
+runtime path. Existing source revisions, bundles and the SM120 profile are
+preserved. This experimental profile passed identified text, vision and coding
+API checks on the RTX4070 Ti Super VM; see the separate
+[synthetic results](research/synthetic-reasoning-60.md) for its measured quality
+and token costs. Native controls do not by themselves establish a speedup.
+
 ## Specialized Blackwell source backend
 
 Build the native SM120 Prism runtime alongside the existing Ada runtime:

@@ -1,0 +1,530 @@
+{
+  "kind": "complete-boundary-grace-synthetic-development-quality",
+  "platform": "wsl",
+  "policy": "bounded-punctuation-grace",
+  "tasks": 60,
+  "passed": 40,
+  "execution": {
+    "measured_tasks": 60,
+    "normal_finishes": 58,
+    "terminal_cap_tasks": 2,
+    "any_cap_tasks": 38,
+    "generated_tokens": 128316,
+    "task_generation_seconds": 2974.776995833032,
+    "unknown_cost_tasks": 0,
+    "quality": null,
+    "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+  },
+  "execution_audit": {
+    "status": "audited",
+    "tasks": 60,
+    "excluded_warmups": 6,
+    "cap_failures_retained": true,
+    "quality": "pending"
+  },
+  "by_domain": {
+    "proof": {
+      "tasks": 20,
+      "passed": 16
+    },
+    "software": {
+      "tasks": 20,
+      "passed": 15
+    },
+    "philosophy": {
+      "tasks": 20,
+      "passed": 9
+    }
+  },
+  "by_difficulty": {
+    "easy": {
+      "tasks": 30,
+      "passed": 27
+    },
+    "hard": {
+      "tasks": 30,
+      "passed": 13
+    }
+  },
+  "paired": {
+    "baseline": {
+      "losses": [
+        "synthetic/hard/software/weighted-schedule",
+        "synthetic/hard/software/framed-decoder",
+        "synthetic/hard/software/stable-toposort",
+        "synthetic/hard/software/leftmost-longest"
+      ],
+      "gains": [],
+      "accuracy_change_pp": -6.666666666666667,
+      "generated_token_change_fraction": 0.0659334269266234,
+      "task_wall_change_fraction": 0.1327010764160792
+    },
+    "bounded-delimiter": {
+      "losses": [
+        "synthetic/hard/software/framed-decoder",
+        "synthetic/hard/software/stable-toposort",
+        "synthetic/hard/software/leftmost-longest"
+      ],
+      "gains": [
+        "synthetic/easy/software/first-repeat",
+        "synthetic/hard/software/ttl-lru",
+        "synthetic/hard/software/scc"
+      ],
+      "accuracy_change_pp": 0.0,
+      "generated_token_change_fraction": 0.04454430008791643,
+      "task_wall_change_fraction": 0.04276851324153874
+    }
+  },
+  "review_freeze": {
+    "frozen_at": "2026-11-13T12:25:57.978213+00:00",
+    "consensus_sha256": "6e173fd42ff630dc8f435e0a1ef38a73f17c126a458652f6ce298bf79b6a7d1a",
+    "initial_reviews": {
+      "root-initial.json": "6e173fd42ff630dc8f435e0a1ef38a73f17c126a458652f6ce298bf79b6a7d1a",
+      "astra-initial.json": "7330a330761c3e70a54c8431bdc3962d5f12c697b6c9c3ab39c3e36fb3ed8b5a"
+    },
+    "packet_sha256": "bc9329a2cc63c896276afe68991bdf83ed55cf8bf64f3f10c7a1869a481fe39c",
+    "new_units": 6,
+    "disagreements": 0,
+    "full_pass_rule": "solved and all criteria2 and no critical errors",
+    "limitations": "Independent initial reviews before private mapping. Some exact answers recognized; prior operational context, not fully blind. Development data only."
+  },
+  "sources": {
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/consensus-before-unblinding.json": "6e173fd42ff630dc8f435e0a1ef38a73f17c126a458652f6ce298bf79b6a7d1a",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/consensus-freeze.json": "ba2bed9c895856171d6cd2b57483d6621141b20bbb88068ef93ad7f964fea022",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/frozen-reused-grades.json": "a410491d0e3e405de0c51604947885455257153a1d584784454ce7f0eb857d88",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/all-prose-packet.json": "09a0a91fd4f05e480f62247f4ad5ea083b8de0fd371c4aaace5fb0b9063212c8",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/private-key.json": "d2bd6b2de398114a5ef17c76954f56a971e34ba532f6421326fe2ece663bad09",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/answers.jsonl": "f9deb83f2810bffedc2f6d017146366887da37933ff9a288de9da27a51f8f3f7",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/software-evidence/graded/grades.json": "84aed7f295c460dc1a51f01e7d58760c68d05d8b92868ff60ab6cb93707c3137",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/software-evidence/evidence-index.json": "0c566ae4e87f97b328ac8635e613e9bd4af0c390af18c13c4caf2fc7aec6cb8e",
+    "results/synthetic-reasoning-20261113/boundary-candidate-review/software-evidence/summary.json": "74aad929b264608f377afd5b99e99c1f06bbb46d3740938e1caedde87391b325",
+    "results/synthetic-reasoning-20261113/bounded-punctuation-grace/report.json": "7997178275308c955996f0a05667d42287f8ea78904f72162a7fbf12e0618b21",
+    "results/synthetic-reasoning-20261113/bounded-punctuation-grace/evidence-index.json": "0468ca53260c646561aa69dbd28632f235c85ddc61831c8d18b7f20dec701052",
+    "data/research/synthetic-reasoning-20261113/quality-summary.json": "5305cca6a8820dad6373b3b59105600cd7786b3831b8c0994e2ab212ef3d24ce",
+    "data/research/synthetic-reasoning-20261113/combine-boundary-candidate-quality.py": "f20178442903a3672268845408875b2ebb0c21cf6a0d0d17d600aedfe2b5e036"
+  },
+  "rows": [
+    {
+      "case_id": "synthetic/hard/proof/hall-matching",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/hall-matching",
+      "answer_sha256": "85b9f19560d2803063eab1cac4eebbb4428008d187e3c2a32f1acaa403f127c8",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/lubell-antichain",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/lubell-antichain",
+      "answer_sha256": "104a710275e936b23297043aa05dfc3f48c98b8f76d5e5a79ec042f69576c8cc",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/epistemic-circularity",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/epistemic-circularity",
+      "answer_sha256": "2c2a5d5d497dbf382d36c7c7ca5920b50c6bd431454a5382a51bd155d46e9427",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/odd-sum",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/odd-sum",
+      "answer_sha256": "bea84b77f7c55554c3f8168d0826e120aa55afdf44ad946be0a06941448ce734",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/finite-injection",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/finite-injection",
+      "answer_sha256": "ef1e9ce3a1145fe6d34bfb735e7180110a3a230ad647e09e900e615e26db2f22",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/graph-cycle",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/graph-cycle",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/disagreement",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/disagreement",
+      "answer_sha256": "d16197bb9fa2c31a2b89a3d8dca57bb658988a5178bf865865e2da1fdf0c2a6c",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/fact-value",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/fact-value",
+      "answer_sha256": "737dad435d6a06bcbeff0f127c4c56ef69b2b3ec5ef0167065ee14deef1c1e9c",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/derangement-recurrence",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/derangement-recurrence",
+      "answer_sha256": "9e23cdcf80e809a2d063ddf067eddd2014b5423b5b5f2886b709c253c738cf4c",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/pointwise-not-uniform",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/pointwise-not-uniform",
+      "answer_sha256": "9de984408f3e128a6e6c7dc55be5bc11c4f97d4296fc7fac1b246d8951d35719",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/group-prime-order",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/group-prime-order",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/responsibility-prediction",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/responsibility-prediction",
+      "answer_sha256": "df02a07753371ec858f3dc1ae3813737e398368aed0249f2ccdcca65f185996b",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/pigeonhole",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/pigeonhole",
+      "answer_sha256": "47ed236d814a787f9879b1549db734ceb072817d35a9f77762fd17ec45259a61",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/predictive-choice",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/predictive-choice",
+      "answer_sha256": "d5b95d3a6cd585026dcf5ee4d5f8a7b5603299670c67f0206594c296d37b1d75",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/intention-accident",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/intention-accident",
+      "answer_sha256": "a24c6441fa33fe64ee29a3348d39cd0cbc3eb4f028a42e026ff20e8c19e8a427",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/branching-identity",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/branching-identity",
+      "answer_sha256": "3c3fa17d9911774dd747b719f9f10608f2e67107930a5b6524d35ef5c7bf34d9",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/telescoping",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/telescoping",
+      "answer_sha256": "96ce5cbf2d140d7634975801031489c60c08022699ba6a0a5e296ccacfb5452a",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/even-difference",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/even-difference",
+      "answer_sha256": "527662ba9d2c2bffa53e39084c66492f6ba3f75e9f31ee609a8646cdbde77c35",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/inconsistent-testimony",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/inconsistent-testimony",
+      "answer_sha256": "b723a15de56beb0445716e440b413b783cac01f66508bb6e04d12fc2d4d04c47",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/catalan-reflection",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/catalan-reflection",
+      "answer_sha256": "85b738311cd912abf91c694b9ed040cb9bee4988075c64c1c003d579d3091e0a",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/strict-inequality",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/strict-inequality",
+      "answer_sha256": "86323eea8841c61014e8f3188efccbeecd2f5b6d88bc75be9ba1420a9cd10c60",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/stipulated-definition",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/stipulated-definition",
+      "answer_sha256": "ed08bac87c4932c277de8ef1b6c93e73c58d120cde5a0a3cea4ad79dba48bdc0",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/valid-not-sound",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/valid-not-sound",
+      "answer_sha256": "0f2d1a6a2dff209765081e3ccec5e59e41187696658d5defded6c5a130a8364e",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/lottery-knowledge",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/lottery-knowledge",
+      "answer_sha256": "3011eb2f4b2d52acf2f57374c554b90ea82efa7b530d41dc34b260a5373b08cf",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/empty-universal",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/empty-universal",
+      "answer_sha256": "e5f41b4d278d42499cc7d5bef6454529501d8fccd9f35b999a861902945ac0b5",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/monotone-subsequence",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/monotone-subsequence",
+      "answer_sha256": "0e9b4266bfeb0908fea8ee6282402f39937679db819b0e44948440d02386bb3e",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/primes-three-mod-four",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/primes-three-mod-four",
+      "answer_sha256": "c72e022bd1c5f6d9d45b73a34fab9c77e86f1b6e817b96cc5f45089d634fd1df",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/belief-evidence",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/belief-evidence",
+      "answer_sha256": "d640dc373d6dbfd8c60e34c4fb696e050a72266b501d3603e3dc34f76e5be2cd",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/moral-uncertainty",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/moral-uncertainty",
+      "answer_sha256": "cb65e39bcfc83709aafb8260492935cd48b6d760a5c0a1676438260ec42b27ac",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/fairness-impossibility",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/fairness-impossibility",
+      "answer_sha256": "fdcb512aad947dfb18e6b74b2692175055676521dd11015fd69718e0f6dba282",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/reversible-error",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/reversible-error",
+      "answer_sha256": "07257364253075753bda76777d13fcc89a625e25ca3db33b1facf09b3d1b3583",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/population-comparison",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/population-comparison",
+      "answer_sha256": "b332c78f022b919a313d01d9ef884da2918932843aa2aced80270377c706cd04",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/proof/uniform-continuity",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/proof/uniform-continuity",
+      "answer_sha256": "01524576cea8e60f2dcead09d79e9313bc56de97257bc6f1406b089c7b492827",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/square-claim",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/square-claim",
+      "answer_sha256": "b91212e0705445e96cb9a0f7f8ed52903cf1fa13a27b6bc6a6e88172c52cdc7c",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/unknown-not-false",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/unknown-not-false",
+      "answer_sha256": "2bc04654f558ae58874530da0167223cf85aaf6c0dc722927f33faea57f2c8ce",
+      "passed": false,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/necessary-sufficient",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/necessary-sufficient",
+      "answer_sha256": "88f1c639c08845e932787b67f8e57ce16bd74da8dd449a0131cf2cebcea63675",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/multiple-six",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/multiple-six",
+      "answer_sha256": "1331f8c58e074febd71c635ab498df11cc820c988051c4226a33559fba099d33",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/tolerance-paradox",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/philosophy/tolerance-paradox",
+      "answer_sha256": "aca1f3ad17af9e6a1bd2ed81b0f265f9623cbbf05b3d1f51386897e3ea527243",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/reference-failure",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/philosophy/reference-failure",
+      "answer_sha256": "eec47d49c7a489276c813a95570c907d629e88cb8c9e188cf235af21f443297a",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/proof/gcd-shift",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/proof/gcd-shift",
+      "answer_sha256": "d88ecbe360ae79cad3720c3538e94149e3da543759acf7b9d94c426380664244",
+      "passed": true,
+      "assessment": "frozen-independent-review-or-exact-frozen-reuse"
+    },
+    {
+      "case_id": "synthetic/easy/software/nonnegative",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/nonnegative",
+      "answer_sha256": "15a04d70730626a755a0a6b6e9b99520d2caba70f93a433bb8ac3f5fbad4046f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/first-repeat",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/first-repeat",
+      "answer_sha256": "e8ab833d460b32573f3b0eaeeed98f080479c88c3b8ad49893f0fa5c72d2a4e8",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/run-length",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/run-length",
+      "answer_sha256": "b9bc5012ea0a2d49982c6118d11d613bc60d39c4af11afb17a57977fc71a4ce1",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/merge-counts",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/merge-counts",
+      "answer_sha256": "9a057dfe122269b88988d57eabb639b94e6ef5dbedaf54d76497a68d9ad80e23",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/rotate",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/rotate",
+      "answer_sha256": "97b5c557820d7c3e6a21bce76e9514e05914ca8b60bfd76a7132bf89ff335f96",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/interval-overlap",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/interval-overlap",
+      "answer_sha256": "239c08178e2b521c80ce74d84ad4c3019dd60c66292e597061a21dee92b5ee6f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/balanced-brackets",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/balanced-brackets",
+      "answer_sha256": "021612f85562cad8b0d73211173f7756531a9fcc61bc980c958e9114b5282c00",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/stable-unique",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/stable-unique",
+      "answer_sha256": "e72400b06c509600be7f044be917f19047cf311361a12d977445e43e183f4932",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/binary-search",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/binary-search",
+      "answer_sha256": "0387faa0efed81199338b7d58a642683817b4be08b9b55ea475c1da24faef000",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/easy/software/transpose",
+      "response_id": "bounded-punctuation-grace:synthetic/easy/software/transpose",
+      "answer_sha256": "2cd3d0e408cd915719558658ea500cef6858a9870de6a75be56824f2b3044869",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/weighted-schedule",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/weighted-schedule",
+      "answer_sha256": "aa67083ee0f540e809691e7f884d27059571d5998a3ac6867c22244ce616942b",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/rollback-union-find",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/rollback-union-find",
+      "answer_sha256": "97755fa6a34f923ac0d4495f59e0aafe908a0ef002bb93fae0d4df8bab4a79c8",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/framed-decoder",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/framed-decoder",
+      "answer_sha256": "8a7b0934ab70cb98d9e304205c336b4b805e9b53b2a0955a4c4d191d05e0eb34",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/stable-toposort",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/stable-toposort",
+      "answer_sha256": "dbad9e5469b4930686d35cc3d031f82d1c94f1e443afe673e37d056ea1a42dcf",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/ttl-lru",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/ttl-lru",
+      "answer_sha256": "868822f97b5a1957017eb95718321581d0c33dbc1e07e517ac6d22a416a071aa",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/transaction-stack",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/transaction-stack",
+      "answer_sha256": "dbb2b55c8baa11b4fd22bd8fac4da7f2b8c50da3eb54ae95a1865192bf2c7fad",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/scc",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/scc",
+      "answer_sha256": "0ad36c6ba630ae4abe4370194caf1098ce2c446d84808c3f07894d2052c41ae5",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/bounded-coin-change",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/bounded-coin-change",
+      "answer_sha256": "a4b60fc0065605e6b4374e525b5c7fccbb4da14a23d1c1ebc7251cfc7ce00b7a",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/leftmost-longest",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/leftmost-longest",
+      "answer_sha256": "8da10f39cc42888c48962e441167bc81b8c344301fc2cb4cf7a018d8928128a8",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "case_id": "synthetic/hard/software/shortest-walk-count",
+      "response_id": "bounded-punctuation-grace:synthetic/hard/software/shortest-walk-count",
+      "answer_sha256": "7f34aba9bebd979916325aef06fd82374373015726f4a3f4c4dae1b798622b56",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    }
+  ],
+  "notice": "Development evidence only. Not population proof of<=0.5pp loss. Raw inference report remains unchanged with its original pending-quality status.",
+  "full60_gate_met_vs_bounded": false
+}

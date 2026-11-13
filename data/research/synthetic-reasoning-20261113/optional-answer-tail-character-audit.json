@@ -1,0 +1,35 @@
+{
+  "kind": "descriptive-strict-suffix-character-audit",
+  "frozen_utc": "2026-11-13T11:57:10.967333+00:00",
+  "sources": {
+    "plan.json": "3b624a40f0f68bed088d3a167215fc2b9fbf8061945621e6b9214b553c0686f3",
+    "packet.json": "f0fd367ba3b55b397f57c600fed551eec8d2a3472c5d27ad7a09d105e3436cf3",
+    "annotations.json": "dfe3033b1734dbfb99c24c60bc9e2d5c100a4990be0e6bfa10718abd4e4d92e7"
+  },
+  "platforms": {
+    "wsl": {
+      "audited_answers": 40,
+      "answers_with_optional_suffix": 35,
+      "visible_characters": 126581,
+      "optional_suffix_characters": 24253,
+      "optional_visible_character_fraction": 0.19160063516641518
+    },
+    "sm89": {
+      "audited_answers": 40,
+      "answers_with_optional_suffix": 31,
+      "visible_characters": 130907,
+      "optional_suffix_characters": 41581,
+      "optional_visible_character_fraction": 0.3176377122690154
+    }
+  },
+  "review": "Miraculix annotated all80; root inspected proposed boundary excerpts and requested-content risks. This is not an independently double-graded correctness audit.",
+  "limitations": [
+    "Character fractions are not token fractions.",
+    "No answer was truncated in benchmark evidence or regraded.",
+    "Unchanged incorrect prefixes remain incorrect; this is not prefix-correctness certification.",
+    "Includes one pathological repeated tail; report aggregate with and without it after actual tokenizer checks.",
+    "Software contributes zero assumed removable tail.",
+    "No live stopping savings, quality preservation, or classifier readiness has been measured.",
+    "Tokenizer calls postponed until both inference servers are idle."
+  ]
+}

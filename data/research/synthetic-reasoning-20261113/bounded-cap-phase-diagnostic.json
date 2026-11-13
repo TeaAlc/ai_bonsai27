@@ -1,0 +1,269 @@
+{
+  "kind": "post-run-execution-diagnostic",
+  "quality": null,
+  "first_caps": 37,
+  "first_caps_with_visible_text": 37,
+  "first_caps_without_visible_text": 0,
+  "notice": "Visible nonempty text identifies output already begun; no native per-channel token or hidden phase reconstruction. Characters are not model tokens. No answer correctness inferred.",
+  "rows": [
+    {
+      "case_id": "synthetic/easy/proof/multiple-six",
+      "reasoning_characters": 400,
+      "visible_characters": 975,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/proof/empty-universal",
+      "reasoning_characters": 427,
+      "visible_characters": 1213,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/proof/square-claim",
+      "reasoning_characters": 414,
+      "visible_characters": 945,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/proof/telescoping",
+      "reasoning_characters": 294,
+      "visible_characters": 919,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/proof/finite-injection",
+      "reasoning_characters": 443,
+      "visible_characters": 1175,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/proof/gcd-shift",
+      "reasoning_characters": 402,
+      "visible_characters": 1010,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/proof/odd-sum",
+      "reasoning_characters": 328,
+      "visible_characters": 1087,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/monotone-subsequence",
+      "reasoning_characters": 507,
+      "visible_characters": 1102,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/primes-three-mod-four",
+      "reasoning_characters": 414,
+      "visible_characters": 984,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/lubell-antichain",
+      "reasoning_characters": 340,
+      "visible_characters": 1109,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/hall-matching",
+      "reasoning_characters": 501,
+      "visible_characters": 1144,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/catalan-reflection",
+      "reasoning_characters": 521,
+      "visible_characters": 1474,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/group-prime-order",
+      "reasoning_characters": 578,
+      "visible_characters": 1120,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/graph-cycle",
+      "reasoning_characters": 435,
+      "visible_characters": 1018,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/derangement-recurrence",
+      "reasoning_characters": 362,
+      "visible_characters": 1089,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/pointwise-not-uniform",
+      "reasoning_characters": 515,
+      "visible_characters": 1078,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/proof/uniform-continuity",
+      "reasoning_characters": 488,
+      "visible_characters": 996,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/software/leftmost-longest",
+      "reasoning_characters": 539,
+      "visible_characters": 1498,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/valid-not-sound",
+      "reasoning_characters": 562,
+      "visible_characters": 1637,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/fact-value",
+      "reasoning_characters": 592,
+      "visible_characters": 1721,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/intention-accident",
+      "reasoning_characters": 723,
+      "visible_characters": 1705,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/tolerance-paradox",
+      "reasoning_characters": 557,
+      "visible_characters": 1420,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/belief-evidence",
+      "reasoning_characters": 482,
+      "visible_characters": 1417,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/stipulated-definition",
+      "reasoning_characters": 567,
+      "visible_characters": 1714,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/disagreement",
+      "reasoning_characters": 628,
+      "visible_characters": 1703,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/reversible-error",
+      "reasoning_characters": 468,
+      "visible_characters": 1410,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/easy/philosophy/unknown-not-false",
+      "reasoning_characters": 574,
+      "visible_characters": 1550,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/branching-identity",
+      "reasoning_characters": 622,
+      "visible_characters": 1685,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/lottery-knowledge",
+      "reasoning_characters": 489,
+      "visible_characters": 1503,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/moral-uncertainty",
+      "reasoning_characters": 419,
+      "visible_characters": 1300,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/predictive-choice",
+      "reasoning_characters": 556,
+      "visible_characters": 1674,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/population-comparison",
+      "reasoning_characters": 452,
+      "visible_characters": 1373,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/reference-failure",
+      "reasoning_characters": 611,
+      "visible_characters": 1597,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/fairness-impossibility",
+      "reasoning_characters": 599,
+      "visible_characters": 1402,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/epistemic-circularity",
+      "reasoning_characters": 643,
+      "visible_characters": 1707,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/responsibility-prediction",
+      "reasoning_characters": 610,
+      "visible_characters": 1689,
+      "native": null,
+      "generated_tokens": 512
+    },
+    {
+      "case_id": "synthetic/hard/philosophy/inconsistent-testimony",
+      "reasoning_characters": 512,
+      "visible_characters": 1018,
+      "native": null,
+      "generated_tokens": 512
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "kind": "excluded-API-functional-gates",
+  "recorded_at": "2026-11-13T10:51:38.616213+00:00",
+  "host": "mintai",
+  "image_id": "sha256:01379911e8e5ce0d04fd03e1c767496d13b404ff207fc2f4eb72808bbd57f51f",
+  "checks": {
+    "disabled_text_finish_usage_equivalence": true,
+    "active_native_diagnostics": true,
+    "short_correct": true,
+    "natural_end_before_interval": true,
+    "unicode_exact_normal": true,
+    "python_syntax_only": true,
+    "nonempty_reasoning": true,
+    "cancel_idle_recovery": true,
+    "slot_reuse": true
+  },
+  "known_generated_tokens": 3228,
+  "cancelled_call_generated_tokens": null,
+  "cancellation": {
+    "generated_reasoning_observed": true,
+    "idle_recovered": true,
+    "recovery_seconds": 0.20250913800009585,
+    "completion_tokens": null,
+    "cost_notice": "Final usage not returned after deliberate client cancellation; excluded and unknown, never zero."
+  },
+  "quality": null,
+  "notice": "No warmed benchmark or quality outcome. All ten ordinary calls excluded; deliberate cancellation has unknown cost and is never zero. Python source parsed only, not executed.",
+  "raw_evidence": "results/synthetic-reasoning-20261113/remote-mintai-native/controls-functional-v2",
+  "evidence_index_sha256": "b51d57f17a48166b66e8c70ac8673e59e526bd50e84cb9c1c2b97b31cb34234e"
+}

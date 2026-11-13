@@ -1,0 +1,82 @@
+{
+  "kind": "retained-pre-inference-validation",
+  "summary": {
+    "status": "completed",
+    "trusted_references_passed": 8,
+    "public_export_checks": "passed",
+    "unknown_usage_rejected": true,
+    "checks_sha256": "ad3fb2dea8c120d91c1cd6afc735bbe1cd9e3989e9732eb89316a7255d2a1737",
+    "references_sha256": "91dff4ac65e48c7d9ac18af27c1881b9a9745ceac72cabac4aa6b831192dda9a",
+    "results": [
+      {
+        "task": "adjacent-runs",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_f12381cea103447e9c223067de56d175\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "clamp-values",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_e7209ae2c1824374a783498f825ace26\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "rotate-copy",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_288e8fd551ce46fea347fe88a893c47e\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "first-mismatch",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_b3b31a51fff54bb0983dc0e8df3ca8eb\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "prefix-evaluator",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_39fdeb13704e4c3da81c3c99036f14d3\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "sliding-limiter",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_828bd17890f54695a462c634809f3ba1\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "dependency-layers",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_c5a089dc2bb748c48e1bed8e323b3238\n",
+          "stderr": ""
+        }
+      },
+      {
+        "task": "sparse-polynomial",
+        "result": {
+          "passed": true,
+          "stdout": "BONSAI_ASSERTIONS_COMPLETED_edc94d0a018040518b745128876bfc4e\n",
+          "stderr": ""
+        }
+      }
+    ]
+  },
+  "raw_evidence": "results/final-concision-reference-validation-final-20261113",
+  "runner_sha256": "5f5fe67250da09149424b3ad740e3469878052b7ef90a1b3dc1677d65fbf8bd8",
+  "shared_checks": "Native4/package3/config/evidence13/compare3/Blackwell7/Ada6/build snapshot/profile4; all pass. Synthetic runner7/controller8 pass.",
+  "notice": "No model inference or benchmark answers in trusted-reference validation.",
+  "runner_failure_path_tests": "Four tests pass: malformed choices with known costs, missing usage, nonobject response, complete22-call audit with16-task accounting."
+}

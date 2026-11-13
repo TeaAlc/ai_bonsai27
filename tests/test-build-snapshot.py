@@ -61,6 +61,7 @@ if args[0]=='build':
             key,value=args[index+1].split('=',1);labels[key]=value
     variant=os.environ.get('FIXTURE_VARIANT','ptq1_0')
     assert labels['io.bonsai.model.variant']==variant
+    assert labels['io.bonsai.backend.ada-profile']==os.environ.get('FIXTURE_ADA_PROFILE','ada')
     repository='localhost/bonsai2-27b-pq2-0' if variant=='pq2_0' else 'localhost/bonsai2-27b'
     assert [args[i+1] for i,arg in enumerate(args) if arg=='--tag']==[repository+':1.0.0',repository+':latest']
     model_file='Bonsai-2-27B-PQ2_0-MTP.gguf' if variant=='pq2_0' else 'Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf'
@@ -103,6 +104,55 @@ else:sys.exit(2)
     assert variant_receipt['model_revision']=='5edf5f552d45e40b81f0255a8bb443af35850722'
     assert variant_receipt['model_sha256']=='78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847'
     assert set(variant_receipt['inputs'])==set(receipt['inputs'])
+    # The experimental runtime is opt-in and keeps its exact source/profile receipt.
+    shutil.copy2(PROJECT/'tools/backend-profiles.json', repo/'tools/backend-profiles.json')
+    (repo/'entrypoint.sh').write_text('original committed content\n')
+    git('add', 'entrypoint.sh'); git('commit', '--quiet', '-m', 'fix: restore before experimental build')
+    sys.path.insert(0, str(PROJECT/'tools'))
+    from backend_profile import load
+    profile = load('ada-reasoning')
+    experimental = repo/'data/backends/ada-reasoning-source/runtime'
+    shutil.copytree(repo/'data/backends/ada-source/runtime', experimental)
+    tests = experimental/'TESTS'
+    tests.mkdir()
+    (tests/'test-reasoning-budget').write_text('fixture native test binary')
+    (tests/'reasoning-controls.log').write_text('Experimental control vocabulary, phase, margin, clone/copy/replay tests passed')
+    record = json.loads((experimental/'build.json').read_text())
+    record.update({key: profile[key] for key in ('source_revision', 'source_sha256', 'compiler_image', 'architectures')})
+    record['profile'] = 'ada-reasoning'
+    record['source_patches'] = [{'name': 'reasoning-controls', **profile['optional_source_patches']['reasoning-controls']}]
+    record['reasoning_controls_tests'] = {
+        'executable': 'TESTS/test-reasoning-budget',
+        'executable_sha256': hashlib.sha256((tests/'test-reasoning-budget').read_bytes()).hexdigest(),
+        'vocabulary': 'models/ggml-vocab-qwen35.gguf',
+        'vocabulary_sha256': '63ed952ff338996cf0bdf24a7b10015124273f75c6dc9bb427356aa3f67ec62c',
+        'log': 'TESTS/reasoning-controls.log',
+        'log_sha256': hashlib.sha256((tests/'reasoning-controls.log').read_bytes()).hexdigest()}
+    (experimental/'build.json').write_text(json.dumps(record))
+    entries = [hashlib.sha256(path.read_bytes()).hexdigest()+'  '+str(path.relative_to(experimental))
+               for path in sorted(experimental.rglob('*')) if path.is_file() and path.name != 'SHA256SUMS']
+    (experimental/'SHA256SUMS').write_text('\n'.join(entries)+'\n')
+    env['FIXTURE_VARIANT'] = 'ptq1_0'
+    env['FIXTURE_ADA_PROFILE'] = 'ada-reasoning'
+    result = subprocess.run([str(repo/'image_build.sh'), '--ada-reasoning-source'], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    experimental_receipt = json.loads((repo/'results/last-build.json').read_text())
+    assert experimental_receipt['ada_profile'] == 'ada-reasoning'
+    assert experimental_receipt['ada_source_build']['profile'] == 'ada-reasoning'
+    assert experimental_receipt['ada_source_build']['architectures'] == ['89-real']
+    assert experimental_receipt['ada_source_build']['source_revision'] == profile['source_revision']
+    assert json.loads((repo/'data/backends/ada-source/runtime/build.json').read_text())['source_revision'] != profile['source_revision']
+    # Disabling source runtimes must remove even an earlier experimental label.
+    shutil.copy2(PROJECT/'tools/backend-profiles.json', repo/'tools/backend-profiles.json')
+    (repo/'entrypoint.sh').write_text('original committed content\n')
+    git('add', 'entrypoint.sh'); git('commit', '--quiet', '-m', 'fix: restore before published-only build')
+    env['FIXTURE_ADA_PROFILE'] = 'none'
+    result = subprocess.run([str(repo/'image_build.sh'), '--ada-reasoning-source', '--published-only'],
+                            env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    published_receipt = json.loads((repo/'results/last-build.json').read_text())
+    assert published_receipt['ada_profile'] == 'none'
+    assert published_receipt['ada_source_build'] is None
     # The same project lock is honored by independent processes.
     command=['bash','-c','cd "$1"; source tools/project.sh; lock_project; echo start >> "$2"; sleep .2; echo end >> "$2"','test',str(repo),str(root/'events')]
     one=subprocess.Popen(command,env=env);two=subprocess.Popen(command,env=env)

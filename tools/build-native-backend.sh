@@ -3,9 +3,9 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 export TMPDIR=${TMPDIR:-/tmp/bonsai27}
-profile=${1:?Expected ada or blackwell}
+profile=${1:?Expected ada, blackwell or ada-reasoning}
 shift
-case "$profile" in ada|blackwell) ;; *) echo 'Error: unknown backend profile.' >&2; exit 2 ;; esac
+case "$profile" in ada|blackwell|ada-reasoning) ;; *) echo 'Error: unknown backend profile.' >&2; exit 2 ;; esac
 source data/logging.sh
 bonsai_init_logging "$profile-build"
 source tools/project.sh
@@ -25,6 +25,7 @@ jobs=${BONSAI_BUILD_JOBS:-8}
 resume=false
 mtp_probabilities=false
 reasoning_controls=false
+[[ "$profile" != ada-reasoning ]] || reasoning_controls=true
 if [[ "${1:-}" == --reasoning-controls && "$profile" == blackwell ]]; then
     reasoning_controls=true
     shift
@@ -35,7 +36,7 @@ if [[ "${1:-}" == --mtp-probabilities && "$profile" == blackwell ]]; then
 fi
 if (( $# == 0 )); then
     work=$(mktemp -d "$TMPDIR/$profile-source.XXXXXX")
-elif [[ "$profile" == blackwell ]] && (( $# == 2 )) && [[ "$1" == --resume ]]; then
+elif [[ "$profile" != ada ]] && (( $# == 2 )) && [[ "$1" == --resume ]]; then
     resume=true
     work=$(realpath -- "$2")
     temporary_root=$(realpath -- "$TMPDIR")
@@ -44,6 +45,8 @@ elif [[ "$profile" == blackwell ]] && (( $# == 2 )) && [[ "$1" == --resume ]]; t
 else
     if [[ "$profile" == blackwell ]]; then
         echo 'Usage: build-blackwell-backend.sh [--mtp-probabilities | --reasoning-controls] [--resume <temporary-build-directory>]' >&2
+    elif [[ "$profile" == ada-reasoning ]]; then
+        echo 'Usage: build-ada-reasoning-backend.sh [--resume <temporary-build-directory>]' >&2
     else
         echo 'Usage: build-ada-backend.sh' >&2
     fi

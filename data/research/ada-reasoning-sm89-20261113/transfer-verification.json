@@ -1,0 +1,9 @@
+{
+  "verified_at": "2026-11-13T10:17:28.338422+00:00",
+  "host": "mintai",
+  "models_sha256": {
+    "Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf": "1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685",
+    "Ternary-Bonsai-2-27B-mmproj-BF16.gguf": "e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7"
+  },
+  "result": "Exact pinned files; no inference result implied"
+}

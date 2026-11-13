@@ -1,0 +1,19 @@
+{
+  "kind": "primary-source-followup-not-host-measurement",
+  "reviewed_date": "2026-11-13",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2608.03401v1",
+      "title": "Shorter Reasoning, Earlier Answers? An Evaluation of Reasoning Interfaces",
+      "finding": "Qwen3-14B numeric/concision traces are shorter by12–17%, but matched-horizon accuracy gains are mixed. Concise early-answer wording has task-dependent results; announcing the matching number is not uniformly useful.",
+      "transfer_limit": "Mostly candidate-answer evaluations; neither this model nor complete synthetic proofs/software. Report completed-answer quality, not just shorter unfinished traces."
+    },
+    {
+      "url": "https://aclanthology.org/2026.acl-long.917.pdf",
+      "title": "Merlin’s Whisper: Enabling Efficient Reasoning in Large Language Models via Black-box Persuasive Prompting",
+      "finding": "Prompt search on four mathematical benchmarks reports37% average token reduction for Qwen3-14B. Generalization to this deployment and the strict quality target remains unmeasured.",
+      "method_limit": "AppendixA includes counterfactual authority/evidence prompts. Do not import fabricated empirical claims into the product instruction. A truthful requirement-preserving instruction is a different, separately tested intervention."
+    }
+  ],
+  "astra_review": "Prioritize the already registered final-concision gate. Suppressing repeated internal reasoning would remove necessary public proofs. No convincing distinct cheap candidate beyond the conditional component; do not repeat algorithm-only/Caveman tests under a new name."
+}

@@ -1,0 +1,36 @@
+{
+  "reviewed_on": "2026-11-13",
+  "kind": "primary-source-methodology-review; no local inference result",
+  "sources": [
+    {
+      "title": "GLOBE: Geometry-Led Online Behavioral Early Exit via Unit-Sphere Trajectories",
+      "url": "https://arxiv.org/html/2610.25970v1",
+      "summary": "Early trial answers test prefix readiness; later segment embeddings detect repeated direction reversals with little net progress. Published output-token reductions count retained output, excluding discarded trials. The reference uses a separate 8B encoder; a 0.6B ablation exists. Some individual model/task cells lose more than 0.5 percentage points.",
+      "local_inference": "A shadow diagnostic could test whether long Bonsai traces circle after sufficient information appears. A full controller would require exact prefix continuation, every generated trial/overshoot token charged, and CPU-encoder overhead included on both deployment hosts. Existing punctuation grace is simpler and remains the next candidate. No paper savings are treated as Bonsai measurements."
+    },
+    {
+      "title": "Confidence Leaps in LLM Reasoning: Early Stopping and Cross-Model Transfer",
+      "url": "https://aclanthology.org/2026.eacl-short.43.pdf",
+      "summary": "The method probes multiple-choice answer distributions after reasoning chunks and stops on a probability jump. Reported thresholds maximize evaluated accuracy; cited token savings concern the triggered subset, with low coverage in some cells. The paper leaves open-ended generation extension to future work.",
+      "local_inference": "Do not use subset savings as whole-suite savings or tune a stopping threshold on private benchmark correctness. Open proof, code and philosophy tasks need a different readiness observable. Shadow analysis and separate synthetic calibration would be required before any online use."
+    }
+  ],
+  "status": "Miraculix feedback received; fixed segment shadow diagnostic registered, no semantic stopping selected.",
+  "additional_review": [
+    {
+      "title": "ConPress",
+      "url": "https://arxiv.org/html/2602.01472v2",
+      "interpretation": "Miraculix identifies a multi-question inference compression effect; headline training results and first-question-only length are not all-generated single-request savings. Consider only genuinely co-arriving independent requests with every answer, packing overhead and queueing delay counted. Not selected for the current single-request objective."
+    },
+    {
+      "title": "CALM",
+      "url": "https://arxiv.org/html/2610.25908v1",
+      "interpretation": "Consensus probes and reflection-marker masking overlap documented local experiments; not selected as a distinct low-integration lead."
+    },
+    {
+      "title": "PUMA",
+      "url": "https://arxiv.org/html/2605.17672v1",
+      "interpretation": "A trained redundancy detector and repeated answer probes add data/integration costs; code text consistency is not correctness. Not selected."
+    }
+  ]
+}

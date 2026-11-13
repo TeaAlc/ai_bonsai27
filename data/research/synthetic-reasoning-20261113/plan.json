@@ -1,0 +1,30 @@
+{
+  "kind": "synthetic-development-only",
+  "registered_at": "2026-11-13T09:04:19.814727+00:00",
+  "policies": [
+    "baseline",
+    "bounded-delimiter",
+    "bounded-fallback-margin12-128"
+  ],
+  "fixture_sha256": "5058074e6da99e1ee3242f535ecf7aa5af6d948ae3cb5d878d6045602ba7fcd8",
+  "tasks_per_policy": 60,
+  "excluded_warmups_per_policy": 6,
+  "reasoning_effort": "medium",
+  "reasoning_budget": 128,
+  "temperature": 0,
+  "seed": 4711,
+  "cache_prompt": true,
+  "max_tokens_per_attempt": 8192,
+  "aggregate_budget_notice": "Existing reference cascades retain their per-attempt caps; all generated costs are summed. This is not an 8192-token aggregate cap.",
+  "task_generation_deadline_seconds": 240,
+  "suite_deadline_seconds": 7200,
+  "synthetic_deadline_notice": "Synthetic hard-proof study only; original60/120 ceilings unchanged.",
+  "order": "Fixed full-suite baseline, bounded, sparse fallback; later confirmation reverses order.",
+  "quality": "Unknown until isolated software checks and two blinded substantive reviews.",
+  "new_candidates": [
+    "Bounded structural-boundary grace, pending functional probes and reference diagnosis.",
+    "Optional code syntactic completion reserve only if grade-free opportunities exist."
+  ],
+  "promotion_gate": "Exploratory: zero additional paired losses and at least5% lower generated tokens and task time versus bounded; repeat against strongest reference, population0.5pp unproved.",
+  "raw_root": "results/synthetic-reasoning-20261113"
+}

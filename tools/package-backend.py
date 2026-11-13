@@ -47,6 +47,7 @@ licenses = {
 for name, source in licenses.items():
     shutil.copy2(source, root / 'LICENSES' / name)
 record = {
+    'profile': sys.argv[2],
     'source_patches': patches,
     **{key: profile[key] for key in ('source_revision', 'source_sha256', 'compiler_image', 'architectures')},
     'cmake_cache': (work / 'build/CMakeCache.txt').read_text(),

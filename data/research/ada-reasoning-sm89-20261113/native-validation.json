@@ -1,0 +1,32 @@
+{
+  "recorded_at": "2026-11-13T10:40:19.046926+00:00",
+  "kind": "Excluded native build and CUDA operation validation, not model benchmark",
+  "host": "mintai",
+  "gpu": "RTX 4070 Ti Super",
+  "compute_capability": "8.9",
+  "profile": "ada-reasoning",
+  "native_reasoning_budget_tests": 12,
+  "cuda_operation_tests_passed": 257,
+  "cuda_operation_tests_total": 257,
+  "operation_filter": {
+    "backend": "CUDA0",
+    "operations": [
+      "MUL_MAT",
+      "MUL_MAT_ID"
+    ],
+    "type_a": "ptq1_0"
+  },
+  "notes": [
+    "Experimental vocabulary, phase, margin, clone/copy/replay and UTF-8 checks passed.",
+    "Fresh SM89 compilation; no Blackwell object reuse.",
+    "UI build attempted pinned asset download and then latest fallback; do not claim fully pinned UI assets or bitwise reproducibility.",
+    "No end-to-end API quality or speed conclusion from native tests."
+  ],
+  "raw_evidence": "results/synthetic-reasoning-20261113/remote-mintai-native",
+  "files": {
+    "SHA256SUMS": "7a9493784da64c5d4752d14c23aab98cd83e028d56dbbab7a6485c0fbfaf357d",
+    "ada-reasoning-ops.log": "93090fc7204288562ec7d66a9fbb6f4b4cce5dd29f2dfd757c67445458005a00",
+    "ada-reasoning-build.log": "06d5f15dd696f5ca6ca66783b2bece52bb99fedce94a42eb5ba7036174ed59e3",
+    "build.json": "596d694c50100da50314127274e90d09a430e94b18af88c565f4b64d15ac413d"
+  }
+}

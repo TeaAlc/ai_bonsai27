@@ -1,0 +1,413 @@
+{
+  "completed_at": "2026-11-13T13:05:12.600796+00:00",
+  "platform": "sm89",
+  "source_bindings": {
+    "results/final-concision-component-20261113/remote/sm89-baseline/evidence-index.json": "e03f6e0afa66811c0f92437ee67d0e2b4ef4df2f08d3d9216548b8cd70b90ce7",
+    "results/final-concision-component-20261113/remote/sm89-final-concision/evidence-index.json": "483ea26b93c9891a4c74ef799d876ed753a7ce4d5a3342f8ca56807717a0e5b4"
+  },
+  "notice": "Phase counts are separate-text retokenization estimates with boundary/special-token residuals. Actual API completion usage alone counts all generated work; do not add estimates to it. Diagnostic only, no grade changes.",
+  "arms": {
+    "baseline": {
+      "tasks": 16,
+      "actual_all_generated_tokens": 32866,
+      "estimated_reasoning_tokens": 24017,
+      "estimated_visible_tokens": 8801,
+      "actual_minus_phase_estimates": 48
+    },
+    "final-concision": {
+      "tasks": 16,
+      "actual_all_generated_tokens": 68720,
+      "estimated_reasoning_tokens": 65586,
+      "estimated_visible_tokens": 3101,
+      "actual_minus_phase_estimates": 33
+    }
+  },
+  "rows": [
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/proof/finite-union-bound",
+      "finish": "stop",
+      "actual_all_generated_tokens": 935,
+      "retokenized_estimates": {
+        "reasoning": 638,
+        "visible": 294
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "2797db1b8cd0eecfe2f5a5159fac2202cfd878dee7c613e5179d908a73d96412"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/proof/square-parity",
+      "finish": "stop",
+      "actual_all_generated_tokens": 477,
+      "retokenized_estimates": {
+        "reasoning": 221,
+        "visible": 253
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "3f1fb6c52be7591adfb9a3cfe61fff4ca7b7d4687f72a57de49b1050bda10ef1"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/proof/interval-helly",
+      "finish": "stop",
+      "actual_all_generated_tokens": 4890,
+      "retokenized_estimates": {
+        "reasoning": 3929,
+        "visible": 958
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "2936a916c039bc918a4cb4b900ada7c88ed567d00c1d4bd085876c97ba8bc051"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/proof/divisor-totient",
+      "finish": "stop",
+      "actual_all_generated_tokens": 2159,
+      "retokenized_estimates": {
+        "reasoning": 1196,
+        "visible": 960
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "341417d525bc542479e9a32d9992e51df1883e3c32c5153276a56637909a52c0"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/software/adjacent-runs",
+      "finish": "stop",
+      "actual_all_generated_tokens": 551,
+      "retokenized_estimates": {
+        "reasoning": 450,
+        "visible": 98
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "de95f4a5141701deb53f4fa5816ab89c49b440cc8ab7812e8e3aea687e500fbb"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/software/clamp-values",
+      "finish": "stop",
+      "actual_all_generated_tokens": 478,
+      "retokenized_estimates": {
+        "reasoning": 426,
+        "visible": 49
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "3c5c3912e8ee019dcce4e9a2cb1bbbf67beeb306468d47d6ae16aec7bdc8e4f3"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/software/rotate-copy",
+      "finish": "stop",
+      "actual_all_generated_tokens": 1052,
+      "retokenized_estimates": {
+        "reasoning": 992,
+        "visible": 57
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "1382f5671bb9889859b0b308c4a8561b985850ba9bdb7e9cda0abddb0dc1841f"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/software/first-mismatch",
+      "finish": "stop",
+      "actual_all_generated_tokens": 1413,
+      "retokenized_estimates": {
+        "reasoning": 1321,
+        "visible": 89
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "f52c4c00e6feea56a2338dec5100a2fe59c40cd7838d6d02400aa3c76312675e"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/software/prefix-evaluator",
+      "finish": "stop",
+      "actual_all_generated_tokens": 3879,
+      "retokenized_estimates": {
+        "reasoning": 3595,
+        "visible": 281
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "85cf725587527adacebbaa1a073728d0f634a4b124071d7189d3897d5bb845a3"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/software/sliding-limiter",
+      "finish": "stop",
+      "actual_all_generated_tokens": 2716,
+      "retokenized_estimates": {
+        "reasoning": 2454,
+        "visible": 259
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "cdc4149d74753e53fe6be75ca027914fa32c9fa0a330271f88ef0a667335cd43"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/software/dependency-layers",
+      "finish": "stop",
+      "actual_all_generated_tokens": 1980,
+      "retokenized_estimates": {
+        "reasoning": 1677,
+        "visible": 300
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "745af068ac4c942908230c2b9cec3f607ca72243b8f9c7cb603c3cf754e89be4"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/software/sparse-polynomial",
+      "finish": "stop",
+      "actual_all_generated_tokens": 2123,
+      "retokenized_estimates": {
+        "reasoning": 1882,
+        "visible": 238
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "6613aec92aee1b6508780c839bfc54129e09029fe49b548a2b4571ec0ab0c1e7"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/philosophy/valid-versus-sound",
+      "finish": "stop",
+      "actual_all_generated_tokens": 1138,
+      "retokenized_estimates": {
+        "reasoning": 677,
+        "visible": 458
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "93517af1cb6bf7c84ada6bf3c04d44b338bc56eb5e479cff5759318628fd3d34"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/easy/philosophy/descriptive-normative",
+      "finish": "stop",
+      "actual_all_generated_tokens": 942,
+      "retokenized_estimates": {
+        "reasoning": 455,
+        "visible": 484
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "9fe7dfac27a0a642f2729cd0d084cd0b396337b239c34e3904675f14b6f874e9"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/philosophy/sorites",
+      "finish": "stop",
+      "actual_all_generated_tokens": 4703,
+      "retokenized_estimates": {
+        "reasoning": 2243,
+        "visible": 2457
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "509a61a833c20d01388580de0517a1374dbc4618a56b39cd3671dc708f59f9a9"
+    },
+    {
+      "arm": "baseline",
+      "case_id": "concision/hard/philosophy/peer-disagreement",
+      "finish": "stop",
+      "actual_all_generated_tokens": 3430,
+      "retokenized_estimates": {
+        "reasoning": 1861,
+        "visible": 1566
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "993ef7c0c3200b9468102e42e4dd7f2796e29e084d06f5087d816a2d5b65aa51"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/proof/finite-union-bound",
+      "finish": "stop",
+      "actual_all_generated_tokens": 1185,
+      "retokenized_estimates": {
+        "reasoning": 809,
+        "visible": 373
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "c8768a3e32d573b7031af546d9bfae23124d567f13144bebbace663fe5b5711e"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/proof/square-parity",
+      "finish": "stop",
+      "actual_all_generated_tokens": 312,
+      "retokenized_estimates": {
+        "reasoning": 154,
+        "visible": 155
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "845c5896e53edff451b2c6a127bd0a308322a4d618f95ac2f282e6902a012d44"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/proof/interval-helly",
+      "finish": "stop",
+      "actual_all_generated_tokens": 6596,
+      "retokenized_estimates": {
+        "reasoning": 6215,
+        "visible": 378
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "c5d0a9c1f6a28a950fb1957ea9545602178947ae632c70df416818ab0bc7deee"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/proof/divisor-totient",
+      "finish": "stop",
+      "actual_all_generated_tokens": 2042,
+      "retokenized_estimates": {
+        "reasoning": 1315,
+        "visible": 724
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "b6a6bd4cc314d395ebcf612ff09b85e39ff78e0fce81d1615093b03da7f00420"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/software/adjacent-runs",
+      "finish": "stop",
+      "actual_all_generated_tokens": 721,
+      "retokenized_estimates": {
+        "reasoning": 613,
+        "visible": 105
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "035b267afe6aa5c196939af5cf6a82def1e9aa43291c59533b8c63c7291e08f2"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/software/clamp-values",
+      "finish": "stop",
+      "actual_all_generated_tokens": 550,
+      "retokenized_estimates": {
+        "reasoning": 494,
+        "visible": 53
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "9cefb9853bbdfb15fa2d9a54025b39f314a8fec366dcc07eeb1b1c338a9552ec"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/software/rotate-copy",
+      "finish": "stop",
+      "actual_all_generated_tokens": 1016,
+      "retokenized_estimates": {
+        "reasoning": 958,
+        "visible": 55
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "fe252e1ab8f4be6d6768719af9fbe2db04f6b53a605108fff54ae3eda34a723f"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/software/first-mismatch",
+      "finish": "stop",
+      "actual_all_generated_tokens": 7227,
+      "retokenized_estimates": {
+        "reasoning": 7068,
+        "visible": 156
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "d5d482ca1625f34fc3e27b361aa19649ff1303bfc93c7321d1919a6a2a19fedd"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/software/prefix-evaluator",
+      "finish": "length",
+      "actual_all_generated_tokens": 8192,
+      "retokenized_estimates": {
+        "reasoning": 8192,
+        "visible": 0
+      },
+      "actual_minus_phase_estimates": 0,
+      "raw_sha256": "4f8f461e0950dbadbac57cbad8aa5e81c9c6c1f28438b3ae8b764cf91bab45ca"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/software/sliding-limiter",
+      "finish": "length",
+      "actual_all_generated_tokens": 8192,
+      "retokenized_estimates": {
+        "reasoning": 8192,
+        "visible": 0
+      },
+      "actual_minus_phase_estimates": 0,
+      "raw_sha256": "224dfd4fcec40acd5b885c5c2d1c7ac758c35c5ac6aa215737e19aa3612c6f14"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/software/dependency-layers",
+      "finish": "length",
+      "actual_all_generated_tokens": 8192,
+      "retokenized_estimates": {
+        "reasoning": 8192,
+        "visible": 0
+      },
+      "actual_minus_phase_estimates": 0,
+      "raw_sha256": "226f44dc94b4ba560601255a1317d3dd0094309d87e39663b8cddb7f1ddc6eb8"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/software/sparse-polynomial",
+      "finish": "length",
+      "actual_all_generated_tokens": 8192,
+      "retokenized_estimates": {
+        "reasoning": 8192,
+        "visible": 0
+      },
+      "actual_minus_phase_estimates": 0,
+      "raw_sha256": "e42c9c06906f0c984d9d0dc7ba347629d3adb84ed0341539f223b3f0d43cce4c"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/philosophy/valid-versus-sound",
+      "finish": "stop",
+      "actual_all_generated_tokens": 539,
+      "retokenized_estimates": {
+        "reasoning": 354,
+        "visible": 182
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "820038ebba98a4d9cbee45044cd7136130ac8ee4ffcbc6a87d5e27f312c8b777"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/easy/philosophy/descriptive-normative",
+      "finish": "stop",
+      "actual_all_generated_tokens": 668,
+      "retokenized_estimates": {
+        "reasoning": 437,
+        "visible": 228
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "3a0079fbb7cec9aa599aed85db5804b2ba0536bf7eb0d2aa3344d29e8bae67f3"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/philosophy/sorites",
+      "finish": "length",
+      "actual_all_generated_tokens": 8192,
+      "retokenized_estimates": {
+        "reasoning": 8192,
+        "visible": 0
+      },
+      "actual_minus_phase_estimates": 0,
+      "raw_sha256": "3961d9f703c810513407281bb4ee05277ab0ed4a76281f41262774873be662dc"
+    },
+    {
+      "arm": "final-concision",
+      "case_id": "concision/hard/philosophy/peer-disagreement",
+      "finish": "stop",
+      "actual_all_generated_tokens": 6904,
+      "retokenized_estimates": {
+        "reasoning": 6209,
+        "visible": 692
+      },
+      "actual_minus_phase_estimates": 3,
+      "raw_sha256": "5dc1a39c7dd00a436e7db3181e7b9eb3e23e48e77ca6ea2aa428378994f52ef6"
+    }
+  ],
+  "evidence_index_sha256": "b266bb0a815d929fdbf01a73ae87e8fe8918992565580686ae1531d42f516228",
+  "local_raw_directory": "results/final-concision-component-20261113/sm89-phase-diagnostic"
+}

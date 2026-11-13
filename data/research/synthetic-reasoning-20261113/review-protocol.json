@@ -1,0 +1,13 @@
+{
+  "scope": "Offline quality assessment of final visible answers, never an online stopping oracle",
+  "software": "All20 per arm: unchanged private executable checks in the existing restricted Python container, trusted completion marker, checksum-bound source and outcomes",
+  "prose": "All40 per arm: two independently instructed reviewers, root Codex and Miraculix (Astra medium), using anonymized packets without policy, costs, reasoning trace, cap or designed difficulty",
+  "review_unit": "Identical visible answers to identical checksum-bound tasks may share one blinded review; retain private aliases for every source answer. No outcome-based selection or deduplication.",
+  "criteria": "Score each declared criterion 0 missing/incorrect, 1 partial/unclear, or2 satisfied; record critical errors, binary task-solved judgment and a concise substantive rationale. Accept valid alternative proofs and philosophical positions.",
+  "quality_acceptance": "The requested task is solved, all criteria satisfied and no critical error. A cap or normal finish is separately reported; neither substitutes for substantive grading.",
+  "independence": "Each reviewer writes grades without seeing the other grades or the private source mapping. Compare only after both are committed to saved files. Resolve substantive disagreement before revealing policy identities.",
+  "disagreements": "Retain both original grades, reconciliation rationale, final grade and pre-reconciliation disagreement rate. A consensus of model reviewers remains a fallible proxy, not verified population accuracy.",
+  "missingness": "Missing substantive reviews remain unknown. Do not infer overall60 accuracy from only20 software checks or from normal-completion counts.",
+  "integrity": "Do not change prompts, assertions, rubric, extraction or online policy in response to private grades during an experiment. A corrected invalid fixture requires a new version and separately identified rerun.",
+  "cost_boundary": "Offline grading is separate from deployed Bonsai task inference. Every online generation or stop-judge call would be charged in task costs; no such extra judge is used in the reference policies."
+}

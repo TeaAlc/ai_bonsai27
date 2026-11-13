@@ -27,6 +27,9 @@ optional_build = None
 if (optional_backend / 'SHA256SUMS').is_file():
     inputs['ada-source'] = hashlib.sha256((optional_backend / 'SHA256SUMS').read_bytes()).hexdigest()
     optional_build = json.loads((optional_backend / 'build.json').read_text())
+ada_profile = optional_build.get('profile', 'ada') if optional_build is not None else 'none'
+if labels.get('io.bonsai.backend.ada-profile') != ada_profile:
+    raise ValueError('Image Ada profile label differs from packaged backend provenance')
 blackwell_backend = root / 'data/backends/blackwell-source/runtime'
 blackwell_build = None
 if (blackwell_backend / 'SHA256SUMS').is_file():
@@ -40,7 +43,7 @@ record = {'schema': 1, 'image_id': 'sha256:' + image['Id'].removeprefix('sha256:
           'model_sha256': labels.get('io.bonsai.model.sha256'),
           'source': expected['org.opencontainers.image.source'],
           'built_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-          'inputs': inputs, 'ada_source_build': optional_build, 'blackwell_source_build': blackwell_build, 'containerfile': (root / 'Containerfile').read_text(),
+          'ada_profile': ada_profile, 'inputs': inputs, 'ada_source_build': optional_build, 'blackwell_source_build': blackwell_build, 'containerfile': (root / 'Containerfile').read_text(),
           'backend_pins': (root / 'tools/backend-artifacts.sh').read_text(),
           'model_pins': (root / 'data/models/download.sh').read_text().split('# A directory lock')[0],
           'semrel_pins': (root / 'tools/semrel/artifacts.sh').read_text(),

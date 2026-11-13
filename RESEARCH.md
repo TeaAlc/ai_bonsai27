@@ -1,10 +1,26 @@
 # Reasoning efficiency experiment log
 
-Updated: 2026-11-13. The earlier 60-task batch and deployment-shape confirmation
-are complete. The user has requested a new 120-task evaluation of the same six
-fixed configurations. The original 50% generation-saving target remains unmet.
+Updated: 2026-11-13. The earlier original60 and expanded original120 comparisons
+are complete. Current work uses a separate synthetic60 development fixture
+(30 easy, 30 hard) and prepares an isolated SM89 runtime for the second actual
+deployment target. Both this WSL host and the Linux VM require their own measured
+comparisons; other deployment machines remain untested. The original 50%
+generation-saving target remains unmet. Historical snapshots below retain their
+original cohorts and accounting boundaries; current experiments are appended.
 This file records hypotheses, changes, evidence and decisions after each experiment,
 in English following repository policy.
+
+Current13November snapshot: original120 interval128 remains115/120 at80386
+generated tokens versus original baseline114/120 at96443 (16.65% fewer).
+The separate synthetic60 boundary-grace candidate fails on both platforms:
+WSL40/60 versus44/60 baseline and SM89 41/60 versus45/60, with higher costs.
+The new sixteen-task final-concision component also fails its SM89 screen:
+68720 versus32866 generated tokens, with two paired quality losses despite
+a net10/16 versus9/16 full passes. Its local counterpart times out incomplete,
+with38942 known returned tokens before the unreturned call, already above the
+full16 baseline35783. See the
+dated final entries and the [synthetic report](docs/research/synthetic-reasoning-60.md).
+Historical sections below are not the current leaderboard.
 
 ## Latest completed matched repeat
 
@@ -3708,3 +3724,617 @@ Post-inference validation passes the full offline regression suite, Python AST
 and Bash syntax checks, public-request/warmup export and git diff whitespace
 checks. The full log checksum and commands are retained in post-validation.json.
 The documentation bundle now includes both new study guides.
+
+## 2026-11-13 synthetic reference experiment preregistration
+
+Following the user-approved plan and Miraculix review, freeze three unchanged
+reference policies on all synthetic60 tasks: baseline, bounded-delimiter with
+reasoning budget128, then bounded-fallback-margin12-128. Each arm retains six
+excluded domain/tier warmups, medium thinking, temperature0, seed4711, cache
+enabled and8192 per-attempt completion cap. All cascade attempts are charged;
+8192 is not silently relabeled an aggregate task cap. The shared task generation
+deadline is240 seconds. Synthetic hard proofs have their own7200-second suite
+ceiling; original60/120 benchmark limits remain unchanged. Seven new offline
+accounting/evidence tests and four existing fallback tests pass before inference.
+
+A separate identified inference adapter preserves original controllers and
+snapshots their sources, public requests, raw attempt returns, usage, timings,
+server identity/logs and GPU telemetry. It never grades online or transmits
+private evaluation criteria. Normal completion and token caps are execution
+outcomes, not substantive quality. Grade software after the inference cohort;
+proof/philosophy require two blinded independent reviews before policy selection.
+The proposed boundary-grace and optional syntax-reserve mechanisms are not yet
+implemented or measured. Frozen protocol: data/research/synthetic-reasoning-20261113/plan.json.
+
+### Reference cohort supervisor recovery
+
+The conversation daemon restarted during excluded baseline warmups. The owned
+benchmark worker and timeout survived; only its queue supervisor was lost.
+A detached recovery supervisor attaches to that exact worker, checks finalized
+evidence, and starts the remaining two predeclared arms only after baseline
+audit success. No task, warmup or measured request was repeated or discarded.
+
+### Additional primary-source review during reference inference
+
+Reviewed four recent primary papers without changing any active experiment.
+The early-stopping audit (https://arxiv.org/html/2611.00166v1) motivates measuring
+post-stop answer leakage and retained justification, not just final labels.
+OTBench/STP (https://arxiv.org/html/2610.13570v1) offers an offline retained-prefix
+oracle diagnostic; oracle-selected exits must never be presented as deployable
+policy results. TRACE (https://arxiv.org/abs/2604.17304) aggregates temporal
+consistency/confidence, but its reported quality tolerance is looser than our
+0.5-point target and probe costs need full accounting. CRATER
+(https://arxiv.org/abs/2611.05860) separates correct/incorrect completion from
+unfinished censored responses, useful for later calibrated routing; this small
+synthetic development set cannot establish its calibration. These are external
+research findings, not measured improvements on this host. Metadata and limited
+project-specific paraphrases are retained in literature.json.
+
+### Boundary-grace design review and reference progress (not a completed experiment)
+
+Miraculix found no controller accounting or routing blocker in the temporary
+punctuation-grace draft. Its proposed first-attempt settings are native budget256,
+minimum0, check interval128 and a large finite end margin. The native interval
+counts accepted generated reasoning tokens, whereas the hard budget includes
+reasoning prefill. This is approximate token-ending punctuation detection,
+not semantic readiness or calibrated DeepConf confidence. Decimal points,
+abbreviations, code and punctuation inside a token are known limitations.
+Natural earlier closing remains possible. The first completion cap stays512;
+the original baseline fallback is unchanged and every returned attempt is charged.
+Five temporary offline tests pass for exact requests, all-attempt accounting,
+unsafe-return aborts, public-risk fallback and transcript tampering. No candidate
+inference has been issued, and these tests demonstrate no efficiency gain.
+
+The unchanged baseline has already produced two8192-token hard-proof caps with
+no visible answer, so the synthetic suite does expose the intended unfinished
+reasoning failure. These are partial execution diagnostics, not a60-task quality
+result. The running reference source snapshots remain unchanged. Final visible
+answers will be graded only after the three-arm inference cohort; private
+rubrics and executable checks never enter online decisions.
+
+### Offered secondary GPU VM: read-only preflight
+
+The user offered an Ada GPU VM for parallel experiments. SSH and rootless
+Podman work, but the offered guest currently exposes no NVIDIA PCI device,
+GPU device files, NVIDIA/nouveau kernel module, nvidia-smi or libcuda. No
+remote model download, package installation or runtime change was attempted.
+GPU provisioning or a corrected host is required before remote inference;
+the local frozen cohort continues unchanged. Any later remote comparison must
+measure both reference and candidate on that same device with its own warmups
+and identity. Do not pool latencies across the Blackwell and Ada hosts.
+Local ignored preflight evidence contains no authentication material.
+
+### Synthetic reference experiment1: baseline completed
+
+The unchanged baseline completed all60 measured tasks and six excluded warmups
+at2026-11-13T09:51:08Z. The evidence audit passes full coverage, frozen sources,
+actual requests, per-attempt costs, checksums and idle runtime boundaries.
+Measured totals are120,379 generated tokens and2626.268 task-generation seconds;
+58 tasks finish normally and two hard proofs reach8192 with no visible answer.
+There are no unknown-cost tasks. These are execution results; isolated software
+grading and both blinded prose reviews are still pending, so no60-task quality
+score or optimization gain is claimed. Bounded-delimiter128 starts next with
+its own six excluded warmups. Checksum-bound summary: baseline-execution.json.
+
+### 2026-11-13: Corrected deployment VM and isolated SM89 build preparation
+
+The user corrected the SSH destination to `codex@mintai` and identified it as a future deployment host. Read-only driver API checks succeeded on an RTX 4070 Ti Super (SM89), with 16,376 MiB total VRAM and 15,923 MiB free, no compute processes, and rootless Podman 6.1.4. A disposable NVIDIA CUDA container also accessed the GPU through CDI. The earlier `pi@mint-box-2024` observation remains a separate, unsuitable host preflight. No credentials are retained. Raw corrected-host preflight is under the ignored synthetic run evidence.
+
+The existing built image and pinned model files are being transferred without altering the local running reference cohort. The user explicitly approved project history transfer after automatic review initially rejected the broader history payload. Miraculix's source review found explicit SM89 support in the newer Prism pin, architecture guards around SM120-specific operations, and architecture-independent reasoning control changes. This is feasibility evidence, not a completed SM89 runtime validation.
+
+An opt-in `ada-reasoning` build profile now uses the newer verified source pin and unchanged mandatory controls patch with `89-real`; the original Ada and Blackwell profiles remain unchanged. Its output has a separate directory and explicit profile provenance, rejects unpatched or cross-profile resumed builds, and is selected for an image only by `--ada-reasoning-source`. Fresh compilation, bound native tests, all-CUDA0 runtime checks and API gates remain required before measured inference. Same-device warmed baseline/candidate comparisons will be reported separately from the Blackwell host.
+
+Deployment scope clarification: both the current WSL host and the SM89 Linux VM are intended deployment systems; other user machines are currently unavailable. Optimization acceptance must preserve each tested runtime contract and use per-device warmed comparisons. Portability to the unavailable machines remains untested. Ancillary model/image transfers occurred during the first bounded synthetic arm; any promising timing conclusion requires the predeclared reverse-order confirmation with these transfers complete.
+
+SM89 tooling review: Miraculix found no blocking patch-selection, architecture-labeling or resume-object reuse issue. Two provenance improvements were applied: a disabled Ada source now has image profile `none`, and the atomic build receipt rejects any profile label inconsistent with its packaged build inventory. The image snapshot fixture checks default Ada, explicit experimental Ada, and disabling a previously selected experiment; it preserves the original runtime directory. Four experimental-profile tests cover exact mandatory patches, cross-profile resume rejection and mislabeled image receipt rejection. These are tooling fixtures, not GPU inference measurements.
+
+The model transfer to mintai completed with both exact pinned SHA256 values verified remotely. The unchanged existing image loaded with the same image ID `011a6824…`. The first VM container is an explicitly excluded stock-backend functional check, not a timing arm; the isolated SM89 controls compilation continues separately. All measured VM runs must wait until build/transfer work and the functional container have finished.
+
+The stock SM89 functional check passed three separate public probes: arithmetic68, exact Unicode49 and Python-source syntax41 generated tokens, each with nonempty reasoning and normal completion (158 excluded generated tokens total). IPv4 localhost, IPv6 localhost and a non-loopback IPv4 host endpoint all returned healthy status. Identified argv retains context32000, CUDA0/all-layer/no-fit settings, MTP2, Flash Attention, q8 caches and CPU vision. The source was parsed but not executed; this is not a coding benchmark score. Raw evidence and index were copied back and every listed checksum verified. The owned functional container was then stopped. The separate newer-source SM89 controls compilation remains in progress; no optimized VM quality or speed outcome exists yet.
+
+### Deployment scope review: WSL and Linux VM are both targets
+
+The user explicitly confirmed both hosts as deployment targets, with additional
+machines unavailable here. Miraculix reviewed the comparison plan independently:
+require per-device references, functional gates, excluded warmups, paired losses
+and reverse-order confirmation. Neither identical model files nor greedy decoding
+implies identical generated paths across GPU architectures. Once both identified
+cohorts exist, compare unchanged baseline outputs and cap/fallback events across
+devices descriptively; this can distinguish changed starting trajectories from
+controller effects. Compare accepted token IDs only where actually retained;
+otherwise report text identity and actual usage without claiming token identity.
+Do not pool host latencies or claim untested-machine portability. Zero observed
+losses on synthetic60 does not establish the requested population tolerance of
+0.5 percentage points. This review changes no active reference requests, controls,
+quality criteria or candidate selection rule.
+
+### Additional primary-source review while references run
+
+[GLOBE](https://arxiv.org/html/2610.25970v1) suggests separating early
+answer-readiness trials from later trajectory stagnation. Its headline token
+metric excludes discarded trials; importing that percentage would violate our
+all-generated accounting. The extra encoder and continuation machinery also
+need measured overhead. [Confidence Leaps](https://aclanthology.org/2026.eacl-short.43.pdf)
+uses multiple-choice answer distributions, accuracy-selected thresholds and
+triggered-subset savings, so it does not directly solve open generation here.
+Miraculix is reviewing a possible shadow diagnostic; the registered boundary
+candidate and active references remain unchanged. See literature-followup.json.
+
+### SM89 native controls build and CUDA operation gate completed
+
+The isolated `ada-reasoning` runtime finished fresh compilation on mintai at
+2026-11-13T10:34:56Z. Its native vocabulary, phase, margin, clone/copy/replay,
+12 reasoning-budget cases and UTF-8 checks pass. A separate disposable CUDA0
+operation invocation passes all257 selected PTQ1_0 MUL_MAT/MUL_MAT_ID cases,
+including odd dimensions and Bonsai-sized shapes. CPU was explicitly skipped.
+Exact source, mandatory patch, compiler and architecture provenance remain in
+build.json; native-validation.json binds the copied build/operation evidence.
+This is functional native evidence, not an inference quality or speed result.
+
+The build unexpectedly attempts a pinned UI asset and then successfully downloads
+the latest UI fallback. Its UI assets are therefore not fully pinned; do not
+claim bitwise reproducibility. Native source and controls provenance are retained.
+The project image-build script now builds the explicitly selected experiment;
+API validation is still pending. No local reference inference source changed.
+
+### Synthetic reference experiment2: bounded-delimiter completed, higher total cost
+
+All60 measured tasks and six excluded warmups completed and passed the evidence
+audit at2026-11-13T10:41Z. Bounded-delimiter128 uses122,844 generated tokens and
+2852.768 task-wall seconds, versus120,379 and2626.268 for the unchanged reference:
+2.05% more generated tokens and8.62% more time. Timing has the documented ancillary
+transfer confound; the returned token accounting is unaffected. Both arms have58
+normal finishes and two terminal caps; these are not accuracy scores. Software
+execution and the two blinded prose reviews remain pending. The third frozen
+reference arm now runs with its own excluded warmups.
+
+There are38 multi-attempt tasks,37 with a first cap. Retried first attempts cost
+19,368 tokens and their fallbacks96,684. Every hard proof and every hard philosophy
+first attempt caps. Software has lower generated totals, while proof and philosophy
+have higher totals; no quality conclusion follows. This diagnoses a possible
+visible-answer headroom problem in the512-token first completion, rather than
+establishing that all extra reasoning is necessary. The historical room1024 coding
+losses still prohibit assuming that simply widening the first cap is safe.
+See bounded-delimiter-execution.json, bounded-fallback-costs.json and the grade-free
+bounded-cap-phase-diagnostic.json. No active request, grading rule or registered
+boundary-grace candidate was changed after this observation.
+
+All37 first caps already contain visible answer text. This establishes that output
+had begun; no exact channel token boundary is reconstructed. Miraculix points out
+that the historical room1024 run preserved every first reasoning text yet replaced
+three corrective fallbacks with wrong normally finished answers. A separate visible
+phase budget would be cleaner accounting, but remains a headroom ablation with the
+same quality risk. Do not derive a prose-only safety route from known coding losses
+or equate normal completion with correctness. A public explicit output-length
+contract can justify resource allocation, never a quality exemption. Registered
+boundary-grace remains first; no new headroom policy is selected from ungraded rows.
+
+### Fixed shadow diagnostic for a possible later stagnation mechanism
+
+Miraculix found no official linked GLOBE implementation. Its sent80 description
+leaves the exact sentence regex and online boundary handling unspecified. A fixed,
+explicit reconstruction is therefore retained as globe-segment-shadow-plan.json
+and globe-segment-shadow.py, not labeled an exact reproduction. It waits for all
+three complete reference arms, examines every measured attempt including discarded
+ones, and reports only completed segment coverage and remaining reasoning Unicode
+codepoints after segment10. Zeros remain in the aggregate denominator. Caps and
+natural endings are separate. Ten segments are necessary but not sufficient for
+eight reversals; no embeddings or actual reversal/displacement tests are computed.
+The diagnostic gives no token/time saving or correctness estimate, and high
+coverage alone cannot authorize stopping. This differs from the earlier teacher
+center-distance study, whose necessary-correction confound remains relevant.
+
+The experimental SM89 image build completed through image_build.sh at
+2026-11-13T10:47:14Z: image01379911e8e5…, version1.8.0, explicit ada-reasoning
+profile and inventory7a949378…. The atomic receipt records the approved full Git
+revision170af39 and dirty source snapshot. This is an identified development image,
+not a clean release or published tag. Receipt/build-log hashes are retained in
+image-build.json. Its owned LLM-only API functional container is now starting;
+no inference comparison is claimed from successful image creation.
+
+### Excluded SM89 API functional attempt1: invalid requested margin, no benchmark
+
+The first API gate returns four known512-token ordinary/disabled responses
+(2048 excluded generated tokens) and then HTTP400 before the active request.
+A separate saved diagnostic request/response identifies the precise rejection:
+reasoning_end_margin1000000 exceeds the pinned API's supported maximum20.
+The client initially retained the error status but not its body; the separate
+rejection diagnostic and server log preserve that evidence. No inference or
+quality result is inferred from the rejected call. The failed run is retained.
+
+This was a draft configuration error, not an SM89 kernel incompatibility.
+Before any candidate benchmark, boundary-grace version2 replaces the invalid
+margin with20 and explicitly drops the unconditional forced-boundary claim.
+It is a supported conditional logit-gap control; natural stops and the256 native
+budget still apply. Original version1 metadata remains marked invalid. Eight
+offline replay/accounting tests pass for the revised draft. A separately versioned
+VM functional attempt now retries supported settings, retains HTTP error bodies,
+and will test cancellation/slot reuse only after successful active requests.
+Neither the local frozen reference source nor its requests changed.
+
+### Excluded SM89 API functional attempt2 passed; separate reference cohort starts
+
+The supported-margin version passes disabled text/finish/actual-usage equivalence,
+active native diagnostics, natural early ending, exact Unicode, Python syntax,
+nonempty reasoning, deliberate stream cancellation with idle recovery, and slot
+reuse. All ten returned calls cost3228 excluded generated tokens. Cancellation
+has no final usage: its generated cost remains explicitly unknown, never zero.
+The code probe was parsed only. The raw index and every listed file checksum
+verify after transfer. controls-functional-v2.json binds the exact image and gates.
+No functional timing is used as a benchmark speed claim.
+
+A separately registered full60 SM89 reference cohort starts only after the image
+build, large transfers and functional work finish. Order: baseline, then bounded;
+each has six excluded warmups, the same fixture and8192 per-attempt contract,
+and all returned attempts are charged. Its plan requires stopping on incomplete
+or unknown-cost arms. Per-device task times and quality remain separate from
+WSL; no cross-architecture token identity is assumed. No candidate is selected
+from the ungraded synthetic outputs. Raw VM cohort and local reference-plan.json
+retain exact identity and scope.
+
+Miraculix's further primary-source review identifies a ConPress multi-question
+inference effect, but its first-task shortening and subsequent trained results
+are not all-generated single-request savings. Real co-arriving batches would
+need both answers, packing and queueing latency counted; no artificial extra
+question is added here. CALM's probes/marker masking overlap prior local work,
+and PUMA adds a trained detector and repeated probes. None is promoted as an
+unmeasured easy solution. Sources and rejection scope are retained in
+literature-followup.json. The independent margin20 contrast gate is fixed before
+calls; an unchanged migration probe establishes API support, not an early-boundary
+intervention. No threshold/prompt search follows a negative contrast gate.
+
+### Preregistered contrast implementation and post-reference runtime QA
+
+The excluded boundary contrast now retains all twelve planned calls, request/response
+artifacts, exact runtime identity, server log and a checksum index. Miraculix's
+offline review identified three pre-execution fixes: unknown issued-call costs
+must null the total while preserving a known subtotal; a nonempty visible answer
+is required as evidence of the reasoning-to-answer transition; and the final
+slot state must be confirmed idle. Finish reasons and the right-whitespace
+normalization of the decoded-prefix comparison are explicit. No calls have yet
+been issued, and the frozen reference cohort remains unchanged. The retained
+implementation is probe-boundary-contrast.py beside its registered plan.
+
+The SM89 post-reference QA supervisor is separately retained in
+ada-reasoning-sm89-20261113/post-reference-qa.py. It waits for both complete VM
+reference reports and successful checksum audits, then runs the unchanged
+API, vision and restricted coding tests against the same identified32k
+LLM-only container. The restricted Python image is currently absent; any pull
+occurs only after measured inference finishes. QA is excluded functional work,
+not another speed arm or an overall benchmark quality grade.
+
+Before answer packets exist, review-disclosure.json freezes the fixture and
+exporter hashes and discloses the review limitation: both reviewers have seen
+aggregate execution summaries and some operational task IDs. Randomized packets
+hide policy, costs and reasoning traces, but cannot erase earlier experimental
+context or prevent recognizing an answer. Initial grades must be saved
+independently before comparison; suspected recognition stays in notes, with no
+selective exclusion. All initial grades and adjudication will be preserved. This
+is exploratory synthetic development quality, not fully blinded confirmation.
+
+A read-only timing-boundary audit clarifies the existing synthetic measurement:
+its task timer starts after saving the outer request and ends when the controller
+returns. It includes all attempted HTTP calls, retry idle checks and per-attempt
+request/response/timing persistence; it excludes later aggregate response/report
+writes, between-task bookkeeping, warmups, startup and offline grading. Full
+suite elapsed time remains separately recorded. The descriptive analysis label
+was corrected before execution; no timer, recorded sample or inference source
+changed. Retained analysis and grading scripts now live beside the experiment
+metadata rather than only in the temporary directory.
+
+A further Miraculix brainstorming round found no supported new high-coverage
+combination. Deterministic certificates for a complete, publicly specified
+contract could safely accept a narrow subset, but successful code execution or
+public examples are not complete verification. Existing calculator/witness
+results and the open-ended proof/philosophy/software mix make broad savings
+unsubstantiated. No new certificate policy or observed-error routing is added.
+
+The additional offline latency decomposition is fixed before complete-cohort
+analysis. It retains per-call actual generated/prompt/cache usage, server prompt
+and predicted timing phases, client windows and native draft/accepted counters;
+aggregates are token-weighted and split between first and retry calls. Missing
+counters stay null. Draft counters are auxiliary proposer work, not added to API
+completion usage because accepted proposals overlap target tokens. MTP2 remains
+fixed and its computation is already inside measured request wall time. Native
+phase counters and client residuals are descriptive, not a synchronized GPU
+profile or causal attribution. No running inference source was modified.
+
+### SM89 synthetic baseline completed; quality pending
+
+The VM baseline completes all60 measured tasks and6 excluded warmups, and its
+wrapper evidence audit passes. It generates142,551 actual completion tokens in
+1304.682 measured task seconds; full invocation elapsed1373.681seconds. There
+are54 normal finishes and6 terminal caps, with no unknown task cost. These are
+execution counts, not54 correct answers. baseline-execution.json binds report
+and evidence-index hashes; raw evidence remains on the VM until both arms finish,
+then will be copied and audited locally. The separately warmed bounded arm is
+now running. Different trajectories versus WSL prohibit attributing the whole
+time difference to decode speed or pooling either device's times. Quality is
+pending unchanged executable checks and independent anonymized prose reviews.
+
+### Complete synthetic reference cohort and first executable quality results
+
+All three WSL arms now complete 60 measured tasks after six excluded warmups
+per arm, with checksum evidence audits and no unknown task cost. Baseline uses
+120,379 generated tokens and 2626.268 task seconds; bounded-delimiter uses
+122,844 and 2852.768; bounded-fallback-margin12-128 uses 111,713 and 2586.686.
+The margin arm saves 7.20% generated tokens and 1.51% time versus baseline,
+well short of the target. Timing is sequential and ancillary transfers overlapped
+part of the bounded arm, so descriptive differences need reverse confirmation.
+Terminal caps are respectively two, two and one; these are not accuracy scores.
+
+The unchanged restricted software grader completes all 20 cases per arm:
+baseline passes 19, bounded-delimiter 15, and margin12-128 15. All outputs,
+executed scripts, source hashes and executor-image identity are retained under
+offline-review/software-evidence. No extraction repairs or assertion changes
+were made. These losses already invalidate treating the bounded variants as
+quality-preserving across this synthetic mix; the remaining 40 prose answers per
+arm are undergoing independent substantive review. Whole-suite quality remains
+null. The 120 prose answers deduplicate into 63 exact task/answer-hash units;
+all aliases remain retained and no answer is selected by outcome.
+
+Complete-cohort execution, paired descriptive statistics, trace diagnostics,
+GLOBE segment-only shadow analysis and latency decomposition are retained under
+data/research/synthetic-reasoning-20261113. Shadow geometry prerequisites do not
+constitute a trained geometric detector, measured early-exit savings or quality
+evidence. The registered boundary functional contrast is now running separately
+after the frozen reference cohort. VM bounded inference continues on its own
+GPU; device trajectories and timings remain separate.
+
+### Boundary functional contrast passes its predeclared gate
+
+The fixed three-public-prompt contrast completes all12 excluded calls with
+known usage,6144 generated tokens, raw request/response and checksum evidence.
+Active reasoning closes at134,156 and146 accepted reasoning tokens including
+prefill, before the256 hard native budget. Each normalized decoded reasoning
+is a prefix of the ordinary path, which continues farther; each active response
+has visible answer text. Thus the phase-change effect is established for these
+three probes. All later visible answers hit the512 total cap, so this establishes
+neither completed answers, correctness nor savings. Exact native stop cause
+and raw-token prefix identity remain unobserved.
+
+The registered v2 controller is now integrated with strict diagnostics,
+all-attempt accounting, at most one exact original-request fallback and idle
+checks. Eight controller and seven synthetic-runner fixtures pass. The next
+experiment is the predeclared whole60 candidate with six excluded warmups;
+fixture, runtime, MTP2, per-task timeout and outer8192 cap remain unchanged.
+No policy parameter is selected from quality grades. The three reference arms
+are already closed and preserve their original source snapshots.
+
+### Independent initial reviews saved before reconciliation
+
+Both reviewers completed all63 unique task/answer-hash units without accessing
+the private source-policy keys. Root initial grades have SHA256
+f02e1cf7f5b715fe584a060667611a44fe601d1ce05f3b81884483cdfb462381;
+both initial files pass schema, hash-binding and complete-coverage validation.
+Initial files remain immutable. Reconciliation concerns substantive criteria
+and errors, not speed or policy selection, and occurs before unblinding.
+Normal finishes never substitute for these grades. Ancillary erroneous claims
+and a complete valid proof followed by a redundant erroneous alternative need
+explicit, consistent treatment. Whole-suite quality is pending adjudication.
+
+The descriptive native timing analysis attributes2606.814 of2626.268 baseline
+task seconds to server predicted/decode work and19.193 to server prompt work.
+These counters support focusing on generation in this workload, without
+constituting an independently synchronized causal GPU profile. Existing exact
+visible-state continuation already failed original-suite quality gates; merely
+noticing that capped answers have started is not evidence that continuation
+preserves their correctness. No failed policy is silently promoted or renamed.
+
+### Complete synthetic quality reconciliation and negative transfer result
+
+The two independent63-item initial reviews and11 substantive adjudications are
+saved before policy unblinding. The frozen consensus SHA256 is
+dc1a46e8576b7962e2aa05eb6fb2f7b76d2d6f93a4a956471ea2e53dee61dab4.
+The preregistered full-pass rule requires solved, every criterion satisfied and
+no critical error; partial criteria are separately retained. Joining every alias
+with all unchanged restricted software checks gives complete180-answer coverage:
+baseline44/60, bounded40/60, sparse-fallback40/60. By proof/software/philosophy,
+these are16/19/9,16/15/9 and15/15/10 out of20 each. Bounded loses four baseline
+passes and gains none; sparse fallback loses five and gains one. Both changes
+are minus6.67percentage points, far outside the allowed0.5points. This rejects
+quality-preserving transfer on this development mix; it does not replace earlier
+original-benchmark results or establish population accuracy. No source grader,
+assertion or rubric changed. Complete quality-summary.json binds inputs and
+retains per-answer grades and paired loss/gain identifiers. Inference reports
+retain their original pending-quality fields; this separate finalized quality
+artifact supersedes that status without rewriting raw evidence.
+
+Primary-literature followup is retained in literature-followup-readiness.json.
+The new early-stopping audit (arXiv2611.00166v1) counts all generated work but
+assumes ideal KV management, and checks post-stop reasoning leakage and later
+correctness reversals. The System-1 reader study (arXiv2610.25768v1) reports a
+fixed-cap held-out mean of59.7%estimatedcostsaving/+0.03pp at0.5pp training-fold
+tolerance, but concerns multiple-choice option selection and replay, not local
+open-ended answer generation. Its headline adaptive loss0.58pp exceeds our
+target. Microsoft interwhen provides implementable monitors, with additional
+entropy-model or answer-probe costs. These external results are hypotheses,
+not our measurements. Miraculix recommends a charged early-finalization upper
+bound on new, separate task families before any tiny-reader training. Plausible
+wrong prefixes, later corrections, abstention coverage and GPU scheduling must
+be included. No classifier training or extra inference is initiated.
+
+### 2026-11-13: completed SM89 reference execution and identified runtime checks
+
+The RTX 4070 Ti Super reference cohort is complete: baseline generated 142,551
+tokens in 1,304.682 seconds; bounded-delimiter generated 140,960 in 1,307.375
+seconds. Each arm retained six excluded warmups and all sixty measured tasks.
+Both evidence audits pass with no unknown generated usage. The 1.116% token
+reduction accompanies a 0.206% task-time increase. These are sequential
+development measurements, not a demonstrated deployment speedup.
+
+Unmodified restricted software checks passed 20/20 baseline answers and 15/20
+bounded answers. Independent prose review remains pending; software pass counts
+are not whole-suite accuracy. Actual identified API, vision and coding checks
+all passed on the new SM89 runtime after the cohort. This is the existing 32k
+API check set, not the distinct owned 16k/8k QA suite. Local checksum audits
+verified both execution envelopes and all 28 runtime-QA evidence files.
+
+Retained metadata: `data/research/ada-reasoning-sm89-20261113/complete-execution-and-runtime-qa.json`.
+The raw cohort and grading evidence were copied to WSL during the ongoing
+boundary-grace candidate. That short SSH/disk activity is a timing limitation
+of that candidate; preserve all tasks and require quiet reverse-order
+confirmation before claiming a speed improvement. Forty-two new unique prose
+answers are being reviewed independently; four exact task/answer hashes reuse
+the already frozen WSL consensus without modification. Review packets hide
+policy identifiers but prior operational context prevents a fully blind claim.
+
+### 2026-11-13: frozen SM89 whole-suite quality
+
+Both independent initial prose reviews are complete. Seven disagreements were
+reconciled before private policy mappings were accessed. The consensus froze at
+11:47:52 UTC (SHA256 `5166f19821acaa29f0b627ce59f2c91eee658382115bb8c11c13e2438dd20342`).
+Together with unchanged software execution, the complete sixty-task results are:
+
+| SM89 arm | Full passes | Proof /20 | Software /20 | Philosophy /20 | Generated tokens | Task seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline |45/60|17|20|8|142551|1304.682|
+| bounded-delimiter |40/60|17|15|8|140960|1307.375|
+
+Bounded has five paired losses and zero gains, a loss of 8.33 percentage points.
+It fails the quality constraint and provides no timing benefit on this cohort.
+This is an intentionally challenging synthetic development suite, not a new
+original-benchmark score. WSL and SM89 are distinct runtime/backend cohorts;
+their totals must not be pooled into a claimed hardware-only comparison.
+Raw inference reports retain their historical pending-quality field; the
+separate checksum-bound `data/research/ada-reasoning-sm89-20261113/quality-summary.json`
+is the completed evaluation and supersedes that pending status.
+
+The exact frozen boundary-grace candidate was transferred to the idle VM after
+reference inference and runtime QA. Its full sixty-task run plus six excluded
+warmups is now running there as well as on WSL; no adaptive parameter changes
+were made after examining reference grades. This transfer is another disclosed
+brief SSH/disk activity during WSL candidate timing.
+
+### 2026-11-13: cost-aware stopping literature and optional-answer-tail audit
+
+Primary-source followup is retained in
+`data/research/synthetic-reasoning-20261113/literature-followup-cost-and-concision.json`.
+[LearnStop](https://arxiv.org/html/2606.30852v1) explicitly distinguishes KV-fork,
+prefix-cache and black-box probe costs; its risk allowances are substantially
+looser than this project's quality constraint. It supports charging probes and
+testing live continuation, not assuming an auxiliary classifier is free.
+[Answer convergence](https://arxiv.org/html/2506.02536v1) motivates stability
+signals, with transfer to complete programs and open-ended proofs still unproven.
+[CONCISON](https://aclanthology.org/2026.aacl-long.268.pdf) is particularly easy
+to overinterpret: Appendix H disables Qwen's thinking channel and the reported
+mean accuracy loss exceeds our allowance. It is not direct evidence that a
+compressed prompt will solve medium-thinking Bonsai's token consumption.
+
+Miraculix's current suggestion is a narrower test: preserve reasoning and avoid
+unsolicited final-answer repetition. A frozen descriptive audit covers every
+baseline proof and philosophy answer from both synthetic cohorts (80 answers).
+Software is conservatively assigned zero assumed removable tail. An annotation
+may remove only a strict suffix after all requested content; requested examples,
+qualifications and proof steps must remain. Plan and answer hashes are retained
+under `results/synthetic-completion-tail-audit-20261113/`. This is an offline
+opportunity estimate, not an online stopping rule, a repaired benchmark score,
+or evidence of realized savings. Actual-tokenizer checks wait until inference
+is idle. A separate newly authored component test is conditional on a worthwhile
+opportunity; no additional model inference or classifier training runs alongside
+the current full sixty-task measurements.
+
+The descriptive character audit is now frozen. Miraculix marked an optional
+suffix in35/40 WSL and31/40 SM89 proof/philosophy baseline answers. Root checked
+the proposed boundary excerpts and requested-content risks. Removed-suffix
+characters would be19.16% and31.76% of those visible answers respectively, with
+one pathological repetitive SM89 tail contributing substantially. These are
+character fractions of selected domains, not token reductions for the full
+suite; software is assigned zero opportunity and no recorded answer or grade
+has changed. No prefix-correctness certification or feasible stopping detector
+is implied. Checksums and limitations are retained in
+`optional-answer-tail-character-audit.json`; actual-tokenizer checks remain
+deferred until inference is idle.
+
+Before viewing that audit result, a conditional16-task component plan was
+authored and its coverage validated: eight easy/eight hard, eight software,
+four proof and four philosophy tasks. The fixed instruction asks for every
+requested part once and removes unsolicited additions; it does not request
+abbreviations or a forced early reasoning stop. Because it is a system prompt,
+it can influence reasoning as well as the final answer. It is not claimed to be
+an answer-channel-only native intervention. All tasks are mandatory in both
+arms; per-platform ordering is counterbalanced and six warmups are excluded.
+The proposal remains unexecuted and conditional on token-level opportunity.
+Its prose requirements still need conversion into frozen full rubrics, and
+software assertions must be authored before inference. This is a component
+screen, not a replacement for the full60 or original120 cohorts.
+
+Miraculix reviewed the conditional plan. A proof-method-specific requirement was
+corrected to accept any valid interval-intersection proof. These are newly
+authored development instances, not an independent holdout: some conceptual
+families overlap existing tasks. The quality screen now also forbids new losses
+of mandatory criteria in already-failed answers. Software checks must not add
+unstated exceptional-input requirements. Counterbalancing across platforms is
+not a substitute for a quiet reversed-order repeat on each platform.
+
+Before tokenizer calls, root operationalized activation as at least5% estimated
+removable tokens relative to all60 baseline completion tokens on each platform,
+including reasoning and software, and at least3% with the largest tail assigned
+zero opportunity. Miraculix subsequently suggested a10% effort threshold; retain
+the already registered5%/3% choice and disclose the judgment rather than changing
+it after seeing token estimates. Report proof/philosophy and outlier breakdowns.
+The later5% measured-time screen refers to summed end-to-end task seconds,
+not a selected subset or median-only improvement. No inference has started.
+
+Read-only review of the pending offline tools identified three integrity gaps,
+fixed before their execution: the software grader now audits the full execution
+envelope, compares frozen/current fixtures and binds each response ID to its
+case; the token audit verifies and retains the live container image, process
+lifetime and model/tokenizer/backend properties against its reference identity;
+and the activation numerator now includes signed retokenization differences
+rather than clipping negatives. Both signed and positive-part sums will be
+reported. Thresholds remain5%/3%; this conservative accounting correction
+precedes all tokenizer observations. Eight private software assertion sets for
+the conditional component test were also authored and syntax-checked before
+any component inference. They have not yet been executed or validated against
+trusted implementations.
+
+### Further primary-source review and Miraculix feedback,13November
+
+The matched-horizon study [Shorter Reasoning, Earlier Answers?](https://arxiv.org/html/2608.03401v1) finds shorter Qwen traces without a uniform same-horizon quality advantage. [Merlin’s Whisper](https://aclanthology.org/2026.acl-long.917.pdf) reports substantial prompt-based mathematical token savings, but its domain and counterfactual-authority prompt search do not validate this deployment or our quality threshold. Retain the source limitations in literature-followup-answer-concision.json. No fabricated empirical authority is added to a product instruction.
+
+Miraculix reviews the conditional final-concision proposal again. A forced reasoning transition can move necessary solution work into the visible answer; internal/public overlap is not evidence of removable text, especially for requested proofs. Keep the requirement-preserving instruction and the already registered5%/3% actual-tokenizer opportunity gate unchanged. No convincing distinct inexpensive second candidate emerges after checking the earlier algorithm-only, Caveman and output-regulation experiments. Reject variant fishing. A phase-local native instruction would require a new verified parser/backend contract, not an assistant-prefix workaround. These are design conclusions, not new measured savings.
+
+### SM89 boundary-grace full60 completed and rejected
+
+The frozen candidate completes all60 measured tasks plus6 excluded warmups with148004 actual generated tokens,1368.045338 task seconds,54 normal finishes,6 final caps and zero unknown-cost tasks. The evidence audit passes. Relative to the same-platform baseline it costs3.825% more generated tokens and4.857% more task time. Relative to bounded-delimiter it costs4.997% more tokens and4.641% more time.
+
+Independent reviews cover6 new prose answers;34 byte-identical task/answer pairs reuse previously frozen grades. Root and Astra agree on all6 new units before private mapping is opened; consensus freezes at2026-11-13T12:16:05.678579+00:00, SHA256 ee9cb3d41178d9521ffc5d2f6fe670e87ea245e108a01b040c36e155dd3ecf70. All20 software answers run through the unchanged private assertions and extraction inside the same restricted VM Python image as the references;16 pass. Whole-suite quality is41/60: proof17, software16, philosophy8; easy26, hard15. The baseline has45/60. Four paired baseline passes are lost, with no gains. Against bounded40/60, four gains coexist with three new losses; the net gain is not a safety guarantee. The full60 gate fails on both quality and cost. See data/research/ada-reasoning-sm89-20261113/boundary-candidate-quality-summary.json.
+
+Timing limitation: small SSH status reads and a0.15s rsync of completed VM evidence, plus light local metadata/annotation work, overlap the last portion of the WSL candidate. No additional local GPU inference, tokenization, container grading or heavy CPU tests run during that timed candidate. Do not treat these arms as quiet reversed-order timing confirmation. VM software grading runs only after VM inference finishes.
+
+### WSL boundary-grace completed; conditional concision screen activated
+
+The WSL candidate completes all60 tasks plus6 excluded warmups:40/60 full passes,128316 all-generated tokens and2974.776996 summed task seconds. All execution and strengthened quality-binding audits pass, with zero unknown-cost tasks. Against baseline44/60 it loses four software passes and gains none, using6.593% more tokens and13.270% more time. Against bounded40/60 it exchanges three passes for three losses while using4.454% more tokens and4.277% more time. Both platform full60 gates reject boundary-grace. Preferred joined records are boundary-candidate-quality-verified-summary.json in each platform research directory. No quiet reverse confirmation is warranted.
+
+The actual-runtime-tokenizer optional-tail audit completes at2026-11-13T12:24:49.136350+00:00. Across all60 baseline generated tokens, signed retokenized suffix opportunities are6058/120379=5.032439% WSL and12271/142551=8.608147% SM89. Assigning the largest tail zero leaves4.582195% and4.133258%. Both satisfy the frozen5%/3% activation gate. WSL only barely clears it. These are opportunities in annotated answer suffixes, not realized savings or an online detector; no answers or grades changed. Full80-answer tokenizer evidence, live runtime bindings and signed differences are retained; optional-answer-tail-token-audit.json preserves the summary/index binding.
+
+Activate the already registered sixteen-task final-concision component screen, not the original benchmarks. Its execution addendum fixes1200seconds per arm and240seconds per request, all16 measured plus6 distinct excluded warmups, WSL baseline→concision and SM89 concision→baseline. Source, rubrics and checks freeze before model calls. Miraculix found two private-check coverage gaps before inference: direct-list mutation for clamp and a second decreasing limiter timestamp. Both are fixed before any outputs. Mandatory complexity and streaming properties also require manual source inspection. Public input domains and policy instruction are unchanged.
+
+Before the first component call, Miraculix identifies a runner failure-path gap: response parsing outside the per-task exception handler could omit a malformed returned call. Move parsing and usage validation into that handler, preserve known cost or null, then abort without retry. Four synthetic transport tests now cover malformed choices, missing usage, nonobject response and full22-request audit with16 measured tasks. Eight trusted references pass the frozen assertions; all relevant shared offline checks pass. Freeze and transfer the corrected46-source manifest before starting either arm.
+
+### SM89 final-concision component completed and rejected
+
+Both arms complete all16 newly authored development tasks and6 excluded warmups, with zero unknown-cost tasks and passing execution audits. Baseline uses32866 actual generated tokens and299.319377 summed task seconds; the final-concision instruction uses68720 tokens and732.647803 seconds:109.091% more tokens and144.771% more task time. Normal finishes fall from16 to11; five candidate answers reach8192 tokens. Neither the instruction nor the task set is a benchmark holdout. No quiet reverse repeat is warranted for this rejected screen.
+
+Blinded prose review consensus freezes at2026-11-13T12:58:20.731664+00:00, SHA256 efb42ad6b10861fe543d3915ad6a50a213b255c8d50906c8a8c25dce5e6971ee. Root and Astra retain independent initials and resolve four substantive differences before unblinding. Frozen software assertions run unchanged in the restricted VM Python container; all16 code outputs also receive source inspection against predeclared manual criteria. Baseline passes5/8 functional software checks but only4/8 complete specifications: its prefix evaluator returns the string '+' for a sole operator rather than rejecting missing operands. This is an existing assertion blind spot, recorded through the already required manual criterion, not a retroactive assertion or grading-policy change. Candidate software passes4/8; its four hard implementations have no visible answers. Astra independently confirms these code-review conclusions.
+
+Whole-component full passes are9/16 baseline and10/16 candidate, but this net count hides two lost baseline passes (limiter and sparse polynomial), three gains and additional mandatory-criterion losses in previously failed answers. The predeclared no-new-loss quality screen fails, independently of cost. The preferred checksum-bound joined record is data/research/ada-reasoning-sm89-20261113/final-concision-component-verified-v2-summary.json. The first retained join copied stale execution-only pending-quality metadata; the separate verified record explicitly reports completed quality without changing any raw evidence or grades.
+
+Once VM inference and grading finish,64 actual-runtime tokenizer calls diagnose the two channels across all32 measured answers. Baseline estimates:24017 reasoning plus8801 visible tokens; candidate:65586 reasoning plus3101 visible tokens. Actual API totals remain32866 and68720, with residuals48 and33 from separate-text retokenization/special boundaries. Never add these estimates to completion usage. The apparent visible-output reduction partly reflects five unfinished answers; it is not a successful answer-compression result. The fixed system instruction influences upstream reasoning and increases it substantially. Raw requests, tokenizer responses, live image/process/props identity, initial/final idle slots and source bindings are retained in results/final-concision-component-20261113/sm89-phase-diagnostic.
+
+The WSL counterpart is still running under the original1200-second arm ceiling,240-second per-call limit and8192-token cap. Do not extend those limits after observing output or report a favorable subset if the arm remains incomplete. Light documentation, SSH status/copying and evidence analysis overlap this development timing screen; no additional local GPU inference, local container grading or heavy CPU tests run concurrently. Timing is not quiet reversed-order confirmation.
+
+Miraculix's next-direction review finds no credible distinct inexpensive intervention that already supports50% savings at0.5pp quality loss. A learned stopper would need labels for the marginal benefit of continuation, not final-answer correctness or answer presence. A defensible next project would collect newly authored nonbenchmark tasks at fixed checkpoints, compare finalizing now against unchanged continuation, charge both branches and grading, and estimate an optimistic safe-stopping bound before training any small classifier. Errors may be corrected later, so an early wrong step is not itself a valid discard label. This is a research proposal, not a measured improvement or authorization to train on benchmark data.
+
+Miraculix's final read-only build review finds no concrete regression in the opt-in Ada profile, mandatory patch, resume identity or packaged-profile/image-label checks. Its analysis review identifies two gaps: the join should explicitly compare paired frozen task/rubric/check snapshots, and criterion deterioration must include1→0 as well as2→1/0. Tighten only the post-inference analysis, bind packet prompts/criteria to the frozen task/rubric, and retain a separate verified-v2 summary. The unchanged underlying grades add the sorites1→0 criterion to the recorded losses; token, time, full-pass totals and rejection remain identical. Raw runs, grading policy and existing summary records are untouched.
+
+The proposed cheap counterfactual screen would use six fresh nonbenchmark tasks, one fixed256-reasoning-token checkpoint, two excluded functional warmups and a20-minute total ceiling per platform. An optimistic free-oracle saving below50% would falsify that particular checkpoint/action pair; a positive oracle result would still not be an achieved router result or0.5pp evidence. Do not start it using unverified text-prefix reconstruction: a correct shared-prefix fork/replay contract is a prerequisite, and prior uninterrupted native continuation is not that contract. No stopper training or new original-benchmark data collection begins in this component experiment.
+
+### WSL final-concision component hits the frozen deadline
+
+The local baseline completes all16 measured requests and6 excluded warmups with35783 actual generated tokens and838.758319 summed measured task seconds. The candidate starts at12:52:08.250170UTC and aborts at13:11:49.195606UTC when the in-flight call reaches the original arm deadline minus its reserved finalization allowance. Total elapsed1180.945464seconds remains inside the1200-second ceiling. Eleven measured responses return, including four explicit8192-token caps; the twelfth measured request times out and four tasks are unissued. Returned measured usage is38942 tokens, a lower bound only. Total generated usage remains null with one unknown-cost request. It already exceeds the complete baseline total; no complete16 time, accuracy or saving is reported. No extra time, retry, replacement output or partial-subset ranking is allowed.
+
+The final indexed state still has a busy server; a separately retained observation at13:13:04UTC confirms that the same slot becomes idle. Do not rewrite the historical final-slots record. All143 indexed files and frozen source snapshots verify, and the complete-acceptance audit correctly rejects this arm as incomplete. See wsl-final-concision-incomplete-summary.json and the separate post-deadline idle evidence. The abandoned comparison does not need a favorable partial quality review or a WSL tokenizer run. The completed VM diagnostic already establishes that this instruction can increase upstream reasoning; it does not prove a universal causal explanation for every WSL token.
+
+After confirming local inference is idle, all four component transport/audit regressions pass again; AST/JSON validation passes for74 newly retained research files and git diff --check passes. Previous native/profile/build/shared-tooling checks and actual identified SM89 API/vision/coding checks remain the runtime validation; analysis-only additions require no image rebuild. No new policy passes the development gate, no production default changes, and neither50% generation savings nor0.5pp population-quality preservation is established. The original120 interval128 result remains separate and unchanged; synthetic stress results caution against treating it as a universally safe deployment policy.

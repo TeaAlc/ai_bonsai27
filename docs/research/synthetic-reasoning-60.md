@@ -4,7 +4,91 @@ This suite contains 60 newly authored tasks, separate from the original benchmar
 fixtures. It is deliberately in-sample development material. Its purpose is to
 expose premature stopping, needless continuation, repairable mistakes, and failed
 answers at the generation limit without consuming further original benchmark data.
-No inference measurements have been collected on this suite yet.
+The first reference cohorts have completed on WSL and an RTX 4070 Ti Super VM.
+These deliberately challenging synthetic tasks are a separate development mix;
+their scores must not be substituted for original-benchmark results.
+
+| WSL reference | Full passes /60 | All generated tokens | Summed task seconds |
+|---|---:|---:|---:|
+| baseline | 44 | 120,379 | 2,626.268 |
+| bounded-delimiter | 40 | 122,844 | 2,852.768 |
+| bounded-fallback-margin12-128 | 40 | 111,713 | 2,586.686 |
+| bounded-punctuation-grace | 40 | 128,316 | 2,974.777 |
+
+| SM89 VM reference | Full passes /60 | All generated tokens | Summed task seconds |
+|---|---:|---:|---:|
+| baseline | 45 | 142,551 | 1,304.682 |
+| bounded-delimiter | 40 | 140,960 | 1,307.375 |
+| bounded-punctuation-grace | 41 | 148,004 | 1,368.045 |
+
+Each arm retains six excluded warmups and every measured task. All execution
+audits pass with known generated usage. Complete prose quality combines two
+independent initial reviews and consensus frozen before policy unblinding;
+exact task/answer hashes can reuse frozen grades. Reviewers had prior operational
+context, so these are not fully blind or independent holdout results. Software
+uses unchanged private tests in restricted containers. Normal completion is
+not correctness. Separate finalized quality summaries supersede the raw
+inference reports' historical pending-quality fields without rewriting them:
+[WSL quality](../../data/research/synthetic-reasoning-20261113/quality-summary.json)
+and [SM89 quality](../../data/research/ada-reasoning-sm89-20261113/quality-summary.json).
+The [SM89 boundary-grace assessment](../../data/research/ada-reasoning-sm89-20261113/boundary-candidate-quality-summary.json)
+retains the complete additional candidate review and unchanged executable checks.
+
+Neither optimized reference preserves quality on this mix: WSL loses 6.67
+percentage points and SM89 bounded loses 8.33 points. The candidate
+`bounded-punctuation-grace` loses four baseline passes on SM89 while increasing
+tokens and time. WSL also loses four baseline passes and increases tokens and time. No
+promotion or 50% saving is established. Sequential timing is descriptive;
+WSL and SM89 are different runtime/backend cohorts, not a hardware-only
+comparison. The WSL reference takes more than the initial twenty-minute
+screening wish; this expanded synthetic stress suite uses its explicitly
+documented separate ceiling, without dropping slow tasks.
+
+## Separate sixteen-task concision component
+
+An actual-tokenizer audit of annotated optional answer suffixes estimates
+5.03%/8.61% of baseline all-generated tokens as removable on WSL/SM89. Removing
+the largest annotated suffix leaves4.58%/4.13%. These descriptive opportunities
+activate a predeclared5%/3% component gate; they are not achieved savings.
+
+The subsequent component contains16 newly authored development tasks,8 easy
+and8 hard, including8 software cases. It is neither a subset nor an extension
+of the original60/120 benchmark and cannot enter their leaderboard. Its fixed
+instruction requests every required part once and omits unsolicited additions.
+Both arms use8192 completion tokens, medium thinking, no retries or judges,
+six excluded warmups and a1200-second arm ceiling. The system instruction can
+change reasoning as well as visible answers.
+
+| SM89 component arm | Full passes /16 | Generated tokens | Task seconds | Final caps |
+|---|---:|---:|---:|---:|
+| baseline |9|32,866|299.319|0|
+| final-concision |10|68,720|732.648|5|
+
+This screen is rejected: two previously solved tasks become failures and new
+mandatory-criterion losses occur, while tokens increase109.09% and task time
+144.77%. All16 tasks remain in each total. Full grading combines independent
+prose reviews and frozen executable checks with mandatory manual software
+criteria. Baseline software is5/8 functional but4/8 full-specification; its prefix
+evaluator incorrectly accepts a sole operator, a blind spot of the unchanged
+assertions caught by the predeclared manual review. Candidate software is4/8.
+The [verified component summary](../../data/research/ada-reasoning-sm89-20261113/final-concision-component-verified-v2-summary.json)
+retains paired quality changes and checksum bindings.
+
+Post-run actual-runtime retokenization estimates reasoning24,017→65,586 and
+visible8,801→3,101 tokens. Five capped answers partly cause the apparent visible
+reduction. Separate-text tokenization leaves small boundary residuals and is
+diagnostic only; API completion usage is counted once. Sequential development
+timings include disclosed light operational activity and are not quiet reverse repeats.
+
+The WSL baseline completes16 tasks at35,783 generated tokens and838.758 task
+seconds. Its candidate times out within the frozen1200-second envelope:11
+responses return, including four explicit caps, before the twelfth request
+times out; four tasks are unissued. Known returned measured usage is38,942,
+already above the full baseline total; candidate total cost remains null.
+There is no full16 quality/time/token comparison or selected-subset result.
+All143 indexed files verify, while the complete audit correctly rejects the
+incomplete arm. The [incomplete-run summary](../../data/research/synthetic-reasoning-20261113/wsl-final-concision-incomplete-summary.json)
+binds this failure and a separately retained later idle observation.
 
 | Designed difficulty | Mathematical proof | Software | Philosophy | Total |
 |---|---:|---:|---:|---:|
@@ -38,8 +122,8 @@ the harness. Checks include randomized finite reference comparisons where
 practical, boundary cases and selected large-input cases. Passing these tests
 is observed functional correctness, not a proof against all possible inputs.
 All 20 authored reference programs pass their private assertions in the
-restricted container. This validates the executable fixtures, not Bonsai's
-accuracy; model evaluation remains pending. Checksums and per-program results
+restricted container. This validates the executable fixtures; the separately
+graded model results are reported above. Checksums and per-program results
 are retained in `data/research/synthetic-reasoning/validation.json`.
 
 Twenty proof and twenty philosophy cases require substantive blinded review.
@@ -113,6 +197,30 @@ premature-stop failures. A private post-hoc quality oracle may diagnose an
 experiment; it must not make online stop decisions for the evaluated policy.
 
 ## Export and review
+
+The identified synthetic inference wrapper runs the full fixture and its six
+excluded warmups, saving raw requests and responses for every attempt, source
+snapshots, runtime identity, actual usage, task timings and GPU telemetry:
+
+```bash
+tests/run-synthetic-reasoning-benchmark.sh --policy baseline \
+  --output results/synthetic-reference-example
+python3 -B tests/synthetic_reasoning_benchmark.py \
+  --audit results/synthetic-reference-example
+```
+
+Its default API is `http://127.0.0.1:8090` and identified container is
+`bonsai-reasoning-followup-dev`; override both explicitly for another approved
+LLM-only runtime. Supported frozen references are baseline, bounded-delimiter,
+bounded-fallback-margin12-128, and the registered experimental
+bounded-punctuation-grace controller, with medium reasoning, temperature0,
+seed4711 and8192 completion tokens per attempt. The synthetic suite ceiling is
+7200 seconds and the shared task-generation deadline is240 seconds. These
+limits do not alter original benchmark wrappers. A returned cap is retained
+and the suite continues. An unknown in-flight cost aborts the cohort; it is
+never replaced with a guessed charge or a hidden retry. Auditing checks execution
+integrity and accounting, not substantive correctness. Normal finish and
+nonempty reasoning are separate diagnostics.
 
 Validate the suite and write public requests without issuing inference:
 

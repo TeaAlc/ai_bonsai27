@@ -122,5 +122,84 @@
         }
       }
     }
+  },
+  "ada-reasoning": {
+    "source_revision": "f13265492743209a0fbedc2a2781af3f5f0eab13",
+    "source_sha256": "0368b7a5aa02215cafd72b590162ae6b87ca1690be18445c9af7a53145d4c2d5",
+    "compiler_image": "docker.io/nvidia/cuda@sha256:4b9ed5fa8361736996499f64ecebf25d4ec37ff56e4d11323ccde10aa36e0c43",
+    "architectures": [
+      "89-real"
+    ],
+    "cmake_options": {
+      "CMAKE_CUDA_ARCHITECTURES": "89-real",
+      "GGML_CUDA": "ON",
+      "GGML_CUDA_FA": "ON",
+      "GGML_CUDA_FA_ALL_QUANTS": "OFF",
+      "GGML_CUDA_GRAPHS": "ON",
+      "GGML_NATIVE": "OFF",
+      "GGML_AVX2": "ON",
+      "GGML_FMA": "ON",
+      "GGML_F16C": "ON",
+      "LLAMA_CURL": "OFF",
+      "LLAMA_BUILD_UI": "OFF"
+    },
+    "licenses": [
+      "libgomp-copyright.txt",
+      "llama.cpp-LICENSE.txt",
+      "cuda-cudart-copyright.txt",
+      "cublas-copyright.txt",
+      "NCCL-copyright.txt"
+    ],
+    "optional_source_patches": {
+      "reasoning-controls": {
+        "file": "blackwell-reasoning-controls.patch",
+        "sha256": "10ea13415628e9af0bc38e13084b764d3f58caf9934ad1e22add4ef8c780f2a2",
+        "source_files": {
+          "common/common.h": {
+            "before": "f0c16f966d165ad318258cc95961872ac1eaf431ce72dbb4cf3878087895e5c6",
+            "after": "6c014541e75f772413f65407658f06ddfccb565bb65046ad91d18a19203f1930"
+          },
+          "common/reasoning-budget.cpp": {
+            "before": "55c730c85e7e2353d44542b5582a0046ffc503aa828cbd58f2bc6a7d957b48b2",
+            "after": "aebcecbea9effeea368df976006bb19e33de4c9e00901a830398bb8cdc7c0af8"
+          },
+          "common/reasoning-budget.h": {
+            "before": "bef856179c9e76b779139e6fd712199aab2efd3e49facbe8ed6e8691dee69cd8",
+            "after": "0cf99aa683852f6147f17d7dd8374ce1df2f7e91e62594a95df6fb68dfc1299e"
+          },
+          "common/sampling.cpp": {
+            "before": "919da9f7142422140c6cb2cb7d6eafcd1d19c42f245a7ed8618b92a7a46ddd1b",
+            "after": "e5a8868e05bd5c0d41e9b17e02e1dfd637b550b88079fbaa8884a06c3c53bb57"
+          },
+          "common/sampling.h": {
+            "before": "92a10833fc729a5a8eff065d269a88ceb21b81d77c2eba5942a3450fe1a0d2d1",
+            "after": "74510ed82301d5e7f437cc917d25e010194d388355f485f559c34566250c9e4f"
+          },
+          "tests/test-reasoning-budget.cpp": {
+            "before": "1499e08757ff9e6f52ddd84134a1454346e92cd78a3dc5a9141f8ba775f57979",
+            "after": "91fb4b67c021c323013879d5780b1e512dca1992debbb73787c273bf0a226ecf"
+          },
+          "tools/server/server-context.cpp": {
+            "before": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
+            "after": "cc43e0c00060987bdbb15cfcb52dc262a32a464e40722cc77dff7328318ad4c1"
+          },
+          "tools/server/server-schema.cpp": {
+            "before": "c3d2899d2a078adae6c4971b3da825bad1aab9cda6b2af652e41e6aef1665274",
+            "after": "738ed2cd40944d8da4fa2123eb1880df340c8a17226ceeecbf840cce2da7ced8"
+          },
+          "tools/server/server-task.cpp": {
+            "before": "0fd5c8df2525e61214986e8abe3fc4edbb92f5dd652c9c2bfd1bc2712218a585",
+            "after": "15f6a948caf8f429d1bf02ceae23e0f60e410742fd56ee7a387d3f4adcdf0493"
+          },
+          "tools/server/server-task.h": {
+            "before": "413733f2c47897e9a531dbc382a72e7676d46164d92996da1f008185f059bcf2",
+            "after": "43915eac79e92b83f2693a1be4e10bfef6fa4029c093e2558fb859e84d1484e4"
+          }
+        }
+      }
+    },
+    "required_source_patches": [
+      "reasoning-controls"
+    ]
   }
 }

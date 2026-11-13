@@ -30,7 +30,7 @@ def check(work, name, patches, resume, helpers=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
-    parser.add_argument('profile', choices=('ada', 'blackwell'))
+    parser.add_argument('profile', choices=('ada', 'blackwell', 'ada-reasoning'))
     parser.add_argument('--patch', action='append', default=[])
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()

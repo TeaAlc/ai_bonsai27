@@ -1,0 +1,25 @@
+{
+  "kind": "pre-inference-execution-addendum",
+  "version": 1,
+  "tasks": 16,
+  "excluded_warmups": 6,
+  "warmup_source": "The six excluded domain/difficulty prompts in tests/reasoning-data/synthetic60.json, distinct from all sixteen measurements. Never grade or include them in measured sums.",
+  "arm_deadline_seconds": 1200,
+  "task_timeout_seconds": 240,
+  "outer_owned_worker_seconds": 1210,
+  "order": {
+    "WSL": [
+      "baseline",
+      "final-concision"
+    ],
+    "SM89": [
+      "final-concision",
+      "baseline"
+    ]
+  },
+  "failure": "No retry. Unknown usage remains unknown; transport failure aborts the arm and invalidates complete-cohort savings. Keep caps and quality failures. Only start next arm after complete audit and observed idle server.",
+  "source_freeze": "All runner dependencies, plan, rubrics, checks and trusted references snapshotted and checksummed before first inference and verified after each arm. No source edits during either platform run.",
+  "screen_gate": "Zero additional paired full-pass losses AND zero new losses of mandatory criteria, including cases already failed by baseline; at least5% lower summed all-generated tokens and summed end-to-end task seconds across all16 measured tasks on each platform. Existing failures that remain failures are not quality wins. This gate only permits full synthetic60 followup. Platform order reversal is not a within-platform timing replication; any speed claim requires quiet reversed-order repeats on the same platform. Do not choose a favorable subset or pool cohorts.",
+  "independent_quality": "Freeze blinded prose consensus before opening private arm/platform mapping. Validate trusted software references before first inference. Inspect one-pass/complexity properties, do not infer them solely from test pass.",
+  "timing": "No overlapping inference or unrelated compute on the same machine. Across machines opposite ordering is only counterbalancing, not quiet within-platform reverse replication."
+}

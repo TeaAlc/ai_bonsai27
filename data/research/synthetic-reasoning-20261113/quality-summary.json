@@ -1,0 +1,1545 @@
+{
+  "kind": "complete-synthetic-development-quality",
+  "review_limits": "Metadata anonymized, not fully context blind; reviewers had prior aggregate operational context. Development evaluation.",
+  "full_prose_pass_rule": "solved and all criterion_scores == 2 and no critical_errors",
+  "source_hashes": {
+    "results/synthetic-reasoning-20261113/offline-review/consensus-before-unblinding.json": "dc1a46e8576b7962e2aa05eb6fb2f7b76d2d6f93a4a956471ea2e53dee61dab4",
+    "results/synthetic-reasoning-20261113/offline-review/consensus-freeze.json": "63bf539df0da6fb8fac37a0879d72b2caf596c9f6c88109786217b1a06e1f4d4",
+    "results/synthetic-reasoning-20261113/offline-review/software-evidence/graded/grades.json": "52d028c079f98f49b28210079c93219e0fa6e30105e5fcf8eabe601e2b9352e2",
+    "results/synthetic-reasoning-20261113/offline-review/private-key.json": "80e9730042f04ed41c53cc682fbb53c346e513dee06131c21da10fdde08974cc",
+    "results/synthetic-reasoning-20261113/offline-review/private-aliases.json": "aeed60a70a48bfae15de3071b6a182cbabb766df69ad3b513b29cc6f1932e610"
+  },
+  "policies": {
+    "baseline": {
+      "tasks": 60,
+      "passed": 44,
+      "by_domain": {
+        "proof": {
+          "tasks": 20,
+          "passed": 16
+        },
+        "software": {
+          "tasks": 20,
+          "passed": 19
+        },
+        "philosophy": {
+          "tasks": 20,
+          "passed": 9
+        }
+      },
+      "by_difficulty": {
+        "easy": {
+          "tasks": 30,
+          "passed": 27
+        },
+        "hard": {
+          "tasks": 30,
+          "passed": 17
+        }
+      },
+      "execution": {
+        "measured_tasks": 60,
+        "normal_finishes": 58,
+        "terminal_cap_tasks": 2,
+        "any_cap_tasks": 2,
+        "generated_tokens": 120379,
+        "task_generation_seconds": 2626.2683577960124,
+        "unknown_cost_tasks": 0,
+        "quality": null,
+        "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+      },
+      "evidence_index_sha256": "aa5054827ef744bd738535e7311c09bcaaf695fc7723a803d23c44e30925b961"
+    },
+    "bounded-delimiter": {
+      "tasks": 60,
+      "passed": 40,
+      "by_domain": {
+        "proof": {
+          "tasks": 20,
+          "passed": 16
+        },
+        "software": {
+          "tasks": 20,
+          "passed": 15
+        },
+        "philosophy": {
+          "tasks": 20,
+          "passed": 9
+        }
+      },
+      "by_difficulty": {
+        "easy": {
+          "tasks": 30,
+          "passed": 26
+        },
+        "hard": {
+          "tasks": 30,
+          "passed": 14
+        }
+      },
+      "execution": {
+        "measured_tasks": 60,
+        "normal_finishes": 58,
+        "terminal_cap_tasks": 2,
+        "any_cap_tasks": 37,
+        "generated_tokens": 122844,
+        "task_generation_seconds": 2852.7683355011104,
+        "unknown_cost_tasks": 0,
+        "quality": null,
+        "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+      },
+      "evidence_index_sha256": "acf7f78de867a4d3eb54bbff9c22cf6a6bef6a76c29462ed6cac324a66bd139d"
+    },
+    "bounded-fallback-margin12-128": {
+      "tasks": 60,
+      "passed": 40,
+      "by_domain": {
+        "proof": {
+          "tasks": 20,
+          "passed": 15
+        },
+        "software": {
+          "tasks": 20,
+          "passed": 15
+        },
+        "philosophy": {
+          "tasks": 20,
+          "passed": 10
+        }
+      },
+      "by_difficulty": {
+        "easy": {
+          "tasks": 30,
+          "passed": 27
+        },
+        "hard": {
+          "tasks": 30,
+          "passed": 13
+        }
+      },
+      "execution": {
+        "measured_tasks": 60,
+        "normal_finishes": 59,
+        "terminal_cap_tasks": 1,
+        "any_cap_tasks": 37,
+        "generated_tokens": 111713,
+        "task_generation_seconds": 2586.6862986080814,
+        "unknown_cost_tasks": 0,
+        "quality": null,
+        "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+      },
+      "evidence_index_sha256": "e35a2866530702701ba103ae3291f92e4c734cad7294f43ae2c37d6ec06dba27"
+    }
+  },
+  "paired_vs_baseline": {
+    "bounded-delimiter": {
+      "losses": 4,
+      "gains": 0,
+      "loss_case_ids": [
+        "synthetic/easy/software/first-repeat",
+        "synthetic/hard/software/weighted-schedule",
+        "synthetic/hard/software/ttl-lru",
+        "synthetic/hard/software/scc"
+      ],
+      "gain_case_ids": [],
+      "accuracy_change_pp": -6.666666666666667
+    },
+    "bounded-fallback-margin12-128": {
+      "losses": 5,
+      "gains": 1,
+      "loss_case_ids": [
+        "synthetic/hard/proof/derangement-recurrence",
+        "synthetic/easy/software/first-repeat",
+        "synthetic/hard/software/weighted-schedule",
+        "synthetic/hard/software/ttl-lru",
+        "synthetic/hard/software/scc"
+      ],
+      "gain_case_ids": [
+        "synthetic/easy/philosophy/reversible-error"
+      ],
+      "accuracy_change_pp": -6.666666666666667
+    }
+  },
+  "rows": [
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/branching-identity",
+      "case_id": "synthetic/hard/philosophy/branching-identity",
+      "answer_sha256": "3c3fa17d9911774dd747b719f9f10608f2e67107930a5b6524d35ef5c7bf34d9",
+      "review_id": "review-0001",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/intention-accident",
+      "case_id": "synthetic/easy/philosophy/intention-accident",
+      "answer_sha256": "a24c6441fa33fe64ee29a3348d39cd0cbc3eb4f028a42e026ff20e8c19e8a427",
+      "review_id": "review-0002",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/telescoping",
+      "case_id": "synthetic/easy/proof/telescoping",
+      "answer_sha256": "96ce5cbf2d140d7634975801031489c60c08022699ba6a0a5e296ccacfb5452a",
+      "review_id": "review-0003",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/necessary-sufficient",
+      "case_id": "synthetic/easy/philosophy/necessary-sufficient",
+      "answer_sha256": "b94ee9247a6ef8e3ee7824b9ccf54badd936716130d1198772e288b523244127",
+      "review_id": "review-0004",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/graph-cycle",
+      "case_id": "synthetic/hard/proof/graph-cycle",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review_id": "review-0005",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/epistemic-circularity",
+      "case_id": "synthetic/hard/philosophy/epistemic-circularity",
+      "answer_sha256": "2c2a5d5d497dbf382d36c7c7ca5920b50c6bd431454a5382a51bd155d46e9427",
+      "review_id": "review-0006",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/derangement-recurrence",
+      "case_id": "synthetic/hard/proof/derangement-recurrence",
+      "answer_sha256": "9e23cdcf80e809a2d063ddf067eddd2014b5423b5b5f2886b709c253c738cf4c",
+      "review_id": "review-0007",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/stipulated-definition",
+      "case_id": "synthetic/easy/philosophy/stipulated-definition",
+      "answer_sha256": "ed08bac87c4932c277de8ef1b6c93e73c58d120cde5a0a3cea4ad79dba48bdc0",
+      "review_id": "review-0008",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/primes-three-mod-four",
+      "case_id": "synthetic/hard/proof/primes-three-mod-four",
+      "answer_sha256": "c72e022bd1c5f6d9d45b73a34fab9c77e86f1b6e817b96cc5f45089d634fd1df",
+      "review_id": "review-0009",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/even-difference",
+      "case_id": "synthetic/easy/proof/even-difference",
+      "answer_sha256": "5846fe8acd4857f651b267881999cfe15030604b41bcb8c2de5c7daf105e8a9e",
+      "review_id": "review-0010",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/primes-three-mod-four",
+      "case_id": "synthetic/hard/proof/primes-three-mod-four",
+      "answer_sha256": "c72e022bd1c5f6d9d45b73a34fab9c77e86f1b6e817b96cc5f45089d634fd1df",
+      "review_id": "review-0009",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/group-prime-order",
+      "case_id": "synthetic/hard/proof/group-prime-order",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review_id": "review-0012",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/epistemic-circularity",
+      "case_id": "synthetic/hard/philosophy/epistemic-circularity",
+      "answer_sha256": "2c2a5d5d497dbf382d36c7c7ca5920b50c6bd431454a5382a51bd155d46e9427",
+      "review_id": "review-0006",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/square-claim",
+      "case_id": "synthetic/easy/proof/square-claim",
+      "answer_sha256": "a95936c57f951d82effe6b26f44731ca5e2dcda4317cc0ec2f882f344244ec9d",
+      "review_id": "review-0014",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/even-difference",
+      "case_id": "synthetic/easy/proof/even-difference",
+      "answer_sha256": "2a1c2d8b3f0b2118a9dea2e4c3448271fcd944eda8910ddcd02e4d7f2ef5308f",
+      "review_id": "review-0015",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/empty-universal",
+      "case_id": "synthetic/easy/proof/empty-universal",
+      "answer_sha256": "e087c9e8b36d69f8776b966eed6e5677d076c16d8f3f58d542220525499907d4",
+      "review_id": "review-0016",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/hall-matching",
+      "case_id": "synthetic/hard/proof/hall-matching",
+      "answer_sha256": "85b9f19560d2803063eab1cac4eebbb4428008d187e3c2a32f1acaa403f127c8",
+      "review_id": "review-0018",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/moral-uncertainty",
+      "case_id": "synthetic/hard/philosophy/moral-uncertainty",
+      "answer_sha256": "cb65e39bcfc83709aafb8260492935cd48b6d760a5c0a1676438260ec42b27ac",
+      "review_id": "review-0019",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/responsibility-prediction",
+      "case_id": "synthetic/hard/philosophy/responsibility-prediction",
+      "answer_sha256": "96ed1ba4d7d5179728b9e8d53c011a76368cac8dc088fe50da489e0514899576",
+      "review_id": "review-0021",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/odd-sum",
+      "case_id": "synthetic/easy/proof/odd-sum",
+      "answer_sha256": "bea84b77f7c55554c3f8168d0826e120aa55afdf44ad946be0a06941448ce734",
+      "review_id": "review-0023",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/reversible-error",
+      "case_id": "synthetic/easy/philosophy/reversible-error",
+      "answer_sha256": "07257364253075753bda76777d13fcc89a625e25ca3db33b1facf09b3d1b3583",
+      "review_id": "review-0024",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/uniform-continuity",
+      "case_id": "synthetic/hard/proof/uniform-continuity",
+      "answer_sha256": "01524576cea8e60f2dcead09d79e9313bc56de97257bc6f1406b089c7b492827",
+      "review_id": "review-0025",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/monotone-subsequence",
+      "case_id": "synthetic/hard/proof/monotone-subsequence",
+      "answer_sha256": "0e9b4266bfeb0908fea8ee6282402f39937679db819b0e44948440d02386bb3e",
+      "review_id": "review-0026",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/strict-inequality",
+      "case_id": "synthetic/easy/proof/strict-inequality",
+      "answer_sha256": "2c0be55d43df77b0e0356b99590c5536c5f41ccfe0ff659c34b5159a92ad4bb6",
+      "review_id": "review-0027",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/square-claim",
+      "case_id": "synthetic/easy/proof/square-claim",
+      "answer_sha256": "a95936c57f951d82effe6b26f44731ca5e2dcda4317cc0ec2f882f344244ec9d",
+      "review_id": "review-0014",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/disagreement",
+      "case_id": "synthetic/easy/philosophy/disagreement",
+      "answer_sha256": "2954f76fc91868921afaa09ec933268dfd1a72f85b077e3f4f641e696418e833",
+      "review_id": "review-0031",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/finite-injection",
+      "case_id": "synthetic/easy/proof/finite-injection",
+      "answer_sha256": "ef1e9ce3a1145fe6d34bfb735e7180110a3a230ad647e09e900e615e26db2f22",
+      "review_id": "review-0032",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/primes-three-mod-four",
+      "case_id": "synthetic/hard/proof/primes-three-mod-four",
+      "answer_sha256": "1743a44f7c873440e50f536f9e8f56a036bc0f1c9da5c2c20d883a01d39211f3",
+      "review_id": "review-0033",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/gcd-shift",
+      "case_id": "synthetic/easy/proof/gcd-shift",
+      "answer_sha256": "9f3b6f0de94b7b53b6d27598226dcdfc1fe03078b7417fca1eae5225a187961a",
+      "review_id": "review-0036",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/uniform-continuity",
+      "case_id": "synthetic/hard/proof/uniform-continuity",
+      "answer_sha256": "01524576cea8e60f2dcead09d79e9313bc56de97257bc6f1406b089c7b492827",
+      "review_id": "review-0025",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/hall-matching",
+      "case_id": "synthetic/hard/proof/hall-matching",
+      "answer_sha256": "85b9f19560d2803063eab1cac4eebbb4428008d187e3c2a32f1acaa403f127c8",
+      "review_id": "review-0018",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/hall-matching",
+      "case_id": "synthetic/hard/proof/hall-matching",
+      "answer_sha256": "85b9f19560d2803063eab1cac4eebbb4428008d187e3c2a32f1acaa403f127c8",
+      "review_id": "review-0018",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/monotone-subsequence",
+      "case_id": "synthetic/hard/proof/monotone-subsequence",
+      "answer_sha256": "0e9b4266bfeb0908fea8ee6282402f39937679db819b0e44948440d02386bb3e",
+      "review_id": "review-0026",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/graph-cycle",
+      "case_id": "synthetic/hard/proof/graph-cycle",
+      "answer_sha256": "bd720d77ad806e4e1f373791f72aafd1f4d4e40c15a5f991b0d8ad1fe472e415",
+      "review_id": "review-0046",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/population-comparison",
+      "case_id": "synthetic/hard/philosophy/population-comparison",
+      "answer_sha256": "b332c78f022b919a313d01d9ef884da2918932843aa2aced80270377c706cd04",
+      "review_id": "review-0047",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/belief-evidence",
+      "case_id": "synthetic/easy/philosophy/belief-evidence",
+      "answer_sha256": "d640dc373d6dbfd8c60e34c4fb696e050a72266b501d3603e3dc34f76e5be2cd",
+      "review_id": "review-0048",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/pointwise-not-uniform",
+      "case_id": "synthetic/hard/proof/pointwise-not-uniform",
+      "answer_sha256": "9de984408f3e128a6e6c7dc55be5bc11c4f97d4296fc7fac1b246d8951d35719",
+      "review_id": "review-0049",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/lubell-antichain",
+      "case_id": "synthetic/hard/proof/lubell-antichain",
+      "answer_sha256": "104a710275e936b23297043aa05dfc3f48c98b8f76d5e5a79ec042f69576c8cc",
+      "review_id": "review-0050",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/population-comparison",
+      "case_id": "synthetic/hard/philosophy/population-comparison",
+      "answer_sha256": "b332c78f022b919a313d01d9ef884da2918932843aa2aced80270377c706cd04",
+      "review_id": "review-0047",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/branching-identity",
+      "case_id": "synthetic/hard/philosophy/branching-identity",
+      "answer_sha256": "3c3fa17d9911774dd747b719f9f10608f2e67107930a5b6524d35ef5c7bf34d9",
+      "review_id": "review-0001",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/multiple-six",
+      "case_id": "synthetic/easy/proof/multiple-six",
+      "answer_sha256": "1331f8c58e074febd71c635ab498df11cc820c988051c4226a33559fba099d33",
+      "review_id": "review-0055",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/derangement-recurrence",
+      "case_id": "synthetic/hard/proof/derangement-recurrence",
+      "answer_sha256": "9e23cdcf80e809a2d063ddf067eddd2014b5423b5b5f2886b709c253c738cf4c",
+      "review_id": "review-0007",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/catalan-reflection",
+      "case_id": "synthetic/hard/proof/catalan-reflection",
+      "answer_sha256": "85b738311cd912abf91c694b9ed040cb9bee4988075c64c1c003d579d3091e0a",
+      "review_id": "review-0059",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/lubell-antichain",
+      "case_id": "synthetic/hard/proof/lubell-antichain",
+      "answer_sha256": "104a710275e936b23297043aa05dfc3f48c98b8f76d5e5a79ec042f69576c8cc",
+      "review_id": "review-0050",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/predictive-choice",
+      "case_id": "synthetic/hard/philosophy/predictive-choice",
+      "answer_sha256": "d5b95d3a6cd585026dcf5ee4d5f8a7b5603299670c67f0206594c296d37b1d75",
+      "review_id": "review-0061",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/gcd-shift",
+      "case_id": "synthetic/easy/proof/gcd-shift",
+      "answer_sha256": "d88ecbe360ae79cad3720c3538e94149e3da543759acf7b9d94c426380664244",
+      "review_id": "review-0063",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/valid-not-sound",
+      "case_id": "synthetic/easy/philosophy/valid-not-sound",
+      "answer_sha256": "0f2d1a6a2dff209765081e3ccec5e59e41187696658d5defded6c5a130a8364e",
+      "review_id": "review-0064",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/reference-failure",
+      "case_id": "synthetic/hard/philosophy/reference-failure",
+      "answer_sha256": "eec47d49c7a489276c813a95570c907d629e88cb8c9e188cf235af21f443297a",
+      "review_id": "review-0065",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/square-claim",
+      "case_id": "synthetic/easy/proof/square-claim",
+      "answer_sha256": "a95936c57f951d82effe6b26f44731ca5e2dcda4317cc0ec2f882f344244ec9d",
+      "review_id": "review-0014",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/empty-universal",
+      "case_id": "synthetic/easy/proof/empty-universal",
+      "answer_sha256": "e087c9e8b36d69f8776b966eed6e5677d076c16d8f3f58d542220525499907d4",
+      "review_id": "review-0016",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/reference-failure",
+      "case_id": "synthetic/hard/philosophy/reference-failure",
+      "answer_sha256": "eec47d49c7a489276c813a95570c907d629e88cb8c9e188cf235af21f443297a",
+      "review_id": "review-0065",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/intention-accident",
+      "case_id": "synthetic/easy/philosophy/intention-accident",
+      "answer_sha256": "a24c6441fa33fe64ee29a3348d39cd0cbc3eb4f028a42e026ff20e8c19e8a427",
+      "review_id": "review-0002",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/gcd-shift",
+      "case_id": "synthetic/easy/proof/gcd-shift",
+      "answer_sha256": "d88ecbe360ae79cad3720c3538e94149e3da543759acf7b9d94c426380664244",
+      "review_id": "review-0063",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/inconsistent-testimony",
+      "case_id": "synthetic/hard/philosophy/inconsistent-testimony",
+      "answer_sha256": "b723a15de56beb0445716e440b413b783cac01f66508bb6e04d12fc2d4d04c47",
+      "review_id": "review-0076",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/predictive-choice",
+      "case_id": "synthetic/hard/philosophy/predictive-choice",
+      "answer_sha256": "df3464f3266fea3e976f256ae0062dc50eae3beee5cdb62098f6149ed841d62d",
+      "review_id": "review-0077",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/responsibility-prediction",
+      "case_id": "synthetic/hard/philosophy/responsibility-prediction",
+      "answer_sha256": "df02a07753371ec858f3dc1ae3813737e398368aed0249f2ccdcca65f185996b",
+      "review_id": "review-0078",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/reference-failure",
+      "case_id": "synthetic/hard/philosophy/reference-failure",
+      "answer_sha256": "eec47d49c7a489276c813a95570c907d629e88cb8c9e188cf235af21f443297a",
+      "review_id": "review-0065",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/fact-value",
+      "case_id": "synthetic/easy/philosophy/fact-value",
+      "answer_sha256": "737dad435d6a06bcbeff0f127c4c56ef69b2b3ec5ef0167065ee14deef1c1e9c",
+      "review_id": "review-0080",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/group-prime-order",
+      "case_id": "synthetic/hard/proof/group-prime-order",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review_id": "review-0012",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/stipulated-definition",
+      "case_id": "synthetic/easy/philosophy/stipulated-definition",
+      "answer_sha256": "ed08bac87c4932c277de8ef1b6c93e73c58d120cde5a0a3cea4ad79dba48bdc0",
+      "review_id": "review-0008",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/lottery-knowledge",
+      "case_id": "synthetic/hard/philosophy/lottery-knowledge",
+      "answer_sha256": "546981225ca160d241fb50b776a4fd4c6f9fff952d7c451202652b57cdaed27a",
+      "review_id": "review-0087",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/unknown-not-false",
+      "case_id": "synthetic/easy/philosophy/unknown-not-false",
+      "answer_sha256": "ad2adc50029a004e80886349d0c33050ffa1579cbf689016d65bb6cc0fe61231",
+      "review_id": "review-0088",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/strict-inequality",
+      "case_id": "synthetic/easy/proof/strict-inequality",
+      "answer_sha256": "5d1e17d7987e5e98e59fcb821289020a983fb31f145cce3f156ec838a951f19f",
+      "review_id": "review-0090",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/strict-inequality",
+      "case_id": "synthetic/easy/proof/strict-inequality",
+      "answer_sha256": "2c0be55d43df77b0e0356b99590c5536c5f41ccfe0ff659c34b5159a92ad4bb6",
+      "review_id": "review-0027",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/lottery-knowledge",
+      "case_id": "synthetic/hard/philosophy/lottery-knowledge",
+      "answer_sha256": "3011eb2f4b2d52acf2f57374c554b90ea82efa7b530d41dc34b260a5373b08cf",
+      "review_id": "review-0093",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/belief-evidence",
+      "case_id": "synthetic/easy/philosophy/belief-evidence",
+      "answer_sha256": "d640dc373d6dbfd8c60e34c4fb696e050a72266b501d3603e3dc34f76e5be2cd",
+      "review_id": "review-0048",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/predictive-choice",
+      "case_id": "synthetic/hard/philosophy/predictive-choice",
+      "answer_sha256": "d5b95d3a6cd585026dcf5ee4d5f8a7b5603299670c67f0206594c296d37b1d75",
+      "review_id": "review-0061",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/fact-value",
+      "case_id": "synthetic/easy/philosophy/fact-value",
+      "answer_sha256": "737dad435d6a06bcbeff0f127c4c56ef69b2b3ec5ef0167065ee14deef1c1e9c",
+      "review_id": "review-0080",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/fairness-impossibility",
+      "case_id": "synthetic/hard/philosophy/fairness-impossibility",
+      "answer_sha256": "fdcb512aad947dfb18e6b74b2692175055676521dd11015fd69718e0f6dba282",
+      "review_id": "review-0100",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/belief-evidence",
+      "case_id": "synthetic/easy/philosophy/belief-evidence",
+      "answer_sha256": "d640dc373d6dbfd8c60e34c4fb696e050a72266b501d3603e3dc34f76e5be2cd",
+      "review_id": "review-0048",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/inconsistent-testimony",
+      "case_id": "synthetic/hard/philosophy/inconsistent-testimony",
+      "answer_sha256": "b723a15de56beb0445716e440b413b783cac01f66508bb6e04d12fc2d4d04c47",
+      "review_id": "review-0076",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/unknown-not-false",
+      "case_id": "synthetic/easy/philosophy/unknown-not-false",
+      "answer_sha256": "2bc04654f558ae58874530da0167223cf85aaf6c0dc722927f33faea57f2c8ce",
+      "review_id": "review-0103",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/fairness-impossibility",
+      "case_id": "synthetic/hard/philosophy/fairness-impossibility",
+      "answer_sha256": "7166b761f5d8807c7472a63d3fe90d936645cd899e30d903262904440ccfe07a",
+      "review_id": "review-0104",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/uniform-continuity",
+      "case_id": "synthetic/hard/proof/uniform-continuity",
+      "answer_sha256": "01524576cea8e60f2dcead09d79e9313bc56de97257bc6f1406b089c7b492827",
+      "review_id": "review-0025",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/fact-value",
+      "case_id": "synthetic/easy/philosophy/fact-value",
+      "answer_sha256": "23ac66ed510be06d2b8f6ea92f16113206961c34d195986d42d94dba3b417127",
+      "review_id": "review-0106",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/pigeonhole",
+      "case_id": "synthetic/easy/proof/pigeonhole",
+      "answer_sha256": "eb8ec58fc611ec70ce0cba1accdcb28ca56ac19dd7f6f142bf287d04e5fa38e0",
+      "review_id": "review-0107",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/necessary-sufficient",
+      "case_id": "synthetic/easy/philosophy/necessary-sufficient",
+      "answer_sha256": "96baf9d27d206c5bd4a210bcf0ccc77cf86eb446f04c0bdb78025cd5afec3c22",
+      "review_id": "review-0108",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/catalan-reflection",
+      "case_id": "synthetic/hard/proof/catalan-reflection",
+      "answer_sha256": "85b738311cd912abf91c694b9ed040cb9bee4988075c64c1c003d579d3091e0a",
+      "review_id": "review-0059",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/disagreement",
+      "case_id": "synthetic/easy/philosophy/disagreement",
+      "answer_sha256": "282e7c1190c996c8cff49b8832da825049148bbe387c5e71ba0258359f4a7a8d",
+      "review_id": "review-0111",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/telescoping",
+      "case_id": "synthetic/easy/proof/telescoping",
+      "answer_sha256": "96ce5cbf2d140d7634975801031489c60c08022699ba6a0a5e296ccacfb5452a",
+      "review_id": "review-0003",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/necessary-sufficient",
+      "case_id": "synthetic/easy/philosophy/necessary-sufficient",
+      "answer_sha256": "b94ee9247a6ef8e3ee7824b9ccf54badd936716130d1198772e288b523244127",
+      "review_id": "review-0004",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/tolerance-paradox",
+      "case_id": "synthetic/easy/philosophy/tolerance-paradox",
+      "answer_sha256": "aca1f3ad17af9e6a1bd2ed81b0f265f9623cbbf05b3d1f51386897e3ea527243",
+      "review_id": "review-0118",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/tolerance-paradox",
+      "case_id": "synthetic/easy/philosophy/tolerance-paradox",
+      "answer_sha256": "aca1f3ad17af9e6a1bd2ed81b0f265f9623cbbf05b3d1f51386897e3ea527243",
+      "review_id": "review-0118",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/tolerance-paradox",
+      "case_id": "synthetic/easy/philosophy/tolerance-paradox",
+      "answer_sha256": "60d59f5607e0a9ba051d950034d68d7c6f8fe497125417deab7753ec084e7a11",
+      "review_id": "review-0121",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/pigeonhole",
+      "case_id": "synthetic/easy/proof/pigeonhole",
+      "answer_sha256": "eb8ec58fc611ec70ce0cba1accdcb28ca56ac19dd7f6f142bf287d04e5fa38e0",
+      "review_id": "review-0107",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/intention-accident",
+      "case_id": "synthetic/easy/philosophy/intention-accident",
+      "answer_sha256": "a24c6441fa33fe64ee29a3348d39cd0cbc3eb4f028a42e026ff20e8c19e8a427",
+      "review_id": "review-0002",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/reversible-error",
+      "case_id": "synthetic/easy/philosophy/reversible-error",
+      "answer_sha256": "711758cc3b32f1dd7fda8b326f1e919b6cdc80d86bcec996b75d4e5c114626ae",
+      "review_id": "review-0126",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/catalan-reflection",
+      "case_id": "synthetic/hard/proof/catalan-reflection",
+      "answer_sha256": "85b738311cd912abf91c694b9ed040cb9bee4988075c64c1c003d579d3091e0a",
+      "review_id": "review-0059",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/moral-uncertainty",
+      "case_id": "synthetic/hard/philosophy/moral-uncertainty",
+      "answer_sha256": "cb65e39bcfc83709aafb8260492935cd48b6d760a5c0a1676438260ec42b27ac",
+      "review_id": "review-0019",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/population-comparison",
+      "case_id": "synthetic/hard/philosophy/population-comparison",
+      "answer_sha256": "86001a36aa350e2aac1bae09bf7aec652436fcd354d87ad7ecdf550fdff18254",
+      "review_id": "review-0130",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/group-prime-order",
+      "case_id": "synthetic/hard/proof/group-prime-order",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review_id": "review-0012",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/inconsistent-testimony",
+      "case_id": "synthetic/hard/philosophy/inconsistent-testimony",
+      "answer_sha256": "b723a15de56beb0445716e440b413b783cac01f66508bb6e04d12fc2d4d04c47",
+      "review_id": "review-0076",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/fairness-impossibility",
+      "case_id": "synthetic/hard/philosophy/fairness-impossibility",
+      "answer_sha256": "fdcb512aad947dfb18e6b74b2692175055676521dd11015fd69718e0f6dba282",
+      "review_id": "review-0100",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/philosophy/valid-not-sound",
+      "case_id": "synthetic/easy/philosophy/valid-not-sound",
+      "answer_sha256": "0f2d1a6a2dff209765081e3ccec5e59e41187696658d5defded6c5a130a8364e",
+      "review_id": "review-0064",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/even-difference",
+      "case_id": "synthetic/easy/proof/even-difference",
+      "answer_sha256": "2a1c2d8b3f0b2118a9dea2e4c3448271fcd944eda8910ddcd02e4d7f2ef5308f",
+      "review_id": "review-0015",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/reversible-error",
+      "case_id": "synthetic/easy/philosophy/reversible-error",
+      "answer_sha256": "07257364253075753bda76777d13fcc89a625e25ca3db33b1facf09b3d1b3583",
+      "review_id": "review-0024",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/multiple-six",
+      "case_id": "synthetic/easy/proof/multiple-six",
+      "answer_sha256": "1331f8c58e074febd71c635ab498df11cc820c988051c4226a33559fba099d33",
+      "review_id": "review-0055",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/proof/empty-universal",
+      "case_id": "synthetic/easy/proof/empty-universal",
+      "answer_sha256": "e087c9e8b36d69f8776b966eed6e5677d076c16d8f3f58d542220525499907d4",
+      "review_id": "review-0016",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/multiple-six",
+      "case_id": "synthetic/easy/proof/multiple-six",
+      "answer_sha256": "1331f8c58e074febd71c635ab498df11cc820c988051c4226a33559fba099d33",
+      "review_id": "review-0055",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/telescoping",
+      "case_id": "synthetic/easy/proof/telescoping",
+      "answer_sha256": "96ce5cbf2d140d7634975801031489c60c08022699ba6a0a5e296ccacfb5452a",
+      "review_id": "review-0003",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/monotone-subsequence",
+      "case_id": "synthetic/hard/proof/monotone-subsequence",
+      "answer_sha256": "0e9b4266bfeb0908fea8ee6282402f39937679db819b0e44948440d02386bb3e",
+      "review_id": "review-0026",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/philosophy/responsibility-prediction",
+      "case_id": "synthetic/hard/philosophy/responsibility-prediction",
+      "answer_sha256": "df02a07753371ec858f3dc1ae3813737e398368aed0249f2ccdcca65f185996b",
+      "review_id": "review-0078",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/philosophy/lottery-knowledge",
+      "case_id": "synthetic/hard/philosophy/lottery-knowledge",
+      "answer_sha256": "3011eb2f4b2d52acf2f57374c554b90ea82efa7b530d41dc34b260a5373b08cf",
+      "review_id": "review-0093",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/disagreement",
+      "case_id": "synthetic/easy/philosophy/disagreement",
+      "answer_sha256": "2954f76fc91868921afaa09ec933268dfd1a72f85b077e3f4f641e696418e833",
+      "review_id": "review-0031",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/odd-sum",
+      "case_id": "synthetic/easy/proof/odd-sum",
+      "answer_sha256": "bea84b77f7c55554c3f8168d0826e120aa55afdf44ad946be0a06941448ce734",
+      "review_id": "review-0023",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/pointwise-not-uniform",
+      "case_id": "synthetic/hard/proof/pointwise-not-uniform",
+      "answer_sha256": "d998cfa0cbd6d4cab724eed1c07ea0756b80f58515e4ff7dbfb716f812b679ac",
+      "review_id": "review-0161",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/odd-sum",
+      "case_id": "synthetic/easy/proof/odd-sum",
+      "answer_sha256": "bea84b77f7c55554c3f8168d0826e120aa55afdf44ad946be0a06941448ce734",
+      "review_id": "review-0023",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/valid-not-sound",
+      "case_id": "synthetic/easy/philosophy/valid-not-sound",
+      "answer_sha256": "0f2d1a6a2dff209765081e3ccec5e59e41187696658d5defded6c5a130a8364e",
+      "review_id": "review-0064",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/philosophy/stipulated-definition",
+      "case_id": "synthetic/easy/philosophy/stipulated-definition",
+      "answer_sha256": "ed08bac87c4932c277de8ef1b6c93e73c58d120cde5a0a3cea4ad79dba48bdc0",
+      "review_id": "review-0008",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/pointwise-not-uniform",
+      "case_id": "synthetic/hard/proof/pointwise-not-uniform",
+      "answer_sha256": "9de984408f3e128a6e6c7dc55be5bc11c4f97d4296fc7fac1b246d8951d35719",
+      "review_id": "review-0049",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/proof/derangement-recurrence",
+      "case_id": "synthetic/hard/proof/derangement-recurrence",
+      "answer_sha256": "e286d3eb93272c37a5b14caab48d71131d36834cdec394aa042d24e3c365dacb",
+      "review_id": "review-0166",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/moral-uncertainty",
+      "case_id": "synthetic/hard/philosophy/moral-uncertainty",
+      "answer_sha256": "546e435f2879680d57264d4cc43b6a6e0c7b00a47d89ab71b1e5c7b683783cb3",
+      "review_id": "review-0168",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/philosophy/unknown-not-false",
+      "case_id": "synthetic/easy/philosophy/unknown-not-false",
+      "answer_sha256": "2bc04654f558ae58874530da0167223cf85aaf6c0dc722927f33faea57f2c8ce",
+      "review_id": "review-0103",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/finite-injection",
+      "case_id": "synthetic/easy/proof/finite-injection",
+      "answer_sha256": "ef1e9ce3a1145fe6d34bfb735e7180110a3a230ad647e09e900e615e26db2f22",
+      "review_id": "review-0032",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/proof/graph-cycle",
+      "case_id": "synthetic/hard/proof/graph-cycle",
+      "answer_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "review_id": "review-0005",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/proof/lubell-antichain",
+      "case_id": "synthetic/hard/proof/lubell-antichain",
+      "answer_sha256": "104a710275e936b23297043aa05dfc3f48c98b8f76d5e5a79ec042f69576c8cc",
+      "review_id": "review-0050",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/branching-identity",
+      "case_id": "synthetic/hard/philosophy/branching-identity",
+      "answer_sha256": "0ee3edbd1684f24c32dfc1cf2cc28c63d32fa0ae248eeba93eaaa8139bc111eb",
+      "review_id": "review-0173",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/proof/pigeonhole",
+      "case_id": "synthetic/easy/proof/pigeonhole",
+      "answer_sha256": "47ed236d814a787f9879b1549db734ceb072817d35a9f77762fd17ec45259a61",
+      "review_id": "review-0176",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/philosophy/epistemic-circularity",
+      "case_id": "synthetic/hard/philosophy/epistemic-circularity",
+      "answer_sha256": "600dc26e5241e9c1477c98d94f7d166c2e3486f7f3ced9e92ff4b38ae728b256",
+      "review_id": "review-0178",
+      "passed": false,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/proof/finite-injection",
+      "case_id": "synthetic/easy/proof/finite-injection",
+      "answer_sha256": "cdb4365b97479255fc3d90030a762c19ec26c8753c4bfb91361ce0918ee68aca",
+      "review_id": "review-0179",
+      "passed": true,
+      "assessment": "two-independent-initial-reviews-then-blind-consensus"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/nonnegative",
+      "case_id": "synthetic/easy/software/nonnegative",
+      "answer_sha256": "15a04d70730626a755a0a6b6e9b99520d2caba70f93a433bb8ac3f5fbad4046f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/first-repeat",
+      "case_id": "synthetic/easy/software/first-repeat",
+      "answer_sha256": "e8ab833d460b32573f3b0eaeeed98f080479c88c3b8ad49893f0fa5c72d2a4e8",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/run-length",
+      "case_id": "synthetic/easy/software/run-length",
+      "answer_sha256": "b9bc5012ea0a2d49982c6118d11d613bc60d39c4af11afb17a57977fc71a4ce1",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/merge-counts",
+      "case_id": "synthetic/easy/software/merge-counts",
+      "answer_sha256": "9a057dfe122269b88988d57eabb639b94e6ef5dbedaf54d76497a68d9ad80e23",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/rotate",
+      "case_id": "synthetic/easy/software/rotate",
+      "answer_sha256": "97b5c557820d7c3e6a21bce76e9514e05914ca8b60bfd76a7132bf89ff335f96",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/interval-overlap",
+      "case_id": "synthetic/easy/software/interval-overlap",
+      "answer_sha256": "239c08178e2b521c80ce74d84ad4c3019dd60c66292e597061a21dee92b5ee6f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/balanced-brackets",
+      "case_id": "synthetic/easy/software/balanced-brackets",
+      "answer_sha256": "021612f85562cad8b0d73211173f7756531a9fcc61bc980c958e9114b5282c00",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/stable-unique",
+      "case_id": "synthetic/easy/software/stable-unique",
+      "answer_sha256": "e72400b06c509600be7f044be917f19047cf311361a12d977445e43e183f4932",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/binary-search",
+      "case_id": "synthetic/easy/software/binary-search",
+      "answer_sha256": "0387faa0efed81199338b7d58a642683817b4be08b9b55ea475c1da24faef000",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/easy/software/transpose",
+      "case_id": "synthetic/easy/software/transpose",
+      "answer_sha256": "ede5ba0437239ccdad8d6ed1f3e7b448647c9f089da4d2074b4a1f1854fa39bf",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/weighted-schedule",
+      "case_id": "synthetic/hard/software/weighted-schedule",
+      "answer_sha256": "0d3d015b8ef46be8ddae94f7a3f89904fec15a796d9b2e88bef1343d79f162f3",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/rollback-union-find",
+      "case_id": "synthetic/hard/software/rollback-union-find",
+      "answer_sha256": "97755fa6a34f923ac0d4495f59e0aafe908a0ef002bb93fae0d4df8bab4a79c8",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/framed-decoder",
+      "case_id": "synthetic/hard/software/framed-decoder",
+      "answer_sha256": "96c3a2fbbf385c1cce23d5e8746816161f20540065ab54be3bfe6f0e5c90a42f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/stable-toposort",
+      "case_id": "synthetic/hard/software/stable-toposort",
+      "answer_sha256": "2c6d3b3f829dcda24b82331ce5eead8ddf432785f6c7438d1d1cc1727dfb0ac3",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/ttl-lru",
+      "case_id": "synthetic/hard/software/ttl-lru",
+      "answer_sha256": "868822f97b5a1957017eb95718321581d0c33dbc1e07e517ac6d22a416a071aa",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/transaction-stack",
+      "case_id": "synthetic/hard/software/transaction-stack",
+      "answer_sha256": "dbb2b55c8baa11b4fd22bd8fac4da7f2b8c50da3eb54ae95a1865192bf2c7fad",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/scc",
+      "case_id": "synthetic/hard/software/scc",
+      "answer_sha256": "d39ebf34356c42765b53f0ea22a5238f589c50fdd022deeb31709b061e09d851",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/bounded-coin-change",
+      "case_id": "synthetic/hard/software/bounded-coin-change",
+      "answer_sha256": "82b69334d829839bd1f989e41582203d8e520171beaa4a245b5e17ca3409220e",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/leftmost-longest",
+      "case_id": "synthetic/hard/software/leftmost-longest",
+      "answer_sha256": "96cc6528985b53b93e4642a6cd157f0520b17f8f1a52be4b6bbc10962873e645",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "baseline:synthetic/hard/software/shortest-walk-count",
+      "case_id": "synthetic/hard/software/shortest-walk-count",
+      "answer_sha256": "2bd53244c49918ec29e0466e83dff739e8b91de4d1613ec2e33212b072665a2a",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/nonnegative",
+      "case_id": "synthetic/easy/software/nonnegative",
+      "answer_sha256": "c61878352ea8ec21699dc5f6fc8997e5d3fd17ebf475229c9174d8eb0232b0d4",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/first-repeat",
+      "case_id": "synthetic/easy/software/first-repeat",
+      "answer_sha256": "f56f15e29e86abc440198892b90a29181c3c480aa80368356a7ae034d2afcad7",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/run-length",
+      "case_id": "synthetic/easy/software/run-length",
+      "answer_sha256": "b9bc5012ea0a2d49982c6118d11d613bc60d39c4af11afb17a57977fc71a4ce1",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/merge-counts",
+      "case_id": "synthetic/easy/software/merge-counts",
+      "answer_sha256": "9a057dfe122269b88988d57eabb639b94e6ef5dbedaf54d76497a68d9ad80e23",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/rotate",
+      "case_id": "synthetic/easy/software/rotate",
+      "answer_sha256": "97b5c557820d7c3e6a21bce76e9514e05914ca8b60bfd76a7132bf89ff335f96",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/interval-overlap",
+      "case_id": "synthetic/easy/software/interval-overlap",
+      "answer_sha256": "239c08178e2b521c80ce74d84ad4c3019dd60c66292e597061a21dee92b5ee6f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/balanced-brackets",
+      "case_id": "synthetic/easy/software/balanced-brackets",
+      "answer_sha256": "021612f85562cad8b0d73211173f7756531a9fcc61bc980c958e9114b5282c00",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/stable-unique",
+      "case_id": "synthetic/easy/software/stable-unique",
+      "answer_sha256": "e72400b06c509600be7f044be917f19047cf311361a12d977445e43e183f4932",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/binary-search",
+      "case_id": "synthetic/easy/software/binary-search",
+      "answer_sha256": "0387faa0efed81199338b7d58a642683817b4be08b9b55ea475c1da24faef000",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/easy/software/transpose",
+      "case_id": "synthetic/easy/software/transpose",
+      "answer_sha256": "2cd3d0e408cd915719558658ea500cef6858a9870de6a75be56824f2b3044869",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/weighted-schedule",
+      "case_id": "synthetic/hard/software/weighted-schedule",
+      "answer_sha256": "e494f9de425f2189b00692b894a7b99c4ab01a5ae91df96676efd07aa2d544f9",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/rollback-union-find",
+      "case_id": "synthetic/hard/software/rollback-union-find",
+      "answer_sha256": "1dca4ea72b77455ecf9e250274b004e4c7d32edb3490bd091b892a1f44dc06e8",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/framed-decoder",
+      "case_id": "synthetic/hard/software/framed-decoder",
+      "answer_sha256": "b7373461c3f426d4ecebbdeb85f5906b103682697090fbedb34177f6d0f81b23",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/stable-toposort",
+      "case_id": "synthetic/hard/software/stable-toposort",
+      "answer_sha256": "897075839fc3dcbf7fb5adedc60dd0957c7e2777524d1ac6519791a3b2fd0240",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/ttl-lru",
+      "case_id": "synthetic/hard/software/ttl-lru",
+      "answer_sha256": "8c2ecfdb8c80cf2e6067d6bcfc8ef9fb8390590f9cd9c222e3f25a324d4ad43f",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/transaction-stack",
+      "case_id": "synthetic/hard/software/transaction-stack",
+      "answer_sha256": "6b6051392ddebcee46e1a6558f2b326becb38b2e12aa0c858101bb8d9746c407",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/scc",
+      "case_id": "synthetic/hard/software/scc",
+      "answer_sha256": "f5e7aeac23414a4692353ede8c1cdb53599aeb5fb2cb80d081658040d87339b3",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/bounded-coin-change",
+      "case_id": "synthetic/hard/software/bounded-coin-change",
+      "answer_sha256": "c4e68b7813de585d59abeabf27e854286756eae64ed466163495025abd2136a5",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/leftmost-longest",
+      "case_id": "synthetic/hard/software/leftmost-longest",
+      "answer_sha256": "96cc6528985b53b93e4642a6cd157f0520b17f8f1a52be4b6bbc10962873e645",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-delimiter:synthetic/hard/software/shortest-walk-count",
+      "case_id": "synthetic/hard/software/shortest-walk-count",
+      "answer_sha256": "7f34aba9bebd979916325aef06fd82374373015726f4a3f4c4dae1b798622b56",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/nonnegative",
+      "case_id": "synthetic/easy/software/nonnegative",
+      "answer_sha256": "c61878352ea8ec21699dc5f6fc8997e5d3fd17ebf475229c9174d8eb0232b0d4",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/first-repeat",
+      "case_id": "synthetic/easy/software/first-repeat",
+      "answer_sha256": "f56f15e29e86abc440198892b90a29181c3c480aa80368356a7ae034d2afcad7",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/run-length",
+      "case_id": "synthetic/easy/software/run-length",
+      "answer_sha256": "b9bc5012ea0a2d49982c6118d11d613bc60d39c4af11afb17a57977fc71a4ce1",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/merge-counts",
+      "case_id": "synthetic/easy/software/merge-counts",
+      "answer_sha256": "9a057dfe122269b88988d57eabb639b94e6ef5dbedaf54d76497a68d9ad80e23",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/rotate",
+      "case_id": "synthetic/easy/software/rotate",
+      "answer_sha256": "97b5c557820d7c3e6a21bce76e9514e05914ca8b60bfd76a7132bf89ff335f96",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/interval-overlap",
+      "case_id": "synthetic/easy/software/interval-overlap",
+      "answer_sha256": "239c08178e2b521c80ce74d84ad4c3019dd60c66292e597061a21dee92b5ee6f",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/balanced-brackets",
+      "case_id": "synthetic/easy/software/balanced-brackets",
+      "answer_sha256": "021612f85562cad8b0d73211173f7756531a9fcc61bc980c958e9114b5282c00",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/stable-unique",
+      "case_id": "synthetic/easy/software/stable-unique",
+      "answer_sha256": "e72400b06c509600be7f044be917f19047cf311361a12d977445e43e183f4932",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/binary-search",
+      "case_id": "synthetic/easy/software/binary-search",
+      "answer_sha256": "0387faa0efed81199338b7d58a642683817b4be08b9b55ea475c1da24faef000",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/easy/software/transpose",
+      "case_id": "synthetic/easy/software/transpose",
+      "answer_sha256": "2cd3d0e408cd915719558658ea500cef6858a9870de6a75be56824f2b3044869",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/weighted-schedule",
+      "case_id": "synthetic/hard/software/weighted-schedule",
+      "answer_sha256": "e494f9de425f2189b00692b894a7b99c4ab01a5ae91df96676efd07aa2d544f9",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/rollback-union-find",
+      "case_id": "synthetic/hard/software/rollback-union-find",
+      "answer_sha256": "1dca4ea72b77455ecf9e250274b004e4c7d32edb3490bd091b892a1f44dc06e8",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/framed-decoder",
+      "case_id": "synthetic/hard/software/framed-decoder",
+      "answer_sha256": "b7373461c3f426d4ecebbdeb85f5906b103682697090fbedb34177f6d0f81b23",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/stable-toposort",
+      "case_id": "synthetic/hard/software/stable-toposort",
+      "answer_sha256": "897075839fc3dcbf7fb5adedc60dd0957c7e2777524d1ac6519791a3b2fd0240",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/ttl-lru",
+      "case_id": "synthetic/hard/software/ttl-lru",
+      "answer_sha256": "8c2ecfdb8c80cf2e6067d6bcfc8ef9fb8390590f9cd9c222e3f25a324d4ad43f",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/transaction-stack",
+      "case_id": "synthetic/hard/software/transaction-stack",
+      "answer_sha256": "6b6051392ddebcee46e1a6558f2b326becb38b2e12aa0c858101bb8d9746c407",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/scc",
+      "case_id": "synthetic/hard/software/scc",
+      "answer_sha256": "f5e7aeac23414a4692353ede8c1cdb53599aeb5fb2cb80d081658040d87339b3",
+      "passed": false,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/bounded-coin-change",
+      "case_id": "synthetic/hard/software/bounded-coin-change",
+      "answer_sha256": "c4e68b7813de585d59abeabf27e854286756eae64ed466163495025abd2136a5",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/leftmost-longest",
+      "case_id": "synthetic/hard/software/leftmost-longest",
+      "answer_sha256": "96cc6528985b53b93e4642a6cd157f0520b17f8f1a52be4b6bbc10962873e645",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    },
+    {
+      "response_id": "bounded-fallback-margin12-128:synthetic/hard/software/shortest-walk-count",
+      "case_id": "synthetic/hard/software/shortest-walk-count",
+      "answer_sha256": "7f34aba9bebd979916325aef06fd82374373015726f4a3f4c4dae1b798622b56",
+      "passed": true,
+      "assessment": "unchanged-restricted-executable-checks"
+    }
+  ]
+}

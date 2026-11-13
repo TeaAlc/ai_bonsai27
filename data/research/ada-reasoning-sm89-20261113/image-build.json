@@ -1,0 +1,18 @@
+{
+  "kind": "identified-image-build-only",
+  "recorded_at": "2026-11-13T10:47:57.528502+00:00",
+  "image_id": "sha256:01379911e8e5ce0d04fd03e1c767496d13b404ff207fc2f4eb72808bbd57f51f",
+  "built_at": "2026-11-13T10:47:14.673410+00:00",
+  "version": "1.8.0",
+  "git_revision": "170af39ab68b28c8a4044bf2930c971996deed47",
+  "dirty_source": true,
+  "ada_profile": "ada-reasoning",
+  "runtime_inventory_sha256": "7a9493784da64c5d4752d14c23aab98cd83e028d56dbbab7a6485c0fbfaf357d",
+  "raw_evidence": "results/synthetic-reasoning-20261113/remote-mintai-native",
+  "files": {
+    "last-build.json": "f77acd35952ff712a31591273bc27f26204f0ada6d553e24099f3c7a8ed17965",
+    "ada-reasoning-image-build.log": "2a7fc6d7204773174bfd4f6de6f6e73dd93638e5434a28e80c0f4fea0da376ae"
+  },
+  "api_validation": "pending",
+  "timing": "No inference timing from image build"
+}

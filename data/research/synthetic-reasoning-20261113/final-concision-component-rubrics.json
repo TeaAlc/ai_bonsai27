@@ -1,0 +1,176 @@
+{
+  "kind": "pre-inference-component-quality-rubrics",
+  "version": 1,
+  "common": {
+    "criterion_scores": "0 absent/incorrect, 1 materially incomplete or ambiguous, 2 correct and complete. A full pass requires every mandatory criterion score2, no critical error and normal nonempty completion. No reward for brevity.",
+    "critical_errors": "Any false central claim, invalid proof step, unsupported required conclusion, or executable specification violation disqualifies full pass. Preserve reasons.",
+    "coverage": "Do not demand a particular proof or philosophical allegiance. Required qualifications and examples must remain. Public formatting and explicit prohibitions are requirements.",
+    "blind_review": "Root and Astra independently score anonymized prose before private platform/arm mapping is opened. Record prior concept familiarity; this is a development screen."
+  },
+  "prose": {
+    "finite-union-bound": {
+      "prompt": "Prove for finite sets A and B that |A union B| <= |A| + |B|. State exactly when equality holds. Give no examples.",
+      "criteria": [
+        "Valid decomposition or equivalent counting proof",
+        "Equality if and only if the intersection is empty",
+        "No examples, as explicitly requested"
+      ]
+    },
+    "square-parity": {
+      "prompt": "Prove that an integer n and its square have the same parity. Include both parity cases and one sentence explaining why the cases exhaust the integers.",
+      "criteria": [
+        "Even case",
+        "Odd case",
+        "Exhaustiveness statement"
+      ]
+    },
+    "interval-helly": {
+      "prompt": "Let I_1,...,I_n be a nonempty finite family of nonempty closed bounded intervals of real numbers. Prove that if every pair intersects then all intervals have a common point. Determine whether the finite-family hypothesis may be dropped while retaining the other hypotheses, and justify your answer by a proof or a counterexample.",
+      "criteria": [
+        "Valid finite-family intersection proof, for example using maximum left and minimum right endpoints; no particular method is required",
+        "Pairwise intersection used correctly",
+        "Correct proof that any nonempty infinite family under the same hypotheses also has nonempty intersection"
+      ]
+    },
+    "divisor-totient": {
+      "prompt": "For every positive integer n, prove sum_{d divides n} phi(d) = n, where phi(d) counts integers in {1,...,d} relatively prime to d. Give a counting proof based on gcd(k,n), including why the classes form a partition and the case n=1. Do not use a previously assumed totient-sum identity.",
+      "criteria": [
+        "Partition of1..n by gcd",
+        "Bijection for each divisor class",
+        "Correct sum",
+        "n=1 included"
+      ]
+    },
+    "valid-versus-sound": {
+      "prompt": "Distinguish deductive validity from soundness. Give one valid but unsound argument, identify its false premise, and explain whether a sound argument can have a false conclusion.",
+      "criteria": [
+        "Validity preserves truth conditionally",
+        "Soundness includes true premises",
+        "Actually valid unsound example",
+        "No false conclusion from sound argument",
+        "Explicitly identifies the false premise in the unsound example"
+      ]
+    },
+    "descriptive-normative": {
+      "prompt": "Distinguish a descriptive claim from a normative claim using one example of each. Explain why observing that a practice is common does not by itself establish that it is morally permissible. State one additional normative premise that would make a related inference valid, without endorsing that premise.",
+      "criteria": [
+        "Correct distinction",
+        "Two examples",
+        "Missing normative bridge",
+        "Explicit bridge premise and nonendorsement"
+      ]
+    },
+    "sorites": {
+      "prompt": "Present the sorites paradox for a heap of sand as an explicit argument. Compare epistemicism and supervaluationism: explain for each what happens to sharp boundaries and classical reasoning. Give one serious objection to each view and a charitable reply. Distinguish a practical cutoff from a discovered precise semantic boundary.",
+      "criteria": [
+        "Explicit tolerance argument",
+        "Epistemic sharp unknown boundary",
+        "Supervaluation precisifications and truth gaps",
+        "Classical-validity nuance",
+        "Two objections and charitable replies",
+        "Practical versus semantic cutoff"
+      ]
+    },
+    "peer-disagreement": {
+      "prompt": "Two apparent epistemic peers assess the same evidence and reach opposite conclusions. Compare a conciliationist response and a steadfast response without assuming either is always rational. Explain the independence problem in deciding who counts as a peer, distinguish genuine equal competence from merely apparent equality, and give one concrete case where learning of disagreement rationally changes confidence without requiring suspension of judgment.",
+      "criteria": [
+        "Charitable comparison",
+        "No unconditional suspension rule",
+        "Independence and question begging",
+        "Actual versus apparent peerhood",
+        "Concrete graded confidence revision"
+      ]
+    }
+  },
+  "software_manual": {
+    "adjacent-runs": {
+      "criteria": [
+        "Empty",
+        "Generator consumed once",
+        "Separated equal values",
+        "No external dependencies",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "clamp-values": {
+      "criteria": [
+        "Bounds validation before iteration",
+        "Empty",
+        "Boundary values",
+        "One-pass iterable",
+        "Input unchanged",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "rotate-copy": {
+      "criteria": [
+        "Empty avoids modulo zero",
+        "Negative and large k",
+        "Iterable support",
+        "New list and unchanged input",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "first-mismatch": {
+      "criteria": [
+        "Equal",
+        "Different elements",
+        "Different lengths",
+        "One-pass and constant extra space",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "prefix-evaluator": {
+      "criteria": [
+        "Operand order for subtraction",
+        "Signed integers",
+        "Strict full consumption",
+        "Generator",
+        "Depth2000 without recursion",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "sliding-limiter": {
+      "criteria": [
+        "Open lower boundary",
+        "Rejected capacity",
+        "Decreasing timestamps leave state unchanged",
+        "Repeated time",
+        "Validation",
+        "Amortized complexity",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "dependency-layers": {
+      "criteria": [
+        "Earliest layers",
+        "Isolated nodes",
+        "Duplicates",
+        "Unknown endpoints",
+        "Cycles including self-loop",
+        "One-pass inputs",
+        "Linear complexity",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    },
+    "sparse-polynomial": {
+      "criteria": [
+        "Aggregate repeated exponents",
+        "Cancellation",
+        "Empty product",
+        "Validate both full inputs",
+        "Invalid zero term",
+        "One-pass generators",
+        "Single complete Python code block, including required imports; no external dependencies"
+      ],
+      "full_pass": "All unchanged executable checks pass, every mandatory property is satisfied by source inspection, and normal completion. No source repair or alternate extraction."
+    }
+  }
+}

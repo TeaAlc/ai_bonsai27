@@ -1,0 +1,18 @@
+{
+  "kind": "excluded-functional-contrast-only",
+  "registered_before_calls": true,
+  "reason": "SM89 migration probe accepted active controls but active and ordinary choices were identical at hard reasoning budget256. Two observed boundaries and output text do not establish an eligible pre-budget check.",
+  "execution": "Wait until local frozen three-arm reference cohort is complete and slots are idle. No VM interference. Each ordinary/active shape receives one excluded warmup and one retained probe. No quality-based selection or threshold tuning.",
+  "settings": {
+    "ordinary": {"reasoning_budget_tokens": 256, "reasoning_budget_message": ""},
+    "active": {"reasoning_budget_tokens": 256, "reasoning_budget_message": "", "reasoning_end_margin": 20.0, "reasoning_end_min_tokens": 0, "reasoning_end_check_interval": 128}
+  },
+  "public_prompts": [
+    "Explain in connected prose why every finite integral domain is a field. Include the cancellation argument, why multiplication by a nonzero element is bijective, how the inverse follows, and why finiteness is essential. Work through the argument carefully.",
+    "Compare correspondence, coherence, and pragmatic theories of truth. For each, develop its central claim, one attractive feature, one serious objection, and how a defender might respond. Use complete sentences in the reasoning and answer.",
+    "Analyze the safety of migrating a database schema while old and new application versions run concurrently. Work through backward compatibility, rolling deployment, dual writes, validation, rollback, and cleanup. Use complete sentences rather than lists in your reasoning."
+  ],
+  "gate": "Require known actual usage, native diagnostics, no malformed channels, and at least one ordinary/active pair whose active reasoning closes before its hard256 accepted-token budget while its generated reasoning is a prefix of ordinary reasoning up to the added close. Compare decoded text only; do not claim unretained token identity or native intervention counts. Otherwise mark early-boundary effect unestablished and do not present the synthetic run as a confirmed boundary intervention.",
+  "cost": "Every functional call excluded and separately charged; unknown costs abort. Natural early stopping alone cannot satisfy the gate when the ordinary response also stops there.",
+  "limitations": "A functional effect on these prompts establishes neither correctness nor performance. Prompt instructions here exercise boundaries; candidate benchmark prompts remain unchanged. No unsupported API values or runtime changes."
+}

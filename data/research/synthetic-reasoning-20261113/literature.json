@@ -1,0 +1,30 @@
+{
+  "accessed_at": "2026-11-13",
+  "source_kind": "primary research, external results not local measurements",
+  "papers": [
+    {
+      "url": "https://arxiv.org/html/2611.00166v1",
+      "title": "Early Stopping in Large Reasoning Models: A Survey and Empirical Audit of Efficiency and Reliability",
+      "published": "2026-10-30",
+      "project_implication": "Audit all stop-decision costs and post-stop visible reasoning. Correctness alone can hide weakened justification. Existing study already separates these outcomes; use as methodological support, not Bonsai evidence."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.13570v1",
+      "title": "Constructing Pareto Frontiers of Optimal Reasoning Termination Methods for Overthinking in Reasoning Models",
+      "published": "2026-10-09",
+      "project_implication": "Retained-prefix probing can diagnose attainable savings offline. Oracle-selected stopping positions are not deployable policies or unbiased efficiency measurements."
+    },
+    {
+      "url": "https://arxiv.org/abs/2604.17304",
+      "title": "Efficient Test-Time Scaling via Temporal Reasoning Aggregation",
+      "published": "2026-04-19",
+      "project_implication": "Aggregated consistency/confidence is a potential later alternative to single-check stopping. Reported1\u20132% accuracy tolerance is looser than our0.5-point requirement; additional probe costs must be measured."
+    },
+    {
+      "url": "https://arxiv.org/abs/2611.05860",
+      "title": "Right, Wrong, or Unfinished: A Competing Risks Framework for Language-Model Reasoning under Token Budgets",
+      "published": "2026-11-04",
+      "project_implication": "Model completion and correctness separately under censoring. A later calibrated router could use such estimates, but60 authored tasks are insufficient for reliable routing calibration."
+    }
+  ]
+}

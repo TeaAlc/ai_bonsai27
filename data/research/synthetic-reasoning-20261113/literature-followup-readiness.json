@@ -1,0 +1,22 @@
+{
+  "kind": "primary-literature-followup-not-host-measurements",
+  "retrieved_utc_date": "2026-11-13",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2611.00166v1",
+      "title": "Early Stopping in Large Reasoning Models: A Survey and Empirical Audit of Efficiency and Reliability",
+      "findings": "Counts reason, answer, probe and temporary tokens, but assumes ideal zero-overhead KV management. Evaluates continuation instability and reasoning leakage into the answer channel. Full-answer probes can be expensive for open-ended code. Supports all-generated accounting and live end-to-end verification, not a host speed prediction."
+    },
+    {
+      "url": "https://arxiv.org/html/2610.25768v1",
+      "title": "Truncated Reasoning Under a Budget: Evaluating System-1 Models as Decision-makers",
+      "findings": "Fixed-option System-1 readers on multiple-choice tasks; replay/cost results are not local runtime measurements. A fixed-cap policy selected at0.5pp training-fold tolerance reports59.7%estimatedcostsaving and+0.03pp mean held-out accuracy; headline adaptive rule reports71.3% saving with0.58pp loss. Neither directly establishes open-ended proof/software generation or our0.5pp constraint."
+    },
+    {
+      "url": "https://github.com/microsoft/interwhen/blob/main/examples/EarlyStopping/README.md",
+      "title": "Microsoft interwhen early-stopping examples",
+      "findings": "Offers entropy/answer-confidence/answer-stability monitors and end-of-thinking insertion. DEER uses answer probes; EAT uses a separate model for entropy. These are monitoring/inference costs and transfer assumptions, not free DeepConf telemetry."
+    }
+  ],
+  "miraculix_feasibility": "A tiny readiness reader remains a narrow research hypothesis. Before training, measure an optimistic bound using actual charged finalizations on newly authored task families separate from benchmarks. Need wrong-but-plausible prefixes and later corrections; abstention coverage can remove all benefit. Additional GPU reader competes for memory and scheduling on CUDA0. No training/inference initiated or efficacy claim."
+}

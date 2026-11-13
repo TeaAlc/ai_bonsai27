@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Compile an allowlisted native backend inside the pinned compiler image.
 set -euo pipefail
-profile=${1:?Expected ada or blackwell}
-case "$profile" in ada|blackwell) ;; *) echo 'Error: unknown backend profile.' >&2; exit 2 ;; esac
+profile=${1:?Expected ada, blackwell or ada-reasoning}
+case "$profile" in ada|blackwell|ada-reasoning) ;; *) echo 'Error: unknown backend profile.' >&2; exit 2 ;; esac
 export DEBIAN_FRONTEND=noninteractive
 apt-get update
 apt-get install -y --no-install-recommends cmake ninja-build g++ git ca-certificates python3

@@ -958,3 +958,150 @@ and MCP generation. Both returned the identical PNG with SHA256
 Visual inspection confirmed a red fox, bonsai in a blue pot, and snowy trees in
 a watercolor style. This was a functional smoke test, not a timing or quality
 benchmark. The original running service was restored afterward.
+
+### 2026-11-13: Synthetic reasoning study and additional deployment target
+
+The identified synthetic 60-task baseline completed all 60 measured tasks after six
+excluded warmups: 120,379 generated tokens and 2,626.268 task-generation seconds.
+Two proof tasks reached the 8192 per-attempt cap with no final answer; 58 normal
+returns are an execution count, not 58 correct answers. Substantive quality awaits
+restricted software checks and two independent blinded prose reviews. The
+unchanged bounded and sparse-fallback references are running sequentially;
+no completed optimized synthetic comparison is claimed yet. Preregistration,
+review protocol and execution metadata are retained under
+`data/research/synthetic-reasoning-20261113/`; raw evidence is under `results/`.
+
+The user supplied `codex@mintai` as an additional actual deployment system.
+Direct driver initialization and a disposable NVIDIA-CDI container accessed its
+RTX 4070 Ti Super (SM89). Rootless Podman is available. The current WSL host also
+remains a deployment target; unavailable other machines are untested. Credentials
+are never retained in project files. A separately pinned, opt-in
+`ada-reasoning` profile builds the newer Prism source and mandatory unchanged
+controls patch for SM89 without replacing the standard Ada runtime. Its native
+build is in progress. Tooling fixtures pass for exact patches, resume isolation,
+profile labeling and immutable image staging; neither compiler success nor these
+fixtures establish inference compatibility. Each device requires its own warmed
+baseline/candidate comparison on the same identified image.
+
+Synthetic reference update: bounded-delimiter128 has now completed and passed the
+60-task evidence audit. It uses122,844 generated tokens and2852.768 task-wall
+seconds:2.05% more tokens and8.62% more time than the unchanged synthetic reference.
+Quality is still pending; ancillary transfers confound the sequential timing.
+Thirty-seven first attempts cap after visible output has begun, and38 tasks retry.
+All attempts are charged. The sparse-fallback reference is now running. This
+negative development result does not overwrite earlier original-suite outcomes.
+
+The fresh SM89 controls runtime now passes the native reasoning/UTF-8/state tests
+and all257 selected PTQ1_0 CUDA operation checks. The experimental image is being
+built through image_build.sh; actual controls API validation remains pending.
+The upstream build fetched a latest UI fallback after a failed pinned UI asset;
+UI assets are not fully pinned, although native source/patch/compiler provenance
+is retained. No SM89 end-to-end speed or quality result is claimed.
+
+The SM89 experimental image now passes actual API functional gates, including
+disabled equivalence, active diagnostics, Unicode, natural early end and
+cancellation/slot reuse. An initial unsupported margin request failedHTTP400 and
+is retained separately; supported margin20 passes. Ten returned functional calls
+cost3228 excluded generated tokens; a deliberately cancelled call has unknown
+usage. The separately warmed full60 baseline and bounded cohort now runs on this
+identified image. No VM benchmark or quality conclusion is available yet.
+
+All three WSL synthetic references are now complete and checksum-audited, with
+six excluded warmups each. Baseline uses120,379 generated tokens and2626.268
+task seconds, bounded-delimiter122,844 and2852.768, and sparse fallback
+margin12-128111,713 and2586.686. The latter saves7.20% generation but only1.51%
+task time relative to baseline. The unchanged restricted software checks pass
+19/20,15/20 and15/20 respectively, already ruling out a quality-preservation
+claim for either bounded policy on this development suite. Independent prose
+reviews are saved before reconciliation; whole-suite accuracy remains pending.
+Review anonymization removes policy metadata but is not complete contextual
+blinding: both reviewers previously saw aggregate operational diagnostics.
+
+The native punctuation-grace controller passes its predeclared functional
+contrast: active phase changes at134,156 and146 accepted reasoning tokens
+including prefill, before the256 native budget, on three public prompts. All12
+excluded contrast calls are retained and cost6144 generated tokens. All later
+answers hit the512 total cap, so this establishes function, not efficacy.
+The complete60-task candidate is running with unchanged graders and at most
+one fully charged original-request fallback. Sources remain frozen during it.
+
+The separate SM89 baseline completes60 measured tasks:142,551 generated tokens
+and1304.682 task seconds, with54 normal returns and6 caps. These are execution
+counts rather than accuracy. Its separately warmed bounded comparison and
+post-cohort identified runtime QA are pending. Device timings are not pooled.
+
+The full WSL quality assessment is now complete: baseline44/60, bounded40/60,
+and sparse fallback40/60 under the unchanged full-credit criteria. Two independent
+initial prose reviews and blind reconciliation precede source-policy unblinding;
+all software checks use the original restricted executor. Bounded loses four
+baseline passes and gains none; sparse fallback loses five and gains one. Both
+therefore lose6.67percentage points on this development mix and fail the quality
+gate. All180 answers are covered. Partial grades remain available, and metadata
+anonymization does not remove reviewers' prior aggregate operational context.
+See data/research/synthetic-reasoning-20261113/quality-summary.json.
+
+### 2026-11-13: completed SM89 reference execution and identified runtime checks
+
+The RTX 4070 Ti Super reference cohort is complete: baseline generated 142,551
+tokens in 1,304.682 seconds; bounded-delimiter generated 140,960 in 1,307.375
+seconds. Each arm retained six excluded warmups and all sixty measured tasks.
+Both evidence audits pass with no unknown generated usage. The 1.116% token
+reduction accompanies a 0.206% task-time increase. These are sequential
+development measurements, not a demonstrated deployment speedup.
+
+Unmodified restricted software checks passed 20/20 baseline answers and 15/20
+bounded answers. Independent prose review remains pending; software pass counts
+are not whole-suite accuracy. Actual identified API, vision and coding checks
+all passed on the new SM89 runtime after the cohort. This is the existing 32k
+API check set, not the distinct owned 16k/8k QA suite. Local checksum audits
+verified both execution envelopes and all 28 runtime-QA evidence files.
+
+Retained metadata: `data/research/ada-reasoning-sm89-20261113/complete-execution-and-runtime-qa.json`.
+The raw cohort and grading evidence were copied to WSL during the ongoing
+boundary-grace candidate. That short SSH/disk activity is a timing limitation
+of that candidate; preserve all tasks and require quiet reverse-order
+confirmation before claiming a speed improvement. Forty-two new unique prose
+answers are being reviewed independently; four exact task/answer hashes reuse
+the already frozen WSL consensus without modification. Review packets hide
+policy identifiers but prior operational context prevents a fully blind claim.
+
+### 2026-11-13: frozen SM89 whole-suite quality
+
+Both independent initial prose reviews are complete. Seven disagreements were
+reconciled before private policy mappings were accessed. The consensus froze at
+11:47:52 UTC (SHA256 `5166f19821acaa29f0b627ce59f2c91eee658382115bb8c11c13e2438dd20342`).
+Together with unchanged software execution, the complete sixty-task results are:
+
+| SM89 arm | Full passes | Proof /20 | Software /20 | Philosophy /20 | Generated tokens | Task seconds |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline |45/60|17|20|8|142551|1304.682|
+| bounded-delimiter |40/60|17|15|8|140960|1307.375|
+
+Bounded has five paired losses and zero gains, a loss of 8.33 percentage points.
+It fails the quality constraint and provides no timing benefit on this cohort.
+This is an intentionally challenging synthetic development suite, not a new
+original-benchmark score. WSL and SM89 are distinct runtime/backend cohorts;
+their totals must not be pooled into a claimed hardware-only comparison.
+Raw inference reports retain their historical pending-quality field; the
+separate checksum-bound `data/research/ada-reasoning-sm89-20261113/quality-summary.json`
+is the completed evaluation and supersedes that pending status.
+
+The exact frozen boundary-grace candidate was transferred to the idle VM after
+reference inference and runtime QA. Its full sixty-task run plus six excluded
+warmups is now running there as well as on WSL; no adaptive parameter changes
+were made after examining reference grades. This transfer is another disclosed
+brief SSH/disk activity during WSL candidate timing.
+
+### SM89 boundary-grace full synthetic cohort: rejected
+
+The opt-in SM89 control candidate finishes all60 plus6 excluded warmups, with148004 generated tokens and1368.045338 summed task seconds. Identified evidence audits pass and every generated cost is known. Complete independently reconciled prose plus unchanged restricted executable grading gives41/60 (17proof,16software,8philosophy), compared with baseline45/60 and bounded40/60. Four baseline-correct tasks are lost, with no gains; generated tokens increase3.825% and task time4.857%. Against bounded, four gains coexist with three new losses and higher costs. Do not promote. The full metadata and review limitations are in data/research/ada-reasoning-sm89-20261113/boundary-candidate-quality-summary.json; raw evidence stays under ignored results/. This is a development stress mix, separate from the original120-task results.
+
+The WSL boundary-grace full60 now also completes:40/60,128316 generated tokens,2974.777 task seconds; it fails the frozen quality/cost screen. Preferred verified quality summaries for both platforms are retained under data/research. An actual-tokenizer audit of annotated optional answer suffixes estimates5.03% full-cohort opportunity on WSL and8.61% on SM89, falling to4.58%/4.13% without the largest tail. These are not realized savings. They activate the preregistered requirement-preserving final-concision16-task development screen; no original benchmark scores are changed.
+
+### Requirement-preserving final-concision component: SM89 rejected
+
+The complete newly authored sixteen-task component uses32866 generated tokens and299.319 task seconds for baseline versus68720 and732.648 for the fixed instruction. Full passes are9/16 versus10/16, but two baseline passes and additional mandatory criteria are lost; five candidate answers reach8192 tokens. The preregistered quality and cost gates fail. No original benchmark grades change. Frozen substantive prose consensus and unchanged isolated executable checks plus manual code inspection bind all32 answers to their raw evidence. See data/research/ada-reasoning-sm89-20261113/final-concision-component-verified-v2-summary.json.
+
+An idle-runtime tokenizer diagnostic estimates reasoning24017→65586 and visible8801→3101 tokens. API completion counts remain authoritative and include both phases once. Five unfinished answers partly explain the reduced visible output. The system instruction changes reasoning behavior, so final-answer brevity does not imply less generated work. The WSL counterpart remains pending under its frozen deadline. A counterfactual stopping-label project is only a proposal: it requires a verified shared-prefix continuation contract and independent nonbenchmark intervention outcomes, not labels derived from final correctness.
+
+The WSL counterpart subsequently times out within its frozen1200-second envelope. Baseline completes16 tasks at35783 generated tokens and838.758 task seconds; candidate returns11 answers with38942 known tokens and four explicit caps, then its twelfth request times out and four tasks remain unissued. Candidate total cost is null, not38942. The complete audit rejects the arm;143 indexed files and source snapshots verify. An additional later idle observation is retained separately from the original busy final state. No complete16 quality/time comparison, partial-set promotion or deadline extension is made. Four transport/audit tests and syntax/JSON validation pass after inference is idle. The preferred VM analysis is the separate verified-v2 summary, which also counts1→0 criterion deterioration and explicitly binds paired task/rubric/check snapshots.

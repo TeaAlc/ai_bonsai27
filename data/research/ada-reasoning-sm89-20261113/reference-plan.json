@@ -1,0 +1,25 @@
+{
+  "kind": "separate-device-synthetic-reference-cohort",
+  "registered_at": "2026-11-13T10:51:38.616336+00:00",
+  "host": "mintai",
+  "image_id": "sha256:01379911e8e5ce0d04fd03e1c767496d13b404ff207fc2f4eb72808bbd57f51f",
+  "fixture_sha256": "5058074e6da99e1ee3242f535ecf7aa5af6d948ae3cb5d878d6045602ba7fcd8",
+  "policies": [
+    "baseline",
+    "bounded-delimiter"
+  ],
+  "tasks_per_policy": 60,
+  "excluded_warmups_per_policy": 6,
+  "reasoning_effort": "medium",
+  "seed": 4711,
+  "temperature": 0,
+  "max_tokens_per_attempt": 8192,
+  "aggregate_budget": "Sum every returned attempt; not an aggregate8192 cap.",
+  "task_deadline_seconds": 240,
+  "suite_deadline_seconds": 7200,
+  "order": "Full unchanged baseline, then bounded, each with excluded warmups. Stop on unknown costs, failed identity or incomplete arm.",
+  "candidate": "Only a later WSL-confirmed candidate, with separately registered comparison.",
+  "quality": "All20 software and40 blinded prose answers per arm; pending.",
+  "timing": "Same-device task wall only, no pooling with WSL; build/transfers/functional probes outside measured cohort.",
+  "raw_root": "/home/codex/develop/bonsai27/results/synthetic-reference-cohort"
+}

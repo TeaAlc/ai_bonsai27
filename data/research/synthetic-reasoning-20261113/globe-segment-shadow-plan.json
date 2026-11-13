@@ -1,0 +1,18 @@
+{
+  "kind": "fixed-descriptive-shadow-only",
+  "source": "https://arxiv.org/html/2610.25970v1#A1.SS2",
+  "implementation_claim": "Reconstruction of published sent80 description, not official code; paper does not specify exact splitting regex.",
+  "input": "All measured reasoning_content strings from all actual attempts in the three completed synthetic reference arms, including failed or discarded first attempts; no output grade or policy tuning.",
+  "segmenter": {
+    "boundary_regex": "[.!?]+(?=\\s)|\\n+",
+    "units": "Python Unicode code points",
+    "merge": "Append successive fragments including separators until at least80 code points; emit that completed segment at its original end offset. Retain but do not emit an incomplete final fragment.",
+    "end_of_stream": "A final fragment without a matched sentence/line boundary is not artificially completed, even at natural finish.",
+    "minimum_codepoints": 80,
+    "embedding_truncation": "Not applicable: no encoder is used."
+  },
+  "earliest_possible_late_geometry_trigger": "After the end of completed segment10; necessary for eight reversals but not sufficient. No actual reversal or displacement test is performed.",
+  "metrics": ["all measured attempts and reasoning codepoints", "attempts with at least10 completed segments", "remaining reasoning codepoints after segment10", "sum remaining / sum all reasoning codepoints, with zeros for nonqualifying attempts", "per-task distribution and terminal natural/cap categories"],
+  "limitations": "Optimistic removable character remainder under this fixed segmentation only; not generated tokens, latency, quality, semantic redundancy, a trigger, or an upper bound for early answer trials. No encoder or native integration follows solely from high coverage.",
+  "review": "Miraculix recommends this as a cheap exclusion diagnostic, with no claim of exact official implementation. Existing center-distance geometry failure warns against treating necessary corrections as redundant."
+}

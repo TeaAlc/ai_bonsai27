@@ -1,0 +1,118 @@
+{
+  "kind": "synthetic-development-descriptive-paired-statistics",
+  "created_at": "2026-11-13T11:27:12.938386+00:00",
+  "source_indexes": {
+    "baseline": "aa5054827ef744bd738535e7311c09bcaaf695fc7723a803d23c44e30925b961",
+    "bounded-delimiter": "acf7f78de867a4d3eb54bbff9c22cf6a6bef6a76c29462ed6cac324a66bd139d",
+    "bounded-fallback-margin12-128": "e35a2866530702701ba103ae3291f92e4c734cad7294f43ae2c37d6ec06dba27"
+  },
+  "bootstrap": {
+    "replicates": 5000,
+    "seed": 4711,
+    "unit": "paired task, resampled within each of six fixed difficulty/domain cells",
+    "method": "percentile interval for ratio of summed costs"
+  },
+  "timing_boundary": "Timer starts after outer request persistence and ends immediately after controller return. Includes all attempted HTTP calls, retry idle checks and per-attempt persistence inside the call. Excludes later aggregate response/report writes, between-task bookkeeping, warmups, startup and offline grading. This is not total suite elapsed time.",
+  "limitations": "Post-hoc descriptive intervals on a designed synthetic development fixture. Sequential order, thermal drift and ancillary work are not resampled; intervals do not establish causality, generalization, or simultaneous coverage across comparisons. No quality acceptance without independent substantive grading and reverse-order confirmation.",
+  "quality": null,
+  "zero_paired_losses_one_sided_95_upper_bound_if_observed": 0.04870291331009746,
+  "zero_loss_bound_notice": "Hypothetical exact binomial upper bound on additional paired-loss probability for 60 IID tasks, not a measured loss count or a bound on net accuracy change. Synthetic tasks are not an IID deployment sample.",
+  "comparisons": [
+    {
+      "reference": "baseline",
+      "candidate": "bounded-delimiter",
+      "metrics": {
+        "completion_tokens": {
+          "reference_total": 120379,
+          "candidate_total": 122844,
+          "relative_reduction": -0.020476993495543327,
+          "descriptive_paired_bootstrap_95_percentile_interval": [
+            -0.0816672236272109,
+            0.03623595262729898
+          ],
+          "tasks_lower": 21,
+          "tasks_equal": 0,
+          "tasks_higher": 39
+        },
+        "seconds": {
+          "reference_total": 2626.2683577960124,
+          "candidate_total": 2852.7683355011104,
+          "relative_reduction": -0.08624403406176606,
+          "descriptive_paired_bootstrap_95_percentile_interval": [
+            -0.1489764148409325,
+            -0.027414762335553983
+          ],
+          "tasks_lower": 20,
+          "tasks_equal": 0,
+          "tasks_higher": 40
+        }
+      },
+      "paired_quality_losses": null,
+      "paired_quality_wins": null
+    },
+    {
+      "reference": "baseline",
+      "candidate": "bounded-fallback-margin12-128",
+      "metrics": {
+        "completion_tokens": {
+          "reference_total": 120379,
+          "candidate_total": 111713,
+          "relative_reduction": 0.07198930045938245,
+          "descriptive_paired_bootstrap_95_percentile_interval": [
+            0.0016526287906515034,
+            0.13989420618719114
+          ],
+          "tasks_lower": 28,
+          "tasks_equal": 0,
+          "tasks_higher": 32
+        },
+        "seconds": {
+          "reference_total": 2626.2683577960124,
+          "candidate_total": 2586.6862986080814,
+          "relative_reduction": 0.015071597337123821,
+          "descriptive_paired_bootstrap_95_percentile_interval": [
+            -0.05682934811594978,
+            0.08472199377777041
+          ],
+          "tasks_lower": 25,
+          "tasks_equal": 0,
+          "tasks_higher": 35
+        }
+      },
+      "paired_quality_losses": null,
+      "paired_quality_wins": null
+    },
+    {
+      "reference": "bounded-delimiter",
+      "candidate": "bounded-fallback-margin12-128",
+      "metrics": {
+        "completion_tokens": {
+          "reference_total": 122844,
+          "candidate_total": 111713,
+          "relative_reduction": 0.09061085604506525,
+          "descriptive_paired_bootstrap_95_percentile_interval": [
+            0.05266817978412938,
+            0.1336090163726199
+          ],
+          "tasks_lower": 17,
+          "tasks_equal": 41,
+          "tasks_higher": 2
+        },
+        "seconds": {
+          "reference_total": 2852.7683355011104,
+          "candidate_total": 2586.6862986080814,
+          "relative_reduction": 0.09327151931048394,
+          "descriptive_paired_bootstrap_95_percentile_interval": [
+            0.049228243823800526,
+            0.1418313028481372
+          ],
+          "tasks_lower": 32,
+          "tasks_equal": 0,
+          "tasks_higher": 28
+        }
+      },
+      "paired_quality_losses": null,
+      "paired_quality_wins": null
+    }
+  ]
+}

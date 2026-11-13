@@ -1,0 +1,92 @@
+{
+  "kind": "complete-sm89-synthetic-execution-with-software-quality",
+  "device": "RTX4070TiSuper SM89",
+  "policies": {
+    "baseline": {
+      "summary": {
+        "measured_tasks": 60,
+        "normal_finishes": 54,
+        "terminal_cap_tasks": 6,
+        "any_cap_tasks": 6,
+        "generated_tokens": 142551,
+        "task_generation_seconds": 1304.6820854069997,
+        "unknown_cost_tasks": 0,
+        "quality": null,
+        "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+      },
+      "started_at": "2026-11-13T10:51:46.133277+00:00",
+      "finished_at": "2026-11-13T11:14:39.813910+00:00",
+      "elapsed_seconds": 1373.680653767,
+      "evidence_index_sha256": "9a8f178989fd9bd365bf465003b4a694bcf499187828004e3a6096feccaa93c3",
+      "local_execution_audit": "passed"
+    },
+    "bounded-delimiter": {
+      "summary": {
+        "measured_tasks": 60,
+        "normal_finishes": 54,
+        "terminal_cap_tasks": 6,
+        "any_cap_tasks": 36,
+        "generated_tokens": 140960,
+        "task_generation_seconds": 1307.3746179429982,
+        "unknown_cost_tasks": 0,
+        "quality": null,
+        "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+      },
+      "started_at": "2026-11-13T11:14:40.013802+00:00",
+      "finished_at": "2026-11-13T11:37:31.822018+00:00",
+      "elapsed_seconds": 1371.8082563440003,
+      "evidence_index_sha256": "bf95d2b82bf1abb31e2f46210896f3f8bf9a7a5b6c2a8b4746b62c89b1decf6c",
+      "local_execution_audit": "passed"
+    }
+  },
+  "software_quality": {
+    "kind": "offline-private-software-checks-only",
+    "status": "completed",
+    "grader_image_id": "78976a69c067520ef8be34cde307ef9f6fea6dcefa50edb57039773d241ca0db",
+    "sources": {
+      "tests/reasoning-data/synthetic60.json": "5058074e6da99e1ee3242f535ecf7aa5af6d948ae3cb5d878d6045602ba7fcd8",
+      "tools/synthetic_reasoning_suite.py": "6e06c394e29d90e314ba53d68f3980b736517a6bccea0576d89ff963a09dd3ee",
+      "tests/coding_runner.py": "2013b9b0764f077ab9172d6d8e82cd9454191a3e99b348140f32dc98771650c1"
+    },
+    "policies": {
+      "baseline": {
+        "tasks": 20,
+        "passed": 20
+      },
+      "bounded-delimiter": {
+        "tasks": 20,
+        "passed": 15
+      }
+    },
+    "whole_suite_quality": null,
+    "notice": "Only the20 software cases per arm. All40 prose cases per arm remain independently graded; no whole60 accuracy inferred. No extraction repairs or changes to assertions."
+  },
+  "runtime_qa": {
+    "kind": "excluded-runtime-qa-not-a-benchmark",
+    "started_at": "2026-11-13T11:37:44.499407+00:00",
+    "status": "passed",
+    "tests": [
+      {
+        "name": "test-api.py",
+        "exit_code": 0,
+        "seconds": 15.401692242000536
+      },
+      {
+        "name": "test-vision.py",
+        "exit_code": 0,
+        "seconds": 5.2632077230000505
+      },
+      {
+        "name": "test-coding.py",
+        "exit_code": 0,
+        "seconds": 5.322015097000076
+      }
+    ],
+    "finished_at": "2026-11-13T11:38:16.050945+00:00"
+  },
+  "qa_index_sha256": "e9e94afc6264e49f529167edb41b21a6737ea5edb4e1267da8e09d2c91e2bd63",
+  "qa_local_file_hash_audit": "passed",
+  "qa_limits": "Existing actual API/vision/coding tests on identified32000context. Not the separate16k/8k run-qa suite.",
+  "comparison_limits": "Same-device sequential warmed runs only. Full prose quality pending. No WSL/VM timing pooling.",
+  "local_transfer_limits": "Raw VM evidence and later software-grade archive copied locally during WSL punctuation candidate (~seconds of SSH/disk activity). Preserve all task timings; any claimed WSL gain needs quiet reverse confirmation."
+}

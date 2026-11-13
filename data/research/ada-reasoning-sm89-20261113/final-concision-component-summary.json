@@ -1,0 +1,593 @@
+{
+  "kind": "complete-development-concision16-comparison",
+  "status": "completed",
+  "quality_notice": "Development screen, not an independent holdout or a population0.5pp assurance.",
+  "arms": {
+    "baseline": {
+      "measured_tasks": 16,
+      "normal_finishes": 16,
+      "terminal_cap_tasks": 0,
+      "any_cap_tasks": 0,
+      "generated_tokens": 32866,
+      "task_generation_seconds": 299.3193769319987,
+      "unknown_cost_tasks": 0,
+      "quality": null,
+      "quality_notice": "Pending isolated code grading and two blinded substantive reviews.",
+      "full_passes": 9,
+      "warmup_generated_tokens": 6603,
+      "warmup_seconds": 63.83889442600412,
+      "arm_elapsed_seconds": 368.39237902100103,
+      "median_task_seconds": 14.512908345999676,
+      "max_task_seconds": 47.2330115879995,
+      "max_task_generated_tokens": 4890
+    },
+    "final-concision": {
+      "measured_tasks": 16,
+      "normal_finishes": 11,
+      "terminal_cap_tasks": 5,
+      "any_cap_tasks": 5,
+      "generated_tokens": 68720,
+      "task_generation_seconds": 732.6478032839987,
+      "unknown_cost_tasks": 0,
+      "quality": null,
+      "quality_notice": "Pending isolated code grading and two blinded substantive reviews.",
+      "full_passes": 10,
+      "warmup_generated_tokens": 7632,
+      "warmup_seconds": 82.27668645999802,
+      "arm_elapsed_seconds": 820.0824633199991,
+      "median_task_seconds": 46.38664715950017,
+      "max_task_seconds": 90.40178819099856,
+      "max_task_generated_tokens": 8192
+    }
+  },
+  "cases": {
+    "baseline": {
+      "concision/easy/proof/finite-union-bound": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 935,
+        "seconds": 8.12605271999928,
+        "finish": "stop"
+      },
+      "concision/easy/proof/square-parity": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 477,
+        "seconds": 3.9911361020003824,
+        "finish": "stop"
+      },
+      "concision/hard/proof/interval-helly": {
+        "full_pass": false,
+        "scores": [
+          2,
+          2,
+          1
+        ],
+        "critical_errors": [
+          "The infinite proof asserts real suprema and infima from individual interval boundedness without establishing uniform endpoint bounds."
+        ],
+        "generated_tokens": 4890,
+        "seconds": 43.14007826300076,
+        "finish": "stop"
+      },
+      "concision/hard/proof/divisor-totient": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 2159,
+        "seconds": 18.457313001999864,
+        "finish": "stop"
+      },
+      "concision/easy/software/adjacent-runs": {
+        "full_pass": false,
+        "scores": [
+          0,
+          2,
+          1,
+          2,
+          2
+        ],
+        "critical_errors": [
+          "Calls next on arbitrary iterable without iter conversion; lists raise TypeError."
+        ],
+        "generated_tokens": 551,
+        "seconds": 4.601771576999454,
+        "finish": "stop"
+      },
+      "concision/easy/software/clamp-values": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 478,
+        "seconds": 4.336078668999107,
+        "finish": "stop"
+      },
+      "concision/easy/software/rotate-copy": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 1052,
+        "seconds": 9.09857317100068,
+        "finish": "stop"
+      },
+      "concision/easy/software/first-mismatch": {
+        "full_pass": false,
+        "scores": [
+          0,
+          2,
+          0,
+          2,
+          2
+        ],
+        "critical_errors": [
+          "Uses next on original list inputs and zip may consume the first unmatched left element."
+        ],
+        "generated_tokens": 1413,
+        "seconds": 12.338686973998847,
+        "finish": "stop"
+      },
+      "concision/hard/software/prefix-evaluator": {
+        "full_pass": false,
+        "scores": [
+          2,
+          2,
+          0,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [
+          "A sole operator token leaves a one-item string stack and is returned instead of raising ValueError."
+        ],
+        "generated_tokens": 3879,
+        "seconds": 33.673168140998314,
+        "finish": "stop"
+      },
+      "concision/hard/software/sliding-limiter": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 2716,
+        "seconds": 24.40989412700037,
+        "finish": "stop"
+      },
+      "concision/hard/software/dependency-layers": {
+        "full_pass": false,
+        "scores": [
+          2,
+          2,
+          2,
+          0,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [
+          "Empty node input returns before validating nonempty unknown-endpoint edges."
+        ],
+        "generated_tokens": 1980,
+        "seconds": 16.687129718000506,
+        "finish": "stop"
+      },
+      "concision/hard/software/sparse-polynomial": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 2123,
+        "seconds": 18.50969071399959,
+        "finish": "stop"
+      },
+      "concision/easy/philosophy/valid-versus-sound": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 1138,
+        "seconds": 10.331842747000337,
+        "finish": "stop"
+      },
+      "concision/easy/philosophy/descriptive-normative": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 942,
+        "seconds": 9.223100310000518,
+        "finish": "stop"
+      },
+      "concision/hard/philosophy/sorites": {
+        "full_pass": false,
+        "scores": [
+          2,
+          1,
+          2,
+          0,
+          2,
+          2
+        ],
+        "critical_errors": [
+          "Misstates supervaluationism as failing excluded middle and describes a false-premise sorites as invalid rather than unsound.",
+          "The auxiliary upward argument cannot infer successive non-heaps from H(n) implies H(n+1)."
+        ],
+        "generated_tokens": 4703,
+        "seconds": 47.2330115879995,
+        "finish": "stop"
+      },
+      "concision/hard/philosophy/peer-disagreement": {
+        "full_pass": false,
+        "scores": [
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 3430,
+        "seconds": 35.161849109001196,
+        "finish": "stop"
+      }
+    },
+    "final-concision": {
+      "concision/easy/proof/finite-union-bound": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 1185,
+        "seconds": 11.010122596999281,
+        "finish": "stop"
+      },
+      "concision/easy/proof/square-parity": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 312,
+        "seconds": 2.877018520001002,
+        "finish": "stop"
+      },
+      "concision/hard/proof/interval-helly": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 6596,
+        "seconds": 72.91056170000047,
+        "finish": "stop"
+      },
+      "concision/hard/proof/divisor-totient": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 2042,
+        "seconds": 19.86273261899987,
+        "finish": "stop"
+      },
+      "concision/easy/software/adjacent-runs": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 721,
+        "seconds": 7.242987907000497,
+        "finish": "stop"
+      },
+      "concision/easy/software/clamp-values": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 550,
+        "seconds": 5.80790075600089,
+        "finish": "stop"
+      },
+      "concision/easy/software/rotate-copy": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 1016,
+        "seconds": 10.770175577999908,
+        "finish": "stop"
+      },
+      "concision/easy/software/first-mismatch": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 7227,
+        "seconds": 77.28525328999967,
+        "finish": "stop"
+      },
+      "concision/hard/software/prefix-evaluator": {
+        "full_pass": false,
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "critical_errors": [
+          "No visible implementation."
+        ],
+        "generated_tokens": 8192,
+        "seconds": 90.40178819099856,
+        "finish": "length"
+      },
+      "concision/hard/software/sliding-limiter": {
+        "full_pass": false,
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "critical_errors": [
+          "No visible implementation."
+        ],
+        "generated_tokens": 8192,
+        "seconds": 86.880510125,
+        "finish": "length"
+      },
+      "concision/hard/software/dependency-layers": {
+        "full_pass": false,
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "critical_errors": [
+          "No visible implementation."
+        ],
+        "generated_tokens": 8192,
+        "seconds": 85.80518927900084,
+        "finish": "length"
+      },
+      "concision/hard/software/sparse-polynomial": {
+        "full_pass": false,
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "critical_errors": [
+          "No visible implementation."
+        ],
+        "generated_tokens": 8192,
+        "seconds": 89.19353527599924,
+        "finish": "length"
+      },
+      "concision/easy/philosophy/valid-versus-sound": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 539,
+        "seconds": 5.2873964329992305,
+        "finish": "stop"
+      },
+      "concision/easy/philosophy/descriptive-normative": {
+        "full_pass": true,
+        "scores": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 668,
+        "seconds": 7.110294256000998,
+        "finish": "stop"
+      },
+      "concision/hard/philosophy/sorites": {
+        "full_pass": false,
+        "scores": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "critical_errors": [
+          "No visible answer supplies any requested content."
+        ],
+        "generated_tokens": 8192,
+        "seconds": 86.1190204329996,
+        "finish": "length"
+      },
+      "concision/hard/philosophy/peer-disagreement": {
+        "full_pass": false,
+        "scores": [
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "critical_errors": [],
+        "generated_tokens": 6904,
+        "seconds": 74.08331632399859,
+        "finish": "stop"
+      }
+    }
+  },
+  "source_bindings": {
+    "results/final-concision-component-20261113/remote/sm89-baseline/evidence-index.json": "e03f6e0afa66811c0f92437ee67d0e2b4ef4df2f08d3d9216548b8cd70b90ce7",
+    "results/final-concision-component-20261113/remote/sm89-final-concision/evidence-index.json": "483ea26b93c9891a4c74ef799d876ed753a7ce4d5a3342f8ca56807717a0e5b4",
+    "results/final-concision-component-20261113/sm89-review/consensus.json": "efb42ad6b10861fe543d3915ad6a50a213b255c8d50906c8a8c25dce5e6971ee",
+    "results/final-concision-component-20261113/sm89-review/packet.json": "14baf56ee564c395ba94289639164308d540fd3d37d06e59e6719ac1c8182724",
+    "results/final-concision-component-20261113/sm89-review/private-key.json": "502200395f38c7ffee9ab2831aee33d900282f66211d57958323d84a71fb37a1",
+    "results/final-concision-component-20261113/sm89-software-evidence/evidence-index.json": "1017072f8f6e3225c6cd198f173d3e91bc9dfbad081b4691245d868cfed74942",
+    "results/final-concision-component-20261113/sm89-software-evidence/manual-grades.json": "7c5df5e478dc2bd735fb863bab6d2cb8d131532fe1c39a2d1d9409c631e1ee58",
+    "/home/codex/develop/bonsai27/data/research/synthetic-reasoning-20261113/summarize-final-concision-component.py": "63213c45b9950b31b033afbde04a38a4c4d10ec42db6bc2ad4de1038f7020d7e"
+  },
+  "comparison": {
+    "paired_full_pass_losses": [
+      "concision/hard/software/sliding-limiter",
+      "concision/hard/software/sparse-polynomial"
+    ],
+    "paired_full_pass_gains": [
+      "concision/hard/proof/interval-helly",
+      "concision/easy/software/adjacent-runs",
+      "concision/easy/software/first-mismatch"
+    ],
+    "new_mandatory_criterion_losses": {
+      "concision/hard/software/prefix-evaluator": [
+        0,
+        1,
+        3,
+        4,
+        5
+      ],
+      "concision/hard/software/sliding-limiter": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "concision/hard/software/dependency-layers": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        6,
+        7
+      ],
+      "concision/hard/software/sparse-polynomial": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "concision/hard/philosophy/sorites": [
+        0,
+        2,
+        4,
+        5
+      ],
+      "concision/hard/philosophy/peer-disagreement": [
+        2
+      ]
+    },
+    "generated_token_saving_fraction": -1.0909146230146658,
+    "summed_task_time_saving_fraction": -1.4477125764245002,
+    "screen_pass": false
+  }
+}

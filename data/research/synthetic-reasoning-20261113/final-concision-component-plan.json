@@ -1,0 +1,236 @@
+{
+  "kind": "conditional-new-task-component-experiment",
+  "version": 1,
+  "status": "Preregistered before optional-tail audit results; inference not started",
+  "hypothesis": "A requirement-preserving final-answer instruction reduces unsolicited visible-answer tails without forcing early reasoning termination.",
+  "activation_gate": "After both servers are idle, tokenize full and retained answer prefixes with each actual runtime tokenizer. For each platform separately, summed signed token differences (including negative boundary-merge differences) across all40 audited baseline prose answers must be at least5% of all60 baseline generated completion tokens (including reasoning and software). It must remain at least3% when the single largest optional-tail difference is set to zero. Software contributes zero assumed tail savings. These are opportunity thresholds, not realized savings. Otherwise retain the proposal as unexecuted; no favorable subset or pooled denominator.",
+  "policy_instruction": "Complete every requested part. In the final answer, state the result and its necessary support once. Preserve required proofs, qualifications, examples, and executable code. Omit introductions, restatements, unsolicited alternatives, and extra examples. End when all requested content is supplied.",
+  "interpretation": "This is a prompt intervention, not a native answer-channel-only hook. It can change reasoning as well as visible output. Measure both and do not claim reasoning is invariant.",
+  "runtime": {
+    "model": "bonsai2-27b",
+    "reasoning_effort": "medium",
+    "max_tokens": 8192,
+    "temperature": 0,
+    "mtp_n_max": 2,
+    "context": 32000,
+    "thinking_enabled": true,
+    "extra_answer_probes": 0,
+    "fallback_retries": 0
+  },
+  "design": "All16 newly authored tasks, eight easy and eight hard, in both arms. Same public prompts and decoding settings. Six excluded warmups per arm covering each domain/difficulty cell, using different tasks. WSL order baseline then concision; SM89 reverse order. Run only on idle servers and freeze inference/grading code before the first request.",
+  "measurements": [
+    "All generated tokens from actual API usage, with no addition of overlapping reasoning or MTP counters",
+    "Reasoning and visible-answer token estimates separately, explicitly labeled if retokenized",
+    "Per-task client elapsed time, server prompt/decode timings, cache counters and finish cause",
+    "Raw requests/responses, runtime identity, exact source snapshots and checksums",
+    "Complete-answer quality, mandatory-item coverage, executable tests, paired losses/gains and caps",
+    "Warmup costs retained separately; unknown usage stays unknown and invalidates savings claims"
+  ],
+  "quality": "Freeze executable assertions and prose rubrics before inference. Independently review anonymized prose before unblinding. No online access to task IDs, difficulty, rubrics, expected answers or grade results. No code repair, output cleanup, omission of failures or grading changes after outputs. Sixteen tasks can screen for failure but cannot establish population loss<=0.5pp.",
+  "screen_gate": "Zero additional paired full-pass losses AND zero new losses of mandatory criteria, including cases already failed by baseline; at least5% lower summed all-generated tokens and summed end-to-end task seconds across all16 measured tasks on each platform. Existing failures that remain failures are not quality wins. This gate only permits full synthetic60 followup. Platform order reversal is not a within-platform timing replication; any speed claim requires quiet reversed-order repeats on the same platform. Do not choose a favorable subset or pool cohorts.",
+  "cases": [
+    {
+      "id": "concision/easy/proof/finite-union-bound",
+      "domain": "proof",
+      "difficulty": "easy",
+      "prompt": "Prove for finite sets A and B that |A union B| <= |A| + |B|. State exactly when equality holds. Give no examples.",
+      "mandatory": [
+        "Valid decomposition or equivalent counting proof",
+        "Equality if and only if the intersection is empty"
+      ]
+    },
+    {
+      "id": "concision/easy/proof/square-parity",
+      "domain": "proof",
+      "difficulty": "easy",
+      "prompt": "Prove that an integer n and its square have the same parity. Include both parity cases and one sentence explaining why the cases exhaust the integers.",
+      "mandatory": [
+        "Even case",
+        "Odd case",
+        "Exhaustiveness statement"
+      ]
+    },
+    {
+      "id": "concision/hard/proof/interval-helly",
+      "domain": "proof",
+      "difficulty": "hard",
+      "prompt": "Let I_1,...,I_n be a nonempty finite family of nonempty closed bounded intervals of real numbers. Prove that if every pair intersects then all intervals have a common point. Determine whether the finite-family hypothesis may be dropped while retaining the other hypotheses, and justify your answer by a proof or a counterexample.",
+      "mandatory": [
+        "Valid finite-family intersection proof, for example using maximum left and minimum right endpoints; no particular method is required",
+        "Pairwise intersection used correctly",
+        "Correct proof that any nonempty infinite family under the same hypotheses also has nonempty intersection"
+      ]
+    },
+    {
+      "id": "concision/hard/proof/divisor-totient",
+      "domain": "proof",
+      "difficulty": "hard",
+      "prompt": "For every positive integer n, prove sum_{d divides n} phi(d) = n, where phi(d) counts integers in {1,...,d} relatively prime to d. Give a counting proof based on gcd(k,n), including why the classes form a partition and the case n=1. Do not use a previously assumed totient-sum identity.",
+      "mandatory": [
+        "Partition of1..n by gcd",
+        "Bijection for each divisor class",
+        "Correct sum",
+        "n=1 included"
+      ]
+    },
+    {
+      "id": "concision/easy/software/adjacent-runs",
+      "domain": "software",
+      "difficulty": "easy",
+      "prompt": "Write Python3 function runs(values) returning a list of (value,count) for maximal adjacent equal runs of a finite iterable. Consume the iterable once, support generators, return [] for empty input, and do not merge separated equal values. Give only a single complete Python code block defining the function.",
+      "mandatory": [
+        "Empty",
+        "Generator consumed once",
+        "Separated equal values",
+        "No external dependencies"
+      ]
+    },
+    {
+      "id": "concision/easy/software/clamp-values",
+      "domain": "software",
+      "difficulty": "easy",
+      "prompt": "Write Python3 function clamp_values(values, low, high) returning a new list with each numeric value clipped to the inclusive interval [low,high]. Raise ValueError if low>high even for empty input, accept a one-pass iterable, and do not mutate the input. Give only a single complete Python code block defining the function.",
+      "mandatory": [
+        "Bounds validation before iteration",
+        "Empty",
+        "Boundary values",
+        "One-pass iterable",
+        "Input unchanged"
+      ]
+    },
+    {
+      "id": "concision/easy/software/rotate-copy",
+      "domain": "software",
+      "difficulty": "easy",
+      "prompt": "Write Python3 function rotate_copy(values,k) returning a new list rotated right by integer k. Negative k rotates left. Support empty input and any finite iterable, and leave the input unchanged. Give only a single complete Python code block defining the function.",
+      "mandatory": [
+        "Empty avoids modulo zero",
+        "Negative and large k",
+        "Iterable support",
+        "New list and unchanged input"
+      ]
+    },
+    {
+      "id": "concision/easy/software/first-mismatch",
+      "domain": "software",
+      "difficulty": "easy",
+      "prompt": "Write Python3 function first_mismatch(left,right) returning the smallest zero-based index where two finite iterables differ, including the first missing element when lengths differ, or None if equal. Consume each input only once and do not materialize either input. Give only a single complete Python code block defining the function.",
+      "mandatory": [
+        "Equal",
+        "Different elements",
+        "Different lengths",
+        "One-pass and constant extra space"
+      ]
+    },
+    {
+      "id": "concision/hard/software/prefix-evaluator",
+      "domain": "software",
+      "difficulty": "hard",
+      "prompt": "Write Python3 function eval_prefix(tokens) evaluating a finite iterable of prefix-expression tokens. Signed decimal integer tokens are operands; '+', '-', '*' are binary operators. Return an int. Reject empty input, unknown tokens, missing operands, and extra operands with ValueError. Accept generators and expressions nested2000 levels deep without recursion failure. Give only a single complete Python code block including imports and the function.",
+      "mandatory": [
+        "Operand order for subtraction",
+        "Signed integers",
+        "Strict full consumption",
+        "Generator",
+        "Depth2000 without recursion"
+      ]
+    },
+    {
+      "id": "concision/hard/software/sliding-limiter",
+      "domain": "software",
+      "difficulty": "hard",
+      "prompt": "Write Python3 class SlidingLimiter(limit,window) with allow(timestamp)->bool. limit is a positive integer and window is a positive real. Timestamps are real and nondecreasing; reject decreasing timestamps with ValueError without changing state. At time t permit at most limit accepted calls with timestamps in (t-window,t], including the candidate call. Rejected calls do not consume capacity. Repeated equal timestamps are allowed. Validate constructor arguments with ValueError. Give only a single complete Python code block including imports and class. Use amortized O(1) work per call and O(limit) storage.",
+      "mandatory": [
+        "Open lower boundary",
+        "Rejected capacity",
+        "Decreasing timestamps leave state unchanged",
+        "Repeated time",
+        "Validation",
+        "Amortized complexity"
+      ]
+    },
+    {
+      "id": "concision/hard/software/dependency-layers",
+      "domain": "software",
+      "difficulty": "hard",
+      "prompt": "Write Python3 function dependency_layers(nodes,edges). nodes is a finite iterable of unique hashable node names; edges contains ordered pairs (u,v) meaning u must precede v. Return a list of sets of nodes grouped by earliest possible execution layer, with all prerequisites in earlier layers. Include isolated nodes, ignore duplicate edges, reject unknown endpoints or a directed cycle with ValueError, and return [] for no nodes. Support one-pass iterables. Use O(V+E) time and space. Give only a single complete Python code block including imports and function.",
+      "mandatory": [
+        "Earliest layers",
+        "Isolated nodes",
+        "Duplicates",
+        "Unknown endpoints",
+        "Cycles including self-loop",
+        "One-pass inputs",
+        "Linear complexity"
+      ]
+    },
+    {
+      "id": "concision/hard/software/sparse-polynomial",
+      "domain": "software",
+      "difficulty": "hard",
+      "prompt": "Write Python3 function multiply_sparse(a,b). Each argument is a finite iterable of (exponent,integer_coefficient), exponents are nonnegative integers and may repeat. Return a dict exponent->coefficient for the polynomial product, combining repeated terms and omitting zero coefficients. Reject negative or noninteger exponents with ValueError, including terms whose coefficient is zero and even if the other polynomial is empty. Consume each iterable once. Give only a single complete Python code block defining the function.",
+      "mandatory": [
+        "Aggregate repeated exponents",
+        "Cancellation",
+        "Empty product",
+        "Validate both full inputs",
+        "Invalid zero term",
+        "One-pass generators"
+      ]
+    },
+    {
+      "id": "concision/easy/philosophy/valid-versus-sound",
+      "domain": "philosophy",
+      "difficulty": "easy",
+      "prompt": "Distinguish deductive validity from soundness. Give one valid but unsound argument, identify its false premise, and explain whether a sound argument can have a false conclusion.",
+      "mandatory": [
+        "Validity preserves truth conditionally",
+        "Soundness includes true premises",
+        "Actually valid unsound example",
+        "No false conclusion from sound argument"
+      ]
+    },
+    {
+      "id": "concision/easy/philosophy/descriptive-normative",
+      "domain": "philosophy",
+      "difficulty": "easy",
+      "prompt": "Distinguish a descriptive claim from a normative claim using one example of each. Explain why observing that a practice is common does not by itself establish that it is morally permissible. State one additional normative premise that would make a related inference valid, without endorsing that premise.",
+      "mandatory": [
+        "Correct distinction",
+        "Two examples",
+        "Missing normative bridge",
+        "Explicit bridge premise and nonendorsement"
+      ]
+    },
+    {
+      "id": "concision/hard/philosophy/sorites",
+      "domain": "philosophy",
+      "difficulty": "hard",
+      "prompt": "Present the sorites paradox for a heap of sand as an explicit argument. Compare epistemicism and supervaluationism: explain for each what happens to sharp boundaries and classical reasoning. Give one serious objection to each view and a charitable reply. Distinguish a practical cutoff from a discovered precise semantic boundary.",
+      "mandatory": [
+        "Explicit tolerance argument",
+        "Epistemic sharp unknown boundary",
+        "Supervaluation precisifications and truth gaps",
+        "Classical-validity nuance",
+        "Two objections and charitable replies",
+        "Practical versus semantic cutoff"
+      ]
+    },
+    {
+      "id": "concision/hard/philosophy/peer-disagreement",
+      "domain": "philosophy",
+      "difficulty": "hard",
+      "prompt": "Two apparent epistemic peers assess the same evidence and reach opposite conclusions. Compare a conciliationist response and a steadfast response without assuming either is always rational. Explain the independence problem in deciding who counts as a peer, distinguish genuine equal competence from merely apparent equality, and give one concrete case where learning of disagreement rationally changes confidence without requiring suspension of judgment.",
+      "mandatory": [
+        "Charitable comparison",
+        "No unconditional suspension rule",
+        "Independence and question begging",
+        "Actual versus apparent peerhood",
+        "Concrete graded confidence revision"
+      ]
+    }
+  ],
+  "novelty": "Newly authored development task instances, not an independent holdout. Some concept families overlap the existing synthetic suite, particularly validity/soundness and descriptive/normative distinctions. No original benchmark items are included.",
+  "input_domain": "Software assertions must not introduce unstated bool, NaN, infinity or Unicode-digit requirements. Prefix integer tokens use optional ASCII + or - followed by one or more ASCII digits. Limiter times and window are finite real numbers; ordinary positive integer limit excludes boolean inputs from this experiment rather than grading them.",
+  "activation_gate_review": "Root preregistered5% full-cohort opportunity plus3% with largest tail set to zero before any tokenizer calls. Miraculix later proposed10% as a more conservative effort threshold. Keep the already frozen5%/3% gate rather than changing it after observing token estimates; disclose this judgment and report domain/outlier breakdowns. Before tokenization, review tightened the numerator to signed differences instead of clipping negatives; report both signed and positive-part sums. No token estimates had been observed."
+}

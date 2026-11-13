@@ -1,0 +1,23 @@
+{
+  "status": "completed",
+  "started_at": "2026-11-13T10:51:46.133277+00:00",
+  "finished_at": "2026-11-13T11:14:39.813910+00:00",
+  "elapsed_seconds": 1373.680653767,
+  "summary": {
+    "measured_tasks": 60,
+    "normal_finishes": 54,
+    "terminal_cap_tasks": 6,
+    "any_cap_tasks": 6,
+    "generated_tokens": 142551,
+    "task_generation_seconds": 1304.6820854069997,
+    "unknown_cost_tasks": 0,
+    "quality": null,
+    "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+  },
+  "report_sha256": "8dc37240f7137da3c8ec13aa87bec62753e3bec853c0d2edac36bf246c1dc407",
+  "evidence_index_sha256": "9a8f178989fd9bd365bf465003b4a694bcf499187828004e3a6096feccaa93c3",
+  "kind": "completed-remote-execution-awaiting-local-raw-transfer",
+  "host": "mintai",
+  "quality": null,
+  "notice": "Remote wrapper audit passed; complete raw copy and local checksum audit follow after both VM arms finish. No quality or cross-device causal claim."
+}

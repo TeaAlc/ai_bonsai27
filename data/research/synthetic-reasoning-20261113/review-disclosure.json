@@ -1,0 +1,14 @@
+{
+  "kind": "pre-review-independence-and-blinding-disclosure",
+  "registered_at": "2026-11-13T11:07:42.781650+00:00",
+  "fixture_sha256": "5058074e6da99e1ee3242f535ecf7aa5af6d948ae3cb5d878d6045602ba7fcd8",
+  "packet_exporter_sha256": "902c6856d28bd153b5ce1ae06c087494cdcb893871a864f450598e46db4d07e6",
+  "reviewers": [
+    "root (Codex)",
+    "Miraculix (Astra medium)"
+  ],
+  "independence": "Save all initial grades independently before comparing or adjudicating. Do not open private keys or aliases before independent reviews are complete. Preserve initial grades and adjudication separately.",
+  "blinding": "Reviewers independently grade randomized, anonymized answer packets without policy labels, costs, reasoning traces, or other reviewers grades. They previously saw aggregate execution summaries and some task identifiers in operational logs. Blinding applies to packet metadata, not all prior experimental context. Recognition of tasks or policies from answer content cannot be excluded.",
+  "recognition": "Record any suspected recognition in notes; do not exclude or selectively regrade answers on that basis.",
+  "limits": "Exploratory model-reviewed quality on a designed synthetic development suite, not a fully blinded confirmation study or a population 0.5-percentage-point guarantee."
+}

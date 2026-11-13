@@ -1,0 +1,34 @@
+{
+  "kind": "synthetic-development-execution-only",
+  "recorded_at": "2026-11-13T10:42:11.575147+00:00",
+  "policy": "bounded-delimiter",
+  "status": "completed",
+  "summary": {
+    "measured_tasks": 60,
+    "normal_finishes": 58,
+    "terminal_cap_tasks": 2,
+    "any_cap_tasks": 37,
+    "generated_tokens": 122844,
+    "task_generation_seconds": 2852.7683355011104,
+    "unknown_cost_tasks": 0,
+    "quality": null,
+    "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+  },
+  "reference_summary": {
+    "measured_tasks": 60,
+    "normal_finishes": 58,
+    "terminal_cap_tasks": 2,
+    "any_cap_tasks": 2,
+    "generated_tokens": 120379,
+    "task_generation_seconds": 2626.2683577960124,
+    "unknown_cost_tasks": 0,
+    "quality": null,
+    "quality_notice": "Pending isolated code grading and two blinded substantive reviews."
+  },
+  "evidence_index_sha256": "acf7f78de867a4d3eb54bbff9c22cf6a6bef6a76c29462ed6cac324a66bd139d",
+  "quality": null,
+  "quality_notice": "Normal finishes are not correctness. All software and two blinded prose reviews pending.",
+  "timing_notice": "Ancillary transfers overlapped bounded arm; reverse-order confirmation required.",
+  "generated_tokens_reduction_vs_baseline": -0.020476993495543327,
+  "task_generation_seconds_reduction_vs_baseline": -0.08624403406176606
+}

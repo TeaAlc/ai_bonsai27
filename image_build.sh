@@ -10,22 +10,24 @@ source tools/backend-artifacts.sh
 # Preserve prepared source runtimes by default. Explicit flags require them;
 # --published-only intentionally builds only the two original bundles.
 ada_source=auto
+ada_profile=ada
 blackwell_source=auto
 model_variant=ptq1_0
 for option in "$@"; do
     case "$option" in
-        --ada-source) ada_source=true ;;
+        --ada-source) ada_source=true; ada_profile=ada ;;
+        --ada-reasoning-source) ada_source=true; ada_profile=ada-reasoning ;;
         --blackwell-source) blackwell_source=true ;;
         --published-only) ada_source=false; blackwell_source=false ;;
         --pq2) model_variant=pq2_0 ;;
-        *) echo 'Usage: image_build.sh [--ada-source] [--blackwell-source] [--published-only] [--pq2]' >&2; exit 2 ;;
+        *) echo 'Usage: image_build.sh [--ada-source | --ada-reasoning-source] [--blackwell-source] [--published-only] [--pq2]' >&2; exit 2 ;;
     esac
 done
 bonsai_step project-lock "Waiting for the checkout lock."
 lock_project
 # Resolve automatic inclusion only after preparation/build operations finish.
 # Recover a complete previous tree when an interrupted replacement left none.
-for backend in ada blackwell; do
+for backend in ada ada-reasoning blackwell; do
     source_dir="data/backends/$backend-source/runtime"
     if [[ ! -d "$source_dir" && -d "$source_dir.previous" ]]; then
         mv -- "$source_dir.previous" "$source_dir"
@@ -52,14 +54,14 @@ fi
 # The snapshot and one image-layer spool must fit together in TMPDIR. This
 # matters on WSL hosts where /tmp is a small RAM filesystem.
 bonsai_step temporary-space "Checking space for backend snapshots and image-layer temporary files."
-python3 -B - "$TMPDIR" "$ada_source" "$blackwell_source" <<'PYSPACE'
+python3 -B - "$TMPDIR" "$ada_source" "$blackwell_source" "$ada_profile" <<'PYSPACE'
 import sys
 from pathlib import Path
 import shutil
 
 names = ['blackwell', 'ampere-ada']
 if sys.argv[2] == 'true':
-    names.append('ada-source')
+    names.append(sys.argv[4] + '-source')
 if sys.argv[3] == 'true':
     names.append('blackwell-source')
 sizes = []
@@ -117,19 +119,23 @@ for backend in ada blackwell; do
     enabled=$ada_source
     [[ "$backend" != blackwell ]] || enabled=$blackwell_source
     if [[ "$enabled" == true ]]; then
-        source_dir="data/backends/$backend-source/runtime"
+        selected_profile=$backend
+        [[ "$backend" != ada ]] || selected_profile=$ada_profile
+        source_dir="data/backends/$selected_profile-source/runtime"
         [[ -f "$source_dir/SHA256SUMS" ]] \
-            || { echo "Error: missing $backend source backend; run tools/build-$backend-backend.sh." >&2; exit 2; }
+            || { echo "Error: missing $backend source backend; run tools/build-$selected_profile-backend.sh." >&2; exit 2; }
         bonsai_log INFO "Including the specialized $backend runtime."
-        python3 -B "$staging/tools/verify-$backend-source.py" "$source_dir"
+        python3 -B "$staging/tools/verify-source.py" "$source_dir" "$selected_profile"
         cp -a --reflink=auto "$source_dir/." "$destination/"
-        python3 -B "$staging/tools/verify-$backend-source.py" "$destination"
+        python3 -B "$staging/tools/verify-source.py" "$destination" "$selected_profile"
     fi
 done
 # Resolve model pins from the same frozen sources that go into the image.
 BONSAI_MODEL_VARIANT=$model_variant source "$staging/data/models/download.sh"
 image_repository=localhost/bonsai2-27b
 [[ "$model_variant" != pq2_0 ]] || image_repository=localhost/bonsai2-27b-pq2-0
+ada_image_profile=none
+[[ "$ada_source" != true ]] || ada_image_profile=$ada_profile
 image="$image_repository:$version"
 echo "Building $image from Git revision $revision (dirty=$dirty)"
 bonsai_step image-build "Building $image and latest (revision=$revision; dirty=$dirty)."
@@ -143,6 +149,7 @@ podman build --tag "$image" --tag "$image_repository:latest" \
     --label "org.opencontainers.image.version=$version" \
     --label "org.opencontainers.image.revision=$revision" \
     --label "io.bonsai.git.dirty=$dirty" \
+    --label "io.bonsai.backend.ada-profile=$ada_image_profile" \
     --label 'org.opencontainers.image.source=https://github.com/TeaAlc/ai_bonsai27' \
     --file "$staging/Containerfile" "$staging"
 bonsai_step build-receipt "Inspecting the built image and recording package inventory."

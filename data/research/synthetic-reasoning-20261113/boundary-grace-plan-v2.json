@@ -1,0 +1,30 @@
+{
+  "kind": "synthetic-development-only-provisional-candidate",
+  "policy": "bounded-punctuation-grace",
+  "version": 2,
+  "status": "Revised before candidate benchmark: exact supported upper API margin20; functional API gate pending",
+  "decision_inputs": "Public request and returned response only; no private grades, task IDs, designed difficulty or reference answers",
+  "first_attempt": {
+    "max_tokens": 512,
+    "reasoning_budget_tokens": 256,
+    "reasoning_budget_message": "",
+    "reasoning_end_margin": 20.0,
+    "reasoning_end_min_tokens": 0,
+    "reasoning_end_check_interval": 128
+  },
+  "interpretation": "Approximate token-ending punctuation grace. Interval uses accepted generated reasoning tokens; the hard native budget includes prefill. Margin20 is the supported API maximum, a conditional finite logit-gap threshold, not an unconditional punctuation stop or semantic readiness confidence. Natural earlier ends remain possible.",
+  "known_limits": [
+    "Punctuation in abbreviations, lists, code and quotations can be treated as a boundary.",
+    "Punctuation followed by new nonwhitespace text in the same token can be missed.",
+    "No guaranteed exact generated-token window or structure-aware stopping.",
+    "A reported boundary count is not an intervention count; stop cause may be unknown.",
+    "Additional reasoning leaves fewer visible-answer tokens inside the unchanged first cap."
+  ],
+  "fallback": "Same public cap/risk/witness conditions as bounded-delimiter, at most one exact original-request baseline replay after a known returned result and confirmed server idle",
+  "cost": "Charge all returned generated usage once. Preserve known costs outside the controller if diagnostics fail. Abort without retry on unknown usage or transport failure.",
+  "functional_gate": "Offline accounting and replay tests; existing native sampler pacing/rollback fixtures; distinct public API probes of disabled-equivalence, natural early stop, finite forced-boundary behavior and native diagnostic availability. Do not modify MTP2.",
+  "measurement_gate": "Only after all three frozen references complete; full60 plus six excluded warmups; no outcome-dependent task subsets",
+  "promotion_gate": "Zero additional observed paired quality losses and at least5% lower all-generated tokens and task time versus bounded, followed by reverse-order confirmation against the strongest reference. Development evidence does not establish population loss <=0.5 percentage points.",
+  "optional_reserve": "Not part of this candidate. A syntax-only completion reserve requires a separate preregistered version and demonstrated grade-free opportunity.",
+  "revision_reason": "API contract correction from excluded HTTP400; no quality labels or candidate benchmark outputs used."
+}

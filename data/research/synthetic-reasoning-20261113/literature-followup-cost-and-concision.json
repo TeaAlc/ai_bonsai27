@@ -1,0 +1,22 @@
+{
+  "kind": "primary-literature-hypotheses-not-host-measurements",
+  "retrieved_utc_date": "2026-11-13",
+  "sources": [
+    {
+      "url": "https://arxiv.org/html/2606.30852v1",
+      "title": "When Does Learning to Stop Help? A Cost-Aware Study of Early Exits in Reasoning Models",
+      "findings": "A logistic checkpoint reader combines observable confidence, entropy, stability and backtracking features. Benefits depend on task family and interactive pause/probe/resume support. Appendix I reports GSM8K Qwen3-8B savings of32.2% with ideal KV forks versus minus120.9% through black-box API accounting. Risk targets0.10\u20130.20 are much looser than our0.005 quality-loss goal. Consider only after charged live opportunity evidence; not justification for training now."
+    },
+    {
+      "url": "https://arxiv.org/html/2506.02536v1",
+      "title": "Answer Convergence as a Signal for Early Stopping in Reasoning",
+      "findings": "Studies answer consistency, end-of-thinking probability adjustment and a learned hidden-state reader. Findings on short-answer math, knowledge and multiple-choice tasks motivate stability monitoring; they do not establish completeness of open-ended proofs or executable programs. Repeatedly stable wrong answers and later corrections remain failure modes."
+    },
+    {
+      "url": "https://aclanthology.org/2026.aacl-long.268.pdf",
+      "title": "Not All Tokens Are Equally Important: Auditing and Compressing Redundancy in LLM Reasoning",
+      "findings": "CONCISON protects numbers, equations and code while shortening discourse and using tokenizer-aware abbreviations. Reported24\u201362% output reductions average minus1.1pp accuracy, exceeding our loss allowance. Crucially Appendix H disables Qwen thinking; this is not evidence for medium-thinking Bonsai. Next-token distribution similarity does not guarantee whole-answer correctness. Repeated caveman prompt testing alone is not a new hypothesis."
+    }
+  ],
+  "next_experiment_gate": "First annotate optional final-answer tails without modifying inference or grading. Only worthwhile opportunity warrants a new family-separated16-task unrestricted-reasoning component test. Retokenization estimates are not measured live savings."
+}

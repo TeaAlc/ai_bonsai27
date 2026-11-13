@@ -1,5 +1,5 @@
 #!/usr/bin/env -S python3 -B
-"""Check the optional SM120 runtime inventory and pinned build provenance."""
+"""Check an allowlisted native runtime inventory and pinned build provenance."""
 import sys
 sys.dont_write_bytecode = True
 import hashlib
@@ -13,7 +13,7 @@ from backend_profile import load, validate_source_patches
 
 def verify(root, name):
     profile = load(name)
-    label = "Ada" if name == "ada" else "Blackwell"
+    label = {"ada": "Ada", "blackwell": "Blackwell", "ada-reasoning": "Ada reasoning"}[name]
     root = Path(root)
     module_path = Path(__file__).with_name('verify-backend.py')
     spec = importlib.util.spec_from_file_location('backend_inventory', module_path)
@@ -22,6 +22,8 @@ def verify(root, name):
     manifest = module.verify(root)
     record = json.loads((root / 'build.json').read_text())
     validate_source_patches(profile, record.get('source_patches', []))
+    if profile.get('required_source_patches') and record.get('profile') != name:
+        raise ValueError('Experimental runtime profile is missing or mislabeled')
     if any(patch['name'] == 'reasoning-controls' for patch in record.get('source_patches', [])):
         tests = record.get('reasoning_controls_tests', {})
         log = root / 'TESTS/reasoning-controls.log'
