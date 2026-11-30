@@ -1,5 +1,15 @@
 # Bonsai 2 research and measurement index
 
+The [LLM inference reference protocol v1](docs/research/llm-engine-reference-v1.md)
+pins the Bonsai 2 engine-comparison workload and defines native prefill and
+decode rates, streaming latency, cache checks, and context and API gates.
+The [stored reference](data/research/llm-engine-reference-v1/baseline-20261130.json)
+records 45 passing timing samples across three warmed WSL2 blocks. Median
+block rates were 46.20 tokens/s for short decode, 682.65 for 4K prefill,
+and 569.31 for 30K prefill. Both context retrievals, API, vision and the
+tool round trip passed. The protocol records the exact configuration, raw
+evidence location and baseline refresh conditions.
+
 The [Blackwell batch tuning experiment](docs/research/blackwell-batch-tuning-20261130.md)
 measures bandwidth and interleaved, warmed Bonsai 2 inference on the RTX 5070
 Ti Laptop GPU under WSL2. The microbatch trials at 256 and 1,024 and the

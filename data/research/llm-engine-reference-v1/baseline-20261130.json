@@ -1,0 +1,156 @@
+{
+  "protocol": "llm-engine-reference-v1",
+  "started_at_utc": "2026-11-30T18:39:13.817989+00:00",
+  "fixture_sha256": "c77cb2f0450befcfdd56520335917f198238f6e94475f195523bc03bcd93e199",
+  "evidence_index_sha256": "b8e4eb6f70cd4b4f6e54bf4bb823e972c92f42fa1a99184f100b87304e6d2f81",
+  "image": "sha256:011a682412ffa20e58ed4c185d62e41bc1d66b2f35b1b1059561f93f89bbf4d8",
+  "llama_server_sha256": "dc20438e545a174a75d035ade11f33a69b0e3efdd7cfdb3714b681a5776484f4",
+  "llm_weights_sha256": "1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685",
+  "vision_projector_sha256": "e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7",
+  "host": {
+    "system": "WSL2",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "driver": "617.14",
+    "gpu_total_mib": 12227
+  },
+  "blocks": [
+    {
+      "block": "run-1",
+      "idle_global_vram_mib": 1595,
+      "peak_global_vram_mib": 9929,
+      "workloads": {
+        "decode": {
+          "requests": 6,
+          "failed": 0,
+          "prefill_tokens_per_second": 105.45156639150741,
+          "decode_tokens_per_second": 51.23112226695133,
+          "stream_ttft_seconds": 0.20608841,
+          "first_visible_seconds": 3.379731279,
+          "end_to_end_seconds": 3.961968916
+        },
+        "prefill-4096": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 682.6496963337198,
+          "decode_tokens_per_second": 59.382480610646596,
+          "stream_ttft_seconds": 6.031449647,
+          "first_visible_seconds": 7.59952842,
+          "end_to_end_seconds": 8.054632592
+        },
+        "prefill-30400": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 569.3112485094515,
+          "decode_tokens_per_second": 37.533428209499085,
+          "stream_ttft_seconds": 53.450402411,
+          "first_visible_seconds": 56.068881416,
+          "end_to_end_seconds": 56.756397261
+        },
+        "cache-hit": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 18.408324244223238,
+          "decode_tokens_per_second": 51.50889124344592,
+          "stream_ttft_seconds": 0.222769748,
+          "first_visible_seconds": 2.073059822,
+          "end_to_end_seconds": 2.572104637
+        }
+      }
+    },
+    {
+      "block": "run-2",
+      "idle_global_vram_mib": 1631,
+      "peak_global_vram_mib": 9938,
+      "workloads": {
+        "decode": {
+          "requests": 6,
+          "failed": 0,
+          "prefill_tokens_per_second": 96.93220420494764,
+          "decode_tokens_per_second": 42.87641790406428,
+          "stream_ttft_seconds": 0.225711416,
+          "first_visible_seconds": 3.939574132,
+          "end_to_end_seconds": 4.6885600395
+        },
+        "prefill-4096": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 643.7373695489066,
+          "decode_tokens_per_second": 59.34977938422171,
+          "stream_ttft_seconds": 6.395899555,
+          "first_visible_seconds": 7.868096978,
+          "end_to_end_seconds": 8.253143953
+        },
+        "prefill-30400": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 556.4488791545402,
+          "decode_tokens_per_second": 34.90929401771065,
+          "stream_ttft_seconds": 54.690557054,
+          "first_visible_seconds": 57.799339275,
+          "end_to_end_seconds": 58.460945234
+        },
+        "cache-hit": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 21.51555574680494,
+          "decode_tokens_per_second": 54.29548492988762,
+          "stream_ttft_seconds": 0.191145658,
+          "first_visible_seconds": 1.91892945,
+          "end_to_end_seconds": 2.432390519
+        }
+      }
+    },
+    {
+      "block": "run-3",
+      "idle_global_vram_mib": 1641,
+      "peak_global_vram_mib": 9812,
+      "workloads": {
+        "decode": {
+          "requests": 6,
+          "failed": 0,
+          "prefill_tokens_per_second": 93.9761129491485,
+          "decode_tokens_per_second": 46.196640044078364,
+          "stream_ttft_seconds": 0.244795987,
+          "first_visible_seconds": 3.8583615904999995,
+          "end_to_end_seconds": 4.3855658105
+        },
+        "prefill-4096": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 692.612997857681,
+          "decode_tokens_per_second": 61.77940902424994,
+          "stream_ttft_seconds": 5.945808026,
+          "first_visible_seconds": 7.46004643,
+          "end_to_end_seconds": 7.944272091
+        },
+        "prefill-30400": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 585.0974558360499,
+          "decode_tokens_per_second": 37.25472035416821,
+          "stream_ttft_seconds": 52.012724587,
+          "first_visible_seconds": 55.056405494,
+          "end_to_end_seconds": 55.742209025
+        },
+        "cache-hit": {
+          "requests": 3,
+          "failed": 0,
+          "prefill_tokens_per_second": 21.954137806123008,
+          "decode_tokens_per_second": 58.97068377238875,
+          "stream_ttft_seconds": 0.187520998,
+          "first_visible_seconds": 1.761488379,
+          "end_to_end_seconds": 2.236359317
+        }
+      }
+    }
+  ],
+  "qualification": {
+    "context_retrieval": [
+      16013,
+      31415
+    ],
+    "api_checks_passed": 9,
+    "vision_checks_passed": 2,
+    "tool_round_trip": "passed"
+  }
+}

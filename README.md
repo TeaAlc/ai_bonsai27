@@ -269,6 +269,12 @@ The [Blackwell batch tuning report](docs/research/blackwell-batch-tuning-2026113
 records interleaved decode and prefill measurements on the RTX 5070 Ti Laptop
 GPU and includes the benchmark command.
 
+The [LLM inference reference protocol](docs/research/llm-engine-reference-v1.md)
+defines the frozen workload and measurement boundaries for comparing inference
+engines, with a pinned local llama.cpp reference.
+The project copy of the [inference optimisation skill](tools/skills/inference-optimisation/SKILL.md)
+includes optional observations from the Bonsai tuning runs.
+
 For training-free reasoning experiments, use the opt-in
 [request policies and paired mini benchmark](docs/research/reasoning-efficiency.md).
 The default suite compares **60 tasks per policy**: 20 easy, 20 medium and

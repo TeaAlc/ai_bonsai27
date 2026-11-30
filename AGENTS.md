@@ -135,6 +135,10 @@ Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
   and experimental; earlier timeout/load evidence was contaminated by an
   external GPU workload. Clean PDL-enabled DFlash/DFlash2 runs passed, and
   zero-free-memory split failure is reproduced.
+- The project copy of the [inference optimisation skill](tools/skills/inference-optimisation/SKILL.md)
+  includes optional observations from the Bonsai tuning runs. The
+  [LLM reference protocol](docs/research/llm-engine-reference-v1.md) documents
+  the stored baseline workflow and refresh conditions.
 - `results/`: local test evidence, excluded from Git.
 - `other_repo/`: local repository copies for integration, excluded from Git and
   build snapshots. Preserve imported commit history and executable file modes;
