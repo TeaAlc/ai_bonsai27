@@ -1,5 +1,14 @@
 # Bonsai 2 research and measurement index
 
+The [Blackwell batch tuning experiment](docs/research/blackwell-batch-tuning-20261130.md)
+measures bandwidth and interleaved, warmed Bonsai 2 inference on the RTX 5070
+Ti Laptop GPU under WSL2. The microbatch trials at 256 and 1,024 and the
+logical batch trial at 4,096 did not meet the throughput and regression
+criteria. Batch 4,096 initially gained 6.9–7.7% on the 4,112-token prompt,
+lost 3.0–4.8% on the 30,429-token prompt, and failed to beat both controls
+on the shorter prompt in a fresh repeat. The current batch 2,048 and
+microbatch 512 remain the deployment defaults.
+
 The [Bonsai 2.5 coding comparison](docs/research/bonsai-25-coding-20261130.md)
 documents PrismML's November 24 release, the official PTQ1_0 MTP artifact and
 matching BF16 projector, and the paired ten-task evaluation on WSL2 Blackwell.

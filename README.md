@@ -265,6 +265,10 @@ The [Bonsai 2.5 coding comparison](docs/research/bonsai-25-coding-20261130.md)
 records the pinned PTQ1_0 MTP candidate, the ten paired Python tasks, and the
 command to reproduce the comparison on the local LLM runtime.
 
+The [Blackwell batch tuning report](docs/research/blackwell-batch-tuning-20261130.md)
+records interleaved decode and prefill measurements on the RTX 5070 Ti Laptop
+GPU and includes the benchmark command.
+
 For training-free reasoning experiments, use the opt-in
 [request policies and paired mini benchmark](docs/research/reasoning-efficiency.md).
 The default suite compares **60 tasks per policy**: 20 easy, 20 medium and
