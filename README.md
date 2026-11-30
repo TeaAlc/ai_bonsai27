@@ -261,6 +261,10 @@ are in the [image guide](docs/image-generation.md); text benchmark behavior and
 reports are in [testing](docs/testing.md). More text/vision request examples are
 in [API examples](docs/api-examples.md).
 
+The [Bonsai 2.5 coding comparison](docs/research/bonsai-25-coding-20261130.md)
+records the pinned PTQ1_0 MTP candidate, the ten paired Python tasks, and the
+command to reproduce the comparison on the local LLM runtime.
+
 For training-free reasoning experiments, use the opt-in
 [request policies and paired mini benchmark](docs/research/reasoning-efficiency.md).
 The default suite compares **60 tasks per policy**: 20 easy, 20 medium and

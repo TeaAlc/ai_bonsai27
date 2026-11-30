@@ -1,5 +1,12 @@
 # Bonsai 2 research and measurement index
 
+The [Bonsai 2.5 coding comparison](docs/research/bonsai-25-coding-20261130.md)
+documents PrismML's November 24 release, the official PTQ1_0 MTP artifact and
+matching BF16 projector, and the paired ten-task evaluation on WSL2 Blackwell.
+Bonsai 2 passed 9/10 and Bonsai 2.5 passed 8/10. The candidate decoded 12.7%
+faster and spent 5.7% longer on the ten API requests, with two token-cap
+failures. It also passed both BF16 vision smoke checks.
+
 The [expanded 120-task comparison](docs/research/reasoning-expanded-20261113.md)
 evaluates the same six fixed configurations on 40 tasks per difficulty.
 Baseline scores 114/120 with 96,443 generated tokens and 1832.08 task seconds;
