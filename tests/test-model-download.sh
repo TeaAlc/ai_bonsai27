@@ -4,14 +4,14 @@ repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 source "$repo_dir/data/models/download.sh"
 
 # Model selection must preserve the default pins and independent bundle origin.
-[[ "$MODEL_FILE" == Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf ]]
+[[ "$MODEL_FILE" == Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf ]]
 BONSAI_MODEL_VARIANT=pq2_0 bash -c '
     set -euo pipefail
     source "$1/data/models/download.sh"
-    [[ "$MODEL_FILE" == Bonsai-2-27B-PQ2_0-MTP.gguf ]]
-    [[ "$MODEL_REVISION" == 5edf5f552d45e40b81f0255a8bb443af35850722 ]]
-    [[ "$MODEL_SHA" == 78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847 ]]
-    [[ "$MODEL_REPO" == https://huggingface.co/decent-jawfish/* ]]
+    [[ "$MODEL_FILE" == Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf ]]
+    [[ "$MODEL_REVISION" == 28a7093cc25bc151cc2b284c5570f12ce343fdcf ]]
+    [[ "$MODEL_SHA" == ededc9fc0a8a6a8dd30914d107b2d2ce7674d789f1d05a1a481f240609aa6c23 ]]
+    [[ "$MODEL_REPO" == https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/* ]]
     [[ "$BACKEND_REPO" == https://huggingface.co/sudoingx/* ]]
 ' test "$repo_dir"
 if BONSAI_MODEL_VARIANT=invalid bash -c 'set -e; source "$1/data/models/download.sh"' test "$repo_dir"; then
@@ -91,7 +91,7 @@ export BONSAI_IMAGE_ENABLED=0
 mkdir "$work_dir/existing"
 printf cached > "$work_dir/existing/$MODEL_FILE"
 printf cached > "$work_dir/existing/$VISION_FILE"
-printf cached > "$work_dir/existing/Bonsai-2-27B-PQ2_0-MTP.gguf"
+printf cached > "$work_dir/existing/Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf"
 (cd "$work_dir/existing" && BONSAI_MODEL_DIR=. "$repo_dir/download_models.sh")
 (cd "$work_dir" && BONSAI_MODEL_DIR=existing "$repo_dir/download_models.sh")
 (cd "$work_dir" && BONSAI_MODEL_VARIANT=pq2_0 BONSAI_MODEL_DIR=existing "$repo_dir/download_models.sh")

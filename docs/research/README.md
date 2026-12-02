@@ -11,7 +11,7 @@
 | Native encoder, `host-cache-hidden`, full VAE | Retain the accepted images while reducing staged memory and repeated setup. See [native performance study](image-performance.md) |
 | Four image steps, guidance 1.0 | Distilled model defaults; other settings are documented in [configuration](../configuration.md#image-service-variables) |
 | Public maximum of two references | Product quality limit, not the model's architectural maximum. Detailed source-specific prompts are required; feature mixing can remain. See [reference study](../image-references.md) |
-| LLM remains on CUDA0, vision projector on CPU | Preserve the supported llama-server path and memory placement. See [model/runtime research](model-and-runtime.md) |
+| Bonsai 2.5 MTP on CUDA0, BF16 vision projector on CPU | Both Blackwell engines use the same PTQ1_0 model. See [current model and runtime](model-and-runtime.md#current-bonsai-25-deployment). |
 
 Use [image generation](../image-generation.md) for current API behavior and
 recommended resolutions. Research reports preserve dated experiments and may
@@ -36,6 +36,7 @@ retained metadata under `data/research/` binds evidence to checksums and identit
 
 ## LLM studies and historical measurements
 
+- [Bonsai 2.5 engine benchmark](bonsai-25-engine-benchmark-20261202.md) compares warmed text and Vision inference on standard llama-server and experimental P01.1.
 - [Training-free reasoning efficiency](reasoning-efficiency.md): DeepConf and related research, opt-in request policies, a bounded paired mini suite and new measurements.
 - [Strategic reasoning with retained paths](strategic-reasoning.md): Astra-reviewed proposal for calibrated early exits and optional targeted search; not implemented or measured.
 - [Adaptive API prototype](strategic-reasoning-prototype.md): executable checked early answers, experimental routing, charged replay and MTP confidence coverage; separate from the proposed stateful search.

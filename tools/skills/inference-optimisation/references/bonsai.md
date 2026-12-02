@@ -74,3 +74,8 @@ measurement boundaries and results independently.
   frozen, warmed reference for routine candidate comparisons and documents
   when to refresh it.
   [Bonsai reference protocol and evidence](../../../../docs/research/llm-engine-reference-v1.md)
+- **Include 8,192 text tokens in Bonsai threshold sweeps.** Keep that
+  measurement even when the suspected boundary is much lower. Record whether
+  8,192 denotes the starting live context for decode or newly evaluated input
+  for prefill. Prefill may split the input into smaller physical microbatches.
+  Vision encoder thread sweeps use the actual image-token count.

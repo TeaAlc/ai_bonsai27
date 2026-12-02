@@ -21,10 +21,9 @@ prepare_model_cache() {
 }
 
 validate_startup_settings() {
-    # Context size must be an integer >= 512. Reasoning values accepted by the
-    # official Bonsai 2 chat template: low, medium, xhigh. xhigh is the model
-    # default; medium gives shorter reasoning. low is accepted but may behave
-    # much like xhigh. high is not accepted by this model.
+    # Context size must be an integer >= 512. Bonsai 2.5 supports medium and
+    # xhigh, with xhigh as the model default. Startup also accepts low for
+    # compatibility, which behaves close to xhigh. Startup rejects high.
     source data/config.sh
     BONSAI_CTX_SIZE=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
     BONSAI_REASONING_EFFORT=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}
@@ -134,7 +133,8 @@ start_container() {
     # Every forwarded setting is visible here. Empty optional image settings
     # select the container defaults; flags use 0/1. Conditional expansions below
     # each produce one complete option, or no argument when their value is empty.
-    # Caller arguments follow the image unchanged, including spaces.
+    # Caller arguments follow the image unchanged, including spaces. The
+    # entrypoint consumes a leading --experimental before forwarding the rest.
     podman run \
         -d \
         --pull=never \
@@ -182,6 +182,21 @@ start_container() {
 }
 
 main() {
+    if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+        cat <<'EOF'
+Usage: ./run.sh [--experimental] [server arguments...]
+
+  --experimental  Use Bonsai-Inference P01.1 on Blackwell (SM120).
+                  Put this flag before any server arguments.
+                  Ampere and Ada use their standard server.
+  -h, --help      Show this help and exit.
+
+Run ./run.sh without options to start the standard server. The container's
+startup log reports the selected mode and engine.
+EOF
+        return
+    fi
+
     bonsai_init_logging run
     bonsai_step configuration "Reading options and validating prerequisites."
     prepare_model_cache

@@ -14,7 +14,7 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 with tempfile.TemporaryDirectory(dir='/tmp/bonsai27', prefix='dedup-test.') as directory:
     root = Path(directory) / 'pack'
-    for backend in ('ampere-ada', 'blackwell', 'ada-source', 'blackwell-source'):
+    for backend in ('ampere-ada', 'blackwell', 'ada-source', 'blackwell-source', 'experimental/sm120'):
         lib = root / backend / 'lib'
         lib.mkdir(parents=True)
         (lib / 'libsame.so.12').write_bytes(b'identical library')
@@ -32,7 +32,7 @@ with tempfile.TemporaryDirectory(dir='/tmp/bonsai27', prefix='dedup-test.') as d
         path.chmod(0o600 if backend in ('ampere-ada', 'blackwell') else 0o644)
     before = {p.relative_to(root): (hashlib.sha256(p.read_bytes()).hexdigest(), p.stat().st_mode)
               for p in root.rglob('*') if p.is_file()}
-    assert module.deduplicate(root) == 3 * len(b'identical library') + 2 * len(b'permission groups')
+    assert module.deduplicate(root) == 4 * len(b'identical library') + 2 * len(b'permission groups')
     assert not (root / 'ampere-ada/lib/libmode.so').is_symlink()
     assert all(not p.is_symlink() for p in root.glob('*/lib/libversion.so.12'))
     # Mimic COPY --from to a new final-stage filesystem, preserving symlinks.
@@ -46,6 +46,7 @@ with tempfile.TemporaryDirectory(dir='/tmp/bonsai27', prefix='dedup-test.') as d
     # Optional source backends may both be absent in published-only builds.
     shutil.rmtree(final / 'ada-source')
     shutil.rmtree(final / 'blackwell-source')
+    shutil.rmtree(final / 'experimental')
     assert module.deduplicate(final) == 0
 image = (PROJECT / 'Containerfile').read_text()
 assert image.index('AS backend-pack') < image.index('RUN python3 -B /tmp/deduplicate-runtime.py')

@@ -3,10 +3,12 @@
 import sys
 sys.dont_write_bytecode = True
 
+import importlib.util
 import io
 import json
 import tempfile
 import unittest
+from collections import Counter
 from email.message import Message
 from pathlib import Path
 from unittest.mock import patch
@@ -64,6 +66,34 @@ class ReferenceTest(unittest.TestCase):
             self.assertTrue(prime['warmup'])
             self.assertEqual((prime['group'], hit['group']), ('cache-prime', 'cache-hit'))
             self.assertEqual(prime['payload'], hit['payload'])
+
+    def test_vision_pair_changes_only_the_image_and_answer(self):
+        plan = read_plan(ROOT / 'data/research/llm-engine-reference-v1/vision-plan.json.gz')
+        rows = plan['cases']
+        self.assertEqual(Counter((row['vision_answer'], row['warmup']) for row in rows),
+                         {('red square', True): 2, ('red square', False): 3,
+                          ('blue circle', True): 2, ('blue circle', False): 3})
+        first, second = [row['payload'] for row in rows[:2]]
+        first_content, second_content = [body['messages'][0]['content'] for body in (first, second)]
+        self.assertNotEqual(first_content[0], second_content[0])
+        first_content[0] = second_content[0]
+        self.assertEqual(first, second)
+
+    def test_selected_reference_requires_both_evidence_indexes_and_image(self):
+        spec = importlib.util.spec_from_file_location(
+            'bonsai_comparison', ROOT / 'tests/compare-bonsai-inference.py')
+        comparison = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(comparison)
+        selection = read_plan(comparison.SELECTED_REFERENCE)
+        indexes = [selection[track]['evidence_index_sha256'] for track in ('text', 'vision')]
+        identity = [selection['image_id']]
+        comparison.verify_selected({'evidence_sha256': indexes, 'identity': identity}, selection)
+        changes = [(['wrong', indexes[1]], identity), ([indexes[0], 'wrong'], identity),
+                   (indexes, ['sha256:wrong'])]
+        for evidence, image in changes:
+            with self.subTest(evidence=evidence, image=image):
+                with self.assertRaisesRegex(ValueError, 'differs from the selected'):
+                    comparison.verify_selected({'evidence_sha256': evidence, 'identity': image}, selection)
 
 
 if __name__ == '__main__':

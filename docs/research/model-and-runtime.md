@@ -2,6 +2,18 @@
 
 [Current research index](../../RECHERCHE.md) · [Current operation](../../README.md)
 
+## Current Bonsai 2.5 deployment
+
+The standard image uses PrismML's Bonsai 2.5 27B PTQ1_0 GGUF with its
+integrated MTP head. The optional PQ2_0 image uses the PQ2_0 MTP GGUF from
+the same release. The default 32,000-token context, two-token draft limit,
+CUDA0 placement for the LLM and both q8_0 KV caches, and CPU BF16 vision
+apply to both variants. On Blackwell, P01.1 also uses the PTQ1_0 artifact.
+[Pinned release](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/tree/28a7093cc25bc151cc2b284c5570f12ce343fdcf)
+
+The following sections preserve the Bonsai 2 artifacts and measurements
+used by the earlier studies.
+
 ## Model and versions
 
 [PrismML's Bonsai 2 GGUF model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf) identifies **Qwen3.8-27B** as the base model. Its GGUF architecture identifier remains `qwen35`; that identifier does not mean the wrong generation was selected. The architecture combines transformer attention with linear/recurrent layers. Model metadata advertises up to 262,144 tokens; this project defaults to 16,384.

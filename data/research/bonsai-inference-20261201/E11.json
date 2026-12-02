@@ -1,0 +1,243 @@
+{
+  "scope": "Isolated two-shape PTQ three-column decode kernel comparison on SM120.",
+  "base_commit": "28669b02ff6a660249102b243917cffdc930096e",
+  "variant_commit": "ac9d1802039e15ecbf0a8b357c8d55757859a16a",
+  "correctness": "Bitwise final FP32 output agreement including the guarded odd-row stride case.",
+  "orders": {
+    "forward": {
+      "exact_outputs": [
+        [
+          896,
+          67,
+          9,
+          74,
+          1
+        ],
+        [
+          5120,
+          17408,
+          40,
+          17408,
+          8
+        ],
+        [
+          17408,
+          5120,
+          136,
+          5120,
+          8
+        ]
+      ],
+      "cases": [
+        [
+          "ffn_up_slice",
+          "896",
+          "67",
+          "0",
+          "9",
+          "16",
+          "16884",
+          "1",
+          "1536",
+          "1536",
+          "3",
+          "9"
+        ],
+        [
+          "blk.0.ffn_up.weight",
+          "5120",
+          "17408",
+          "128",
+          "40",
+          "12",
+          "19496960",
+          "8",
+          "5904",
+          "7872",
+          "3",
+          "5"
+        ],
+        [
+          "blk.0.ffn_down.weight",
+          "17408",
+          "5120",
+          "64",
+          "136",
+          "8",
+          "19496960",
+          "8",
+          "13152",
+          "26304",
+          "3",
+          "2"
+        ]
+      ],
+      "timings": {
+        "5120,17408": {
+          "dp4a_us": {
+            "median": 99.62733325,
+            "min": 91.9576635,
+            "max": 173.6457495,
+            "n": 12
+          },
+          "imma_us": {
+            "median": 276.69833100000005,
+            "min": 255.256335,
+            "max": 528.0085005000001,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": 1.7725173351886452,
+            "min": 1.6869504081347424,
+            "max": 3.0116653628186754,
+            "n": 12
+          }
+        },
+        "17408,5120": {
+          "dp4a_us": {
+            "median": 68.34433325,
+            "min": 59.539,
+            "max": 97.156249,
+            "n": 12
+          },
+          "imma_us": {
+            "median": 535.0264607500001,
+            "min": 463.66175,
+            "max": 620.734076,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": 6.907435602393425,
+            "min": 4.916522718986403,
+            "max": 7.791904232397426,
+            "n": 12
+          }
+        }
+      }
+    },
+    "reverse": {
+      "exact_outputs": [
+        [
+          896,
+          67,
+          9,
+          74,
+          1
+        ],
+        [
+          17408,
+          5120,
+          136,
+          5120,
+          8
+        ],
+        [
+          5120,
+          17408,
+          40,
+          17408,
+          8
+        ]
+      ],
+      "cases": [
+        [
+          "ffn_up_slice",
+          "896",
+          "67",
+          "0",
+          "9",
+          "16",
+          "16884",
+          "1",
+          "1536",
+          "1536",
+          "3",
+          "9"
+        ],
+        [
+          "blk.0.ffn_down.weight",
+          "17408",
+          "5120",
+          "64",
+          "136",
+          "8",
+          "19496960",
+          "8",
+          "13152",
+          "26304",
+          "3",
+          "2"
+        ],
+        [
+          "blk.0.ffn_up.weight",
+          "5120",
+          "17408",
+          "128",
+          "40",
+          "12",
+          "19496960",
+          "8",
+          "5904",
+          "7872",
+          "3",
+          "5"
+        ]
+      ],
+      "timings": {
+        "5120,17408": {
+          "dp4a_us": {
+            "median": 111.13970975000001,
+            "min": 97.76491949999999,
+            "max": 141.4620825,
+            "n": 12
+          },
+          "imma_us": {
+            "median": 305.28762475,
+            "min": 268.407414,
+            "max": 346.129755,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": 1.7102017611430245,
+            "min": 1.446149677600003,
+            "max": 1.7702809653390328,
+            "n": 12
+          }
+        },
+        "17408,5120": {
+          "dp4a_us": {
+            "median": 67.1547925,
+            "min": 59.0798335,
+            "max": 173.8079985,
+            "n": 12
+          },
+          "imma_us": {
+            "median": 500.8742115,
+            "min": 433.226844,
+            "max": 672.248403,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": 6.432514509863466,
+            "min": 2.867764480355604,
+            "max": 7.055810974780734,
+            "n": 12
+          }
+        }
+      }
+    }
+  },
+  "raw_checksums": {
+    "bench": "33666a449d3eea0e6b21b8d39ae12141d116bae92d54b53ddb50ca4482ce9725",
+    "build.log": "9d44f6daa52de65d67af61a30d676e2c246d23b54b064d4b37f0cd9f7a87b425",
+    "imma.sass": "ec84b42c64ea6c6d51aecd1400986cbebbdc44f5499a3f20f3dece797f130e76",
+    "build.sha256": "03928801154f80962c6641bd7b485e3935e57ebffed8aa283e82b5ce1980ee24",
+    "source.sha256": "cac9a9263efb470f11826b60fd42bb1768a16981bad833b5b2c9a019327b7172",
+    "model.sha256": "d40142a91d47c36cb5bc039dbc9319cf147410b35e0a17bed43eac2def86c33b",
+    "environment.txt": "a76bcb5cdfebdb31fef84121baddb26faecbf6eb147fc645d3e17e9a6bfd58e3",
+    "telemetry.csv": "416645f44f7b4694c1bafdc495928397c6bf388b7b4b37d505da8a3a2f0ff0a1",
+    "compute-processes.csv": "dcd0a60780c457d086daf858708aa5fdd6ae663ec2f56eef5b78d91f525ee15e",
+    "forward.csv": "9ac5c27f7114a7cba050eb86f178c52710dadfe7425a823a2cd3e182e346a8f5",
+    "reverse.csv": "12dc39380cab97bd6e0b7d2e4ab900626e4ddb4dca1eb30b8408aedd6798e752"
+  }
+}

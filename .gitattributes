@@ -2,3 +2,4 @@
 # Preserve these checksum-pinned patch bytes when checking whitespace.
 tools/blackwell-mtp-probabilities*.patch whitespace=-blank-at-eol,-blank-at-eof
 tools/blackwell-reasoning-controls.patch whitespace=-blank-at-eol,-blank-at-eof
+tools/bonsai-inference-sm120-q8-verifier.patch whitespace=-blank-at-eol,-blank-at-eof

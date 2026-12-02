@@ -7,6 +7,17 @@ bonsai_step configuration "Validating container settings."
 # Read container settings. run.sh supplies these values through environment
 # variables; defaults also allow the image to be started directly with Podman.
 source /opt/bonsai/config.sh
+# Consume the container option before forwarding arguments to the server.
+# Carry the selection through the image supervisor to its LLM child.
+if [[ ${1:-} == --experimental ]]; then
+    export BONSAI_EXPERIMENTAL=1
+    shift
+fi
+case "${BONSAI_EXPERIMENTAL:-0}:${BONSAI_IMAGE_LLM_ENABLED:-1}" in
+    0:*|1:1) ;;
+    1:0) bonsai_log ERROR '--experimental requires the LLM service.'; exit 2 ;;
+    *) bonsai_log ERROR 'Invalid experimental LLM configuration.'; exit 2 ;;
+esac
 # The image supervisor also supports image-only operation, without
 # preparing or downloading any LLM weights. Preserve the ordinary LLM exec path.
 if [[ ${BONSAI_IMAGE_SUPERVISED:-0} != 1 ]]; then
@@ -27,10 +38,10 @@ if [[ ${BONSAI_IMAGE_SUPERVISED:-0} != 1 ]]; then
     esac
 fi
 ctx_size=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
-vision_projector=${BONSAI_MMPROJ:-/models/Ternary-Bonsai-2-27B-mmproj-BF16.gguf}
 reasoning_effort=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}
 source /opt/bonsai/download-models.sh
 model=${BONSAI_MODEL:-/models/$MODEL_FILE}
+vision_projector=${BONSAI_MMPROJ:-/models/$VISION_FILE}
 source /opt/bonsai/detect-gpu.sh
 
 # Validate input before driver initialization or downloading large artifacts.
@@ -70,27 +81,51 @@ else
     fail 'CUDA driver/GPU access is unavailable. Podman Desktop needs NVIDIA Toolkit/CDI in its machine, or the WSL device and driver mount. Docker needs GPU runtime injection. BONSAI_GPU_BACKEND cannot provide GPU access. No models were downloaded.'
 fi
 bonsai_log INFO "Selected GPU backend: $gpu_backend"
+if ! cuda_capability=$(query_cuda_capability); then
+    fail 'CUDA driver/GPU access is unavailable. Docker requires --gpus all and NVIDIA_DRIVER_CAPABILITIES=compute,utility; Podman requires NVIDIA CDI or the WSL /dev/dxg and /usr/lib/wsl mounts. No models were downloaded.'
+fi
 
 # Use one library search path for preflight and the server. CUDA driver files
 # come from the host GPU runtime, never from a stub or bundled host driver.
 backend_dir="/opt/bonsai/$gpu_backend"
-# The optional native SM89 build is selected only for an Ada device. Ampere
-# and Blackwell retain their pinned published bundles and CUDA architectures.
-if [[ "$gpu_backend" == ampere-ada && -x /opt/bonsai/ada-source/bin/llama-server ]]; then
-    if [[ $(query_cuda_capability) == 8.9 ]]; then
-        backend_dir=/opt/bonsai/ada-source
-        bonsai_log INFO 'Using the optional pinned Prism source backend for SM89.'
-    fi
+engine_mode=standard
+engine_name=llama-server
+# The optional native SM89 build is selected only for an Ada device.
+if [[ "$cuda_capability" == 8.9 && -x /opt/bonsai/ada-source/bin/llama-server ]]; then
+    backend_dir=/opt/bonsai/ada-source
+    engine_name='Prism source llama-server'
 fi
 # Native SM120 code and the newer Prism kernels are used only on Blackwell.
 if [[ "$gpu_backend" == blackwell && -x /opt/bonsai/blackwell-source/bin/llama-server ]]; then
     backend_dir=/opt/bonsai/blackwell-source
-    bonsai_log INFO 'Using the pinned Prism source backend for SM120.'
+    if [[ "${BONSAI_BLACKWELL_PROFILE:-blackwell}" == bonsai-inference ]]; then
+        engine_mode=benchmark
+        engine_name=Bonsai-Inference
+    else
+        engine_name='Prism source llama-server'
+    fi
+elif [[ "${BONSAI_BLACKWELL_PROFILE:-blackwell}" == bonsai-inference ]]; then
+    fail 'Bonsai-Inference requires an SM120 GPU and its source runtime.'
 fi
+
+if [[ ${BONSAI_EXPERIMENTAL:-0} == 1 ]]; then
+    # Route by exact compute capability: the published ampere-ada bundle
+    # covers both SM86 and SM89, but their experimental engines may differ.
+    case "$cuda_capability" in
+        12.0)
+            [[ ${BONSAI_MODEL_VARIANT:-ptq1_0} == ptq1_0 ]] \
+                || fail 'Experimental Bonsai-Inference P01.1 for SM120 requires the PTQ1_0 MTP image.'
+            backend_dir=/opt/bonsai/experimental/sm120
+            [[ -x "$backend_dir/bin/llama-server" ]] \
+                || fail 'Experimental Bonsai-Inference P01.1 for SM120 is missing. Use an image that includes it or omit --experimental.'
+            engine_mode=experimental
+            engine_name='Bonsai-Inference P01.1'
+            ;;
+        *) bonsai_log INFO "No experimental engine for CUDA capability $cuda_capability; using the standard backend." ;;
+    esac
+fi
+bonsai_log INFO "LLM mode=$engine_mode; engine=$engine_name; CUDA=$cuda_capability; runtime=$backend_dir."
 export LD_LIBRARY_PATH="/usr/lib/wsl/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:$backend_dir/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-if ! query_cuda_capability >/dev/null; then
-    fail 'CUDA driver/GPU access is unavailable. Docker requires --gpus all and NVIDIA_DRIVER_CAPABILITIES=compute,utility; Podman requires NVIDIA CDI or the WSL /dev/dxg and /usr/lib/wsl mounts. No models were downloaded.'
-fi
 
 bonsai_step runtime-dependencies "Checking the selected $gpu_backend server and shared libraries."
 [[ -x "$backend_dir/bin/llama-server" ]] || fail "Missing executable: $backend_dir/bin/llama-server"
@@ -191,7 +226,7 @@ generation_args=(
 
 # Replace the entrypoint process so llama-server receives container stop signals.
 # Forward additional arguments last, preserving each argument's quoting.
-bonsai_step server "Starting llama-server: backend=${backend_dir##*/}; context=$ctx_size; reasoning=$reasoning_effort; GPU-only LLM; CPU vision; MTP=2; Flash Attention=on; KV=q8_0."
+bonsai_step server "Starting $engine_name: mode=$engine_mode; model=${model##*/}; context=$ctx_size; reasoning=$reasoning_effort; GPU-only LLM; CPU vision; MTP=2; Flash Attention=on; KV=q8_0."
 bonsai_log INFO 'Loading the model may take time. The API is ready only when /health returns HTTP 200.'
 exec "$backend_dir/bin/llama-server" \
     "${model_args[@]}" \

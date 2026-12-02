@@ -1,0 +1,17 @@
+--- a/common/speculative.cpp
++++ b/common/speculative.cpp
+@@ -2763,7 +2763,13 @@
+ 
+                 result.push_back(id);
+ 
+-                if (params.n_max <= (int) result.size()) {
++                // Diagnose draft cost with the same startup rollback allocation.
++                // This stops the proposal loop before preparing the second row.
++                static const bool single_proposal = [] {
++                    const char * value = std::getenv("BONSAI_MTP_SINGLE_PROPOSAL");
++                    return value && value[0] == '1' && value[1] == '\0';
++                }();
++                if (single_proposal || params.n_max <= (int) result.size()) {
+                     drafting[seq_id] = false;
+                     n_drafting--;
+                     continue;

@@ -110,7 +110,7 @@ inside a digest-pinned CUDA container, package licenses and runtime libraries,
 and install checksum/provenance-verified files under `data/backends/`. Image
 creation remains in `image_build.sh`, which includes prepared runtimes by
 default. Explicit `--ada-source --blackwell-source` requires both, while
-`--published-only` omits both. Both verifiers check actual CMake options, architecture, source/compiler pins,
+`--published-only` omits source-built runtimes. The verifiers check actual CMake options, architecture, source/compiler pins,
 required licenses, and complete inventories. `backend-profiles.json` holds the
 separate immutable Ada SM89 and Blackwell SM120 profiles. Shared preparation,
 compilation, packaging, and verification live in `build-native-backend.sh`,
@@ -119,6 +119,14 @@ profile-specific entry points stay supported. Compiler helpers and profiles
 are copied before source download and included by hash in new build.json
 provenance. Blackwell retains failed objects and supports `--resume`; Ada
 cleans its temporary work on failure. Neither operation builds the server image.
+
+`build-bonsai-inference-backend.sh` prepares P01.1. The standard PTQ1_0
+image includes the prepared runtime under `/opt/bonsai/experimental/sm120/`
+and records its manifest and build provenance in `results/last-build.json`.
+The image build verifies the exact P01.1 patch series. `run.sh --experimental`
+selects the installed engine by exact CUDA compute capability. Future engines
+can have their own architecture directory and selection entry. The separate
+`image_build.sh --bonsai-inference` workflow remains available for benchmarks.
 
 ## Local-only utilities
 

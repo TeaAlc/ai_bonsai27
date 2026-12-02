@@ -7,9 +7,16 @@ from pathlib import Path
 
 
 def load(name):
-    if name not in ('ada', 'blackwell', 'ada-reasoning'):
+    if name not in ('ada', 'blackwell', 'ada-reasoning', 'bonsai-inference'):
         raise ValueError('Unknown backend profile')
-    return json.loads(Path(__file__).with_name('backend-profiles.json').read_text())[name]
+    profiles = json.loads(Path(__file__).with_name('backend-profiles.json').read_text())
+    profile = profiles[name]
+    if name == 'bonsai-inference':
+        base = profiles[profile['base']]
+        profile = {**base, **profile, 'optional_source_patches': {
+            **base['optional_source_patches'], **profile['optional_source_patches']},
+            'cmake_options': {**base['cmake_options'], **profile['cmake_options']}}
+    return profile
 
 
 def validate_source_patches(profile, patches):
@@ -34,4 +41,10 @@ def validate_source_patches(profile, patches):
 if __name__ == '__main__':
     profile = load(sys.argv[1])
     field = sys.argv[2]
-    print(profile['architectures'][0] if field == 'architecture' else profile[field])
+    if field == 'patch-files':
+        for name in profile['required_source_patches']:
+            print(profile['optional_source_patches'][name]['file'])
+    elif field == 'patch-names':
+        print('\n'.join(profile['required_source_patches']))
+    else:
+        print(profile['architectures'][0] if field == 'architecture' else profile[field])

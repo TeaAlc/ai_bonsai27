@@ -17,8 +17,11 @@ BONSAI_MODEL_DIR="$HOME/bonsai-models" ./download_models.sh --repair
 By default, `download_models.sh` prepares both services using the shared pinned
 metadata. LLM/vision artifacts are:
 
-- `Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf`
-- `Ternary-Bonsai-2-27B-mmproj-BF16.gguf`
+- `Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf`
+- `Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf`
+
+After upgrading from Bonsai 2, the new filenames can coexist with the old
+cache. The official Bonsai 2 and 2.5 BF16 projectors share the same SHA256.
 
 Image artifacts include the ternary transformer, selected text encoder, VAE,
 tokenizers, configuration and licenses from `data/image/models.json`, using the

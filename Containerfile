@@ -22,6 +22,7 @@ COPY data/backends/blackwell/runtime/ /packed/opt/bonsai/blackwell/
 COPY data/backends/ampere-ada/runtime/ /packed/opt/bonsai/ampere-ada/
 COPY data/backends/ada-source/runtime/ /packed/opt/bonsai/ada-source/
 COPY data/backends/blackwell-source/runtime/ /packed/opt/bonsai/blackwell-source/
+COPY data/backends/bonsai-inference-source/runtime/ /packed/opt/bonsai/experimental/sm120/
 RUN python3 -B /tmp/deduplicate-runtime.py /packed/opt/bonsai
 
 FROM image-runtime-base
@@ -37,7 +38,9 @@ COPY data/image/ /opt/bonsai/image/
 ENV BONSAI_IMAGE_ENABLED=1 BONSAI_IMAGE_LLM_ENABLED=1 BONSAI_IMAGE_PROFILE=staged BONSAI_IMAGE_ENCODER=native
 COPY --from=gpu-probe-build /cuda-compute-capability /opt/bonsai/cuda-compute-capability
 ARG BONSAI_MODEL_VARIANT=ptq1_0
-ARG BONSAI_MODEL_FILE=Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf
+ARG BONSAI_MODEL_FILE=Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf
+ARG BONSAI_BLACKWELL_PROFILE=blackwell
+ENV BONSAI_BLACKWELL_PROFILE=${BONSAI_BLACKWELL_PROFILE}
 ENV BONSAI_CTX_SIZE=32000 BONSAI_REASONING_EFFORT=medium BONSAI_MODEL_VARIANT=${BONSAI_MODEL_VARIANT} BONSAI_MODEL=/models/${BONSAI_MODEL_FILE} GGML_CUDA_BATCH_INVARIANT=1
 # Docker's NVIDIA runtime must inject CUDA compute libraries, not just NVML tools.
 ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility

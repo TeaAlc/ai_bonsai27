@@ -10,6 +10,89 @@ and 569.31 for 30K prefill. Both context retrievals, API, vision and the
 tool round trip passed. The protocol records the exact configuration, raw
 evidence location and baseline refresh conditions.
 
+The [Bonsai-Inference P01 prototype](docs/research/bonsai-inference-next-round.md)
+combines recurrent gate reuse, a tiled recurrent state copy, fused
+Hadamard activation preparation, and conditional MTP sampler cloning.
+It passed the text and two-image Vision gates. The weighted median
+request time was 7.1% lower than the stored Prism llama.cpp reference.
+P01 is now the selected runtime and stored control for later Bonsai-Inference
+experiments. The user selected it after reviewing the data. Its 2.6% median
+gain versus E00 remains below the automatic 3% threshold, and the block
+ranges overlap. The original Prism comparison stays available.
+
+The [P01 baseline replay](docs/research/bonsai-inference-p01-baseline-replay.md)
+passed the same quality checks and reproduced the weighted profile within
+1.84%. The 30K block ranges were disjoint, with 3.45% lower decode throughput.
+The archived P01 remains the selected control.
+
+The [Prism llama-server replay](docs/research/prism-baseline-replay-20261202.md)
+reproduced the stored weighted profile within 1.62%. P01's same-day replay
+had 3.78% lower weighted end-to-end latency than fresh Prism. The 4K prefill
+gain was 7.70%. The replay sessions were separate and their weighted
+latency envelopes overlapped slightly.
+
+The [full P01.1 benchmark](docs/research/bonsai-inference-p011.md) passed 63
+warmed text and Vision samples, the long-context retrievals, the API quality
+probes and a tool round trip. With the three-column q8_0 dispatch eligible
+from 512 occupied KV cells, 30K decode increased from 39.14 to 41.67 tokens/s
+against stored P01. Weighted end-to-end time increased by 3.87% against
+stored P01 and fell by 3.45% against stored Prism llama-server. The latter
+comparison's timing ranges overlap. P01 remains the selected engine.
+
+Three additional warmed P01.1 sessions reproduced faster 30K decode
+(41.50–42.07 tok/s). Weighted end-to-end time was 2.11–5.85% higher than
+the stored P01 and 0.26–3.95% higher than its replay. Vision time to first
+token varied from 1.420 to 1.767 s across the three repeats with the same
+image. The full comparison includes each repeat and the 8,192-token
+supplements. [P01.1 benchmark and repeats](docs/research/bonsai-inference-p011.md)
+
+Two further P01 sessions using the archived image increased weighted
+end-to-end latency by 5.08% and 6.25% versus archived P01. Against these
+rechecks, P01.1 medians ranged from 3.70% faster to 0.80% slower, with
+overlapping observed ranges in seven of eight comparisons. P01.1's 30K
+decode gain persisted across all P01 sessions.
+[P01 rechecks](docs/research/bonsai-inference-p011.md#two-further-p01-rechecks)
+
+The standard PTQ1_0 image can package the verified P01.1 runtime alongside
+the standard Blackwell backend. `run.sh --experimental` selects P01.1 on
+SM120. The deployment pins now select the official Bonsai 2.5 MTP weights
+for PTQ1_0 and optional PQ2_0. The stored P01 control and the measurements
+above use Bonsai 2 weights.
+[Experimental startup](README.md#experimental-bonsai-inference-on-blackwell-sm120)
+
+On December 2, 2026, the WSL2 RTX 5070 Ti Laptop GPU passed the 32,000-token
+functional checks for PTQ1_0 on standard llama-server and P01.1, and for PQ2_0
+on standard llama-server. All three passed retrieval after about 15,000 input
+tokens, both BF16 vision cases, all three sandboxed coding smoke tests,
+streaming, medium reasoning, and a tool-call round trip. API timings recorded
+accepted MTP draft tokens in every coding case. These checks cover model and
+API compatibility. The warmed throughput tables above retain their Bonsai 2
+scope. Raw validation evidence is under
+`results/bonsai25-migration-20261202T160810Z/` in this checkout.
+
+The December 2 Bonsai 2.5 PTQ1_0 benchmark compared standard llama-server and
+P01.1 in four alternating, warmed pairs on WSL2 Blackwell. P01.1 saved a
+median 4.90% in suite latency across the pairs and 3.24% with the unusually
+slow standard block in pair 2 omitted. At 30K context, native decode rose
+from 36.92 to 41.78 tokens/s. Vision time to first token rose from 1.88 to
+1.98 seconds. Both engines passed all 84 timed requests and scored 8/9 in
+the separate API quality check, with the same exact-format failure.
+[Paired results and retained evidence](docs/research/bonsai-25-engine-benchmark-20261202.md)
+
+The [P01 follow-up](docs/research/bonsai-inference-p01-followup.md) records
+the independent source review, the checksum-bound comparison with the
+selected reference, and the warmed follow-up experiments on the RTX 5070
+Ti Laptop GPU. The three-column q8_0 attention probe reduced isolated
+timings at 512 tokens, 1K, 4K and 30K while regressing at 125, 128 and
+256 tokens. The same follow-up records the driver permission error for
+PTQ verifier hardware counters.
+
+The [P01 threshold sweep](docs/research/bonsai-inference-thresholds.md)
+compares MTP draft width, fused PTQ prefill and CPU Vision thread counts on
+the archived P01 build. Text sweeps include 8,192 tokens and use their own
+matched controls. The report retains the shape-dependent results and links
+to the underlying evidence.
+
 The [Blackwell batch tuning experiment](docs/research/blackwell-batch-tuning-20261130.md)
 measures bandwidth and interleaved, warmed Bonsai 2 inference on the RTX 5070
 Ti Laptop GPU under WSL2. The microbatch trials at 256 and 1,024 and the
@@ -1131,3 +1214,83 @@ The complete newly authored sixteen-task component uses32866 generated tokens an
 An idle-runtime tokenizer diagnostic estimates reasoning24017→65586 and visible8801→3101 tokens. API completion counts remain authoritative and include both phases once. Five unfinished answers partly explain the reduced visible output. The system instruction changes reasoning behavior, so final-answer brevity does not imply less generated work. The WSL counterpart remains pending under its frozen deadline. A counterfactual stopping-label project is only a proposal: it requires a verified shared-prefix continuation contract and independent nonbenchmark intervention outcomes, not labels derived from final correctness.
 
 The WSL counterpart subsequently times out within its frozen1200-second envelope. Baseline completes16 tasks at35783 generated tokens and838.758 task seconds; candidate returns11 answers with38942 known tokens and four explicit caps, then its twelfth request times out and four tasks remain unissued. Candidate total cost is null, not38942. The complete audit rejects the arm;143 indexed files and source snapshots verify. An additional later idle observation is retained separately from the original busy final state. No complete16 quality/time comparison, partial-set promotion or deadline extension is made. Four transport/audit tests and syntax/JSON validation pass after inference is idle. The preferred VM analysis is the separate verified-v2 summary, which also counts1→0 criterion deterioration and explicitly binds paired task/rubric/check snapshots.
+
+## 2026-11-30: Bonsai-Inference on the SM120 target
+
+The [design](docs/research/bonsai-inference-concept.md) and
+[experiment record](docs/research/bonsai-inference-experiments.md) bind the
+source fork, fixed text and Vision workloads, and runtime evidence to this
+host. Text comparisons use the [stored v1 control](docs/research/llm-engine-reference-v1.md).
+
+The selected source commit is `b7ccd9ecbd896de4cf5c10ed85e1d24c3ce9092c` (E00). Three warmed
+blocks gave a weighted E2E ratio of 0.954
+[0.935, 0.991] against the saved control
+1.000 [0.954, 1.041].
+The observed median is 4.6% lower, and the envelopes overlap. The original
+inference arithmetic remains selected. The runtime keeps q8_0 K/V on CUDA0
+and the BF16 image encoder on CPU. None of the screened kernel or host-copy
+variants qualified to replace E00.
+
+The normal `run.sh` launch passed model identity, arithmetic, long-text
+retrieval, both image-dependent answers and health on IPv4, IPv6 and a
+non-loopback host address. Benchmark peak global VRAM was
+9,951 MiB across text and Vision versus
+9,938 MiB for the reference. The
+[comparison](data/research/bonsai-inference-20261130/E00.json) records per-phase medians and block
+ranges.
+
+The December 1 [E05 follow-up](docs/research/bonsai-inference-experiments.md#e05--planar-ptq-weight-reads-for-three-verification-columns)
+compared PTQ weight layouts across the eight three-column verification
+shapes. All compared output bytes matched. The planar variant increased
+weighted kernel latency by 6.76% and 6.32% in the two measurement orders.
+E00 remains the selected engine.
+
+A warmed qualification of the [E04 PTQ prefill tile](data/research/bonsai-inference-20261201/E04.json)
+passed text and Vision correctness. It reduced weighted E2E time by 0.38%
+against E00, with overlapping block ranges. The [E06 occupancy hint](data/research/bonsai-inference-20261201/E06.json)
+reduced registers without spilling, but the weighted decode-kernel result
+changed direction when the measurement order was reversed. The
+[E07 CPU Vision thread sweep](data/research/bonsai-inference-20261201/E07.json)
+gave identical embeddings at all thread counts and inconsistent timing
+gains across repeats. These results retain the E00 defaults.
+
+[E08 GDN gate precomputation](data/research/bonsai-inference-20261201/E08.json)
+produced identical outputs and recurrent snapshots. It reduced the combined
+kernel time by 13–21% in a CUDA graph microbenchmark with the Bonsai prefill
+shape. Production prefill uses eager launches and requires a separate
+measurement of the two kernels and the request.
+
+The [E09 runtime implementation](data/research/bonsai-inference-20261201/E09.json)
+matched full logits at 75 recorded positions and the serialized q8_0 and
+recurrent state bit for bit. A matched 4K CUDA trace measured 748.743 → 570.573
+ms across recurrence, gate preparation, and fallbacks. Three unprofiled
+blocks improved median 4K prefill from 691.11 to 724.58 input tok/s and 30K
+from 596.05 to 621.88. The weighted subset ran 2.31% faster than the archived
+E00 subset with overlapping block ranges, and Vision E2E increased 5.73%.
+The comparison did not qualify E09 to replace E00. Both optional CPU Vision
+stage diagnostics were suppressed at the measured log level.
+
+The [E10 MTP depth crossover](data/research/bonsai-inference-20261201/E10.json)
+kept identical answers, token counts, and cache counters across four warmed
+blocks per depth. Short E2E was approximately 3.83 s with either depth.
+With a 4K prompt, depth two decoded at 63.03 tok/s compared with 56.42 tok/s
+at depth one. Depth one increased 4K end-to-end time by 3.8–4.1% across the
+two orders. E00 retains depth two.
+
+The [E11 integer Tensor Core trial](data/research/bonsai-inference-20261201/E11.json)
+kept the exact FP32 outputs for both real-weight tensors and the guarded
+tail. In a paired kernel screen, it took 2.71–2.77 times as long as native
+DP4A for up/gate and 7.43–7.91 times as long for down with unpacking and
+the exact output epilogue included. The implementation remains experimental.
+
+E00 was selected at the end of this round. A fresh launch through `run.sh` passed short chat,
+long-context text, both image-dependent responses, and the IPv4 and IPv6 API
+checks with the q8_0 KV cache and MTP depth two.
+[Final API check](data/research/bonsai-inference-20261201/selected-qa.json)
+
+The next Bonsai-Inference round separates archived CUDA activity by
+request phase. The measured generation windows already use vector
+Attention. At 30K, its kernels and combine step account for about 1.46 s
+of summed CUDA kernel time. The first independent runtime candidate skips
+target sampler clones when bounded rollback covers the full draft.
+[Plan, diagnostic evidence and candidate status](docs/research/bonsai-inference-next-round.md)

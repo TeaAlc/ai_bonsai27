@@ -167,6 +167,10 @@ def probe(base, item, directory, timing_adapter):
         errors.append('missing separate reasoning')
     if item['codes'] is not None and (finish != 'stop' or text.split() != item['codes']):
         errors.append('incorrect retrieval')
+    if item.get('vision_answer') is not None:
+        answer = text.strip().casefold().removesuffix('.')
+        if finish != 'stop' or answer != item['vision_answer']:
+            errors.append('incorrect image-dependent answer')
     if item['group'] == 'decode':
         words = (thought + ' ' + text).split()
         shingles = list(zip(words, words[1:], words[2:], words[3:]))

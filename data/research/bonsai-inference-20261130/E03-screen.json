@@ -1,0 +1,410 @@
+{
+  "control_sha256": "0ab2df9b287fee06ee3b9a85be0b3f53ef3294a6de5a58455015049f48343429",
+  "candidate_sha256": "861e3b3c93c0b237338d66c6872ee8368401f5212fbd0a580a51bdb03b70fc21",
+  "repetitions": 2,
+  "groups": {
+    "control": {
+      "decode": [
+        {
+          "prefill": 101.3708436154518,
+          "decode": 52.38459380997345,
+          "ttft": 0.213908297,
+          "e2e": 3.8509012814999997
+        },
+        {
+          "prefill": 98.38032425577313,
+          "decode": 49.574709516792666,
+          "ttft": 0.2310149405,
+          "e2e": 4.0731101679999995
+        }
+      ],
+      "prefill-30400": [
+        {
+          "prefill": 584.0129535893466,
+          "decode": 36.55638822884299,
+          "ttft": 52.102203873,
+          "e2e": 55.412449465
+        },
+        {
+          "prefill": 596.0489678900814,
+          "decode": 36.19894340968319,
+          "ttft": 51.051837831,
+          "e2e": 54.394788552
+        }
+      ],
+      "prefill-4096": [
+        {
+          "prefill": 672.8015791375908,
+          "decode": 59.883825378765195,
+          "ttft": 6.119845544,
+          "e2e": 8.14824877
+        },
+        {
+          "prefill": 710.0000241614009,
+          "decode": 61.69605489128346,
+          "ttft": 5.802796637,
+          "e2e": 7.800218436
+        }
+      ]
+    },
+    "contender": {
+      "decode": [
+        {
+          "prefill": 102.87773302976126,
+          "decode": 50.75117475199836,
+          "ttft": 0.2168904865,
+          "e2e": 3.970735702
+        },
+        {
+          "prefill": 102.29010202260415,
+          "decode": 50.54268365360625,
+          "ttft": 0.2190196995,
+          "e2e": 3.9925505125000003
+        }
+      ],
+      "prefill-30400": [
+        {
+          "prefill": 607.4016364934668,
+          "decode": 38.23746158873177,
+          "ttft": 50.098228247,
+          "e2e": 53.262934648
+        },
+        {
+          "prefill": 606.0119276393783,
+          "decode": 38.53995366924247,
+          "ttft": 50.214995688,
+          "e2e": 53.354773261
+        }
+      ],
+      "prefill-4096": [
+        {
+          "prefill": 696.7498667978195,
+          "decode": 60.600882587280175,
+          "ttft": 5.909931733,
+          "e2e": 7.659496379
+        },
+        {
+          "prefill": 698.2745964001687,
+          "decode": 59.85106895480901,
+          "ttft": 5.898783122,
+          "e2e": 7.906109829
+        }
+      ]
+    }
+  },
+  "checked_case_ids": [
+    "decode-2",
+    "decode-3",
+    "decode-4",
+    "decode-5",
+    "decode-6",
+    "decode-7",
+    "prefill-30400-2",
+    "prefill-4096-2",
+    "prefill-4096-3",
+    "prefill-4096-4"
+  ],
+  "variant_commit": "6a4f85a200d18c28625f680badab4c5fa85ef833",
+  "image": "sha256:d6bca568dff779dcc600eb50635b48bc38d82408fd3a296b49fe58302f1f1085",
+  "vision": {
+    "candidate_sha256": "12b8833f2272ea903c42f0c08964fc4d0bd0b3d084a76b649b408fe4f924af67",
+    "reference_sha256": "b64c52a684d89c871bd2e5dde3961c9e45bb9e0c61222cef8bc0fbd8198e00d2",
+    "peak_global_mib": 9974.0,
+    "peak_process_mib": 6368.54296875,
+    "same_greedy_outputs_and_counts": true,
+    "candidate": {
+      "prefill": {
+        "median": 122.49201252393092,
+        "min": 112.22356926310988,
+        "max": 124.46516171956894,
+        "block_medians": [
+          124.46516171956894,
+          122.49201252393092,
+          112.22356926310988
+        ]
+      },
+      "decode": {
+        "median": 53.67584393384969,
+        "min": 53.06250498977417,
+        "max": 54.76334242730263,
+        "block_medians": [
+          53.67584393384969,
+          53.06250498977417,
+          54.76334242730263
+        ]
+      },
+      "first_generated_delta": {
+        "median": 1.443048436,
+        "min": 1.4189719209999998,
+        "max": 1.5777541265,
+        "block_medians": [
+          1.4189719209999998,
+          1.443048436,
+          1.5777541265
+        ]
+      },
+      "first_visible_delta": {
+        "median": 2.824068766,
+        "min": 2.814378702,
+        "max": 2.9745323060000004,
+        "block_medians": [
+          2.824068766,
+          2.814378702,
+          2.9745323060000004
+        ]
+      },
+      "done": {
+        "median": 2.872814177,
+        "min": 2.8585377960000002,
+        "max": 3.0220138185,
+        "block_medians": [
+          2.872814177,
+          2.8585377960000002,
+          3.0220138185
+        ]
+      },
+      "image_preprocess": {
+        "median": 0.00133,
+        "min": 0.001313,
+        "max": 0.001542,
+        "block_medians": [
+          0.001313,
+          0.00133,
+          0.001542
+        ]
+      },
+      "vision_encoder": {
+        "median": 0.9385490000000001,
+        "min": 0.9196255,
+        "max": 1.0766325,
+        "block_medians": [
+          0.9196255,
+          0.9385490000000001,
+          1.0766325
+        ]
+      }
+    },
+    "reference": {
+      "prefill": {
+        "median": 120.25375944353497,
+        "min": 113.98685130619968,
+        "max": 127.54772004831645,
+        "block_medians": [
+          120.25375944353497,
+          127.54772004831645,
+          113.98685130619968
+        ]
+      },
+      "decode": {
+        "median": 53.74840404448203,
+        "min": 53.69052328663899,
+        "max": 54.63262734560119,
+        "block_medians": [
+          53.69052328663899,
+          53.74840404448203,
+          54.63262734560119
+        ]
+      },
+      "first_generated_delta": {
+        "median": 1.46866955,
+        "min": 1.3842751180000001,
+        "max": 1.5643013265,
+        "block_medians": [
+          1.46866955,
+          1.3842751180000001,
+          1.5643013265
+        ]
+      },
+      "first_visible_delta": {
+        "median": 2.8574287565,
+        "min": 2.7732848755,
+        "max": 2.9361819144999997,
+        "block_medians": [
+          2.8574287565,
+          2.7732848755,
+          2.9361819144999997
+        ]
+      },
+      "done": {
+        "median": 2.901853696,
+        "min": 2.813919087,
+        "max": 2.979661096,
+        "block_medians": [
+          2.901853696,
+          2.813919087,
+          2.979661096
+        ]
+      }
+    }
+  },
+  "numerical_manifest_sha256": "0a50866351ba8cfe204812ca489f2a9ea0f883bcfab9632d5ca82089a7be77d5",
+  "cuda_profile": {
+    "scope": "One timed 30K prefill per image after two excluded warmup requests. Kernel sums are diagnostic. E00 used the full profiled sequence. E03 used the long track only.",
+    "E00": {
+      "trace_sha256": "8dcaf0ebf4db55568d57c2052de10ba358cf3290075baea375742b54610a90d3",
+      "attribution_sha256": "8d28d901d19376eefab5203a6cc24404541ac48b9cf312a756c1f685585b46e0",
+      "request_usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 30414,
+        "total_tokens": 30536,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "cache": 0,
+      "speculation": {
+        "draft_n": 86,
+        "draft_n_accepted": 79
+      },
+      "wall_ms": 49884.329,
+      "summed_gpu_ms": 48248.361,
+      "top_kernels": [
+        {
+          "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+          "count": 23600,
+          "sum_ms": 26028.187,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void flash_attn_ext_f16<256, 256, 8, 8, false, false, (ggml_type)8>",
+          "count": 1020,
+          "sum_ms": 8589.351,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+          "count": 2928,
+          "sum_ms": 5995.644,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void unary_gated_op_kernel<&_INTERNAL_8a657c8f_8_unary_cu_eb6d5366::op_silu, float>",
+          "count": 6892,
+          "sum_ms": 1101.956,
+          "under_5us": 112,
+          "under_5us_sum_ms": 0.192,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void fwht_cuda_block<1024, 256, float, true>",
+          "count": 15360,
+          "sum_ms": 1081.182,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        }
+      ]
+    },
+    "E03": {
+      "trace_sha256": "ef45f173295cd8b291ae7fe815c4c61590fd46ada96ff4d8814b7a7c9e67d57c",
+      "attribution_sha256": "7ae29456cbabcbe490aee015bde1fd64651de4f52573522e5ed7d3d394bfd1a3",
+      "request_usage": {
+        "completion_tokens": 122,
+        "prompt_tokens": 30414,
+        "total_tokens": 30536,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        }
+      },
+      "cache": 0,
+      "speculation": {
+        "draft_n": 86,
+        "draft_n_accepted": 79
+      },
+      "wall_ms": 48990.576,
+      "summed_gpu_ms": 47242.257,
+      "top_kernels": [
+        {
+          "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+          "count": 23600,
+          "sum_ms": 25377.217,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void flash_attn_ext_f16<256, 256, 8, 8, false, false, (ggml_type)8>",
+          "count": 1020,
+          "sum_ms": 8491.012,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+          "count": 2928,
+          "sum_ms": 5855.836,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void unary_gated_op_kernel<&_INTERNAL_8a657c8f_8_unary_cu_eb6d5366::op_silu, float>",
+          "count": 6892,
+          "sum_ms": 1078.568,
+          "under_5us": 112,
+          "under_5us_sum_ms": 0.181,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void fwht_cuda_block<1024, 256, float, true>",
+          "count": 15360,
+          "sum_ms": 1060.525,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        }
+      ]
+    }
+  },
+  "global_peak_mib": {
+    "control": 9920.0,
+    "contender": 9990.0
+  }
+}

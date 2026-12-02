@@ -1,0 +1,215 @@
+{
+  "base_commit": "2c91dd4",
+  "candidate_commit": "63e236d822d7218b3e9d9f18fa29167c924dcf7f",
+  "scope": "Isolated single-image CPU encoder; maximum 256 image tokens. No server timings.",
+  "correctness": "Exact FP32 embedding bytes for all calls versus fixture reference; uncapped red and blue embeddings match.",
+  "fixtures": {
+    "0": {
+      "width": 384,
+      "height": 384,
+      "tokens": 144,
+      "positions": 12,
+      "float_count": 737280,
+      "load_and_tokenize_ms": 0.5919,
+      "threads": {
+        "24": {
+          "encoder_ms": {
+            "median": 1366.3734,
+            "min": 1265.265,
+            "max": 2010.4635,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "n": 4
+          }
+        },
+        "8": {
+          "encoder_ms": {
+            "median": 1437.79505,
+            "min": 1372.519,
+            "max": 1625.3852,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.08246249879427803,
+            "min": -0.16912317724303472,
+            "max": 0.10351524659985456,
+            "n": 4
+          }
+        },
+        "16": {
+          "encoder_ms": {
+            "median": 1272.3823499999999,
+            "min": 1219.9711,
+            "max": 1320.2911,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": -0.11408024812496348,
+            "min": -0.23111900553001385,
+            "max": -0.01436144594295874,
+            "n": 4
+          }
+        },
+        "12": {
+          "encoder_ms": {
+            "median": 1303.77975,
+            "min": 1248.9883,
+            "max": 1356.5497,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": -0.07712839213043043,
+            "min": -0.2339203540714433,
+            "max": 0.04390328969288104,
+            "n": 4
+          }
+        }
+      }
+    },
+    "1": {
+      "width": 384,
+      "height": 384,
+      "tokens": 144,
+      "positions": 12,
+      "float_count": 737280,
+      "load_and_tokenize_ms": 0.7852,
+      "threads": {
+        "8": {
+          "encoder_ms": {
+            "median": 1479.31355,
+            "min": 1362.959,
+            "max": 1699.6865,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.14801252877961035,
+            "min": -0.04597110296088691,
+            "max": 0.16225691676832987,
+            "n": 4
+          }
+        },
+        "12": {
+          "encoder_ms": {
+            "median": 1261.36465,
+            "min": 1243.421,
+            "max": 1349.0025,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": -0.050223609671550096,
+            "min": -0.1342957359061131,
+            "max": 0.0044444092259623424,
+            "n": 4
+          }
+        },
+        "24": {
+          "encoder_ms": {
+            "median": 1286.33025,
+            "min": 1258.3036,
+            "max": 1626.0888,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "n": 4
+          }
+        },
+        "16": {
+          "encoder_ms": {
+            "median": 1247.76755,
+            "min": 1200.6781,
+            "max": 1331.9432,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": -0.08700423737377949,
+            "min": -0.1478457037532187,
+            "max": 0.011342133863604165,
+            "n": 4
+          }
+        }
+      }
+    },
+    "2": {
+      "width": 1920,
+      "height": 1080,
+      "tokens": 252,
+      "positions": 21,
+      "float_count": 1290240,
+      "load_and_tokenize_ms": 88.2644,
+      "threads": {
+        "12": {
+          "encoder_ms": {
+            "median": 2392.64915,
+            "min": 2345.2957,
+            "max": 2481.7002,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.006936068422303654,
+            "min": -0.006674482143253169,
+            "max": 0.10682257689417818,
+            "n": 4
+          }
+        },
+        "16": {
+          "encoder_ms": {
+            "median": 2170.8824999999997,
+            "min": 2135.5935,
+            "max": 2666.1983,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": -0.04710467763753584,
+            "min": -0.10606000699517715,
+            "max": 0.02941385974305666,
+            "n": 4
+          }
+        },
+        "8": {
+          "encoder_ms": {
+            "median": 2590.1836000000003,
+            "min": 2508.4056,
+            "max": 2735.4286,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.09242528112567872,
+            "min": 0.073815790575535,
+            "max": 0.18218038396453773,
+            "n": 4
+          }
+        },
+        "24": {
+          "encoder_ms": {
+            "median": 2287.09685,
+            "min": 2127.5451,
+            "max": 2634.2695,
+            "n": 8
+          },
+          "paired_fraction_vs_24": {
+            "median": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "n": 4
+          }
+        }
+      }
+    }
+  },
+  "raw_checksums": {
+    "results/bonsai-inference-20261201/E07/raw.csv": "19f6d7220a0755d8ee5da74daccb20702bac86a69bacd375840220b051a86b5f",
+    "results/bonsai-inference-20261201/E07/bench.stderr": "1ae8530a063082ab6d5d1dd9375cf4efe877cb0eccd8d6a8b0688e4e0d730706",
+    "results/bonsai-inference-20261201/E07/bench": "272ab0874ecd20ecd8e825c7a71aa46bf06c838d5582a1d8b14a6a099890b5c0",
+    "results/bonsai-inference-20261201/E07/environment.txt": "71a88c6759ba16999f7d54227ccf192b5300666209256942a55885393976f49b",
+    "results/bonsai-inference-20261201/E07/inputs.sha256": "8afb1a2e9224859e503bf192ffbe5344f5916c1eff0044d05bb09783c39c8801",
+    "results/bonsai-inference-20261201/E07/embeddings.sha256": "5d730c6d9ece25e187877e70da180f3a56f5dffb66b2e265b999e672e156b8dc",
+    "results/bonsai-inference-20261201/E07-1080p-attempt/raw.csv": "dc873ee1a0ed4b05d22df8d136edbfd9cb8163ad1dbe313d0e3700667b3f2eaa"
+  }
+}

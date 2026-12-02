@@ -1,0 +1,190 @@
+{
+  "scope": "ABBA with freshly started images and two identical 4K warmups per arm. CUPTI diagnostic only.",
+  "arms": {
+    "E00-a": {
+      "image_id": "sha256:0d21cc9a03416f23907a470c0699048225d490ea7e60527053fdb1782325bdb6",
+      "trace_sha256": "f9ad8f2e0bd2a7a801c8e40d747f7daa9044625c920a5b7b8578e48c87800576",
+      "attribution_sha256": "f2f50c036fc820f4c24ec82ca6f703ec033668e0ba3c132259957f2ade4f9352",
+      "windows_sha256": "3f79e13185d465fd2835ebbb0e302e72682766c5c3d19a552dcf1910db940c59",
+      "mmq_j128": {
+        "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+        "count": 3200,
+        "sum_ms": 3012.538,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          255
+        ],
+        "max_local_bytes": 58785792,
+        "graph_records": 0
+      },
+      "gdn": {
+        "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+        "count": 480,
+        "sum_ms": 693.341,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          60
+        ],
+        "max_local_bytes": 57278464,
+        "graph_records": 0
+      },
+      "native_prefill_tps": 772.7548503797092,
+      "ttft_s": 5.335664091,
+      "e2e_s": 7.312998473,
+      "summed_gpu_ms": 4803.47
+    },
+    "E04-a": {
+      "image_id": "sha256:655090e750c71150a6b99cfd40070381f0fb872e73ead456e8d4b1043961faeb",
+      "trace_sha256": "6a674631917d76ef1d8799a0622cee976ccbab0e92817928f34ae3c462b0d393",
+      "attribution_sha256": "ce61cc3f356cff50639b696ed1db1fe4298290ea06179bf578dce4fcaf432b05",
+      "windows_sha256": "d1aba5e945396dcd82d0369688215a7829ca04632b79dae961779815603caf0c",
+      "mmq_j128": {
+        "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+        "count": 3200,
+        "sum_ms": 2902.349,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          255
+        ],
+        "max_local_bytes": 58785792,
+        "graph_records": 0
+      },
+      "gdn": {
+        "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+        "count": 480,
+        "sum_ms": 706.874,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          60
+        ],
+        "max_local_bytes": 57278464,
+        "graph_records": 0
+      },
+      "native_prefill_tps": 794.9368282213782,
+      "ttft_s": 5.186923202,
+      "e2e_s": 7.069483887,
+      "summed_gpu_ms": 4736.62
+    },
+    "E04-b": {
+      "image_id": "sha256:655090e750c71150a6b99cfd40070381f0fb872e73ead456e8d4b1043961faeb",
+      "trace_sha256": "8126cd4c33cab51f13118f3518363c652681d711341972dd3a6c5f19150f406b",
+      "attribution_sha256": "280e7b9ae1a4ec05a5fc00082f3331df77fd98f5c8f11e0acad6d9b56b5d4b16",
+      "windows_sha256": "5fca5f379136e7bcccc40113a6ffcefa6a9ecaf9c0618e518c28d0a502bd0318",
+      "mmq_j128": {
+        "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+        "count": 3200,
+        "sum_ms": 3054.991,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          255
+        ],
+        "max_local_bytes": 58785792,
+        "graph_records": 0
+      },
+      "gdn": {
+        "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+        "count": 480,
+        "sum_ms": 742.548,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          60
+        ],
+        "max_local_bytes": 57278464,
+        "graph_records": 0
+      },
+      "native_prefill_tps": 760.4216957884394,
+      "ttft_s": 5.420972726,
+      "e2e_s": 7.36625269,
+      "summed_gpu_ms": 4961.925
+    },
+    "E00-b": {
+      "image_id": "sha256:0d21cc9a03416f23907a470c0699048225d490ea7e60527053fdb1782325bdb6",
+      "trace_sha256": "03cd1cb3912d8812180640e657fd8d2f45ad4a99022a1fda349d81c6f54eb6ae",
+      "attribution_sha256": "978f412d1a5819ffbc3d61bee2e62a56f5bbec2e62bf72f4d5a72ea5e794853e",
+      "windows_sha256": "c829e585f0203d689cd1d82399807cd64cdb554d77a68db1981c0f612e645503",
+      "mmq_j128": {
+        "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+        "count": 3200,
+        "sum_ms": 3156.795,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          255
+        ],
+        "max_local_bytes": 58785792,
+        "graph_records": 0
+      },
+      "gdn": {
+        "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+        "count": 480,
+        "sum_ms": 725.974,
+        "under_5us": 0,
+        "under_5us_sum_ms": 0.0,
+        "registers_per_thread": [
+          60
+        ],
+        "max_local_bytes": 57278464,
+        "graph_records": 0
+      },
+      "native_prefill_tps": 738.7387678577169,
+      "ttft_s": 5.581262377,
+      "e2e_s": 7.369441335,
+      "summed_gpu_ms": 5032.835
+    }
+  },
+  "request_sha256": [
+    "0172c819a7a43ec780589b40d8bbb59c7364e5a59e88d9bbc641cb8a8b0d63b5",
+    "5609328f63ca919ef600d752a4b6d52f1950bf2c9683bfc82bcabaa256332959",
+    "945033ae9b5a25623ff43f60f4327e3f2046183a4eb5327fed45d55320eaf8b3"
+  ],
+  "measured_work": {
+    "usage": {
+      "completion_tokens": 123,
+      "prompt_tokens": 4114,
+      "total_tokens": 4237,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      }
+    },
+    "cached_prompt_tokens": 0,
+    "draft_n": 84,
+    "draft_n_accepted": 81,
+    "finish": "stop"
+  },
+  "effects": {
+    "a": {
+      "mmq_ratio": 0.9634231999729133,
+      "gdn_ratio": 1.0195185341700548,
+      "mmq_ratio_relative_to_gdn": 0.9449786028237277,
+      "ttft_ratio": 0.9721232659209393
+    },
+    "b": {
+      "mmq_ratio": 0.9677508358952671,
+      "gdn_ratio": 1.022830018705904,
+      "mmq_ratio_relative_to_gdn": 0.9461502089268716,
+      "ttft_ratio": 0.9712807533183634
+    }
+  },
+  "median_mmq_ratio_relative_to_gdn": 0.9455644058752997,
+  "launcher_sha256": {
+    "profile-cupti-4k.py": "67e9a21bf0e50ad5b4645c18527c25ee4203eac19f10fe4502ce2580ba164ecb",
+    "run-e04-profile.sh": "a4cbe2502060f6aa87b6d68a6105a927a35ac851352f19bf953613dce3c9b56a",
+    "summarise-cupti.py": "f922644a835d9601d374eabd83226c7f737e8f244d232d2203d66c69061eea98"
+  },
+  "candidate_build": {
+    "image_id": "sha256:655090e750c71150a6b99cfd40070381f0fb872e73ead456e8d4b1043961faeb",
+    "revision": "7b967006e9e317e3d0f73d95897d08adf5bb51f6",
+    "dirty": true,
+    "built_at": "2026-11-30T21:29:07.975073+00:00"
+  },
+  "build_receipt_sha256": "e92cbaf7b226c2ebbd0675ef3ef3dc95b7c8858f2b736620cfe9851031b1114c",
+  "direct_numerical_manifest_sha256": "048db5cd42858e9a6f6135964b900b3faed27822e9270c54a2ef540e5bf30a8c",
+  "direct_numerical_result": "Bit-identical dense MMQ aligned and tail tensors, full 4K logits, positions, and serialized session state",
+  "full_api_benchmark": "not run"
+}

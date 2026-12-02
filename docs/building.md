@@ -38,13 +38,12 @@ packing tool identity is included in the build receipt.
 
 ### Optional PQ2_0 MTP image
 
-The default remains PTQ1_0 MTP Lean. The optional PQ2_0 model is
-[decent-jawfish/Bonsai-2-27B-PQ2_0-MTP.gguf](https://huggingface.co/decent-jawfish/bonsai-2-27b-mtp),
-revision `5edf5f552d45e40b81f0255a8bb443af35850722`, SHA256
-`78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847`.
-Its 7,557,178,656-byte file preserves the official PQ2_0 body and adds a Qwen3.8
-MTP head. The pinned native backend supports its required Hadamard correction.
-It uses the same pinned BF16 vision projector on CPU.
+The default is Bonsai 2.5 PTQ1_0 with MTP. The optional image uses the
+official `Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf` with its integrated draft head
+and the same BF16 CPU vision projector. Both formats are pinned at revision
+`28a7093cc25bc151cc2b284c5570f12ce343fdcf`. The 7,492,338,944-byte PQ2_0 file
+has SHA256 `ededc9fc0a8a6a8dd30914d107b2d2ce7674d789f1d05a1a481f240609aa6c23`.
+[Pinned upstream artifacts](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/tree/28a7093cc25bc151cc2b284c5570f12ce343fdcf)
 
 ```bash
 # Check actual CUDA access before downloading; then reuse the persistent cache.

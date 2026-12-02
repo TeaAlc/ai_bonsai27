@@ -11,6 +11,8 @@ from backend_profile import load, validate_source_patches
 
 def check(work, name, patches, resume, helpers=None):
     profile = load(name)
+    if name == 'bonsai-inference' and not patches:
+        patches = profile['required_source_patches']
     selected = [{'name': patch, **profile.get('optional_source_patches', {})[patch]} for patch in patches]
     validate_source_patches(profile, selected)
     helpers = helpers or Path(__file__).parent
@@ -30,7 +32,7 @@ def check(work, name, patches, resume, helpers=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('work', type=Path)
-    parser.add_argument('profile', choices=('ada', 'blackwell', 'ada-reasoning'))
+    parser.add_argument('profile', choices=('ada', 'blackwell', 'ada-reasoning', 'bonsai-inference'))
     parser.add_argument('--patch', action='append', default=[])
     parser.add_argument('--resume', action='store_true')
     args = parser.parse_args()

@@ -1,0 +1,39 @@
+--- a/tools/server/server.cpp
++++ b/tools/server/server.cpp
+@@ -97,6 +97,7 @@
+     common_params params;
+ 
+     common_init();
++    LOG_INF("Bonsai-Inference SM120 (Prism source fork)\n");
+ 
+     // start the stream session manager GC right after common init, before any HTTP route can
+     // touch it. lifecycle is symmetric, stop_gc() runs in clean_up() before backend free
+--- a/tools/mtmd/mtmd.cpp
++++ b/tools/mtmd/mtmd.cpp
+@@ -1348,7 +1348,10 @@
+                 img_u8.cpy_buf(bmp->get_ro_buf());
+ 
+                 // preprocess image
++                const int64_t preproc_start_us = ggml_time_us();
+                 mtmd_image_preproc_out tmp_preproc_out = ctx->image_preproc->preprocess(img_u8);
++                LOG_INF("Bonsai-Inference image preprocess: %lld us\n",
++                        static_cast<long long>(ggml_time_us() - preproc_start_us));
+ 
+                 // move entries and grid dimensions to the "global" preproc_out
+                 for (auto & entry : tmp_preproc_out.entries) {
+@@ -2068,10 +2071,15 @@
+ 
+     LOG_DBG("%s: encoding batch with %zu entries and total %zu tokens\n",
+             __func__, batch->entries.size(), mtmd_input_chunk_get_n_tokens(batch_chunk.get()));
++    const int64_t encode_start_us = ggml_time_us();
+     int32_t res = mtmd_encode_chunk_impl(
+         batch->ctx,
+         batch_chunk.get(),
+         batch->output_embd);
++    if (res == 0 && batch_chunk->tokens_image) {
++        LOG_INF("Bonsai-Inference Vision encoder: %lld us\n",
++                static_cast<long long>(ggml_time_us() - encode_start_us));
++    }
+     return res;
+ }
+ 

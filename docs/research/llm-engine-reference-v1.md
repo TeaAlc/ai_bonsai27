@@ -1,9 +1,10 @@
 # LLM inference reference protocol v1
 
-Use this protocol to compare the Bonsai 2 deployment with a runtime or engine
-candidate on the same host. The primary profile is one streaming request at a
-time on the WSL2 RTX 5070 Ti Laptop GPU. Run the fixed text workload and its
-acceptance probes with the image-generation service disabled. Vision
+Use this protocol to compare runtime or engine candidates on the same host.
+The stored reference below uses Bonsai 2. Compare engines running Bonsai 2.5
+with matched Bonsai 2.5 weights. The primary profile is one streaming request
+at a time on the WSL2 RTX 5070 Ti Laptop GPU. Run the fixed text workload and
+its acceptance probes with the image-generation service disabled. Vision
 qualification uses the LLM's BF16 projector. Parallel serving, agentic coding,
 image generation and independent cold startup require their own workload.
 
@@ -20,6 +21,10 @@ image generation and independent cold startup require their own workload.
   `llama-server` SHA256 is
   `dc20438e545a174a75d035ade11f33a69b0e3efdd7cfdb3714b681a5776484f4`.
   Use the saved results from this image for routine candidate comparisons.
+- For Bonsai-Inference development, P01 is the selected control. Use its
+  stored text and Vision blocks for changes relative to the selected engine.
+  The original Prism results continue to anchor comparisons with llama.cpp.
+  [Selected Bonsai-Inference identity and evidence](../../data/research/bonsai-inference-20261201/selected-reference.json)
 - For an engine-only comparison, lock weight and projector digests, tokenizer,
   rendered chat template, context, reasoning, and effective sampler settings.
   Compare effective tokenization on the frozen prompts. Report config,
@@ -171,6 +176,13 @@ python3 -B tests/run-llm-engine-reference.py \
     --plan data/research/llm-engine-reference-v1/plan.json.gz \
     --output results/llm-engine-reference-v1-llama-cpp-repro
 ```
+
+For Bonsai 2.5, add `--model-generation 2.5 --image IMAGE_ID` and use the same
+Blackwell image for both engines. Add `--experimental` to select its packaged
+P01.1 executable. The runner checks the actual executable and PTQ1_0 weight
+hash. For a fresh paired comparison, run one block at a time
+(`--repetitions 1`) and alternate the engine order across pairs. Use the same
+ordering for the companion `--vision-plan` blocks.
 
 The [stream client](../../tests/llm_engine_reference.py) also replays one
 block against an already-running compatible endpoint. The caller collects

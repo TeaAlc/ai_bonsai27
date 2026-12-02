@@ -60,13 +60,13 @@ await writeFile(resolve(docs, 'document.html'), `<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Documentation · Bonsai 2 27B</title>
+<title>Documentation · Bonsai 2.5 27B</title>
 <link rel="stylesheet" href="web.css">
 <script src="document.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
-<header class="site-header"><a href="index.html" class="brand">Bonsai 2 / 27B</a><a href="index.html#documents">All documents</a></header>
+<header class="site-header"><a href="index.html" class="brand">Bonsai 2.5 / 27B</a><a href="index.html#documents">All documents</a></header>
 <main id="content" class="reader">
 <noscript><p>Enable JavaScript to select a document, or follow the <a href="index.html#documents">Markdown source links</a>.</p></noscript>
 <div id="document-error" hidden><h1>Document not found</h1><p>Choose a document from the <a href="index.html#documents">documentation index</a>.</p></div>

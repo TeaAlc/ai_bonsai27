@@ -41,6 +41,14 @@ rg -q 'Image model: enabled\.' "$work/err"
 rg -q '^--pull=never$' "$RUN_TEST_TRACE"
 rg -q '^--log-verbose$' "$RUN_TEST_TRACE"
 
+# The image entrypoint consumes the leading mode flag. Server arguments keep
+# their order and boundaries in both the direct and supervised service modes.
+: > "$RUN_TEST_TRACE"
+bash ./run.sh --experimental --alias 'model name with spaces' > "$work/out" 2> "$work/err"
+mapfile -t image_args < <(tail -n 4 "$RUN_TEST_TRACE")
+[[ ${image_args[0]} == localhost/bonsai2-27b:latest && ${image_args[1]} == --experimental && ${image_args[2]} == --alias ]]
+[[ ${image_args[3]} == 'model name with spaces' ]]
+
 # Explicit opt-out preserves the direct LLM-only mode.
 export BONSAI_IMAGE_ENABLED=0
 run_case 0 ''

@@ -22,6 +22,11 @@ backends=(blackwell ampere-ada)
 for backend in ada-source blackwell-source; do
     [[ ! -f /opt/bonsai/$backend/bin/llama-server ]] || backends+=("$backend")
 done
+for server in /opt/bonsai/experimental/*/bin/llama-server; do
+    [[ -f "$server" ]] || continue
+    backend_dir=${server%/bin/llama-server}
+    backends+=("${backend_dir#/opt/bonsai/}")
+done
 for backend in "${backends[@]}"; do
     [[ -x /opt/bonsai/$backend/bin/llama-server ]] \
         || { echo "Error: backend server is not executable: $backend" >&2; exit 2; }

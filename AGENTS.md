@@ -2,7 +2,7 @@
 
 ## Purpose and runtime requirements
 
-This project runs Bonsai 2 27B PTQ1_0 MTP Lean with BF16 vision through a
+This project runs Bonsai 2.5 27B PTQ1_0 with integrated MTP and BF16 vision through a
 Bonsai-compatible llama-server in rootless Podman. Preserve these defaults:
 
 - All language-model weights, embeddings, MTP weights, KV caches, and recurrent
@@ -169,11 +169,11 @@ report path. Container settings also include `BONSAI_GPU_BACKEND`,
 `TMPDIR`, `LD_LIBRARY_PATH`, and `GGML_CUDA_BATCH_INVARIANT` under their official
 names.
 
-Bonsai 2's template accepts reasoning values `low`, `medium`, and `xhigh`.
-The project default is `medium`; the model's official default is `xhigh`.
-`low` may behave like `xhigh`, and `high` is invalid. Document the accepted values
-in the startup script comments. Verify model-specific changes against official
-model documentation and the pinned backend, not generic llama.cpp assumptions.
+Bonsai 2.5 officially supports `medium` and `xhigh`. The project defaults to
+`medium` and the model defaults to `xhigh`. Startup accepts `low` for
+compatibility, which behaves close to `xhigh`. Startup rejects `high`. Document
+the accepted values in startup comments. Verify model-specific changes against
+official model documentation and the pinned backend.
 
 ## Image versioning
 

@@ -1,10 +1,10 @@
 ![Unicorns in a fairyland landscape](assets/fairyland-unicorns-1080p.png)
 
-# Bonsai 2 27B: run locally with Podman
+# Bonsai 2.5 27B: run locally with Podman
 
 The container provides local NVIDIA GPU inference with:
 
-- **Text chat and reasoning:** Bonsai 2 27B through an OpenAI-compatible API,
+- **Text chat and reasoning:** Bonsai 2.5 27B through an OpenAI-compatible API,
   including streamed responses.
 - **Image understanding:** send images to the LLM through the same chat API.
 - **Image generation (enabled by default):** Ternary Bonsai Image 4B through an
@@ -12,7 +12,8 @@ The container provides local NVIDIA GPU inference with:
   two reference images.
 
 Both models start by default. You can also run the LLM alone or just the image model.
-Start with a prebuilt container image; no local build is required.
+The model version is pinned in the container image. [Build this checkout](docs/building.md)
+to use its Bonsai 2.5 pins, or select a prebuilt image that packages them.
 
 - [Requirements and NVIDIA setup](#requirements-and-nvidia-setup)
 - [Quick start with run.sh](#quick-start-with-runsh)
@@ -92,7 +93,7 @@ the persistent cache:
 
 | Selected mode | Models downloaded if missing |
 | --- | --- |
-| LLM-only | Bonsai 2 27B and its vision projector |
+| LLM-only | Bonsai 2.5 27B and its vision projector |
 | LLM + image generation (default) | LLM/vision files plus the image model, text encoder and VAE |
 | Image-only | Image model, text encoder and VAE; no LLM files |
 
@@ -114,7 +115,106 @@ remote reference; Enter accepts `ghcr.io/teaalc/ai_bonsai27:latest`. Pre-pull an
 select the image explicitly as above for unattended startup. Pull errors or
 closed stdin stop startup. The container name and published ports must be free.
 
-The API is available at `http://localhost:8080/v1`, with model ID `bonsai2-27b`.
+The API is available at `http://localhost:8080/v1`. Clients continue to use
+model ID `bonsai2-27b` with the Bonsai 2.5 weights. Both Blackwell engines use
+the official PTQ1_0 GGUF with its built-in MTP head, two draft tokens, q8_0
+main and draft K/V, Flash Attention, and the BF16 CPU vision projector.
+[Pinned upstream artifacts](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/tree/28a7093cc25bc151cc2b284c5570f12ce343fdcf)
+
+### Experimental Bonsai-Inference on Blackwell (SM120)
+
+Start the standard PTQ1_0 MTP image with `./run.sh --experimental` to
+select Bonsai-Inference P01.1 on CUDA compute capability 12.0. Put the flag
+before any arguments destined for the server. `./run.sh --help` shows the
+startup options. With direct Podman startup,
+place `--experimental` immediately after the image reference. A regular
+start uses the standard llama-server runtime. On Ampere (SM86) and Ada
+(SM89, including the RTX 40 series), the flag logs that no experimental
+engine is available and starts the standard runtime for that GPU.
+Check `podman logs <container>` for `LLM mode=standard` or
+`LLM mode=experimental`, followed by the selected engine, CUDA capability
+and runtime directory. The API and MCP URLs, service settings and clients
+are the same in both modes.
+
+P01.1 serves text and image inputs with text output through the same
+OpenAI-compatible API. The language model and q8_0 K/V state use CUDA0, and
+the BF16 vision encoder uses CPU memory. The independent image generation
+service has its own runtime. The hardware used for the P01.1 measurements
+was an RTX 5070 Ti Laptop GPU on WSL2.
+
+```bash
+mkdir -p "$PWD/results/bonsai-inference-build-tmp"
+TMPDIR="$PWD/results/bonsai-inference-build-tmp" ./tools/build-bonsai-inference-backend.sh
+TMPDIR="$PWD/results/bonsai-inference-build-tmp" ./image_build.sh
+BONSAI_IMAGE_ENABLED=0 ./run.sh --experimental
+```
+
+Run the build steps from a prepared checkout. The standard image build
+includes the prepared P01.1 runtime alongside the normal Blackwell runtime
+and records it in `results/last-build.json`. Use a disk-backed temporary
+directory for the native compilation and image snapshot. On SM120, an
+experimental start requires an image containing P01.1 and the PTQ1_0 model
+variant. The option requires the LLM service to be enabled.
+
+#### Bonsai 2.5 benchmark · standard llama-server vs experimental P01.1
+
+Four paired, warmed runs on the WSL2 RTX 5070 Ti Laptop GPU used identical
+Bonsai 2.5 27B PTQ1_0 MTP weights, a 32,000-token context, and q8_0 K/V.
+Values read **standard → experimental** and show medians across blocks.
+
+| Workload | Prefill (input tok/s) | Decode (output tok/s) | End to end (s) |
+| --- | ---: | ---: | ---: |
+| Short text | 99.59 → 95.41 | 53.80 → 56.08 | 3.79 → 3.65 |
+| 4K text, uncached | 688.22 → 699.18 | 58.67 → 61.63 | 8.48 → 8.27 |
+| 30K text, uncached | 568.94 → 597.44 | 36.92 → 41.78 | 57.34 → 54.37 |
+| 4K text, cache hit | 21.20 → 19.51 | 58.45 → 61.38 | 2.69 → 2.60 |
+| Vision | 94.32 → 89.39 | 51.30 → 52.36 | 3.41 → 3.46 |
+| **Suite total (84 timed requests per engine)** | — | — | **1058.36 → 950.43** |
+
+P01.1 saved a median 4.90% of suite time across the four pairs. The median
+was 3.24% when the unusually slow standard block in pair 2 was left out.
+Vision time to first token was 1.88 → 1.98 seconds. All timed cases passed
+and both engines failed the same separate exact-format quality check.
+[Full results, ranges, and quality checks](docs/research/bonsai-25-engine-benchmark-20261202.md)
+
+#### Historical Bonsai 2 benchmark · standard llama-server vs experimental P01.1
+
+Warmed Bonsai 2 27B PTQ1_0 runs with a 32,000-token context on an RTX 5070 Ti
+Laptop GPU under WSL2. Values read **standard → experimental**. Standard is
+the same-day Prism llama-server replay. Experimental shows the range of
+session medians across the original P01.1 run and three repeats.
+
+| Workload | Prefill (input tok/s) | Decode (output tok/s) | End to end (s) |
+| --- | ---: | ---: | ---: |
+| Short text | 101.63 → 95.52–101.79 | 49.40 → 49.75–50.46 | 4.08 → 4.00–4.09 |
+| 4K text, uncached | 663.23 → 688.33–699.40 | 60.03 → 61.54–63.21 | 8.25 → 7.80–7.95 |
+| 30K text, uncached | 586.71 → 588.14–603.86 | 38.36 → 41.50–42.07 | 55.60 → 53.55–55.14 |
+| 4K text, cache hit | 22.11 → 20.73–22.88 | 58.16 → 61.01–62.05 | 2.28 → 2.14–2.22 |
+| Vision | 119.57 → 99.94–124.31 | 52.98 → 52.65–54.35 | 2.95 → 2.84–3.23 |
+| **Suite total (63 timed requests)** | — | — | **720.1 → 698.4–715.5** |
+
+The suite total sums client-observed request times through the final stream
+event and excludes startup, warmups and separate quality checks. Cache-hit
+prefill counts only new tokens. The protocol's weighted end-to-end score
+ranged from 3.55% faster to 0.06% slower on P01.1 against the Prism replay.
+[Full benchmark and measurement protocol](docs/research/bonsai-inference-p011.md#measurement-points)
+
+P01 remains the stored Bonsai-Inference benchmark control. Its archived
+image and the measured P01.1 image have local tags
+`localhost/bonsai-inference:p01` and `localhost/bonsai-inference:p01.1`.
+The dedicated `image_build.sh --bonsai-inference` benchmark image workflow
+keeps its separate image tags and receipt.
+Run the comparison with `python3 -B tests/compare-bonsai-inference.py`
+and `--use-selected-reference` to verify and reuse the stored P01
+measurements. The archived Prism measurements provide the llama.cpp comparison.
+[Experiment record](docs/research/bonsai-inference-experiments.md)
+[Combined prototype measurements](docs/research/bonsai-inference-next-round.md)
+[P01 follow-up](docs/research/bonsai-inference-p01-followup.md)
+[P01 threshold sweep and reproduction](docs/research/bonsai-inference-thresholds.md)
+[P01.1 three-query attention](docs/research/bonsai-inference-p011.md)
+
+### Network access
+
 By default, `BONSAI_BIND_ADDRESS=all` publishes the API and MCP on **all IPv4
 and IPv6 interfaces**, on Linux and WSL2. Public container listeners accept both
 families; the supervised LLM behind the gateway remains on private loopback.

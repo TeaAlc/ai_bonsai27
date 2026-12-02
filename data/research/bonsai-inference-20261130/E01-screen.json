@@ -1,0 +1,180 @@
+{
+  "control_sha256": "0ab2df9b287fee06ee3b9a85be0b3f53ef3294a6de5a58455015049f48343429",
+  "candidate_sha256": "e9db2d26f933119ddbc3d77c48c5675f3d17fe56e826d99ed3098ae57665446a",
+  "repetitions": 2,
+  "groups": {
+    "control": {
+      "decode": [
+        {
+          "prefill": 101.3708436154518,
+          "decode": 52.38459380997345,
+          "ttft": 0.213908297,
+          "e2e": 3.8509012814999997
+        },
+        {
+          "prefill": 98.38032425577313,
+          "decode": 49.574709516792666,
+          "ttft": 0.2310149405,
+          "e2e": 4.0731101679999995
+        }
+      ],
+      "prefill-30400": [
+        {
+          "prefill": 584.0129535893466,
+          "decode": 36.55638822884299,
+          "ttft": 52.102203873,
+          "e2e": 55.412449465
+        },
+        {
+          "prefill": 596.0489678900814,
+          "decode": 36.19894340968319,
+          "ttft": 51.051837831,
+          "e2e": 54.394788552
+        }
+      ],
+      "prefill-4096": [
+        {
+          "prefill": 672.8015791375908,
+          "decode": 59.883825378765195,
+          "ttft": 6.119845544,
+          "e2e": 8.14824877
+        },
+        {
+          "prefill": 710.0000241614009,
+          "decode": 61.69605489128346,
+          "ttft": 5.802796637,
+          "e2e": 7.800218436
+        }
+      ]
+    },
+    "contender": {
+      "decode": [
+        {
+          "prefill": 105.24865443118235,
+          "decode": 52.051118138152816,
+          "ttft": 0.211034775,
+          "e2e": 3.8839413595
+        },
+        {
+          "prefill": 105.87129928736283,
+          "decode": 48.73302866770491,
+          "ttft": 0.209875789,
+          "e2e": 4.127646053
+        }
+      ],
+      "prefill-30400": [
+        {
+          "prefill": 614.1789306739727,
+          "decode": 39.1148408494709,
+          "ttft": 49.560567368,
+          "e2e": 52.654369633
+        },
+        {
+          "prefill": 610.407930879681,
+          "decode": 37.13554227405785,
+          "ttft": 49.865245304,
+          "e2e": 53.123753332
+        }
+      ],
+      "prefill-4096": [
+        {
+          "prefill": 694.4953227073636,
+          "decode": 64.01161863346738,
+          "ttft": 5.928948377,
+          "e2e": 7.6855964
+        },
+        {
+          "prefill": 674.5134739558936,
+          "decode": 60.28621125869702,
+          "ttft": 6.1044994,
+          "e2e": 8.156320365
+        }
+      ]
+    }
+  },
+  "checked_case_ids": [
+    "decode-2",
+    "decode-3",
+    "decode-4",
+    "decode-5",
+    "decode-6",
+    "decode-7",
+    "prefill-30400-2",
+    "prefill-4096-2",
+    "prefill-4096-3",
+    "prefill-4096-4"
+  ],
+  "vision": {
+    "peak_global_mib": 9945.0,
+    "peak_process_mib": 6368.35546875,
+    "ready_seconds": [
+      11.146538041997701,
+      6.920394537009997,
+      6.806736649014056
+    ],
+    "evidence_sha256": [
+      "610bcdddb1eb6910e817856dc6e2e8b3cfe278972b8a4b91b1bf1f27e9e770f7"
+    ],
+    "identity": [
+      "sha256:5b07d27e24c999791fb0b2f5079500e8bb29d66e206bdb594ed51a03868a9c5f",
+      "dc20438e545a174a75d035ade11f33a69b0e3efdd7cfdb3714b681a5776484f4",
+      {
+        "/opt/bonsai/blackwell-source/lib/libggml-base.so.0": "19f864b5ee4552012bcbd61a866cc6fd747a221b0ccf781278ed98e55c398667",
+        "/opt/bonsai/blackwell-source/lib/libggml-cpu.so.0": "e0cb886e3d2b368f6186beb48c519b1d6a659d42d7c34331a0f2023159aee389",
+        "/opt/bonsai/blackwell-source/lib/libggml-cuda.so.0": "773c9a57fd44ad670fcb95200d03afe942c85476d77d4e6eb01bd47db9f8e61a",
+        "/opt/bonsai/blackwell-source/lib/libggml.so.0": "c6c4567ba98e93041f58797e39443c53ad130fbe8659a7d97bf4e2f80756959b",
+        "/opt/bonsai/blackwell-source/lib/libllama-common.so.0": "5a5fa64a02e7a01e8a4f93a2a56f0d039712823ab7b41724af4dd0d34b7439db",
+        "/opt/bonsai/blackwell-source/lib/libllama-server-impl.so": "0b81df9ccb9f01554963571a5b3e300dca7e33445e1039d8926f1fc35d5b6cf2",
+        "/opt/bonsai/blackwell-source/lib/libllama.so.0": "928cb38a9274f34ba64e0de45d27bb86264f731f2680b4edf34b8906a0b20898",
+        "/opt/bonsai/blackwell-source/lib/libmtmd.so.0": "639cc61ea7304b06577fb166df800161378990ffe196751ed7974348697fbab3",
+        "/opt/bonsai/shared-libs/031ce6c2cbfbb9468f040527cab5c599069ce5609e73e28f87503881063eac21/libcublas.so.12": "031ce6c2cbfbb9468f040527cab5c599069ce5609e73e28f87503881063eac21",
+        "/opt/bonsai/shared-libs/10b5e6631cf8115c661eb895ed1533826308b58f7956466f53d236a40c9b622c/libcublasLt.so.12": "10b5e6631cf8115c661eb895ed1533826308b58f7956466f53d236a40c9b622c",
+        "/opt/bonsai/shared-libs/16c68465193c58900805106b70b26eecd6da5da42155f237ccddb922a3280ee6/libgomp.so.1": "16c68465193c58900805106b70b26eecd6da5da42155f237ccddb922a3280ee6",
+        "/opt/bonsai/shared-libs/42ba6acaf7c1211480668f252c71801c8f54c72424f59f8a4d5462f394796ad6/libnccl.so.2": "42ba6acaf7c1211480668f252c71801c8f54c72424f59f8a4d5462f394796ad6",
+        "/opt/bonsai/shared-libs/c3a75b33af334a3486d197dbd1584a2985183ba4688d237a2be5f2f679329920/libcudart.so.12": "c3a75b33af334a3486d197dbd1584a2985183ba4688d237a2be5f2f679329920"
+      }
+    ],
+    "metrics": {
+      "prefill": [
+        115.9936408671328,
+        127.74285083901879,
+        131.15184868915162
+      ],
+      "decode": [
+        53.30378632744207,
+        53.776677885536365,
+        52.92460993522347
+      ],
+      "first_generated_delta": [
+        1.5483377205000002,
+        1.3839384945000002,
+        1.3475545395
+      ],
+      "first_visible_delta": [
+        2.924186288,
+        2.7704146415,
+        2.7761442245
+      ],
+      "done": [
+        2.9641772535,
+        2.81506419,
+        2.827157391
+      ],
+      "image_preprocess": [
+        0.001361,
+        0.0013115,
+        0.0018005
+      ],
+      "vision_encoder": [
+        1.05082,
+        0.8871255,
+        0.846883
+      ]
+    },
+    "reference_evidence_sha256": "b64c52a684d89c871bd2e5dde3961c9e45bb9e0c61222cef8bc0fbd8198e00d2",
+    "exact_reference_outputs": true
+  },
+  "text_qualification": "passed",
+  "replayed_text_requests_exact": 32,
+  "selection": "discarded_after_screen"
+}

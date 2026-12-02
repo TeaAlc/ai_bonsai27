@@ -1,0 +1,222 @@
+--- /dev/null
++++ b/ggml/src/ggml-cuda/bonsai-fwht-mmq.cuh
+@@ -0,0 +1,61 @@
++// Candidate D prototype. Uses the reference FWHT butterfly and MMQ D4
++// quantization expressions unchanged. Standalone qualification precedes dispatch.
++template <int N, bool has_signs>
++__launch_bounds__(256, 1)
++static __global__ void bonsai_fwht_mmq_q8(
++        const float * x, const float * signs, block_q8_1_mmq * y,
++        const int64_t K, const int columns, const float scale) {
++    constexpr int NT = 256;
++    constexpr int NE = N / NT;
++    static_assert(N == 512 || N == 1024 || N == 2048, "qualified FWHT widths only");
++    static_assert(QK8_1_MMQ == 128 && ggml_cuda_get_physical_warp_size() == 32, "MMQ D4 warp32 contract");
++    __shared__ __align__(16) float shared[N];
++    const int tid = threadIdx.x;
++    const int lane = tid % 32;
++    const int64_t base = static_cast<int64_t>(blockIdx.x) * N;
++    const int row = blockIdx.y;
++    const float * source = x + static_cast<int64_t>(row) * K + base;
++    float reg[NE];
++    // Match the original plain quantizer's stream launch/dependency policy.
++    ggml_cuda_pdl_sync();
++#pragma unroll
++    for (int index = 0; index < NE; ++index) {
++        reg[index] = source[index * NT + tid] * scale;
++        if constexpr (has_signs) reg[index] *= signs[base + index * NT + tid];
++    }
++    ggml_cuda_fwht_block_butterfly<N, NT>(reg, shared, tid, lane);
++#pragma unroll
++    for (int index = 0; index < NE; ++index) shared[index * NT + tid] = reg[index];
++    __syncthreads();
++
++    // Reassemble the original quantizer's four contiguous floats per thread.
++    // Every active warp is complete (N is a multiple of 128). There are no
++    // barriers after this uniform warp-level bound. No FP reassociation occurs.
++#pragma unroll
++    for (int start = 0; start < N; start += NT * 4) {
++        const int local = start + tid * 4;
++        if (local < N) {
++            const float4 xi = reinterpret_cast<const float4 *>(shared)[local / 4];
++            float amax = fabsf(xi.x);
++            amax = fmaxf(amax, fabsf(xi.y));
++            amax = fmaxf(amax, fabsf(xi.z));
++            amax = fmaxf(amax, fabsf(xi.w));
++#pragma unroll
++            for (int offset = 4; offset > 0; offset >>= 1) {
++                amax = fmaxf(amax, __shfl_xor_sync(0xffffffffu, amax, offset, WARP_SIZE));
++            }
++            const float d_inv = 127.0f / amax;
++            char4 q;
++            q.x = roundf(xi.x * d_inv);
++            q.y = roundf(xi.y * d_inv);
++            q.z = roundf(xi.z * d_inv);
++            q.w = roundf(xi.w * d_inv);
++            const float d = 1.0f / d_inv;
++            const int64_t element = base + local;
++            const int64_t block = (element / QK8_1_MMQ) * columns + row;
++            const int position = element % QK8_1_MMQ;
++            reinterpret_cast<char4 *>(y[block].qs)[position / 4] = q;
++            if (position % 32 == 0) y[block].d4[position / 32] = d;
++        }
++    }
++}
+--- a/ggml/src/ggml-cuda/ggml-cuda.cu
++++ b/ggml/src/ggml-cuda/ggml-cuda.cu
+@@ -2750,6 +2750,95 @@
+     return true;
+ }
+ 
++// A single adjacent FWHT -> reshape -> PTQ MMQ owns fresh scratch locally.
++// Preserve every producer/reader outside this bounded, use-count-checked group.
++static int bonsai_try_fwht_mmq(ggml_backend_cuda_context & ctx, const ggml_cgraph * graph, int index) {
++    static const bool enabled = [] {
++        const char * opt = getenv("BONSAI_PTQ_FWHT_MMQ");
++        const char * fusion = getenv("GGML_CUDA_FWHT_FUSION");
++        return (!opt || atoi(opt) != 0) && (!fusion || atoi(fusion) != 0) &&
++            getenv("GGML_CUDA_FWHT_LEGACY") == nullptr;
++    }();
++    const int cc = ggml_cuda_info().devices[ctx.device].cc;
++    if (!enabled || cc != GGML_CUDA_CC_BLACKWELL ||
++            ctx.curr_stream_no != 0 || !ctx.stream_context().concurrent_events.empty()) return 0;
++    const ggml_tensor * input = nullptr;
++    const ggml_tensor * signs = nullptr;
++    const ggml_tensor * rotation = nullptr;
++    const ggml_tensor * view = nullptr;
++    ggml_tensor * output = nullptr;
++    int count = 0;
++    if (ggml_can_fuse_subgraph(graph, index,
++            {GGML_OP_MUL, GGML_OP_RESHAPE, GGML_OP_MUL_MAT, GGML_OP_RESHAPE, GGML_OP_MUL_MAT}, {index + 4})) {
++        const ggml_tensor * multiply = graph->nodes[index];
++        const ggml_tensor * reshape = graph->nodes[index + 1];
++        rotation = graph->nodes[index + 2]; view = graph->nodes[index + 3]; output = graph->nodes[index + 4];
++        input = multiply->src[0]; signs = multiply->src[1]; count = 5;
++        if (!input || !signs || reshape->src[0] != multiply || rotation->src[1] != reshape ||
++                multiply->type != GGML_TYPE_F32 || !ggml_is_contiguous(multiply) ||
++                reshape->type != GGML_TYPE_F32 || !ggml_is_contiguous(reshape) ||
++                signs->ne[0] != input->ne[0] || signs->ne[1] != 1 || signs->ne[2] != 1 || signs->ne[3] != 1 ||
++                !signs->buffer || ggml_backend_buffer_get_usage(signs->buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS) return 0;
++    } else if (ggml_can_fuse_subgraph(graph, index,
++            {GGML_OP_MUL_MAT, GGML_OP_RESHAPE, GGML_OP_MUL_MAT}, {index + 2})) {
++        rotation = graph->nodes[index]; view = graph->nodes[index + 1]; output = graph->nodes[index + 2];
++        input = rotation->src[1]; count = 3;
++    } else {
++        return 0;
++    }
++    const auto resident_float = [&](const ggml_tensor * t) {
++        return t && t->type == GGML_TYPE_F32 && t->data && t->buffer &&
++            t->buffer->buft == ggml_backend_cuda_buffer_type(ctx.device) && ggml_is_contiguous(t);
++    };
++    if (!resident_float(input) || !resident_float(rotation) || !resident_float(view) || !resident_float(output) ||
++            (signs && !resident_float(signs)) || !rotation->src[0] || !output->src[0] ||
++            ggml_get_op_params_i32(rotation, 1) != GGML_HINT_SRC0_IS_HADAMARD ||
++            view->src[0] != rotation || view->view_src != rotation || output->src[1] != view ||
++            view->data != rotation->data || ggml_nelements(input) != ggml_nelements(rotation) ||
++            ggml_nelements(view) != ggml_nelements(rotation)) return 0;
++    const ggml_tensor * weights = output->src[0];
++    const int64_t width = rotation->src[0]->ne[0];
++    const int64_t K = view->ne[0];
++    const int64_t columns = view->ne[1];
++    if (width != 1024 || (K != 6144 && K != 17408) ||
++            GGML_PAD(K, MATRIX_ROW_PADDING) != K || columns < 32 || columns > 2048 ||
++            view->ne[2] != 1 || view->ne[3] != 1 || input->ne[2] != 1 || input->ne[3] != 1 ||
++            rotation->ne[0] != width || rotation->ne[2] != 1 || rotation->ne[3] != 1 ||
++            rotation->src[0]->ne[1] != width || rotation->src[0]->ne[2] != 1 || rotation->src[0]->ne[3] != 1 ||
++            !bonsai_fwht_mmq_supported(static_cast<int>(width), K) ||
++            (signs && signs->ne[0] != K) ||
++            weights->type != GGML_TYPE_PTQ1_0 || !weights->data || !weights->buffer ||
++            weights->buffer->buft != ggml_backend_cuda_buffer_type(ctx.device) || !ggml_is_contiguous(weights) ||
++            ggml_backend_buffer_get_usage(weights->buffer) != GGML_BACKEND_BUFFER_USAGE_WEIGHTS ||
++            weights->ne[0] != K || weights->ne[1] < 1 || weights->ne[1] > 262144 ||
++            weights->ne[2] != 1 || weights->ne[3] != 1 ||
++            output->ne[0] != weights->ne[1] || output->ne[1] != columns || output->ne[2] != 1 || output->ne[3] != 1 ||
++            ggml_get_op_params_i32(output, 1) == GGML_HINT_SRC0_IS_HADAMARD ||
++            !ggml_cuda_should_use_mmq(GGML_TYPE_PTQ1_0, cc, columns, 0)) return 0;
++    // The destination cannot overwrite any weight that its MMQ is still reading.
++    const uintptr_t dst = reinterpret_cast<uintptr_t>(output->data);
++    const uintptr_t src = reinterpret_cast<uintptr_t>(weights->data);
++    const size_t dst_bytes = ggml_backend_buffer_get_alloc_size(output->buffer, output);
++    const size_t src_bytes = ggml_backend_buffer_get_alloc_size(weights->buffer, weights);
++    if (!dst_bytes || !src_bytes || dst_bytes > UINTPTR_MAX - dst || src_bytes > UINTPTR_MAX - src ||
++            !(dst + dst_bytes <= src || src + src_bytes <= dst)) return 0;
++    const size_t payload = K*columns*sizeof(block_q8_1_mmq)/QK8_1_MMQ;
++    const size_t allocation = ggml_cuda_mul_mat_q_q8_size(weights, view);
++    GGML_ASSERT(allocation >= payload);
++    ggml_cuda_pool_alloc<char> q8(ctx.pool(), allocation);
++    // MMQ may read reserved blocks past the last logical activation column.
++    if (allocation > payload) {
++        CUDA_CHECK(cudaMemsetAsync(q8.get() + payload, 0, allocation - payload, ctx.stream()));
++    }
++    bonsai_fwht_quantize_mmq_q8_cuda(static_cast<const float *>(input->data),
++        signs ? static_cast<const float *>(signs->data) : nullptr, static_cast<int>(width), q8.get(), K, columns, ctx.stream());
++    // Plain stream launch: quantizer completion precedes every MMQ read.
++    ggml_cuda_mul_mat_q(ctx, weights, view, nullptr, output, nullptr, nullptr, nullptr, q8.get(), false);
++    if (getenv("BONSAI_PTQ_TRACE")) GGML_LOG_INFO("bonsai_fwht_mmq: width=%lld K=%lld columns=%lld consumed=%d\n",
++        static_cast<long long>(width), static_cast<long long>(K), static_cast<long long>(columns), count);
++    return count;
++}
++
+ // A Hadamard rotation of an activation ([MUL signs, RESHAPE,] MUL_MAT with GGML_HINT_SRC0_IS_HADAMARD)
+ // whose every use is a PTQ1_0 mat-vec on the mmvq path does not need to exist in F32: each of those
+ // mat-vecs quantizes it to q8_1 straight away, so the transform kernel quantizes as it goes and writes
+@@ -4574,6 +4663,11 @@
+                         i += consumed - 1;
+                         continue;
+                     }
++                }
++
++                if ((node->op == GGML_OP_MUL || node->op == GGML_OP_MUL_MAT) && !is_concurrent_event_active) {
++                    const int consumed = bonsai_try_fwht_mmq(*cuda_ctx, cgraph, i);
++                    if (consumed > 0) { i += consumed - 1; continue; }
+                 }
+ 
+                 // The normalized pre-attention residual is consumed only by a
+--- a/ggml/src/ggml-cuda/quantize.cu
++++ b/ggml/src/ggml-cuda/quantize.cu
+@@ -3,6 +3,31 @@
+ #include "mmvq-ptq1_0.cuh"
+ #include "unary.cuh"
+ #include <cstdint>
++#include "bonsai-fwht-mmq.cuh"
++
++bool bonsai_fwht_mmq_supported(int n, int64_t K) {
++    return (n == 512 || n == 1024 || n == 2048) && K >= n && K <= 65536 && K % n == 0 &&
++        GGML_PAD(K, MATRIX_ROW_PADDING) == K && mmq_get_q8_1_ds_layout(GGML_TYPE_PTQ1_0) == MMQ_Q8_1_DS_LAYOUT_D4;
++}
++
++void bonsai_fwht_quantize_mmq_q8_cuda(
++        const float * x, const float * signs, int n, void * q8,
++        int64_t K, int64_t columns, cudaStream_t stream) {
++    GGML_ASSERT(bonsai_fwht_mmq_supported(n, K) && columns >= 32 && columns <= 2048);
++    const float scale = 1 / sqrtf(n);
++    const dim3 blocks(static_cast<unsigned>(K / n), static_cast<unsigned>(columns));
++    // The reference MMQ quantizer uses a plain stream launch too. Keep that
++    // completion ordering rather than adding a PDL dependency to this fusion.
++#define BONSAI_FWHT_CASE(N) \
++    case N: \
++        if (signs) bonsai_fwht_mmq_q8<N, true><<<blocks, 256, 0, stream>>>(x, signs, static_cast<block_q8_1_mmq *>(q8), K, static_cast<int>(columns), scale); \
++        else bonsai_fwht_mmq_q8<N, false><<<blocks, 256, 0, stream>>>(x, nullptr, static_cast<block_q8_1_mmq *>(q8), K, static_cast<int>(columns), scale); \
++        break;
++    switch (n) { BONSAI_FWHT_CASE(512) BONSAI_FWHT_CASE(1024) BONSAI_FWHT_CASE(2048) default: GGML_ABORT("Unsupported PTQ FWHT MMQ width"); }
++#undef BONSAI_FWHT_CASE
++    CUDA_CHECK(cudaGetLastError());
++}
++
+ 
+ #if defined(BLACKWELL_MMA_AVAILABLE)
+ // this maps to 256-bit loads in PTX on supported devices,
+--- a/ggml/src/ggml-cuda/quantize.cuh
++++ b/ggml/src/ggml-cuda/quantize.cuh
+@@ -30,6 +30,11 @@
+ void fwht_quantize_row_q8_1_cuda(
+         const void * x, ggml_type x_type, const float * signs, int n, void * vy,
+         ggml_cuda_q8_1_layout layout, int64_t ne00, int64_t ne0, int64_t ncols, cudaStream_t stream);
++
++bool bonsai_fwht_mmq_supported(int n, int64_t K);
++void bonsai_fwht_quantize_mmq_q8_cuda(
++        const float * x, const float * signs, int n, void * q8,
++        int64_t K, int64_t columns, cudaStream_t stream);
+ 
+ void quantize_mmq_q8_1_cuda(
+         const float * x, const int32_t * ids, void * vy,

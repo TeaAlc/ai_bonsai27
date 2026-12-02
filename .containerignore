@@ -36,6 +36,11 @@ data/backends/blackwell-source/*
 !data/backends/blackwell-source/runtime
 !data/backends/blackwell-source/runtime/**
 
+!data/backends/bonsai-inference-source
+data/backends/bonsai-inference-source/*
+!data/backends/bonsai-inference-source/runtime
+!data/backends/bonsai-inference-source/runtime/**
+
 !tools
 tools/*
 !tools/deduplicate-runtime.py

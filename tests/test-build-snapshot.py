@@ -62,9 +62,12 @@ if args[0]=='build':
     variant=os.environ.get('FIXTURE_VARIANT','ptq1_0')
     assert labels['io.bonsai.model.variant']==variant
     assert labels['io.bonsai.backend.ada-profile']==os.environ.get('FIXTURE_ADA_PROFILE','ada')
+    has_sm120 = os.environ.get('FIXTURE_EXPERIMENTAL_SM120') == '1'
+    assert labels.get('io.bonsai.backend.experimental.sm120') == ('p01.1' if has_sm120 else None)
+    assert (stage/'data/backends/bonsai-inference-source/runtime/SHA256SUMS').is_file() == has_sm120
     repository='localhost/bonsai2-27b-pq2-0' if variant=='pq2_0' else 'localhost/bonsai2-27b'
     assert [args[i+1] for i,arg in enumerate(args) if arg=='--tag']==[repository+':1.0.0',repository+':latest']
-    model_file='Bonsai-2-27B-PQ2_0-MTP.gguf' if variant=='pq2_0' else 'Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf'
+    model_file='Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf' if variant=='pq2_0' else 'Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf'
     assert [args[i+1] for i,arg in enumerate(args) if arg=='--build-arg']==['BONSAI_MODEL_VARIANT='+variant,'BONSAI_MODEL_FILE='+model_file]
     assert labels['io.bonsai.model.file']==model_file
     pathlib.Path(os.environ['FIXTURE_IMAGE']).write_text(json.dumps([{'Id':'a'*64,'Config':{'Labels':labels}}]))
@@ -91,6 +94,8 @@ else:sys.exit(2)
     assert receipt['ada_source_build']['architectures']==['89-real']
     assert receipt['blackwell_source_build']['architectures']==['120-real']
     assert receipt['model_variant']=='ptq1_0'
+    assert receipt['model_revision']=='28a7093cc25bc151cc2b284c5570f12ce343fdcf'
+    assert receipt['model_sha256']=='e0fc5f3d47b9c926d52677d303b19df356a2376614b3e1cb9973865fc04ca431'
     # PQ2 uses separate image tags and pins without losing prepared runtimes.
     shutil.copy2(PROJECT/'tools/backend-profiles.json',repo/'tools/backend-profiles.json')
     (repo/'entrypoint.sh').write_text('original committed content\n')
@@ -100,9 +105,9 @@ else:sys.exit(2)
     assert result.returncode==0,result.stderr
     variant_receipt=json.loads((repo/'results/last-build.json').read_text())
     assert variant_receipt['model_variant']=='pq2_0'
-    assert variant_receipt['model_file']=='Bonsai-2-27B-PQ2_0-MTP.gguf'
-    assert variant_receipt['model_revision']=='5edf5f552d45e40b81f0255a8bb443af35850722'
-    assert variant_receipt['model_sha256']=='78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847'
+    assert variant_receipt['model_file']=='Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf'
+    assert variant_receipt['model_revision']=='28a7093cc25bc151cc2b284c5570f12ce343fdcf'
+    assert variant_receipt['model_sha256']=='ededc9fc0a8a6a8dd30914d107b2d2ce7674d789f1d05a1a481f240609aa6c23'
     assert set(variant_receipt['inputs'])==set(receipt['inputs'])
     # The experimental runtime is opt-in and keeps its exact source/profile receipt.
     shutil.copy2(PROJECT/'tools/backend-profiles.json', repo/'tools/backend-profiles.json')
@@ -142,6 +147,33 @@ else:sys.exit(2)
     assert experimental_receipt['ada_source_build']['architectures'] == ['89-real']
     assert experimental_receipt['ada_source_build']['source_revision'] == profile['source_revision']
     assert json.loads((repo/'data/backends/ada-source/runtime/build.json').read_text())['source_revision'] != profile['source_revision']
+    # P01.1 goes beside the ordinary Blackwell backend in the standard image.
+    profile = load('bonsai-inference')
+    sm120 = repo/'data/backends/bonsai-inference-source/runtime'
+    shutil.copytree(experimental, sm120)
+    for license_name in profile['licenses']:
+        (sm120/'LICENSES'/license_name).write_text('fixture')
+    record.update({key: profile[key] for key in ('source_revision', 'source_sha256', 'compiler_image', 'architectures')})
+    record['profile'] = 'bonsai-inference'
+    record['cmake_cache'] = ''.join(f'{key}:STRING={value}\n' for key, value in profile['cmake_options'].items())
+    record['source_patches'] = [{'name': name, **profile['optional_source_patches'][name]}
+                                for name in profile['required_source_patches']]
+    (sm120/'build.json').write_text(json.dumps(record))
+    entries = [hashlib.sha256(path.read_bytes()).hexdigest()+'  '+str(path.relative_to(sm120))
+               for path in sorted(sm120.rglob('*')) if path.is_file() and path.name != 'SHA256SUMS']
+    (sm120/'SHA256SUMS').write_text('\n'.join(entries)+'\n')
+    shutil.copy2(PROJECT/'tools/backend-profiles.json', repo/'tools/backend-profiles.json')
+    (repo/'entrypoint.sh').write_text('original committed content\n')
+    git('add', 'entrypoint.sh'); git('commit', '--quiet', '-m', 'fix: restore before P01.1 packaging')
+    env['FIXTURE_ADA_PROFILE'] = 'ada'
+    env['FIXTURE_EXPERIMENTAL_SM120'] = '1'
+    result = subprocess.run([str(repo/'image_build.sh')], env=env, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    integrated = json.loads((repo/'results/last-build.json').read_text())
+    assert integrated['blackwell_source_build'] == receipt['blackwell_source_build']
+    assert integrated['experimental_engines'] == {'sm120': {'version': 'p01.1', 'build': record}}
+    assert set(integrated['inputs']) == {*receipt['inputs'], 'bonsai-inference-source'}
+    env.pop('FIXTURE_EXPERIMENTAL_SM120')
     # Disabling source runtimes must remove even an earlier experimental label.
     shutil.copy2(PROJECT/'tools/backend-profiles.json', repo/'tools/backend-profiles.json')
     (repo/'entrypoint.sh').write_text('original committed content\n')
@@ -153,6 +185,7 @@ else:sys.exit(2)
     published_receipt = json.loads((repo/'results/last-build.json').read_text())
     assert published_receipt['ada_profile'] == 'none'
     assert published_receipt['ada_source_build'] is None
+    assert published_receipt['experimental_engines'] == {}
     # The same project lock is honored by independent processes.
     command=['bash','-c','cd "$1"; source tools/project.sh; lock_project; echo start >> "$2"; sleep .2; echo end >> "$2"','test',str(repo),str(root/'events')]
     one=subprocess.Popen(command,env=env);two=subprocess.Popen(command,env=env)

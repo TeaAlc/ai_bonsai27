@@ -1,0 +1,1090 @@
+--- a/common/common.h
++++ b/common/common.h
+@@ -293,6 +293,13 @@
+     std::string               reasoning_budget_message;        // message injected before end tag when budget exhausted
+     bool                      reasoning_control = false;       // create the budget sampler on demand so reasoning can be ended at runtime
+ 
++    // Experimental, opt-in inference controls. Negative margin disables stopping.
++    float reasoning_rank_entropy_lambda = -1.0f; // opt-in raw full-vocabulary stopping
++    float reasoning_end_margin = -1.0f;
++    int32_t reasoning_end_min_tokens = 64;
++    int32_t reasoning_end_check_interval = 0; // 0 preserves every-boundary checks
++    float reasoning_marker_penalty = 0.0f;
++
+     bool backend_sampling = false;
+ 
+     // print the parameters into a string
+--- a/common/reasoning-budget.cpp
++++ b/common/reasoning-budget.cpp
+@@ -8,6 +8,8 @@
+ #include <algorithm>
+ #include <cmath>
+ #include <cstdint>
++#include <cctype>
++#include <stdexcept>
+ #include <string>
+ #include <vector>
+ 
+@@ -64,6 +66,24 @@
+     // for forcing
+     size_t force_pos;         // next position in forced_tokens to force
+ 
++    // All fields are copied by clone, including accepted boundary state. Apply
++    // remains stateless: accepting the forced end tag naturally reaches DONE
++    // even when MTP restores a checkpoint before replaying accepted tokens.
++    float rank_entropy_lambda = -1.0f;
++    int32_t generated_reasoning_tokens = 0;
++    std::string utf8_pending;
++    float end_margin = -1.0f;
++    int32_t min_tokens = 64;
++    int32_t check_interval = 0;
++    int32_t last_boundary_check = 0;
++    float marker_penalty = 0.0f;
++    llama_tokens marker_ids;
++    llama_token end_token = LLAMA_TOKEN_NULL;
++    int32_t block_tokens = 0;
++    bool terminal_punctuation = false;
++    bool boundary = false;
++    common_reasoning_control_stats controls;
++
+     int32_t end_match;        // index into end_matcher.seqs of the sequence that transitioned to DONE, -1 if none
+ };
+ 
+@@ -71,6 +91,64 @@
+     return "reasoning-budget";
+ }
+ 
++static void common_reasoning_control_rearm(common_reasoning_budget_ctx * ctx) {
++    ctx->block_tokens = 0;
++    ctx->generated_reasoning_tokens = 0;
++    ctx->last_boundary_check = 0;
++    ctx->utf8_pending.clear();
++    ctx->terminal_punctuation = false;
++    ctx->boundary = false;
++}
++
++// Apply never advances pacing: rejected speculative tokens must not consume a
++// check. Accept commits the preceding eligible position, even when its margin
++// did not force an end. The full state is copied by sampler clone/copy.
++static bool common_reasoning_margin_eligible(const common_reasoning_budget_ctx * ctx) {
++    return ctx->end_margin >= 0.0f && ctx->boundary && ctx->block_tokens >= ctx->min_tokens &&
++        (ctx->check_interval == 0 || (ctx->utf8_pending.empty() &&
++            ctx->generated_reasoning_tokens - ctx->last_boundary_check >= ctx->check_interval));
++}
++
++static void common_reasoning_control_accept(common_reasoning_budget_ctx * ctx,
++        llama_token token, const std::string & piece) {
++    if (!ctx->controls.enabled) {
++        return;
++    }
++    if (ctx->check_interval > 0 && common_reasoning_margin_eligible(ctx)) {
++        ctx->last_boundary_check = ctx->generated_reasoning_tokens;
++    }
++    ++ctx->block_tokens;
++    ++ctx->generated_reasoning_tokens;
++    // Boundary detection needs only the final UTF-8 codepoint. Preserve its
++    // lead/continuation bytes across tokens; long valid prefixes must not latch
++    // stopping off permanently. This mirrors the backend's UTF-8 boundary rule.
++    ctx->utf8_pending += piece;
++    if (common_utf8_is_complete(ctx->utf8_pending)) {
++        ctx->utf8_pending.clear();
++    } else if (ctx->utf8_pending.size() > 4) {
++        ctx->utf8_pending.erase(0, ctx->utf8_pending.size() - 4);
++    }
++    ++ctx->controls.accepted_tokens;
++    if (std::find(ctx->marker_ids.begin(), ctx->marker_ids.end(), token) != ctx->marker_ids.end()) {
++        ++ctx->controls.marked_tokens;
++    }
++    // Approximate sentence boundary: .?! followed by whitespace, optionally
++    // separated by closing punctuation. Decimal points/code are known limits.
++    for (unsigned char c : piece) {
++        if (std::isspace(c)) {
++            ctx->boundary = ctx->boundary || ctx->terminal_punctuation;
++        } else if ((c == '\'' || c == '"' || c == ')' || c == ']' || c == '}') && ctx->terminal_punctuation) {
++            ctx->boundary = false;
++        } else {
++            ctx->boundary = false;
++            ctx->terminal_punctuation = c == '.' || c == '?' || c == '!';
++        }
++    }
++    if (ctx->boundary) {
++        ++ctx->controls.boundary_positions;
++    }
++}
++
+ static void common_reasoning_budget_accept(struct llama_sampler * smpl, llama_token token) {
+     auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
+ 
+@@ -80,6 +158,7 @@
+             if (ctx->start_matcher.advance(token) >= 0) {
+                 ctx->state = REASONING_BUDGET_COUNTING;
+                 ctx->remaining = ctx->budget;
++                common_reasoning_control_rearm(ctx);
+                 COM_TRC("activated, budget=%d tokens\n", ctx->budget);
+ 
+                 if (ctx->remaining <= 0) {
+@@ -102,10 +181,14 @@
+             }
+ 
+             bool utf8_complete = true;
++            std::string piece;
+             if (ctx->vocab != nullptr) {
+-                const std::string piece = common_token_to_piece(ctx->vocab, token, false);
++                piece = common_token_to_piece(ctx->vocab, token, false);
+                 utf8_complete = common_utf8_is_complete(piece);
+             }
++            if (ctx->state == REASONING_BUDGET_COUNTING) {
++                common_reasoning_control_accept(ctx, token, piece);
++            }
+ 
+             if (ctx->state == REASONING_BUDGET_WAITING_UTF8) {
+                 if (utf8_complete) {
+@@ -149,6 +232,7 @@
+             if (ctx->start_matcher.advance(token) >= 0) {
+                 ctx->state = REASONING_BUDGET_COUNTING;
+                 ctx->remaining = ctx->budget;
++                common_reasoning_control_rearm(ctx);
+                 ctx->end_matcher.reset();
+                 ctx->end_match = -1;
+                 COM_TRC("re-activated on new start tag, budget=%d tokens\n", ctx->budget);
+@@ -166,8 +250,96 @@
+ static void common_reasoning_budget_apply(struct llama_sampler * smpl, llama_token_data_array * cur_p) {
+     auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
+ 
++    if (ctx->state == REASONING_BUDGET_COUNTING && ctx->controls.enabled) {
++        // The policy is evaluated before other samplers on the complete raw
++        // target distribution. Apply has no state mutation: MTP may discard it.
++        if (ctx->rank_entropy_lambda >= 0.0f && ctx->generated_reasoning_tokens >= 1 &&
++                ctx->utf8_pending.empty() && ctx->vocab != nullptr &&
++                cur_p->size == (size_t) llama_vocab_n_tokens(ctx->vocab)) {
++            double best = -INFINITY;
++            double end = -INFINITY;
++            bool valid = true;
++            for (size_t i = 0; i < cur_p->size; ++i) {
++                const auto & candidate = cur_p->data[i];
++                if (std::isnan(candidate.logit) || candidate.logit == INFINITY) {
++                    valid = false;
++                    break;
++                }
++                best = std::max(best, (double) candidate.logit);
++                if (candidate.id == ctx->end_token) { end = candidate.logit; }
++            }
++            if (valid && std::isfinite(best) && std::isfinite(end)) {
++                double sum = 0.0;
++                double weighted = 0.0;
++                size_t rank = 0;
++                for (size_t i = 0; i < cur_p->size; ++i) {
++                    const double logit = cur_p->data[i].logit;
++                    rank += logit > end; // zero based, ties share rank
++                    if (std::isfinite(logit)) {
++                        const double delta = logit - best;
++                        const double weight = std::exp(delta);
++                        sum += weight;
++                        weighted += weight * delta;
++                    }
++                }
++                const double entropy = std::max(0.0, std::log(sum) - weighted / sum);
++                const int32_t step = std::min(ctx->generated_reasoning_tokens + 1, 8192);
++                const double threshold = std::floor(step * std::exp(-ctx->rank_entropy_lambda * entropy));
++                if (rank <= threshold) {
++                    for (size_t i = 0; i < cur_p->size; ++i) {
++                        if (cur_p->data[i].id != ctx->end_token) { cur_p->data[i].logit = -INFINITY; }
++                    }
++                    cur_p->sorted = false;
++                    COM_TRC("rank-entropy candidate: step=%d rank=%zu entropy=%.8f threshold=%.0f (apply attempt, not emitted count)\n",
++                            step, rank, entropy, threshold);
++                    return;
++                }
++            }
++        }
++        // Inspect raw target logits before the marker penalty and sampler chain.
++        if (common_reasoning_margin_eligible(ctx)) {
++            float best = -INFINITY;
++            float end = -INFINITY;
++            for (size_t i = 0; i < cur_p->size; ++i) {
++                const auto & candidate = cur_p->data[i];
++                if (candidate.id == ctx->end_token) {
++                    end = candidate.logit;
++                } else {
++                    best = std::max(best, candidate.logit);
++                }
++            }
++            if (std::isfinite(best) && std::isfinite(end) && best - end <= ctx->end_margin) {
++                // No apply-side state transition: MTP rollback/replay may drop
++                // such a transition. The actual end token is accepted normally.
++                for (size_t i = 0; i < cur_p->size; ++i) {
++                    if (cur_p->data[i].id != ctx->end_token) {
++                        cur_p->data[i].logit = -INFINITY;
++                    }
++                }
++                cur_p->sorted = false;
++                COM_TRC("end-margin candidate: block=%d raw_margin=%.6f threshold=%.6f (apply attempt, not emitted count)\n",
++                        ctx->block_tokens, best - end, ctx->end_margin);
++                return;
++            }
++        }
++        if (ctx->marker_penalty > 0.0f) {
++            for (llama_token token : ctx->marker_ids) {
++                if (token >= 0 && (size_t) token < cur_p->size && cur_p->data[token].id == token) {
++                    cur_p->data[token].logit -= ctx->marker_penalty;
++                } else {
++                    for (size_t i = 0; i < cur_p->size; ++i) {
++                        if (cur_p->data[i].id == token) {
++                            cur_p->data[i].logit -= ctx->marker_penalty;
++                            break;
++                        }
++                    }
++                }
++            }
++            cur_p->sorted = false;
++        }
++        return;
++    }
+     if (ctx->state != REASONING_BUDGET_FORCING) {
+-        // passthrough — don't modify logits
+         return;
+     }
+ 
+@@ -193,6 +365,10 @@
+     ctx->end_matcher.reset();
+     ctx->force_pos = 0;
+     ctx->end_match = -1;
++    common_reasoning_control_rearm(ctx);
++    const bool enabled = ctx->controls.enabled;
++    ctx->controls = {};
++    ctx->controls.enabled = enabled;
+ }
+ 
+ static struct llama_sampler * common_reasoning_budget_init_state(
+@@ -253,6 +429,20 @@
+             /* .remaining     = */ budget,
+             /* .state         = */ initial_state,
+             /* .force_pos     = */ 0,
++            /* .rank_entropy_lambda = */ -1.0f,
++            /* .generated_reasoning_tokens = */ 0,
++            /* .utf8_pending = */ {},
++            /* .end_margin    = */ -1.0f,
++            /* .min_tokens    = */ 64,
++            /* .check_interval = */ 0,
++            /* .last_boundary_check = */ 0,
++            /* .marker_penalty = */ 0.0f,
++            /* .marker_ids    = */ {},
++            /* .end_token     = */ LLAMA_TOKEN_NULL,
++            /* .block_tokens  = */ 0,
++            /* .terminal_punctuation = */ false,
++            /* .boundary      = */ false,
++            /* .controls      = */ {},
+             /* .end_match     = */ -1,
+         }
+     );
+@@ -308,3 +498,44 @@
+ 
+     return true;
+ }
++
++
++void common_reasoning_budget_configure(struct llama_sampler * smpl,
++        float end_margin, int32_t min_tokens, float marker_penalty,
++        const llama_tokens & marker_ids, float rank_entropy_lambda, int32_t check_interval) {
++    if (!smpl || !std::isfinite(end_margin) || end_margin < -1.0f ||
++            min_tokens < 0 || check_interval < 0 || !std::isfinite(marker_penalty) || marker_penalty < 0.0f ||
++            !std::isfinite(rank_entropy_lambda) || rank_entropy_lambda < -1.0f) {
++        throw std::invalid_argument("Invalid experimental reasoning controls");
++    }
++    auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
++    if ((end_margin >= 0.0f || marker_penalty > 0.0f || rank_entropy_lambda >= 0.0f) && ctx->end_matcher.seqs.empty()) {
++        throw std::invalid_argument("Experimental reasoning controls require an end sequence");
++    }
++    if ((end_margin >= 0.0f || rank_entropy_lambda >= 0.0f) && (ctx->vocab == nullptr ||
++            ctx->end_matcher.seqs.empty() || ctx->end_matcher.seqs.front().size() != 1)) {
++        throw std::invalid_argument("End-margin control requires a vocabulary and single-token first end tag");
++    }
++    ctx->rank_entropy_lambda = rank_entropy_lambda;
++    ctx->end_margin = end_margin;
++    ctx->min_tokens = min_tokens;
++    ctx->check_interval = check_interval;
++    ctx->marker_penalty = marker_penalty;
++    ctx->marker_ids = marker_ids;
++    std::sort(ctx->marker_ids.begin(), ctx->marker_ids.end());
++    ctx->marker_ids.erase(std::unique(ctx->marker_ids.begin(), ctx->marker_ids.end()), ctx->marker_ids.end());
++    ctx->end_token = ctx->end_matcher.seqs.empty() ? LLAMA_TOKEN_NULL : ctx->end_matcher.seqs.front().front();
++    ctx->controls.enabled = end_margin >= 0.0f || marker_penalty > 0.0f || rank_entropy_lambda >= 0.0f;
++}
++
++void common_reasoning_budget_generation_begin(struct llama_sampler * smpl) {
++    if (smpl) {
++        auto * ctx = (common_reasoning_budget_ctx *) smpl->ctx;
++        ctx->generated_reasoning_tokens = 0;
++        ctx->last_boundary_check = 0;
++    }
++}
++
++common_reasoning_control_stats common_reasoning_budget_stats(const struct llama_sampler * smpl) {
++    return smpl ? ((const common_reasoning_budget_ctx *) smpl->ctx)->controls : common_reasoning_control_stats{};
++}
+--- a/common/reasoning-budget.h
++++ b/common/reasoning-budget.h
+@@ -47,6 +47,26 @@
+ // was recorded. Cleared when a new start sequence re-arms the sampler.
+ const llama_tokens * common_reasoning_budget_get_end_match(const struct llama_sampler * smpl);
+ 
++// Accepted-token counters survive clone/copy/rollback together with the sampler.
++// They do not count speculative apply attempts as emitted interventions.
++struct common_reasoning_control_stats {
++    bool enabled = false;
++    int32_t accepted_tokens = 0;
++    int32_t boundary_positions = 0;
++    int32_t marked_tokens = 0;
++};
++
++// Configure before feeding the generation prompt. Margin uses raw target logits
++// at accepted punctuation/whitespace boundaries. Markers affect COUNTING only.
++// Margin stopping requires a real vocabulary and a single-token first end tag.
++void common_reasoning_budget_configure(struct llama_sampler * smpl,
++        float end_margin, int32_t min_tokens, float marker_penalty,
++        const llama_tokens & marker_ids, float rank_entropy_lambda = -1.0f, int32_t check_interval = 0);
++
++// Exclude generation-prompt tokens from rank and sparse-margin pacing clocks.
++void common_reasoning_budget_generation_begin(struct llama_sampler * smpl);
++common_reasoning_control_stats common_reasoning_budget_stats(const struct llama_sampler * smpl);
++
+ // Manually transition the reasoning budget sampler into the FORCING state.
+ // Returns true if the transition occurred.
+ bool common_reasoning_budget_force(struct llama_sampler * smpl);
+--- a/common/sampling.cpp
++++ b/common/sampling.cpp
+@@ -308,8 +308,13 @@
+         }
+     }
+ 
++    const bool experimental_control = params.reasoning_end_margin >= 0.0f || params.reasoning_marker_penalty > 0.0f || params.reasoning_rank_entropy_lambda >= 0.0f;
++    if (experimental_control && (params.reasoning_budget_start.empty() || params.reasoning_budget_end.empty() || params.backend_sampling)) {
++        throw std::invalid_argument("Experimental reasoning controls require template tags and host sampling");
++    }
++
+     // reasoning budget sampler (skip when budget is unlimited unless a lazy grammar is active, which needs rbudget for thinking-block suppression)
+-    if (!params.reasoning_budget_start.empty() && !params.reasoning_budget_end.empty() && (params.grammar_lazy || params.reasoning_budget_tokens >= 0 || params.reasoning_control)) {
++    if (!params.reasoning_budget_start.empty() && !params.reasoning_budget_end.empty() && (params.grammar_lazy || params.reasoning_budget_tokens >= 0 || params.reasoning_control || experimental_control)) {
+         rbudget = common_reasoning_budget_init(
+             vocab,
+             {params.reasoning_budget_start},
+@@ -317,10 +322,38 @@
+             params.reasoning_budget_forced,
+             params.reasoning_budget_tokens < 0 ? INT_MAX : params.reasoning_budget_tokens);
+ 
++        if (experimental_control) {
++            llama_tokens marker_ids;
++            if (params.reasoning_marker_penalty > 0.0f) {
++                const std::vector<std::string> words = {"Wait", "wait", "Perhaps", "perhaps", "Alternatively", "alternatively", "Hmm", "hmm"};
++                for (const auto & word : words) {
++                    for (const auto & text : {word, " " + word}) {
++                        auto ids = common_tokenize(vocab, text, false, false);
++                        if (ids.size() == 1 && common_token_to_piece(vocab, ids[0], false) == text) {
++                            marker_ids.push_back(ids[0]);
++                        }
++                    }
++                }
++                if (marker_ids.empty()) {
++                    llama_sampler_free(rbudget);
++                    throw std::invalid_argument("No exact single-token marker variants in vocabulary");
++                }
++            }
++            try {
++                common_reasoning_budget_configure(rbudget, params.reasoning_end_margin,
++                        params.reasoning_end_min_tokens, params.reasoning_marker_penalty, marker_ids,
++                        params.reasoning_rank_entropy_lambda, params.reasoning_end_check_interval);
++            } catch (...) {
++                llama_sampler_free(rbudget);
++                throw;
++            }
++        }
++
+         for (const auto & token : prefill_tokens) {
+             llama_sampler_accept(rbudget, token);
+             LOG_DBG("%s: reasoning-budget accepted prefill token (%d)\n", __func__, token);
+         }
++        common_reasoning_budget_generation_begin(rbudget);
+     }
+ 
+     // logit bias: user biases + model suppress tokens (-INFINITY)
+@@ -941,3 +974,8 @@
+ 
+     return samplers;
+ }
++
++
++common_reasoning_control_stats common_sampler_reasoning_stats(const struct common_sampler * gsmpl) {
++    return common_reasoning_budget_stats(gsmpl ? gsmpl->rbudget : nullptr);
++}
+--- a/common/sampling.h
++++ b/common/sampling.h
+@@ -3,6 +3,7 @@
+ #include "llama.h"
+ 
+ #include "common.h"
++#include "reasoning-budget.h"
+ 
+ #include <string>
+ #include <vector>
+@@ -52,6 +53,8 @@
+ // arguments can be nullptr to skip printing
+ void common_perf_print(const struct llama_context * ctx, const struct common_sampler * gsmpl);
+ 
++common_reasoning_control_stats common_sampler_reasoning_stats(const struct common_sampler * gsmpl);
++
+ // get the underlying llama_sampler_chain
+ struct llama_sampler * common_sampler_get(const struct common_sampler * gsmpl);
+ 
+--- a/tests/test-reasoning-budget.cpp
++++ b/tests/test-reasoning-budget.cpp
+@@ -9,6 +9,7 @@
+ #endif
+ 
+ #include <cmath>
++#include <stdexcept>
+ #include <cstddef>
+ #include <cstdio>
+ #include <string>
+@@ -358,7 +359,284 @@
+     GGML_ASSERT(common_utf8_is_complete(std::string("hello\xC3\xA9", 7)));    // ASCII + complete 2-byte
+ }
+ 
+-int main(void) {
++// Experimental controls use the pinned small vocabulary fixture, no model
++// weights, CUDA inference, benchmark prompts or answer labels.
++static void test_reasoning_controls(const char * path) {
++    auto params = llama_model_default_params();
++    params.vocab_only = true;
++    auto * model = llama_model_load_from_file(path, params);
++    GGML_ASSERT(model != nullptr);
++    const auto * vocab = llama_model_get_vocab(model);
++    auto ids = [&](const std::string & text) { return common_tokenize(vocab, text, false, true); };
++    // The small fixture has chat boundary tags, not Bonsai-specific think tags.
++    // They exercise the same single-token state contract without model weights.
++    const auto start = ids("<|im_start|>");
++    const auto end = ids("<|im_end|>");
++    GGML_ASSERT(start.size() == 1 && end.size() == 1);
++    const auto marked = ids(" Wait").front();
++    const auto other = ids(" next").front();
++    GGML_ASSERT(marked != other && marked != end[0] && other != end[0]);
++    auto make = [&](float margin, int minimum, float penalty) {
++        auto * sampler = common_reasoning_budget_init(vocab, {start}, {end}, {other, end[0]}, INT32_MAX);
++        common_reasoning_budget_configure(sampler, margin, minimum, penalty, {marked, marked});
++        return sampler;
++    };
++    auto accept = [&](llama_sampler * sampler, const std::string & text) {
++        for (auto token : ids(text)) { llama_sampler_accept(sampler, token); }
++    };
++    auto candidates = [&]() {
++        return std::vector<llama_token_data>{{other, 10.0f, 0.0f}, {end[0], 9.95f, 0.0f}, {marked, 9.0f, 0.0f}};
++    };
++    auto apply = [&](llama_sampler * sampler, std::vector<llama_token_data> & data) {
++        llama_token_data_array array{data.data(), data.size(), -1, false};
++        llama_sampler_apply(sampler, &array);
++    };
++    // Disabled sampler is unchanged even at a favorable boundary.
++    auto * disabled = make(-1.0f, 0, 0.0f);
++    accept(disabled, "<|im_start|>Ready. ");
++    auto data = candidates();
++    apply(disabled, data);
++    GGML_ASSERT(data[0].logit == 10.0f && data[1].logit == 9.95f && data[2].logit == 9.0f);
++    GGML_ASSERT(!common_reasoning_budget_stats(disabled).enabled);
++    llama_sampler_free(disabled);
++
++    // Exact marker IDs are penalized once, only while COUNTING. Natural end,
++    // reset, re-arm, and original manual forcing preserve phase/priority.
++    auto * marker = make(-1.0f, 0, 0.5f);
++    data = candidates(); apply(marker, data);
++    GGML_ASSERT(data[2].logit == 9.0f);
++    accept(marker, "<|im_start|>");
++    data = candidates(); apply(marker, data);
++    GGML_ASSERT(data[2].logit == 8.5f && data[0].logit == 10.0f);
++    llama_sampler_accept(marker, marked);
++    GGML_ASSERT(common_reasoning_budget_stats(marker).marked_tokens == 1);
++    llama_sampler_accept(marker, end[0]);
++    data = candidates(); apply(marker, data);
++    GGML_ASSERT(data[2].logit == 9.0f);
++    accept(marker, "<|im_start|>");
++    GGML_ASSERT(common_reasoning_budget_force(marker));
++    data = candidates(); apply(marker, data);
++    GGML_ASSERT(data[0].logit == 10.0f && std::isinf(data[1].logit) && std::isinf(data[2].logit));
++    llama_sampler_reset(marker);
++    GGML_ASSERT(common_reasoning_budget_stats(marker).accepted_tokens == 0);
++    data = candidates(); apply(marker, data);
++    GGML_ASSERT(data[2].logit == 9.0f);
++    llama_sampler_free(marker);
++
++    // Minimum length and boundary state both gate stopping. A decimal does not
++    // become a sentence boundary merely because it contains a period.
++    auto * gate = make(0.1f, 1000, 0.0f);
++    accept(gate, "<|im_start|>Ready. ");
++    data = candidates(); apply(gate, data);
++    GGML_ASSERT(std::isfinite(data[0].logit));
++    common_reasoning_budget_configure(gate, 0.1f, 0, 0.0f, {});
++    data = candidates(); apply(gate, data);
++    GGML_ASSERT(std::isinf(data[0].logit) && std::isfinite(data[1].logit));
++    auto * checkpoint = llama_sampler_clone(gate);
++    llama_sampler_accept(gate, end[0]);
++    GGML_ASSERT(common_reasoning_budget_get_state(gate) == REASONING_BUDGET_DONE);
++    // MTP rollback after an apply-side decision, followed by matching replay.
++    llama_sampler_copy(checkpoint, gate);
++    llama_sampler_accept(gate, end[0]);
++    GGML_ASSERT(common_reasoning_budget_get_state(gate) == REASONING_BUDGET_DONE);
++    GGML_ASSERT(common_reasoning_budget_stats(gate).accepted_tokens == common_reasoning_budget_stats(checkpoint).accepted_tokens);
++    // Mismatching replay accepts a real continuation, clearing the boundary.
++    llama_sampler_copy(checkpoint, gate);
++    llama_sampler_accept(gate, other);
++    data = candidates(); apply(gate, data);
++    GGML_ASSERT(std::isfinite(data[0].logit));
++    llama_sampler_reset(gate);
++    accept(gate, "<|im_start|>3.5 ");
++    data = candidates(); apply(gate, data);
++    GGML_ASSERT(std::isfinite(data[0].logit));
++    llama_sampler_free(checkpoint);
++    llama_sampler_free(gate);
++
++    // Sparse checks use accepted generated tokens, not prefill or apply calls.
++    // Repeated apply and rejected speculative continuations consume no clock.
++    for (int interval : {64, 128}) {
++        auto * sparse = make(0.1f, 0, 0.0f);
++        common_reasoning_budget_configure(sparse, 0.1f, 0, 0.0f, {}, -1.0f, interval);
++        accept(sparse, "<|im_start|>Prefill ends. ");
++        common_reasoning_budget_generation_begin(sparse);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        // Find a single real whitespace token, preserving a sentence boundary.
++        const auto spaces = ids(" ");
++        GGML_ASSERT(spaces.size() == 1);
++        for (int i = 0; i < interval - 1; ++i) { llama_sampler_accept(sparse, spaces[0]); }
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        llama_sampler_accept(sparse, spaces[0]);
++        auto * saved = llama_sampler_clone(sparse);
++        for (int i = 0; i < 2; ++i) {
++            data = candidates(); apply(sparse, data);
++            GGML_ASSERT(std::isinf(data[0].logit));
++        }
++        // Commit an unsuccessful-margin check, then another full interval.
++        data = candidates(); data[1].logit = 0.0f; apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        llama_sampler_accept(sparse, spaces[0]);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        for (int i = 1; i < interval; ++i) { llama_sampler_accept(sparse, spaces[0]); }
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isinf(data[0].logit));
++        // Rollback restores the original eligible check; accepting its end ends
++        // reasoning, while accepting another token starts a fresh interval.
++        llama_sampler_copy(saved, sparse);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isinf(data[0].logit));
++        llama_sampler_accept(sparse, end[0]);
++        GGML_ASSERT(common_reasoning_budget_get_state(sparse) == REASONING_BUDGET_DONE);
++        llama_sampler_copy(saved, sparse);
++        llama_sampler_accept(sparse, other);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        // Generation begin resets only pacing, preserving actual boundary state.
++        accept(sparse, "Done. ");
++        common_reasoning_budget_generation_begin(sparse);
++        data = candidates(); apply(sparse, data);
++        GGML_ASSERT(std::isfinite(data[0].logit));
++        llama_sampler_free(saved);
++        llama_sampler_free(sparse);
++    }
++
++    // Evaluate the margin BEFORE penalties: a marker with raw logit10 versus
++    // end9.7 must not trigger threshold0.1, even if a0.5 penalty reverses it.
++    auto * combined = make(0.1f, 0, 0.5f);
++    accept(combined, "<|im_start|>Ready. ");
++    data = {{other, 9.0f, 0.0f}, {end[0], 9.7f, 0.0f}, {marked, 10.0f, 0.0f}};
++    apply(combined, data);
++    GGML_ASSERT(std::isfinite(data[0].logit) && data[2].logit == 9.5f);
++    llama_sampler_free(combined);
++
++    auto * invalid = common_reasoning_budget_init(vocab, {start}, {{other, end[0]}}, end, INT32_MAX);
++    bool rejected = false;
++    try { common_reasoning_budget_configure(invalid, 0.1f, 0, 0.0f, {}); }
++    catch (const std::invalid_argument &) { rejected = true; }
++    GGML_ASSERT(rejected);
++    llama_sampler_free(invalid);
++    // Rank/entropy policy: actual full vocabulary with hand-computed sparse
++    // distributions. No top-k approximation and no sentence-boundary gate.
++    auto rank_make = [&]() {
++        auto * sampler = common_reasoning_budget_init(vocab, {start}, {end}, {end[0]}, INT32_MAX);
++        common_reasoning_budget_configure(sampler, -1.0f, 64, 0.0f, {}, 0.8f);
++        return sampler;
++    };
++    auto full = [&]() {
++        std::vector<llama_token_data> values;
++        for (llama_token id = 0; id < llama_vocab_n_tokens(vocab); ++id) {
++            values.push_back({id, -INFINITY, 0.0f});
++        }
++        return values;
++    };
++    auto * ranked = rank_make();
++    data = full(); data[other].logit = 1; data[end[0]].logit = 0;
++    apply(ranked, data); // IDLE
++    GGML_ASSERT(data[other].logit == 1);
++    accept(ranked, "<|im_start|>");
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); // no generated reasoning yet
++    GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, other);
++    // Three nearly uniform logits: H near ln(3), step=2 gives threshold=0.
++    // The end token has rank=1 and must not stop yet.
++    data = full(); data[other].logit = 0.01f; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isfinite(data[other].logit));
++    auto * rank_checkpoint = llama_sampler_clone(ranked);
++    llama_sampler_accept(ranked, other);
++    // Step=3 gives floor(3*exp(-0.8*ln(3)))=1, so rank=1 now stops.
++    data = full(); data[other].logit = 0.01f; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isinf(data[other].logit) && data[end[0]].logit == 0);
++    GGML_ASSERT(common_reasoning_budget_get_state(ranked) == REASONING_BUDGET_COUNTING);
++    llama_sampler_accept(ranked, end[0]);
++    GGML_ASSERT(common_reasoning_budget_get_state(ranked) == REASONING_BUDGET_DONE);
++    // A discarded apply attempt must not end the checkpoint. Replay uses its
++    // accepted-step clock, not speculative evaluations or the old branch.
++    llama_sampler_copy(rank_checkpoint, ranked);
++    data = full(); data[other].logit = 0.01f; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isfinite(data[other].logit));
++    // Equal best logits share zero-based rank zero even at threshold zero.
++    data = full(); data[other].logit = 0; data[end[0]].logit = 0; data[marked].logit = 0;
++    apply(ranked, data);
++    GGML_ASSERT(std::isinf(data[other].logit) && data[end[0]].logit == 0);
++    // Nonfinite and truncated distributions must never create a decision.
++    data = full(); data[end[0]].logit = 0; data[other].logit = INFINITY;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == INFINITY);
++    data = full(); data[end[0]].logit = 0; data[other].logit = NAN;
++    apply(ranked, data); GGML_ASSERT(std::isnan(data[other].logit));
++    data = candidates(); apply(ranked, data); GGML_ASSERT(data[0].logit == 10);
++    // High full-vocabulary entropy suppresses rank=1 even after two steps.
++    data = full();
++    for (auto & candidate : data) { candidate.logit = 0; }
++    data[other].logit = 0.01f;
++    apply(ranked, data); GGML_ASSERT(std::isfinite(data[other].logit));
++    // Exclude prompt prefill from pacing, preserve active phase.
++    common_reasoning_budget_generation_begin(ranked);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, other);
++    apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    llama_sampler_accept(ranked, end[0]);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0); // DONE
++    llama_sampler_reset(ranked);
++    GGML_ASSERT(common_reasoning_budget_stats(ranked).accepted_tokens == 0);
++    // Actual byte tokens: incomplete euro sign blocks stopping across a clone;
++    // the completed codepoint permits it. Replaying the checkpoint must retain
++    // the pending lead byte rather than accepting an orphan continuation.
++    llama_token lead = LLAMA_TOKEN_NULL, middle = LLAMA_TOKEN_NULL, last = LLAMA_TOKEN_NULL;
++    llama_token long_partial = LLAMA_TOKEN_NULL;
++    for (llama_token id = 0; id < llama_vocab_n_tokens(vocab); ++id) {
++        const auto piece = common_token_to_piece(vocab, id, false);
++        if (piece == std::string("\xE2", 1)) { lead = id; }
++        if (piece == std::string("\x82", 1)) { middle = id; }
++        if (piece == std::string("\xAC", 1)) { last = id; }
++        if (piece.size() > 16 && !common_utf8_is_complete(piece)) { long_partial = id; }
++    }
++    GGML_ASSERT(lead != LLAMA_TOKEN_NULL && middle != LLAMA_TOKEN_NULL && last != LLAMA_TOKEN_NULL);
++    accept(ranked, "<|im_start|>");
++    llama_sampler_accept(ranked, lead);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_copy(ranked, rank_checkpoint);
++    llama_sampler_accept(ranked, middle);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, last);
++    apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    llama_sampler_copy(rank_checkpoint, ranked);
++    llama_sampler_accept(ranked, middle);
++    data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++    apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++    llama_sampler_accept(ranked, last);
++    apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    // If this vocabulary contains a merged long incomplete token, ensure its
++    // valid prefix does not leave a permanent sentinel after completion.
++    if (long_partial != LLAMA_TOKEN_NULL) {
++        llama_sampler_reset(ranked); accept(ranked, "<|im_start|>");
++        llama_sampler_accept(ranked, long_partial);
++        data = full(); data[end[0]].logit = 1; data[other].logit = 0;
++        apply(ranked, data); GGML_ASSERT(data[other].logit == 0);
++        // ASCII establishes a complete backend boundary even for malformed
++        // preceding bytes; this is boundary detection, not UTF-8 validation.
++        llama_sampler_accept(ranked, other);
++        apply(ranked, data); GGML_ASSERT(std::isinf(data[other].logit));
++    }
++    llama_sampler_free(rank_checkpoint);
++    llama_sampler_free(ranked);
++    llama_model_free(model);
++    printf("Experimental control vocabulary, phase, margin, clone/copy/replay tests passed\n");
++}
++
++int main(int argc, char ** argv) {
++    GGML_ASSERT(argc == 1 || argc == 2);
++    if (argc == 2) { test_reasoning_controls(argv[1]); }
++    else { printf("Experimental controls skipped: supply the pinned vocabulary fixture\n"); }
+     // Reasoning budget sampler tests
+     printf("Testing reasoning budget sampler... ");
+ 
+--- a/tools/server/server-context.cpp
++++ b/tools/server/server-context.cpp
+@@ -852,6 +852,12 @@
+     common_speculative_init_result_ptr spec_init;
+ 
+     common_context_seq_rm_type ctx_tgt_seq_rm_type = COMMON_CONTEXT_SEQ_RM_TYPE_NO;
++
++    bool target_rollback_needs_checkpoint(size_t rollback_tokens) const {
++        return rollback_tokens > 0 &&
++            (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
++             (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && rollback_tokens > llama_n_rs_seq(ctx_tgt)));
++    }
+     common_context_seq_rm_type ctx_dft_seq_rm_type = COMMON_CONTEXT_SEQ_RM_TYPE_NO;
+ 
+     common_speculative_ptr spec;
+@@ -1650,6 +1656,21 @@
+     }
+ 
+     bool launch_slot_with_task(server_slot & slot, server_task && task) {
++        // Raw per-token records are currently complete only for non-streaming
++        // responses. UTF-8 and chat-delta buffering can suppress stream records.
++        if (task.params.sampling.n_probs > 0 && task.params.stream) {
++            send_error(task, "Token probabilities require non-streaming responses in this instrumented backend", ERROR_TYPE_NOT_SUPPORTED);
++            return false;
++        }
++
++        // Speculative verification visits several prediction rows. A single final
++        // sampler distribution cannot describe all accepted tokens.
++        if (task.params.sampling.n_probs > 0 && task.params.post_sampling_probs &&
++                !params_base.speculative.types.empty()) {
++            send_error(task, "Post-sampling probabilities are unsupported with speculative decoding; request pre-sampling probabilities", ERROR_TYPE_NOT_SUPPORTED);
++            return false;
++        }
++
+         // process per-request lora adapters
+         if (!task.params.lora.empty()) {
+             auto task_loras = construct_lora_list(task.params.lora);
+@@ -1779,6 +1800,12 @@
+         }
+         slot.has_next_token = true;
+ 
++        // Preserve every counted token with its original bytes, including UTF-8
++        // fragments and stop/control tokens. Text buffering below is independent.
++        if (slot.task->params.sampling.n_probs > 0) {
++            slot.add_token(result);
++        }
++
+         // check if there is incomplete UTF-8 character at the end
+         bool incomplete = validate_utf8(slot.generated_text) < slot.generated_text.size();
+ 
+@@ -1810,7 +1837,9 @@
+                 result.text_to_send = "";
+             }
+ 
+-            slot.add_token(result);
++            if (slot.task->params.sampling.n_probs == 0) {
++                slot.add_token(result);
++            }
+             if (slot.task->params.stream) {
+                 send_partial_response(slot, result, false);
+             }
+@@ -2044,6 +2073,27 @@
+         } else {
+             res->content     = std::move(slot.generated_text);
+             res->tokens      = std::move(slot.generated_tokens);
++        }
++        const auto controls = common_sampler_reasoning_stats(slot.smpl.get());
++        if (controls.enabled) {
++            res->reasoning_control_stats = {
++                {"accepted_reasoning_tokens_including_prefill", controls.accepted_tokens},
++                {"boundary_positions", controls.boundary_positions},
++                {"accepted_marker_tokens", controls.marked_tokens},
++                {"notice", "Accepted tokens include supplied reasoning prefixes; apply attempts and discarded drafts are not emitted interventions"}
++            };
++        }
++        if (slot.task->params.completion_soft_checkpoint > 0) {
++            const int64_t threshold = slot.task->params.completion_soft_checkpoint;
++            const int64_t generated = slot.stats.n_gen;
++            res->completion_checkpoint_stats = {
++                {"threshold", threshold},
++                {"reached", generated >= threshold},
++                {"continued", generated > threshold},
++                {"generated_before_or_at_checkpoint", std::min(generated, threshold)},
++                {"generated_after_checkpoint", std::max(int64_t(0), generated - threshold)},
++                {"notice", "Observational same-live-request checkpoint; no pause, state serialization, re-prefill or sampler reset"}
++            };
+         }
+         res->stats           = slot.stats;
+         res->prompt          = slot.task->tokens.detokenize(ctx_tgt, true);
+@@ -2068,18 +2118,9 @@
+ 
+         // populate res.probs_output
+         if (slot.task->params.sampling.n_probs > 0) {
+-            if (!slot.task->params.stream && slot.stop == STOP_TYPE_WORD) {
+-                const llama_tokens stop_word_toks = common_tokenize(ctx_tgt, slot.stopping_word, false);
+-
+-                size_t safe_offset = std::min(slot.generated_token_probs.size(), stop_word_toks.size());
+-                res->probs_output = std::vector<completion_token_output>(
+-                        slot.generated_token_probs.begin(),
+-                        slot.generated_token_probs.end() - safe_offset);
+-            } else {
+-                res->probs_output = std::vector<completion_token_output>(
+-                        slot.generated_token_probs.begin(),
+-                        slot.generated_token_probs.end());
+-            }
++            // Match counted generation, not the text after stop-word filtering.
++            // Retokenizing a stop string cannot establish its generation boundary.
++            res->probs_output = slot.generated_token_probs;
+         }
+ 
+         res->generation_params = slot.task->params; // copy the parameters
+@@ -2990,9 +3031,7 @@
+             }
+ 
+             if (!draft.empty()) {
+-                const bool use_ckpt_tgt =
+-                    ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
+-                   (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && draft.size() > llama_n_rs_seq(ctx_tgt));
++                const bool use_ckpt_tgt = target_rollback_needs_checkpoint(draft.size());
+ 
+                 const bool use_ckpt_dft =
+                    (ctx_dft_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && draft.size() > llama_n_rs_seq(ctx_dft));
+@@ -3835,6 +3874,16 @@
+                 return;
+             }
+ 
++            // The pinned speculative sampler uses absolute batch indices. Reject
++            // probabilities and experimental controls for sub-batches until fixed.
++            const auto & sampling = slot.task->params.sampling;
++            if (off != 0 && (sampling.n_probs > 0 || sampling.reasoning_end_margin >= 0.0f || sampling.reasoning_marker_penalty > 0.0f || sampling.reasoning_rank_entropy_lambda >= 0.0f)) {
++                send_error(slot, "Speculative probabilities and reasoning controls require an unsplit verification batch", ERROR_TYPE_NOT_SUPPORTED);
++                slot.release();
++                return;
++            }
++            std::vector<completion_token_output> accepted_token_probs;
++
+             // save the original draft size
+             const size_t n_draft = slot.spec_draft.size();
+ 
+@@ -3842,19 +3891,25 @@
+ 
+             // verify and try to accept the draft
+             {
+-                common_sampler_ptr smpl_save(common_sampler_clone(slot.smpl.get()));
++                // Verification returns at least one token, so a rejection can
++                // roll back at most n_draft tokens. Save the sampler before
++                // sampling only when that bound can require checkpoint replay.
++                common_sampler_ptr smpl_save;
++                if (target_rollback_needs_checkpoint(n_draft)) {
++                    smpl_save.reset(common_sampler_clone(slot.smpl.get()));
++                }
+ 
+                 GGML_ASSERT(slot.spec_i_batch.size() == n_draft + 1);
++                // Preserve prediction-row indices, not pointers into the logits buffer.
++                const auto probability_indices = slot.task->params.sampling.n_probs > 0
++                    ? slot.spec_i_batch : std::vector<int32_t>{};
+                 auto accepted = common_sampler_sample_and_accept_n(slot.smpl.get(), slot.ctx_tgt, slot.spec_i_batch, slot.spec_draft);
+                 slot.spec_i_batch.clear();
+ 
+-                GGML_ASSERT(accepted.size() >= 1);
+-
+-                const uint32_t n_rollback = slot.spec_draft.size() + 1 - accepted.size();
+-
+-                const bool use_ckpt_tgt =
+-                    ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_FULL ||
+-                    (ctx_tgt_seq_rm_type == COMMON_CONTEXT_SEQ_RM_TYPE_RS && n_rollback > llama_n_rs_seq(ctx_tgt));
++                GGML_ASSERT(!accepted.empty() && accepted.size() <= n_draft + 1);
++
++                const size_t n_rollback = n_draft + 1 - accepted.size();
++                const bool use_ckpt_tgt = target_rollback_needs_checkpoint(n_rollback);
+ 
+                 // check for partial draft acceptance
+                 if (n_rollback > 0) {
+@@ -3880,6 +3935,7 @@
+                         slot.mem.seq_rm(slot.id, ckpt.pos_max + 1, -1);
+ 
+                         slot.prompt.tokens.keep_first(ckpt.n_tokens);
++                        GGML_ASSERT(smpl_save != nullptr);
+                         common_sampler_copy(smpl_save.get(), slot.smpl.get());
+ 
+                         return;
+@@ -3888,6 +3944,21 @@
+ 
+                 if (trace > 0) {
+                     SLT_INF(slot, "accepted %2zu/%2zu draft tokens\n", accepted.size() - 1, n_draft);
++                }
++
++                // Capture only the pass that will emit tokens. A checkpoint replay
++                // returned above; its discarded predictions must not enter the API.
++                // set_logits copies raw logits before applying the sampling chain.
++                // Include the target bonus token and use its own prediction row.
++                if (slot.task->params.sampling.n_probs > 0) {
++                    accepted_token_probs.reserve(accepted.size());
++                    for (size_t i = 0; i < accepted.size(); ++i) {
++                        completion_token_output result;
++                        result.tok = accepted[i];
++                        result.prob = 0.0f;
++                        populate_token_probs(slot, result, false, params_base.special, probability_indices.at(i));
++                        accepted_token_probs.push_back(std::move(result));
++                    }
+                 }
+ 
+                 common_speculative_accept(spec.get(), slot.id, accepted.size() - 1);
+@@ -3927,13 +3998,14 @@
+             slot.mem.seq_rm(slot.id, slot.prompt.tokens.pos_next(), -1);
+ 
+             for (size_t i = 0; i < ids.size(); ++i) {
+-                completion_token_output result;
++                completion_token_output result = accepted_token_probs.empty()
++                    ? completion_token_output{} : std::move(accepted_token_probs.at(i));
+ 
+                 result.tok          = ids[i];
+                 result.text_to_send = common_token_to_piece(slot.ctx_tgt, result.tok, accept_special_token(slot, result.tok));
+-                result.prob         = 1.0f; // set later
+-
+-                // TODO: set result.probs
++                if (accepted_token_probs.empty()) {
++                    result.prob = 1.0f; // Probability reporting was not requested.
++                }
+ 
+                 slot.stats.n_gen += 1;
+ 
+--- a/tools/server/server-schema.cpp
++++ b/tools/server/server-schema.cpp
+@@ -41,6 +41,10 @@
+         ->set_hard_limits(-1, INT32_MAX)
+         ->set_desc("Interval in seconds between SSE comment pings emitted while the stream stays silent, -1 disables pings"));
+ 
++    add((new field_num("completion_soft_checkpoint", params.completion_soft_checkpoint))
++        ->set_hard_limits(0, INT32_MAX)
++        ->set_desc("Observational accepted-completion checkpoint; 0 disables, does not pause or change n_predict"));
++
+     add((new field_num("n_predict", params.n_predict))
+         ->set_hard_limits(-1, INT32_MAX)
+         ->add_alias("max_completion_tokens")
+@@ -377,6 +381,23 @@
+             }
+         }));
+ 
++    add((new field_num("reasoning_rank_entropy_lambda", params.sampling.reasoning_rank_entropy_lambda))
++        ->set_hard_limits(-1.0, 2.0)
++        ->set_desc("Experimental raw full-vocabulary rank/entropy stopping (-1 disables; research lambda 0.8)"));
++
++    add((new field_num("reasoning_end_margin", params.sampling.reasoning_end_margin))
++        ->set_hard_limits(-1.0, 20.0)
++        ->set_desc("Experimental raw end-logit margin at sentence boundaries (-1 disables)"));
++    add((new field_num("reasoning_end_min_tokens", params.sampling.reasoning_end_min_tokens))
++        ->set_hard_limits(0, INT32_MAX)
++        ->set_desc("Minimum accepted reasoning tokens before experimental margin stopping"));
++    add((new field_num("reasoning_end_check_interval", params.sampling.reasoning_end_check_interval))
++        ->set_hard_limits(0, INT32_MAX)
++        ->set_desc("Generated accepted reasoning tokens between eligible boundary checks; 0 checks every boundary"));
++    add((new field_num("reasoning_marker_penalty", params.sampling.reasoning_marker_penalty))
++        ->set_hard_limits(0.0, 2.0)
++        ->set_desc("Experimental single-token hesitation penalty inside reasoning only (0 disables)"));
++
+     add((new field_bool("reasoning_control", params.sampling.reasoning_control))
+         ->set_desc("Create the budget sampler on demand so reasoning can be ended at runtime"));
+ 
+--- a/tools/server/server-task.cpp
++++ b/tools/server/server-task.cpp
+@@ -65,6 +65,7 @@
+             {"mirostat_eta",              sampling.mirostat_eta},
+             {"adaptive_target",           sampling.adaptive_target},
+             {"adaptive_decay",            sampling.adaptive_decay},
++            {"completion_soft_checkpoint", completion_soft_checkpoint},
+             {"max_tokens",                n_predict},
+             {"n_predict",                 n_predict}, // TODO: deduplicate?
+             {"n_keep",                    n_keep},
+@@ -82,6 +83,11 @@
+             {"timings_per_token",         timings_per_token},
+             {"post_sampling_probs",       post_sampling_probs},
+             {"backend_sampling",          sampling.backend_sampling},
++            {"reasoning_rank_entropy_lambda", sampling.reasoning_rank_entropy_lambda},
++            {"reasoning_end_margin",      sampling.reasoning_end_margin},
++            {"reasoning_end_min_tokens",  sampling.reasoning_end_min_tokens},
++            {"reasoning_end_check_interval", sampling.reasoning_end_check_interval},
++            {"reasoning_marker_penalty",  sampling.reasoning_marker_penalty},
+             {"lora",                      lora},
+         };
+     }
+@@ -119,6 +125,7 @@
+         {"adaptive_target",           sampling.adaptive_target},
+         {"adaptive_decay",            sampling.adaptive_decay},
+         {"stop",                      antiprompt},
++        {"completion_soft_checkpoint", completion_soft_checkpoint},
+         {"max_tokens",                n_predict},
+         {"n_predict",                 n_predict}, // TODO: deduplicate?
+         {"n_keep",                    n_keep},
+@@ -141,6 +148,11 @@
+         {"timings_per_token",         timings_per_token},
+         {"post_sampling_probs",       post_sampling_probs},
+         {"backend_sampling",          sampling.backend_sampling},
++        {"reasoning_rank_entropy_lambda", sampling.reasoning_rank_entropy_lambda},
++            {"reasoning_end_margin",      sampling.reasoning_end_margin},
++        {"reasoning_end_min_tokens",  sampling.reasoning_end_min_tokens},
++        {"reasoning_end_check_interval", sampling.reasoning_end_check_interval},
++        {"reasoning_marker_penalty",  sampling.reasoning_marker_penalty},
+         {"lora",                      lora},
+     };
+ }
+@@ -319,19 +331,30 @@
+ //
+ json server_task_result_cmpl_final::to_json() {
+     GGML_ASSERT(is_updated && "update() must be called before to_json()");
++    auto with_controls = [&](json result) {
++        // Streaming formats may return arrays of protocol events. Non-streaming
++        // native/OpenAI objects expose these accepted-token counters directly.
++        if (!reasoning_control_stats.is_null() && result.is_object()) {
++            result["reasoning_control_stats"] = reasoning_control_stats;
++        }
++        if (!completion_checkpoint_stats.is_null() && result.is_object()) {
++            result["completion_checkpoint_stats"] = completion_checkpoint_stats;
++        }
++        return result;
++    };
+     switch (res_type) {
+         case TASK_RESPONSE_TYPE_NONE:
+-            return to_json_non_oaicompat();
++            return with_controls(to_json_non_oaicompat());
+         case TASK_RESPONSE_TYPE_OAI_CMPL:
+-            return to_json_oaicompat();
++            return with_controls(to_json_oaicompat());
+         case TASK_RESPONSE_TYPE_OAI_CHAT:
+-            return stream ? to_json_oaicompat_chat_stream() : to_json_oaicompat_chat();
++            return with_controls(stream ? to_json_oaicompat_chat_stream() : to_json_oaicompat_chat());
+         case TASK_RESPONSE_TYPE_OAI_RESP:
+-            return stream ? to_json_oaicompat_resp_stream() : to_json_oaicompat_resp();
++            return with_controls(stream ? to_json_oaicompat_resp_stream() : to_json_oaicompat_resp());
+         case TASK_RESPONSE_TYPE_OAI_ASR:
+-            return to_json_oaicompat_asr();
++            return with_controls(to_json_oaicompat_asr());
+         case TASK_RESPONSE_TYPE_ANTHROPIC:
+-            return stream ? to_json_anthropic_stream() : to_json_anthropic();
++            return with_controls(stream ? to_json_anthropic_stream() : to_json_anthropic());
+         default:
+             GGML_ASSERT(false && "Invalid task_response_type");
+     }
+--- a/tools/server/server-task.h
++++ b/tools/server/server-task.h
+@@ -59,6 +59,7 @@
+     int32_t n_keep    =  0; // number of tokens to keep from initial prompt
+     int32_t n_discard =  0; // number of tokens after n_keep that may be discarded when shifting context, 0 defaults to half
+     int32_t n_predict = -1; // new tokens to predict
++    int32_t completion_soft_checkpoint = 0; // observational only; never stops or resets generation
+     int32_t n_indent  =  0; // minimum line indentation for the generated text in number of whitespace characters
+     int32_t n_cmpl    =  1; // number of completions to generate from this prompt
+ 
+@@ -339,6 +340,8 @@
+     std::vector<completion_token_output> probs_output;
+     std::vector<std::string>  response_fields;
+ 
++    json completion_checkpoint_stats = nullptr;
++    json reasoning_control_stats = nullptr; // accepted-token diagnostics, opt-in only
+     task_params generation_params;
+ 
+     // response formatting

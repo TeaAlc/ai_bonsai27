@@ -1,0 +1,38 @@
+{
+  "scope": "Fresh launch through run.sh. Functional checks without a performance claim.",
+  "image_id": "sha256:0d21cc9a03416f23907a470c0699048225d490ea7e60527053fdb1782325bdb6",
+  "source_commit": "b7ccd9ecbd896de4cf5c10ed85e1d24c3ce9092c",
+  "started_at": "2026-12-01T15:20:36.638022+00:00",
+  "health": {
+    "localhost_ipv4": "ok",
+    "localhost_ipv6": "ok",
+    "host_ipv4": "ok"
+  },
+  "text": {
+    "chat_pass": true,
+    "long_context_pass": true,
+    "context_window": 32000,
+    "api_prompt_tokens": 15009
+  },
+  "image_answers": {
+    "red-square": "Red square",
+    "blue-circle": "blue circle"
+  },
+  "mtp_depth": 2,
+  "cache_type": "q8_0",
+  "raw_checksums": {
+    "results/bonsai-inference-20261201/final-qa/image-id.txt": "defe41e132089171eac9f31c5afed72ae522afeacbf7a74f18c61bf48430d7d5",
+    "results/bonsai-inference-20261201/final-qa/identity.json": "d2a0dba6c3a48d336698a876457c6dad184161e8383f338ee31af0cb51526394",
+    "results/bonsai-inference-20261201/final-qa/startup.log": "80e67cbdf6ef3d049e80716c71a91da8f91a6d317755d844893a0192dd68243f",
+    "results/bonsai-inference-20261201/final-qa/network.log": "6a09a6ea7cb7bde10c846783dacdf9a91da1863f31231edb5c1c96db16571d6a",
+    "results/bonsai-inference-20261201/final-qa/server.log": "3aa4c454078a5bae5e9862bd9659cc6c511850fc1430dd562bd176e4ae3855d0",
+    "results/bonsai-inference-20261201/final-qa/api-test-summary.json": "c2c0ba5452fd301ed97389e89f68025efd67eae7f92b55d7ca872f1bb3b67fd8",
+    "results/bonsai-inference-20261201/final-qa/models.json": "47b56097a3114e96713e8c4b2b43c1200625d90bcd06214a3dc614affd1a36ee",
+    "results/bonsai-inference-20261201/final-qa/chat.json": "00dcc342baa6d416ccb3ff0bdca62cd75c7150db40a303f203bf2edd7d9bf4f0",
+    "results/bonsai-inference-20261201/final-qa/context-16k.json": "dcf337a072a68d463370c879d5a4f972a0ca49e5a6d0c358eaf9a22367919e3d",
+    "results/bonsai-inference-20261201/final-qa/vision/summary.json": "586fc4b98e06532dcf9133055af8fa02ec3e46beb592228ae070ec80a8140731",
+    "results/bonsai-inference-20261201/final-qa/vision-stages.log": "b85081c0830f6397be0ea0e719c50c541977ee936d97d4b04ec56ad00bf1564f",
+    "results/bonsai-inference-20261201/final-qa.log": "03ec3b953e7ffa3ce64803d90768295a10e6c6ca9c543ed2e4e880c2bfdaa62a",
+    "results/bonsai-inference-20261130/verify-selected.sh": "6d13718835fd162eb0021a8b801cb8a418deb629efe152f3d4ed58aa4aa75fbf"
+  }
+}

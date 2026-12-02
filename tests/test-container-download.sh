@@ -10,6 +10,8 @@ cleanup() {
 }
 trap cleanup EXIT
 image=${BONSAI_IMAGE:-localhost/bonsai2-27b:latest}
+model_file=$(podman run --pull=never --rm --entrypoint bash "$image" -ec \
+    'source /opt/bonsai/download-models.sh; printf "%s\n" "$MODEL_FILE"')
 mkdir "$work/models"
 # Only the transfer is replaced. The image's real PID 1, CUDA preflight,
 # model helper, shared-cache directory lock, and signal forwarding remain active.
@@ -33,6 +35,7 @@ else
     gpu_args=(--device nvidia.com/gpu=all)
 fi
 podman run -d --name "$container" "${gpu_args[@]}" \
+    -e BONSAI_IMAGE_ENABLED=0 \
     -v "$work/models:/models:rw" -v "$work/curl:/usr/local/bin/curl:ro" \
     --security-opt label=disable "$image" >/dev/null
 for ((attempt=0;attempt<100;attempt++)); do
@@ -43,12 +46,12 @@ done
 podman stop --time 5 "$container" >/dev/null
 exit_code=$(podman inspect --format '{{.State.ExitCode}}' "$container")
 [[ "$exit_code" == 143 ]] || { echo "Error: stop required forced kill (exit $exit_code)." >&2; exit 1; }
-[[ ! -d "$work/models/Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf.lock.d" ]]
-[[ -s "$work/models/Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf.part" ]]
+[[ ! -d "$work/models/$model_file.lock.d" ]]
+[[ -s "$work/models/$model_file.part" ]]
 podman rm "$container" >/dev/null
 # A read-only cache must fail before any transfer, with a bounded diagnostic.
 mkdir "$work/read-only"
-if podman run --rm "${gpu_args[@]}" --security-opt label=disable \
+if podman run --rm "${gpu_args[@]}" --security-opt label=disable -e BONSAI_IMAGE_ENABLED=0 \
     -v "$work/read-only:/models:ro" -v "$work/curl:/usr/local/bin/curl:ro" \
     "$image" > "$work/read-only.log" 2>&1; then exit 1; fi
 [[ $(< "$work/read-only.log") == *'Check write access'* ]]

@@ -10,6 +10,13 @@ import re
 import subprocess
 from pathlib import Path
 
+# Keep archived Bonsai 2 evidence auditable after migrating the runtime pins.
+ARCHIVED_MODEL_SHA = {
+    'ptq1_0': '1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685',
+    'pq2_0': '78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847',
+}
+ARCHIVED_VISION_SHA = 'e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7'
+
 
 def audit(directory):
     root = Path(directory)
@@ -35,12 +42,16 @@ def audit(directory):
         raise ValueError('Unsupported model variant in test evidence')
     # Use shared pins for the identified variant; never accept an arbitrary hash.
     pins = Path(__file__).resolve().parents[1] / 'data/models/download.sh'
-    expected_hashes = subprocess.check_output([
-        'bash', '-c', 'set -e; source "$1"; printf "%s\\n" "$MODEL_SHA" "$VISION_SHA"',
+    model_sha, vision_sha, vision_file = subprocess.check_output([
+        'bash', '-c', 'set -e; source "$1"; printf "%s\\n" "$MODEL_SHA" "$VISION_SHA" "$VISION_FILE"',
         'qa-model-pins', str(pins),
     ], env=dict(os.environ, BONSAI_MODEL_VARIANT=model_variant), text=True).splitlines()
-    image_pin_matches = identity.get('model_pin_sha256') in (None, expected_hashes[0])
-    image_pin_matches = image_pin_matches and small.get('model_pin_sha256') in (None, expected_hashes[0])
+    observed_hashes = [line.split()[0] for line in identity['model_hashes']]
+    if observed_hashes == [ARCHIVED_MODEL_SHA[model_variant], ARCHIVED_VISION_SHA]:
+        model_sha, vision_sha = observed_hashes
+        vision_file = 'Ternary-Bonsai-2-27B-mmproj-BF16.gguf'
+    image_pin_matches = all(record.get('model_pin_sha256') in (None, model_sha)
+                            for record in (identity, small))
     if read('server-log')['sha256'] != hashlib.sha256(log_bytes).hexdigest():
         raise ValueError('server log does not belong to this evidence set')
     models = read('models')
@@ -63,12 +74,12 @@ def audit(directory):
         'no_cuda_init_error': 'failed to initialize CUDA' not in log,
         'context_16k': identity['context'] == 16384 and read('props')['default_generation_settings']['n_ctx'] == 16384,
         'context_env_8k': small['context'] == 8192 and props8['default_generation_settings']['n_ctx'] == 8192,
-        'pinned_models': image_pin_matches and [line.split()[0] for line in identity['model_hashes']] == expected_hashes,
+        'pinned_models': image_pin_matches and observed_hashes == [model_sha, vision_sha],
         'api_model': any(item['id'] == 'bonsai2-27b' for item in models['data']),
         'api_chat': chat['choices'][0]['message']['content'].strip() == '42',
         'api_long_context': read('api-test-summary')['long_context_pass'] and read('context-16k')['usage']['prompt_tokens'] >= 14900,
         'vision_cpu_backend': 'CLIP using CPU backend' in log,
-        'vision_bf16_projector': 'Ternary-Bonsai-2-27B-mmproj-BF16.gguf' in log,
+        'vision_bf16_projector': vision_file in log,
         'vision_api_pass': len(vision) == 2 and all(item['passed'] for item in vision),
         'mtp_api_drafting': any(item.get('timings', {}).get('draft_n', 0) > 0 and 0 <= item['timings'].get('draft_n_accepted', -1) <= item['timings']['draft_n'] for item in coding),
         'coding_all_pass': len(coding) == 3 and all(item['passed'] for item in coding),

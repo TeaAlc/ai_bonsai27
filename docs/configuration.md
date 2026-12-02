@@ -22,7 +22,7 @@ variables are listed separately below and forwarded by the script.
 | `BONSAI_DOWNLOAD_WAIT_SECONDS` | `600` | Shared-cache lock wait, integer 1–86400 seconds |
 | `BONSAI_DOWNLOAD_TIMEOUT` | `3600` | Per-attempt HTTP limit, integer 1–86400 seconds |
 
-`BONSAI_CTX_SIZE` must be a decimal integer from 512 to 262144. Leading zeros are normalized; oversized integers are rejected before arithmetic. The upper bound follows the model's supported context and does not guarantee available VRAM. `BONSAI_REASONING_EFFORT` accepts `low`, `medium`, or `xhigh` (default: `medium`). The official model default is `xhigh`; `medium` gives shorter reasoning. The model accepts `low` but it may behave much like `xhigh`; `high` is invalid and can cause an HTTP 500. Larger contexts need more VRAM. A 128k allocation/startup check passed on the Ada host, but filled-window performance and recall have not been validated. See the [official model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf) and [known issues](https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/blob/main/KNOWN_ISSUES.md).
+`BONSAI_CTX_SIZE` must be a decimal integer from 512 to 262144. Leading zeros are normalized and oversized integers are rejected before arithmetic. Larger contexts need more VRAM. `BONSAI_REASONING_EFFORT` accepts `medium` (project default), `xhigh` (model default), and `low` for compatibility. Bonsai 2.5 officially supports `medium` and `xhigh`. When given `low`, it behaves close to `xhigh`. Startup rejects `high`. The earlier 128K Ada startup check used Bonsai 2. [Official Bonsai 2.5 model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/28a7093cc25bc151cc2b284c5570f12ce343fdcf/README.md)
 
 Optional positional arguments passed to `run.sh` are forwarded to `llama-server`, for example `./run.sh --log-verbose`. Additional server flags can override the defaults, so preserve the GPU-only language-model and CPU vision settings. `BONSAI_BASE_URL` configures request scripts; it does not change the container binding. `BONSAI_GPU_BACKEND` is forwarded when supplied and validated against the detected device; `BONSAI_MODEL` and `BONSAI_MMPROJ` are container entrypoint settings and are not forwarded from the host environment by `run.sh`. For status and logs, use `podman ps` and `podman logs -f bonsai2-27b`.
 
@@ -30,9 +30,9 @@ Optional positional arguments passed to `run.sh` are forwarded to `llama-server`
 
 | Variable | Default | Scope / purpose |
 | --- | --- | --- |
-| `BONSAI_MODEL` | `/models/Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf` | Container LLM path |
+| `BONSAI_MODEL` | `/models/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf` | Container LLM path |
 | `BONSAI_MODEL_VARIANT` | `ptq1_0`; `pq2_0` in the optional PQ2 image | Pinned download profile baked into the image; also selects host `download_models.sh` / `prepare.sh` artifacts |
-| `BONSAI_MMPROJ` | `/models/Ternary-Bonsai-2-27B-mmproj-BF16.gguf` | Container vision-projector path |
+| `BONSAI_MMPROJ` | `/models/Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf` | Container vision-projector path |
 | `NVIDIA_DRIVER_CAPABILITIES` | `compute,utility` | NVIDIA runtime; keep CUDA compute enabled |
 | `GGML_CUDA_BATCH_INVARIANT` | `1` | Container CUDA batch invariance |
 | `BONSAI_BASE_URL` | `http://localhost:8080` | Request/test client endpoint; does not publish ports |

@@ -1,0 +1,441 @@
+{
+  "control_sha256": "0ab2df9b287fee06ee3b9a85be0b3f53ef3294a6de5a58455015049f48343429",
+  "candidate_sha256": "ec65b6a79d523104fa8f07c478ce9ca108f9e697281b2bbc421aaee111a39bd1",
+  "repetitions": 2,
+  "groups": {
+    "control": {
+      "decode": [
+        {
+          "prefill": 101.3708436154518,
+          "decode": 52.38459380997345,
+          "ttft": 0.213908297,
+          "e2e": 3.8509012814999997
+        },
+        {
+          "prefill": 98.38032425577313,
+          "decode": 49.574709516792666,
+          "ttft": 0.2310149405,
+          "e2e": 4.0731101679999995
+        }
+      ],
+      "prefill-30400": [
+        {
+          "prefill": 584.0129535893466,
+          "decode": 36.55638822884299,
+          "ttft": 52.102203873,
+          "e2e": 55.412449465
+        },
+        {
+          "prefill": 596.0489678900814,
+          "decode": 36.19894340968319,
+          "ttft": 51.051837831,
+          "e2e": 54.394788552
+        }
+      ],
+      "prefill-4096": [
+        {
+          "prefill": 672.8015791375908,
+          "decode": 59.883825378765195,
+          "ttft": 6.119845544,
+          "e2e": 8.14824877
+        },
+        {
+          "prefill": 710.0000241614009,
+          "decode": 61.69605489128346,
+          "ttft": 5.802796637,
+          "e2e": 7.800218436
+        }
+      ]
+    },
+    "contender": {
+      "decode": [
+        {
+          "prefill": 108.59493850254182,
+          "decode": 45.38413817985546,
+          "ttft": 0.2066375505,
+          "e2e": 4.420985857
+        },
+        {
+          "prefill": 102.22363506594643,
+          "decode": 46.33475919780632,
+          "ttft": 0.2176171385,
+          "e2e": 4.340761681
+        }
+      ],
+      "prefill-30400": [
+        {
+          "prefill": 612.5807086262095,
+          "decode": 37.60034008109243,
+          "ttft": 49.677489749,
+          "e2e": 52.895629149
+        },
+        {
+          "prefill": 578.2236457805063,
+          "decode": 35.32221744123521,
+          "ttft": 52.62592121,
+          "e2e": 56.052730175
+        }
+      ],
+      "prefill-4096": [
+        {
+          "prefill": 693.6176052759448,
+          "decode": 60.10678314901408,
+          "ttft": 5.936297109,
+          "e2e": 7.962098813
+        },
+        {
+          "prefill": 690.4834794190942,
+          "decode": 59.90281994979947,
+          "ttft": 5.963147266,
+          "e2e": 8.112700945
+        }
+      ]
+    }
+  },
+  "checked_case_ids": [
+    "decode-2",
+    "decode-3",
+    "decode-4",
+    "decode-5",
+    "decode-6",
+    "decode-7",
+    "prefill-30400-2",
+    "prefill-4096-2",
+    "prefill-4096-3",
+    "prefill-4096-4"
+  ],
+  "variant_commit": "ed8b78b955b9a17d8fc60883de9b1ae3ba7bfeea",
+  "image": "sha256:fe61080bb090da31cdbf8be8b7100e1a5bf3a14f0cd0b247216cc061634d9b34",
+  "vision": {
+    "candidate_sha256": "252d0a756eed17040cfd8a0db76d8857f0e7d47fd69d69ef94631cf15b315ad3",
+    "reference_sha256": "b64c52a684d89c871bd2e5dde3961c9e45bb9e0c61222cef8bc0fbd8198e00d2",
+    "peak_global_mib": 9984.0,
+    "peak_process_mib": 6368.1640625,
+    "same_greedy_outputs_and_counts": true,
+    "candidate": {
+      "prefill": {
+        "median": 121.46454960784965,
+        "min": 120.5534600445319,
+        "max": 123.56974595527434,
+        "block_medians": [
+          123.56974595527434,
+          120.5534600445319,
+          121.46454960784965
+        ]
+      },
+      "decode": {
+        "median": 50.05679777730042,
+        "min": 49.184957400198655,
+        "max": 50.127088762019035,
+        "block_medians": [
+          49.184957400198655,
+          50.05679777730042,
+          50.127088762019035
+        ]
+      },
+      "first_generated_delta": {
+        "median": 1.455814857,
+        "min": 1.4313498345000002,
+        "max": 1.464677607,
+        "block_medians": [
+          1.4313498345000002,
+          1.464677607,
+          1.455814857
+        ]
+      },
+      "first_visible_delta": {
+        "median": 2.9786397585,
+        "min": 2.9688022949999997,
+        "max": 2.9941017844999998,
+        "block_medians": [
+          2.9786397585,
+          2.9688022949999997,
+          2.9941017844999998
+        ]
+      },
+      "done": {
+        "median": 3.0260243635000004,
+        "min": 3.017115693,
+        "max": 3.0394838125,
+        "block_medians": [
+          3.0260243635000004,
+          3.017115693,
+          3.0394838125
+        ]
+      },
+      "image_preprocess": {
+        "median": 0.001716,
+        "min": 0.0011359999999999999,
+        "max": 0.001779,
+        "block_medians": [
+          0.001779,
+          0.0011359999999999999,
+          0.001716
+        ]
+      },
+      "vision_encoder": {
+        "median": 0.970776,
+        "min": 0.9397075,
+        "max": 0.985808,
+        "block_medians": [
+          0.9397075,
+          0.985808,
+          0.970776
+        ]
+      }
+    },
+    "reference": {
+      "prefill": {
+        "median": 120.25375944353497,
+        "min": 113.98685130619968,
+        "max": 127.54772004831645,
+        "block_medians": [
+          120.25375944353497,
+          127.54772004831645,
+          113.98685130619968
+        ]
+      },
+      "decode": {
+        "median": 53.74840404448203,
+        "min": 53.69052328663899,
+        "max": 54.63262734560119,
+        "block_medians": [
+          53.69052328663899,
+          53.74840404448203,
+          54.63262734560119
+        ]
+      },
+      "first_generated_delta": {
+        "median": 1.46866955,
+        "min": 1.3842751180000001,
+        "max": 1.5643013265,
+        "block_medians": [
+          1.46866955,
+          1.3842751180000001,
+          1.5643013265
+        ]
+      },
+      "first_visible_delta": {
+        "median": 2.8574287565,
+        "min": 2.7732848755,
+        "max": 2.9361819144999997,
+        "block_medians": [
+          2.8574287565,
+          2.7732848755,
+          2.9361819144999997
+        ]
+      },
+      "done": {
+        "median": 2.901853696,
+        "min": 2.813919087,
+        "max": 2.979661096,
+        "block_medians": [
+          2.901853696,
+          2.813919087,
+          2.979661096
+        ]
+      }
+    }
+  },
+  "numerical_manifest_sha256": "2f8dc567a4565b555a4507d51c08473dcf59178ac1ddafd036565cf3a0bd70ff",
+  "cuda_profile": {
+    "image": "sha256:fe61080bb090da31cdbf8be8b7100e1a5bf3a14f0cd0b247216cc061634d9b34",
+    "scope": "One decoded stream under CUPTI after two excluded warmups. This is diagnostic timing, independent of the unprofiled performance screen.",
+    "trace_sha256": "7c545d2bd850571ce3a500bd6ce17a806f76eda08c741de9f245430766eeff27",
+    "attribution_sha256": "5db45e607b7d4dc5a60c88193e5bfd846f50aefe07d1bceb4c83870f4bfef5cc",
+    "requests": {
+      "decode-2": {
+        "wall_ms": 4214.421,
+        "summed_gpu_ms": 3827.203,
+        "kernel_families": {
+          "ptq-mmvq": {
+            "count": 38236,
+            "sum_ms": 2796.285,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              120,
+              126,
+              162
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 37294,
+            "gpu_share": 0.73063
+          },
+          "other": {
+            "count": 80690,
+            "sum_ms": 593.93,
+            "under_5us": 50469,
+            "under_5us_sum_ms": 128.357,
+            "registers_per_thread": [
+              16,
+              18,
+              20,
+              25,
+              26,
+              30,
+              34,
+              36,
+              38,
+              40,
+              48,
+              54,
+              56,
+              63,
+              64,
+              72,
+              80
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 73221,
+            "gpu_share": 0.15519
+          },
+          "fwht": {
+            "count": 31728,
+            "sum_ms": 209.451,
+            "under_5us": 14055,
+            "under_5us_sum_ms": 41.878,
+            "registers_per_thread": [
+              16,
+              17,
+              22,
+              42
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 29952,
+            "gpu_share": 0.05473
+          },
+          "gdn": {
+            "count": 4560,
+            "sum_ms": 91.503,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              60
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 4464,
+            "gpu_share": 0.02391
+          },
+          "flash-attention": {
+            "count": 1710,
+            "sum_ms": 58.364,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              255
+            ],
+            "max_local_bytes": 63307776,
+            "graph_records": 1489,
+            "gpu_share": 0.01525
+          },
+          "copy": {
+            "count": 19950,
+            "sum_ms": 57.495,
+            "under_5us": 19949,
+            "under_5us_sum_ms": 57.263,
+            "registers_per_thread": [
+              34
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 19345,
+            "gpu_share": 0.01502
+          },
+          "activation-quantize": {
+            "count": 5127,
+            "sum_ms": 20.176,
+            "under_5us": 3548,
+            "under_5us_sum_ms": 10.909,
+            "registers_per_thread": [
+              24,
+              33,
+              40
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 3079,
+            "gpu_share": 0.00527
+          }
+        },
+        "runtime_syncs": {
+          "cudaStreamSynchronize_v3020": {
+            "count": 8333,
+            "sum_ms": 3684.026,
+            "under_5us": 5294,
+            "under_5us_sum_ms": 3.019,
+            "registers_per_thread": [
+              0
+            ],
+            "max_local_bytes": 0,
+            "graph_records": 0
+          }
+        },
+        "top_kernels": [
+          {
+            "kernel": "void mul_mat_vec_ptq1_0_pt<3, 2, false, false>",
+            "count": 37694,
+            "sum_ms": 2655.378,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              162
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 37293
+          },
+          {
+            "kernel": "void fwht_quantize_q8_1<1024, 256, (ggml_cuda_q8_1_layout)2, float, true>",
+            "count": 24603,
+            "sum_ms": 147.893,
+            "under_5us": 8483,
+            "under_5us_sum_ms": 33.356,
+            "registers_per_thread": [
+              42
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 23902
+          },
+          {
+            "kernel": "void concat_non_cont<unsigned int, 0>",
+            "count": 4512,
+            "sum_ms": 144.321,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              38
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 4464
+          },
+          {
+            "kernel": "void mul_mat_vec_ptq1_0_pt<1, 4, false, false>",
+            "count": 415,
+            "sum_ms": 130.993,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              126
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 1
+          },
+          {
+            "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+            "count": 4560,
+            "sum_ms": 91.503,
+            "under_5us": 0,
+            "under_5us_sum_ms": 0.0,
+            "registers_per_thread": [
+              60
+            ],
+            "max_local_bytes": 57278464,
+            "graph_records": 4464
+          }
+        ]
+      }
+    }
+  },
+  "global_peak_mib": {
+    "control": 9920.0,
+    "contender": 10002.0
+  }
+}

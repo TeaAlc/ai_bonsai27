@@ -52,6 +52,26 @@ Ternary-Bonsai-2-27B-mmproj-BF16.gguf
         path.write_text(json.dumps({'run_id':metadata['run_id'],'image_id':metadata['image_id'],'recorded_at':'2026-09-30T00:01:00+00:00','data':data}))
 
     def test_valid(self):self.assertTrue(all(qa.audit(self.root).values()))
+
+    def test_bonsai_25_variant_pins(self):
+        path = self.root / 'server.log'
+        log = path.read_text().replace('Ternary-Bonsai-2-27B-mmproj-BF16.gguf',
+                                       'Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf')
+        path.write_text(log)
+        self.write('server-log', {'sha256': hashlib.sha256(log.encode()).hexdigest()})
+        for variant, name, checksum in (
+            ('ptq1_0', 'PTQ1_0', 'e0fc5f3d47b9c926d52677d303b19df356a2376614b3e1cb9973865fc04ca431'),
+            ('pq2_0', 'PQ2_0', 'ededc9fc0a8a6a8dd30914d107b2d2ce7674d789f1d05a1a481f240609aa6c23'),
+        ):
+            with self.subTest(variant=variant):
+                for directory, identity in ((self.root, self.identity), (self.root / 'context-8192', self.small)):
+                    identity['model_variant'] = variant
+                    identity['model_pin_sha256'] = checksum
+                    identity['model_hashes'] = [f'{checksum}  /models/Ternary-Bonsai-2.5-27B-{name}-mtp.gguf',
+                                                identity['model_hashes'][1]]
+                    (directory / 'identity.json').write_text(json.dumps(identity))
+                self.assertTrue(all(qa.audit(self.root).values()))
+
     def test_pq2_variant_pins(self):
         checksum = '78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847'
         for identity in (self.identity, self.small):

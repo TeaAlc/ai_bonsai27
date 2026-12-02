@@ -1,26 +1,22 @@
 #!/usr/bin/env bash
 # Shared, pinned model artifacts for host preparation and container startup.
-readonly VISION_REVISION=b072e1d3b35a0a630cece372c2127528e0994386
 readonly BACKEND_REPO=https://huggingface.co/sudoingx/Ternary-Bonsai-2-27B-PTQ1_0-MTP-GGUF/resolve/f04a3bd22b7b482675663e99efaba6719347b419
-# An explicit PQ2_0 image uses the equivalent unmodified Bonsai body with MTP.
 # Keep bundle downloads independent of the selected language-model repository.
+readonly MODEL_REVISION=28a7093cc25bc151cc2b284c5570f12ce343fdcf
+readonly MODEL_REPO=https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/resolve/$MODEL_REVISION
 case "${BONSAI_MODEL_VARIANT:-ptq1_0}" in
     ptq1_0)
-        readonly MODEL_REVISION=f04a3bd22b7b482675663e99efaba6719347b419
-        readonly MODEL_REPO=$BACKEND_REPO
-        readonly MODEL_FILE=Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf
-        readonly MODEL_SHA=1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685
+        readonly MODEL_FILE=Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf
+        readonly MODEL_SHA=e0fc5f3d47b9c926d52677d303b19df356a2376614b3e1cb9973865fc04ca431
         ;;
     pq2_0)
-        readonly MODEL_REVISION=5edf5f552d45e40b81f0255a8bb443af35850722
-        readonly MODEL_REPO=https://huggingface.co/decent-jawfish/bonsai-2-27b-mtp/resolve/$MODEL_REVISION
-        readonly MODEL_FILE=Bonsai-2-27B-PQ2_0-MTP.gguf
-        readonly MODEL_SHA=78df4279d40ebebdccfd2dae0e9d4847afee52e94f48f3542ae9437220dbd847
+        readonly MODEL_FILE=Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf
+        readonly MODEL_SHA=ededc9fc0a8a6a8dd30914d107b2d2ce7674d789f1d05a1a481f240609aa6c23
         ;;
     *) echo 'Error: BONSAI_MODEL_VARIANT must be ptq1_0 or pq2_0.' >&2; return 2 ;;
 esac
-readonly VISION_REPO=https://huggingface.co/prism-ml/Ternary-Bonsai-2-27B-gguf/resolve/$VISION_REVISION
-readonly VISION_FILE=Ternary-Bonsai-2-27B-mmproj-BF16.gguf
+readonly VISION_REPO=$MODEL_REPO
+readonly VISION_FILE=Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf
 readonly VISION_SHA=e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7
 
 # Standalone download tests also use this helper without the script logger.

@@ -11,8 +11,8 @@ def deduplicate(root):
     # Keep distinct versions and every backend's original search path. Never
     # apply this transformation to the verified source bundles on the host.
     groups = {}
-    for backend in ('ampere-ada', 'blackwell', 'ada-source', 'blackwell-source'):
-        for path in sorted((root / backend / 'lib').glob('*.so*')):
+    for lib in sorted([*root.glob('*/lib'), *root.glob('experimental/*/lib')]):
+        for path in sorted(lib.glob('*.so*')):
             if path.is_file() and not path.is_symlink():
                 groups.setdefault((path.stat().st_size, path.stat().st_mode), []).append(path)
     saved = 0

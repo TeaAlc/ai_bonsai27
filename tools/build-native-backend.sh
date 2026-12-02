@@ -3,9 +3,9 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 export TMPDIR=${TMPDIR:-/tmp/bonsai27}
-profile=${1:?Expected ada, blackwell or ada-reasoning}
+profile=${1:?Expected ada, blackwell, ada-reasoning or bonsai-inference}
 shift
-case "$profile" in ada|blackwell|ada-reasoning) ;; *) echo 'Error: unknown backend profile.' >&2; exit 2 ;; esac
+case "$profile" in ada|blackwell|ada-reasoning|bonsai-inference) ;; *) echo 'Error: unknown backend profile.' >&2; exit 2 ;; esac
 source data/logging.sh
 bonsai_init_logging "$profile-build"
 source tools/project.sh
@@ -15,6 +15,12 @@ lock_project
 profile_snapshot=$(mktemp -d "$TMPDIR/backend-tools.XXXXXX")
 cp tools/compile-backend.sh tools/package-backend.py tools/backend_profile.py tools/backend-profiles.json tools/check-build-cuda.py tools/verify-source.py tools/verify-backend.py tools/apply-backend-patches.py tools/blackwell-mtp-probabilities.patch tools/blackwell-mtp-probabilities-utf8.patch tools/native-build-mode.py tools/blackwell-reasoning-controls.patch "$profile_snapshot/"
 trap 'rm -rf -- "$profile_snapshot"' EXIT
+if [[ "$profile" == bonsai-inference ]]; then
+    patch_files=$(python3 -B "$profile_snapshot/backend_profile.py" "$profile" patch-files)
+    while IFS= read -r patch_file; do
+        cp "tools/$patch_file" "$profile_snapshot/"
+    done <<< "$patch_files"
+fi
 # Load fixed inputs from the shared, allowlisted profile.
 revision=$(python3 -B "$profile_snapshot/backend_profile.py" "$profile" source_revision)
 source_sha=$(python3 -B "$profile_snapshot/backend_profile.py" "$profile" source_sha256)
@@ -45,8 +51,8 @@ elif [[ "$profile" != ada ]] && (( $# == 2 )) && [[ "$1" == --resume ]]; then
 else
     if [[ "$profile" == blackwell ]]; then
         echo 'Usage: build-blackwell-backend.sh [--mtp-probabilities | --reasoning-controls] [--resume <temporary-build-directory>]' >&2
-    elif [[ "$profile" == ada-reasoning ]]; then
-        echo 'Usage: build-ada-reasoning-backend.sh [--resume <temporary-build-directory>]' >&2
+    elif [[ "$profile" == ada-reasoning || "$profile" == bonsai-inference ]]; then
+        echo "Usage: build-$profile-backend.sh [--resume <temporary-build-directory>]" >&2
     else
         echo 'Usage: build-ada-backend.sh' >&2
     fi
@@ -100,6 +106,12 @@ if [[ "$reasoning_controls" == true ]]; then
     bonsai_step source-patch "Applying experimental phase-aware reasoning controls and MTP instrumentation."
     python3 -B "$profile_snapshot/apply-backend-patches.py" "$work" "$profile" reasoning-controls
 fi
+if [[ "$profile" == bonsai-inference ]]; then
+    patches=$(python3 -B "$profile_snapshot/backend_profile.py" "$profile" patch-names)
+    mapfile -t required_patches <<< "$patches"
+    bonsai_step source-patch "Applying the pinned Bonsai-Inference source patches."
+    python3 -B "$profile_snapshot/apply-backend-patches.py" "$work" "$profile" "${required_patches[@]}"
+fi
 # GPU injection supplies the real driver for preflight and linker dependency
 # resolution. CUDA SDK import stubs are never packaged in the runtime.
 # This command compiles only; image creation stays in image_build.sh.
@@ -136,4 +148,8 @@ else
     [[ ! -d "$runtime.previous" ]] || mv -- "$runtime.previous" "$runtime"
     exit 2
 fi
-printf 'Backend prepared. Build the image with ./image_build.sh --%s-source.\n' "$profile"
+if [[ "$profile" == bonsai-inference ]]; then
+    printf 'Backend prepared. Run ./image_build.sh, then ./run.sh --experimental to select it on SM120.\n'
+else
+    printf 'Backend prepared. Build the image with ./image_build.sh --%s-source.\n' "$profile"
+fi

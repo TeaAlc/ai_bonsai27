@@ -1,0 +1,597 @@
+{
+  "image": "sha256:0d21cc9a03416f23907a470c0699048225d490ea7e60527053fdb1782325bdb6",
+  "scope": "Warmed CUPTI diagnostic with 2 excluded requests per shape. Kernel time sums can overlap. Prefill cut at first generated SSE; decode ends at [DONE].",
+  "trace_sha256": "8dcaf0ebf4db55568d57c2052de10ba358cf3290075baea375742b54610a90d3",
+  "attribution_sha256": "8d28d901d19376eefab5203a6cc24404541ac48b9cf312a756c1f685585b46e0",
+  "requests": {
+    "decode-2": {
+      "wall_ms": 4015.102,
+      "summed_gpu_ms": 3686.446,
+      "kernel_families": {
+        "ptq-mmvq": {
+          "count": 38236,
+          "sum_ms": 2607.029,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            120,
+            126,
+            168
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 37294,
+          "gpu_share": 0.70719
+        },
+        "other": {
+          "count": 80690,
+          "sum_ms": 616.805,
+          "under_5us": 49501,
+          "under_5us_sum_ms": 129.263,
+          "registers_per_thread": [
+            16,
+            18,
+            20,
+            25,
+            26,
+            30,
+            34,
+            36,
+            38,
+            40,
+            48,
+            54,
+            56,
+            63,
+            64,
+            72,
+            80
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 73221,
+          "gpu_share": 0.16732
+        },
+        "fwht": {
+          "count": 31728,
+          "sum_ms": 223.565,
+          "under_5us": 12945,
+          "under_5us_sum_ms": 38.174,
+          "registers_per_thread": [
+            16,
+            17,
+            22,
+            42
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 29952,
+          "gpu_share": 0.06065
+        },
+        "gdn": {
+          "count": 4560,
+          "sum_ms": 96.022,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 4464,
+          "gpu_share": 0.02605
+        },
+        "copy": {
+          "count": 19950,
+          "sum_ms": 61.152,
+          "under_5us": 19947,
+          "under_5us_sum_ms": 60.905,
+          "registers_per_thread": [
+            34
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 19345,
+          "gpu_share": 0.01659
+        },
+        "flash-attention": {
+          "count": 1710,
+          "sum_ms": 60.202,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 63307776,
+          "graph_records": 1489,
+          "gpu_share": 0.01633
+        },
+        "activation-quantize": {
+          "count": 5127,
+          "sum_ms": 21.669,
+          "under_5us": 2876,
+          "under_5us_sum_ms": 8.128,
+          "registers_per_thread": [
+            24,
+            33,
+            40
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 3079,
+          "gpu_share": 0.00588
+        }
+      },
+      "runtime_syncs": {
+        "cudaStreamSynchronize_v3020": {
+          "count": 8332,
+          "sum_ms": 3492.319,
+          "under_5us": 5275,
+          "under_5us_sum_ms": 2.976,
+          "registers_per_thread": [
+            0
+          ],
+          "max_local_bytes": 0,
+          "graph_records": 0
+        }
+      },
+      "top_kernels": [
+        {
+          "kernel": "void mul_mat_vec_ptq1_0_pt<3, 4, false, false>",
+          "count": 37694,
+          "sum_ms": 2466.999,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            168
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 37293
+        },
+        {
+          "kernel": "void fwht_quantize_q8_1<1024, 256, (ggml_cuda_q8_1_layout)2, float, true>",
+          "count": 24603,
+          "sum_ms": 159.59,
+          "under_5us": 7394,
+          "under_5us_sum_ms": 29.359,
+          "registers_per_thread": [
+            42
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 23902
+        },
+        {
+          "kernel": "void concat_non_cont<unsigned int, 0>",
+          "count": 4512,
+          "sum_ms": 155.013,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            38
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 4464
+        },
+        {
+          "kernel": "void mul_mat_vec_ptq1_0_pt<1, 4, false, false>",
+          "count": 415,
+          "sum_ms": 130.76,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            126
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 1
+        },
+        {
+          "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+          "count": 4560,
+          "sum_ms": 96.022,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 4464
+        }
+      ]
+    },
+    "prefill-4096-2": {
+      "wall_ms": 6015.022,
+      "summed_gpu_ms": 5515.912,
+      "kernel_families": {
+        "mmq": {
+          "count": 5654,
+          "sum_ms": 3643.486,
+          "under_5us": 243,
+          "under_5us_sum_ms": 0.894,
+          "registers_per_thread": [
+            38,
+            118,
+            158,
+            196,
+            208,
+            255
+          ],
+          "max_local_bytes": 64815104,
+          "graph_records": 0,
+          "gpu_share": 0.66054
+        },
+        "gdn": {
+          "count": 480,
+          "sum_ms": 793.876,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.14392
+        },
+        "other": {
+          "count": 9827,
+          "sum_ms": 522.117,
+          "under_5us": 2316,
+          "under_5us_sum_ms": 5.848,
+          "registers_per_thread": [
+            18,
+            20,
+            25,
+            30,
+            34,
+            36,
+            38,
+            40,
+            46,
+            80,
+            88,
+            124
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.09466
+        },
+        "flash-attention": {
+          "count": 338,
+          "sum_ms": 188.213,
+          "under_5us": 16,
+          "under_5us_sum_ms": 0.047,
+          "registers_per_thread": [
+            38,
+            40,
+            255
+          ],
+          "max_local_bytes": 63307776,
+          "graph_records": 0,
+          "gpu_share": 0.03412
+        },
+        "fwht": {
+          "count": 3257,
+          "sum_ms": 152.693,
+          "under_5us": 691,
+          "under_5us_sum_ms": 1.959,
+          "registers_per_thread": [
+            16,
+            17,
+            18,
+            22,
+            42
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.02768
+        },
+        "activation-quantize": {
+          "count": 4032,
+          "sum_ms": 112.886,
+          "under_5us": 411,
+          "under_5us_sum_ms": 0.912,
+          "registers_per_thread": [
+            22,
+            24,
+            33,
+            40
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.02047
+        },
+        "copy": {
+          "count": 2089,
+          "sum_ms": 73.161,
+          "under_5us": 1504,
+          "under_5us_sum_ms": 4.491,
+          "registers_per_thread": [
+            34
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.01326
+        },
+        "ptq-mmvq": {
+          "count": 401,
+          "sum_ms": 29.481,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            126,
+            166
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.00534
+        }
+      },
+      "runtime_syncs": {
+        "cudaStreamSynchronize_v3020": {
+          "count": 4699,
+          "sum_ms": 5161.098,
+          "under_5us": 4489,
+          "under_5us_sum_ms": 1.379,
+          "registers_per_thread": [
+            0
+          ],
+          "max_local_bytes": 0,
+          "graph_records": 0
+        }
+      },
+      "top_kernels": [
+        {
+          "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+          "count": 3200,
+          "sum_ms": 3482.468,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+          "count": 480,
+          "sum_ms": 793.876,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void flash_attn_ext_f16<256, 256, 8, 8, false, false, (ggml_type)8>",
+          "count": 153,
+          "sum_ms": 178.077,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void unary_gated_op_kernel<&_INTERNAL_8a657c8f_8_unary_cu_eb6d5366::op_silu, float>",
+          "count": 1129,
+          "sum_ms": 144.784,
+          "under_5us": 195,
+          "under_5us_sum_ms": 0.492,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void fwht_cuda_block<1024, 256, float, true>",
+          "count": 2304,
+          "sum_ms": 142.907,
+          "under_5us": 192,
+          "under_5us_sum_ms": 0.594,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        }
+      ]
+    },
+    "prefill-30400-2": {
+      "wall_ms": 49884.329,
+      "summed_gpu_ms": 48248.361,
+      "kernel_families": {
+        "mmq": {
+          "count": 37325,
+          "sum_ms": 27121.778,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            104,
+            118,
+            127,
+            255
+          ],
+          "max_local_bytes": 64815104,
+          "graph_records": 0,
+          "gpu_share": 0.56213
+        },
+        "flash-attention": {
+          "count": 2072,
+          "sum_ms": 8658.028,
+          "under_5us": 15,
+          "under_5us_sum_ms": 0.067,
+          "registers_per_thread": [
+            38,
+            40,
+            255
+          ],
+          "max_local_bytes": 63307776,
+          "graph_records": 0,
+          "gpu_share": 0.17945
+        },
+        "gdn": {
+          "count": 2928,
+          "sum_ms": 5995.644,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.12427
+        },
+        "other": {
+          "count": 60464,
+          "sum_ms": 3902.379,
+          "under_5us": 9268,
+          "under_5us_sum_ms": 24.305,
+          "registers_per_thread": [
+            18,
+            20,
+            25,
+            30,
+            34,
+            36,
+            38,
+            40,
+            46,
+            88
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.08088
+        },
+        "fwht": {
+          "count": 19883,
+          "sum_ms": 1153.915,
+          "under_5us": 802,
+          "under_5us_sum_ms": 2.94,
+          "registers_per_thread": [
+            16,
+            17,
+            18,
+            22,
+            42
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.02392
+        },
+        "activation-quantize": {
+          "count": 26674,
+          "sum_ms": 842.941,
+          "under_5us": 8,
+          "under_5us_sum_ms": 0.034,
+          "registers_per_thread": [
+            22,
+            33,
+            40
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.01747
+        },
+        "copy": {
+          "count": 12748,
+          "sum_ms": 544.66,
+          "under_5us": 8847,
+          "under_5us_sum_ms": 27.744,
+          "registers_per_thread": [
+            34
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.01129
+        },
+        "ptq-mmvq": {
+          "count": 401,
+          "sum_ms": 29.015,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            126,
+            166
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0,
+          "gpu_share": 0.0006
+        }
+      },
+      "runtime_syncs": {
+        "cudaStreamSynchronize_v3020": {
+          "count": 32946,
+          "sum_ms": 44967.053,
+          "under_5us": 31639,
+          "under_5us_sum_ms": 7.421,
+          "registers_per_thread": [
+            0
+          ],
+          "max_local_bytes": 0,
+          "graph_records": 0
+        }
+      },
+      "top_kernels": [
+        {
+          "kernel": "void mul_mat_q<(ggml_type)143, 128, false>",
+          "count": 23600,
+          "sum_ms": 26028.187,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void flash_attn_ext_f16<256, 256, 8, 8, false, false, (ggml_type)8>",
+          "count": 1020,
+          "sum_ms": 8589.351,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            255
+          ],
+          "max_local_bytes": 58785792,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void gated_delta_net_cuda<128, false, true, true, false>",
+          "count": 2928,
+          "sum_ms": 5995.644,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            60
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void unary_gated_op_kernel<&_INTERNAL_8a657c8f_8_unary_cu_eb6d5366::op_silu, float>",
+          "count": 6892,
+          "sum_ms": 1101.956,
+          "under_5us": 112,
+          "under_5us_sum_ms": 0.192,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        },
+        {
+          "kernel": "void fwht_cuda_block<1024, 256, float, true>",
+          "count": 15360,
+          "sum_ms": 1081.182,
+          "under_5us": 0,
+          "under_5us_sum_ms": 0.0,
+          "registers_per_thread": [
+            18
+          ],
+          "max_local_bytes": 57278464,
+          "graph_records": 0
+        }
+      ]
+    }
+  }
+}

@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory(prefix='prepare-test.',dir='/tmp/bonsai27') as 
     for name in ('data/logging.sh','prepare.sh','download_models.sh','tools/project.sh','tools/backend-artifacts.sh','tools/verify-backend.py','data/models/download.sh'):
         destination=repo/name;destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(PROJECT/name,destination)
     cache=root/'cache';cache.mkdir()
-    for name in ('Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf','Bonsai-2-27B-PQ2_0-MTP.gguf','Ternary-Bonsai-2-27B-mmproj-BF16.gguf'):(cache/name).write_text('existing fixture')
+    for name in ('Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf','Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf','Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf'):(cache/name).write_text('existing fixture')
     archive_dir=root/'archives';archive_dir.mkdir()
     pins=(repo/'tools/backend-artifacts.sh').read_text()
     for backend,prefix in [('blackwell','BLACKWELL'),('ampere-ada','AMPERE_ADA')]:

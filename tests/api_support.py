@@ -63,9 +63,11 @@ def identity():
         return record
     labels = info['Config']['Labels']
     environment = dict(value.split('=', 1) for value in info['Config'].get('Env', []))
-    model = environment.get('BONSAI_MODEL', '/models/Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf')
-    vision = environment.get('BONSAI_MMPROJ', '/models/Ternary-Bonsai-2-27B-mmproj-BF16.gguf')
-    hashes = subprocess.check_output(['podman', 'exec', CONTAINER, 'sha256sum', model, vision], text=True)
+    hashes = subprocess.check_output([
+        'podman', 'exec', CONTAINER, 'bash', '-ec',
+        'source /opt/bonsai/download-models.sh; '
+        'sha256sum "${BONSAI_MODEL:-/models/$MODEL_FILE}" "${BONSAI_MMPROJ:-/models/$VISION_FILE}"',
+    ], text=True)
     capability = subprocess.check_output(['podman', 'exec', CONTAINER, 'bash', '-c', 'source /opt/bonsai/detect-gpu.sh; query_cuda_capability'], text=True).strip()
     smi = '/usr/lib/wsl/lib/nvidia-smi' if Path('/usr/lib/wsl/lib/nvidia-smi').exists() else shutil.which('nvidia-smi')
     inventory = None

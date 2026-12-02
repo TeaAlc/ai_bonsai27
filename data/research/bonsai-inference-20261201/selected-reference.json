@@ -1,0 +1,46 @@
+{
+  "protocol": "llm-engine-reference-v1",
+  "selected_engine": "P01",
+  "decision": "User selected P01 after reviewing the completed measurements.",
+  "automatic_screen_passed": false,
+  "source_commit": "3fb2ef4397c824fc9b5537a7bd714cdc816cf692",
+  "image_id": "sha256:6e368e0761d7abd4c548d99707e4080ee75916b0291425dd4ba8f0bc5ff69efa",
+  "measured_build_receipt_sha256": "73c82633c6c779c5049b93a54e9f95eb461e6261750572fb4726959cf295c829",
+  "text": {
+    "results": "results/bonsai-inference-next-round/P01",
+    "evidence_index_sha256": "036b0e56a5b69f591f89b9716e2337230019ba04a2b3b7bd0e6c511f915d20f9"
+  },
+  "vision": {
+    "results": "results/bonsai-inference-next-round/P01-vision",
+    "evidence_index_sha256": "5272aaa0f06756df0086187e5009a8528835004d3262a361f7f347804ce52e92"
+  },
+  "previous_engine": {
+    "name": "E00",
+    "image_id": "sha256:0d21cc9a03416f23907a470c0699048225d490ea7e60527053fdb1782325bdb6",
+    "text_results": "results/bonsai-inference-20261130/E00",
+    "vision_results": "results/bonsai-inference-20261130/E00-vision"
+  },
+  "llama_cpp_comparison": {
+    "text_results": "results/llm-engine-reference-v1-llama-cpp-20261130",
+    "vision_results": "results/bonsai-inference-20261130/reference-vision"
+  },
+  "activation_check": {
+    "results": "results/bonsai-inference-next-round/P01-selected-qa",
+    "checks": [
+      "text",
+      "long_context",
+      "red_square",
+      "blue_circle",
+      "localhost_ipv4",
+      "localhost_ipv6",
+      "non_loopback_ipv4"
+    ],
+    "files_sha256": {
+      "identity.json": "c5c136dffdab6d878abd35a95eecf885a1e29299ce1bd8370da0634ff97ee618",
+      "api-test-summary.json": "214713c36fef726ceb1369ae004492551cbdae99d79ff1ba098948801b72f0be",
+      "vision/summary.json": "f93ad59ea89cdd84507369877ce19ba049ad05e85eafe2d4ed06015648a92d5c",
+      "qualification.log": "16d946ec013fb1f7b02fce29af52838c974a5c39250757857532d3c91b3d1edc",
+      "server.log": "6657eafee017efb97afb4ec893d356027097e575964da7f7f3d8add4529a6d0f"
+    }
+  }
+}

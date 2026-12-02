@@ -1,0 +1,242 @@
+{
+  "experiment": "E08",
+  "base_commit": "2c91dd4",
+  "variant_commit": "adae937b7886cc463b18f28290d97918c2fcc072",
+  "control_runtime_commit": "b7ccd9ecbd896de4cf5c10ed85e1d24c3ce9092c",
+  "host": "WSL2, RTX 5070 Ti Laptop GPU, SM120, driver 617.14",
+  "review": "Sol 6.2 Medium, complete",
+  "correctness": "bitwise equal in the isolated CUDA benchmark",
+  "decision": "Qualify for runtime screening",
+  "raw_directory": "results/bonsai-inference-20261201/E08",
+  "raw_sha256": {
+    "bench": "be1ca0977be907abcf77be5f7598f5ca133749d725d5cc43fa933f3b2c037179",
+    "build.log": "f151c51dcaed2706903ceaaff540d5b85fd9545a667634b476c577618e69c8c4",
+    "build.sha256": "a52937752542076a34d97d0eca9e7e598cab7583d3b3ff3fc767079357488eec",
+    "environment.txt": "2b21858bfe34fd4e3fc9311a5be628ca9249ec27b6f90f74898a7e46f0205e4f",
+    "forward.csv": "372baa493d63d8ea7011a3ab06143a99be64197871f43a34788fafab02aaea5c",
+    "forward.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "recurrence.cuh": "9794c6a3a8b3c6e206933c73911c1192e4260dc58d00de3efb33aab9692ab4e6",
+    "reverse.csv": "73308160c04ba6ccb3a6773c0ac213680336132ee4e10f085f35b14b3dae9648",
+    "reverse.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source.sha256": "cac9a9263efb470f11826b60fd42bb1768a16981bad833b5b2c9a019327b7172",
+    "telemetry.csv": "20b30186eb109ac9e5d0f7106b944d8ddbfd4a9b07ee91ad93b34bcdb854bde9"
+  },
+  "orders": {
+    "forward": {
+      "exact_checks": [
+        [
+          "direct",
+          "2",
+          "12288",
+          "1572864"
+        ],
+        [
+          "direct",
+          "32",
+          "196608",
+          "2359296"
+        ],
+        [
+          "graph",
+          "32",
+          "196608",
+          "2359296"
+        ],
+        [
+          "direct",
+          "176",
+          "1081344",
+          "2359296"
+        ],
+        [
+          "graph",
+          "176",
+          "1081344",
+          "2359296"
+        ],
+        [
+          "direct",
+          "512",
+          "3145728",
+          "2359296"
+        ],
+        [
+          "graph",
+          "512",
+          "3145728",
+          "2359296"
+        ]
+      ],
+      "shapes": {
+        "32": {
+          "baseline_us": {
+            "median": 83.4744,
+            "min": 74.5184,
+            "max": 86.29759999999999,
+            "n": 12
+          },
+          "variant_us": {
+            "median": 71.9092,
+            "min": 63.8192,
+            "max": 74.0,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": -0.1425326310741169,
+            "min": -0.15430933955263437,
+            "max": -0.1382504985575712,
+            "n": 12
+          }
+        },
+        "176": {
+          "baseline_us": {
+            "median": 460.5028,
+            "min": 448.1752,
+            "max": 485.39835000000005,
+            "n": 12
+          },
+          "variant_us": {
+            "median": 388.18399999999997,
+            "min": 374.3704,
+            "max": 420.204,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": -0.15062490875360995,
+            "min": -0.18841568544819987,
+            "max": -0.06690506770980442,
+            "n": 12
+          }
+        },
+        "512": {
+          "baseline_us": {
+            "median": 1822.070375,
+            "min": 1679.7321,
+            "max": 2315.3041000000003,
+            "n": 12
+          },
+          "variant_us": {
+            "median": 1457.6132,
+            "min": 1295.44795,
+            "max": 1754.3000000000002,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": -0.21109461145558384,
+            "min": -0.26136958783809316,
+            "max": -0.170852082529242,
+            "n": 12
+          }
+        }
+      }
+    },
+    "reverse": {
+      "exact_checks": [
+        [
+          "direct",
+          "2",
+          "12288",
+          "1572864"
+        ],
+        [
+          "direct",
+          "512",
+          "3145728",
+          "2359296"
+        ],
+        [
+          "graph",
+          "512",
+          "3145728",
+          "2359296"
+        ],
+        [
+          "direct",
+          "176",
+          "1081344",
+          "2359296"
+        ],
+        [
+          "graph",
+          "176",
+          "1081344",
+          "2359296"
+        ],
+        [
+          "direct",
+          "32",
+          "196608",
+          "2359296"
+        ],
+        [
+          "graph",
+          "32",
+          "196608",
+          "2359296"
+        ]
+      ],
+      "shapes": {
+        "512": {
+          "baseline_us": {
+            "median": 1588.3700250000002,
+            "min": 1476.0376,
+            "max": 2109.9351,
+            "n": 12
+          },
+          "variant_us": {
+            "median": 1277.136,
+            "min": 1162.14475,
+            "max": 1745.48475,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": -0.21330923899092302,
+            "min": -0.25377555393483386,
+            "max": -0.14875981434780416,
+            "n": 12
+          }
+        },
+        "176": {
+          "baseline_us": {
+            "median": 477.504,
+            "min": 461.356,
+            "max": 516.4584,
+            "n": 12
+          },
+          "variant_us": {
+            "median": 406.63239999999996,
+            "min": 401.0912,
+            "max": 460.4128,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": -0.14347797236547205,
+            "min": -0.19941672303532132,
+            "max": -0.06670634927461683,
+            "n": 12
+          }
+        },
+        "32": {
+          "baseline_us": {
+            "median": 101.4868,
+            "min": 71.0856,
+            "max": 118.1072,
+            "n": 12
+          },
+          "variant_us": {
+            "median": 88.9144,
+            "min": 61.5744,
+            "max": 98.4624,
+            "n": 12
+          },
+          "paired_fraction": {
+            "median": -0.12786211849996826,
+            "min": -0.21900114405163762,
+            "max": -0.10525523622421495,
+            "n": 12
+          }
+        }
+      }
+    }
+  }
+}

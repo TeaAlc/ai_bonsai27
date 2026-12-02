@@ -201,5 +201,168 @@
     "required_source_patches": [
       "reasoning-controls"
     ]
+  },
+  "bonsai-inference": {
+    "base": "blackwell",
+    "optional_source_patches": {
+      "vision-timings": {
+        "file": "bonsai-inference-vision-timings.patch",
+        "sha256": "56c6377ce35605068bfd21b5fd8f1650d85720e06142f10bb19fc3c24c5717d3",
+        "source_files": {
+          "tools/server/server.cpp": {
+            "before": "2833d9d237e77a70a75736426f11432b964bc66f8e85c5751451f77444338703",
+            "after": "ef21ad9184c2e8bfad81d49c97df83f0a4522013f9475a214ef9f8a482f18c45"
+          },
+          "tools/mtmd/mtmd.cpp": {
+            "before": "9300de0676f5a3100ab67b0194e4999a57b217d12ef5c0c933069d7bf9592925",
+            "after": "81762861e110538934842fb49c04beaf4fbd23b6538424d50cd92a2891ffbd97"
+          }
+        }
+      },
+      "reasoning-controls": {
+        "file": "bonsai-inference-reasoning-sampler-rollback.patch",
+        "sha256": "e38aae2062a3ee266d4ba0d5a8184e061d105375ef66609890ff24f16596424f",
+        "source_files": {
+          "common/common.h": {
+            "before": "f0c16f966d165ad318258cc95961872ac1eaf431ce72dbb4cf3878087895e5c6",
+            "after": "6c014541e75f772413f65407658f06ddfccb565bb65046ad91d18a19203f1930"
+          },
+          "common/reasoning-budget.cpp": {
+            "before": "55c730c85e7e2353d44542b5582a0046ffc503aa828cbd58f2bc6a7d957b48b2",
+            "after": "aebcecbea9effeea368df976006bb19e33de4c9e00901a830398bb8cdc7c0af8"
+          },
+          "common/reasoning-budget.h": {
+            "before": "bef856179c9e76b779139e6fd712199aab2efd3e49facbe8ed6e8691dee69cd8",
+            "after": "0cf99aa683852f6147f17d7dd8374ce1df2f7e91e62594a95df6fb68dfc1299e"
+          },
+          "common/sampling.cpp": {
+            "before": "919da9f7142422140c6cb2cb7d6eafcd1d19c42f245a7ed8618b92a7a46ddd1b",
+            "after": "e5a8868e05bd5c0d41e9b17e02e1dfd637b550b88079fbaa8884a06c3c53bb57"
+          },
+          "common/sampling.h": {
+            "before": "92a10833fc729a5a8eff065d269a88ceb21b81d77c2eba5942a3450fe1a0d2d1",
+            "after": "74510ed82301d5e7f437cc917d25e010194d388355f485f559c34566250c9e4f"
+          },
+          "tests/test-reasoning-budget.cpp": {
+            "before": "1499e08757ff9e6f52ddd84134a1454346e92cd78a3dc5a9141f8ba775f57979",
+            "after": "91fb4b67c021c323013879d5780b1e512dca1992debbb73787c273bf0a226ecf"
+          },
+          "tools/server/server-context.cpp": {
+            "before": "579f870f3e60f84f0c3ea1c18f2b5a4a4fe86c7717fd78ba6729c3f7b2be3465",
+            "after": "8eef32dc3769d65315beea3cb31fc4119a9b43042282322d0930b8c22d742b89"
+          },
+          "tools/server/server-schema.cpp": {
+            "before": "c3d2899d2a078adae6c4971b3da825bad1aab9cda6b2af652e41e6aef1665274",
+            "after": "738ed2cd40944d8da4fa2123eb1880df340c8a17226ceeecbf840cce2da7ced8"
+          },
+          "tools/server/server-task.cpp": {
+            "before": "0fd5c8df2525e61214986e8abe3fc4edbb92f5dd652c9c2bfd1bc2712218a585",
+            "after": "15f6a948caf8f429d1bf02ceae23e0f60e410742fd56ee7a387d3f4adcdf0493"
+          },
+          "tools/server/server-task.h": {
+            "before": "413733f2c47897e9a531dbc382a72e7676d46164d92996da1f008185f059bcf2",
+            "after": "43915eac79e92b83f2693a1be4e10bfef6fa4029c093e2558fb859e84d1484e4"
+          }
+        }
+      },
+      "gdn-gates": {
+        "file": "bonsai-inference-gdn-gates.patch",
+        "sha256": "1b7b9695034792067ab290fc7809e6de53e92516ab39be4224b018ca04e2c72b",
+        "source_files": {
+          "ggml/src/ggml-cuda/gated_delta_net.cu": {
+            "before": "b86838997dcd6e1e4d703a4f668a92f810e5ecc4d5070019abbd4701b2c95bc6",
+            "after": "d1457b015d669226428d94eb4dd1d3ea7279103b727524d4f9e8e12bbaffa78c"
+          }
+        }
+      },
+      "sm120-recurrent-concat": {
+        "file": "bonsai-inference-sm120-recurrent-concat.patch",
+        "sha256": "7e68d84fa2a43f3ac460bb0e5ccf33c27094fd8519b50c356e12c1ba8807ba0e",
+        "source_files": {
+          "ggml/src/ggml-cuda/concat.cu": {
+            "before": "8c77229684325d3789f31f11f7aa5c9e1ed572ffb95c769c498241a4f9a6a51e",
+            "after": "f8529ae48398aab120fbc42a7edd40342771d5fc344e5c14ddffc22f04f8b1c1"
+          }
+        }
+      },
+      "sm120-fwht-mmq": {
+        "file": "bonsai-inference-sm120-fwht-mmq.patch",
+        "sha256": "9d40086ac85dda2b0129d5765b34a01caa8f16140174fa57d3d54bc2c32d6617",
+        "source_files": {
+          "ggml/src/ggml-cuda/bonsai-fwht-mmq.cuh": {
+            "before": null,
+            "after": "3a068f96472b6af70f7d344ee59a4675f93308bf55d8f032aa8a733e6743aaee"
+          },
+          "ggml/src/ggml-cuda/ggml-cuda.cu": {
+            "before": "8d1e0cc958960561ea56c05429fd2b91d3076b9674eb71799ae8aa4cc43a6193",
+            "after": "56a3180af42b1a02f039240694f086db99ee75d3a67aadb593bde29b14dcd030"
+          },
+          "ggml/src/ggml-cuda/quantize.cu": {
+            "before": "fdb6a3737a968beb6b89420d72ea3cfc11adccf0e3453049f268503093a7ea13",
+            "after": "b605a6fa2ea68a57a5e50e8a776286ab02f2e25c356aac5d58f03a7288c6a271"
+          },
+          "ggml/src/ggml-cuda/quantize.cuh": {
+            "before": "42a19a0df6479bffb65ac43af8f2f57cc3c1f0e7c175bc4683333deded8f5f77",
+            "after": "2d0b256038ca0e133a65162cdd74753f8ac5d93e703ab329495b7189dbb51402"
+          }
+        }
+      },
+      "mtp-proposal-diagnostic": {
+        "file": "bonsai-inference-mtp-proposal-diagnostic.patch",
+        "sha256": "538bea2e75ba5639d95e1f5e3afa55b48c4f2fd0a48227659f12f64f5ed4a4e8",
+        "source_files": {
+          "common/speculative.cpp": {
+            "before": "1bf3a2acbad73e8ea964f435dd8d40f446d06fa3fcfb7cbfe5fecfb6d4595885",
+            "after": "aa8a8c94f034adc1a8022ac538a02ea6ba66a558135a383ccb2ca08d578db98a"
+          }
+        }
+      },
+      "sm120-q8-verifier": {
+        "file": "bonsai-inference-sm120-q8-verifier.patch",
+        "sha256": "cc492a694ac131cd7beff191093636b3f93fd00ae9e6d54b34a1eb85a50f9e5f",
+        "source_files": {
+          "ggml/include/ggml.h": {
+            "before": "9a865c28b0fea8d0adaa3218ac3514bfcef3eb2f35f8e7c67bc7fac90586f5e6",
+            "after": "e8880792e113b4eb9da556e886389225d3b3e424bd7c7981acd527441dbc55d7"
+          },
+          "ggml/src/ggml-cuda/fattn-vec.cuh": {
+            "before": "f6305c9a667f438565ee0afff0e854cce335ddbd67e30fbee466cbc5672a9577",
+            "after": "84908128854442cd421e736d4c130ad9ec31ead5149f9c4eb92587e5d5eee5d2"
+          },
+          "ggml/src/ggml.c": {
+            "before": "aa96179fd19ad60abb8cf8c9d1818e74190a0e37e7a84e9bfda04d832b80645b",
+            "after": "6df30eb64898c54502bb934d8e15523dacca2e6104b4a23cbe272c11b34131b7"
+          },
+          "src/llama-graph.cpp": {
+            "before": "03b2f05258be1025dd99704f88e2da22f7595f797111996e572ac1b53c16c51a",
+            "after": "241b3beb7926c8fb914239fa521586375f554e2d12479f7ffbbc722db96e95f1"
+          },
+          "src/llama-graph.h": {
+            "before": "58d1cece3470b9fc880bbcfc6f969d1cbdab849ddb2469127aae3c45138997dd",
+            "after": "9a325a105e73737875d49b38fb2f89a348e573731eed5e42680d0b294c22a053"
+          },
+          "src/llama-kv-cache.cpp": {
+            "before": "3f66b974d10b044b4b1c7a5119a1ed91cccbd642fd0c311aafb629baaca02989",
+            "after": "8842ab2d7a3b14785522e405fd4e20c4ea3233952aeebea96097671325ee5351"
+          },
+          "src/llama-kv-cache.h": {
+            "before": "4f70bfda8c9dddbd8d25c4b7d63721b665fed1b5738f14bdf302e2dfa161351a",
+            "after": "64895638aaa71f13c58b1fada3aa64a8c0c97d4580d82247cb902ba8ce319ab6"
+          }
+        }
+      }
+    },
+    "required_source_patches": [
+      "reasoning-controls",
+      "vision-timings",
+      "gdn-gates",
+      "sm120-recurrent-concat",
+      "sm120-fwht-mmq",
+      "mtp-proposal-diagnostic",
+      "sm120-q8-verifier"
+    ],
+    "cmake_options": {
+      "LLAMA_USE_PREBUILT_UI": "OFF"
+    }
   }
 }

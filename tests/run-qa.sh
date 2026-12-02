@@ -23,7 +23,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-./run.sh --log-verbose
+./run.sh "$@" --log-verbose
 python3 -B tests/test-api.py
 python3 -B tests/test-vision.py
 python3 -B tests/test-coding.py
@@ -38,7 +38,7 @@ cleanup
 suite_dir=$BONSAI_TEST_RUN_DIR
 export BONSAI_TEST_RUN_DIR="$suite_dir/context-8192"
 export BONSAI_CTX_SIZE=8192
-./run.sh --log-verbose
+./run.sh "$@" --log-verbose
 PYTHONPATH="$PWD/tests" python3 -B - <<'PY'
 from api_support import call, save, wait_ready, identity
 wait_ready()

@@ -1,0 +1,56 @@
+{
+  "scope": "Post-selection correctness through run.sh. Vision timings are diagnostic smoke samples.",
+  "recorded_at": "2026-12-01T04:05:27.077631+00:00",
+  "image_id": "sha256:0d21cc9a03416f23907a470c0699048225d490ea7e60527053fdb1782325bdb6",
+  "revision": "b7ccd9ecbd896de4cf5c10ed85e1d24c3ce9092c",
+  "raw_directory": "results/bonsai-inference-20261130/final-qa",
+  "device": [
+    "NVIDIA GeForce RTX 5070 Ti Laptop GPU, 617.14, GPU-532e2737-ff8e-cf77-841b-13304665cb71"
+  ],
+  "model_hashes": [
+    "1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685  /models/Ternary-Bonsai-2-27B-PTQ1_0-mtp-lean.gguf",
+    "e287342d92332fa3577ed1d42e921dac9370c08da58ba9337fa450f6cc76cfd7  /models/Ternary-Bonsai-2-27B-mmproj-BF16.gguf"
+  ],
+  "context": 32000,
+  "arithmetic_answer": 42,
+  "long_prompt_tokens": 15009,
+  "image_answers": {
+    "red-square": "Red square",
+    "blue-circle": "blue circle"
+  },
+  "image_stages_us": {
+    "image preprocess": [
+      2081,
+      1146
+    ],
+    "Vision encoder": [
+      1344023,
+      913890
+    ]
+  },
+  "health": [
+    "IPv4 loopback",
+    "IPv6 loopback",
+    "non-loopback host IPv4"
+  ],
+  "files_sha256": {
+    "api-test-summary.json": "6a0ec84d7828c9c18ea3b93b4f70c99a6468c2038b0084c392e0a5e3c374dfb9",
+    "api.log": "dc42365044ae7bd1dce878b9ae7c3c17bd5d99eff2a6349ba97ed54be90a211a",
+    "chat.json": "1c5cfb4465ffad71d3de54da8fc5d25ff7f7ca318808de0fd7f76a8658a833d6",
+    "context-16k.json": "86336768c8f11f19b1df48b88ea3a221c861e274d64468cf542fa039b8af86ff",
+    "identity.json": "e523a432c32f84525eae4e98cf2f31afb4484c98b05dbe4caf732a505f0254f8",
+    "image-id.txt": "defe41e132089171eac9f31c5afed72ae522afeacbf7a74f18c61bf48430d7d5",
+    "models.json": "652a5b33d6da865d4a0f2adbcff5300e014b427c62735cbbb02be87e6edd7944",
+    "network.log": "6a09a6ea7cb7bde10c846783dacdf9a91da1863f31231edb5c1c96db16571d6a",
+    "props.json": "1830650466089d45c1237c6cf1065d15d5f09c4361c737f519eb96e051ab1485",
+    "server.log": "4509c0f29ef15c96eb0469484619a4ac904ae74d9291d8880955c2f808057c19",
+    "startup.log": "5676db387a600545361f1487f9ecf10b15258b6076c2f77ed8014136a61d20db",
+    "vision/blue-circle.json": "bd3045dc8108c4e894016e10661616cf23711df0958291452b90c2112047a33f",
+    "vision/blue-circle.png": "920f8ecef06bc9860b61320a8649fe5b5dad301f86c0ec10d31642348bc8c5d9",
+    "vision/red-square.json": "e5cf44135c16505f11e0444f86e0924860ff9bdbaa674e51602c67373b8d37d6",
+    "vision/red-square.png": "a2bc7bbfbd8073a34be470bea5f79f9a57fef1f07441ad9052ec2ab5d3d094d7",
+    "vision/summary.json": "72a7d1167d8d92819d2ba1baba2185eb530d92710951abfd5772aba3f5d9771e",
+    "vision-stages.log": "aeac3a835c998f0b627acd360d62901f5ccc65304a7389995e688599161b07da",
+    "vision.log": "c012fcfb3dfd5de5769e6fd2a7ee765160c11aae1d7ad15501fabb96b98115b4"
+  }
+}

@@ -24,7 +24,7 @@ multiple actions. The last two are closer to direct code generation and show
 smaller changes. [Technical report](https://github.com/PrismML-Eng/Bonsai-demo/blob/main/bonsai-2-5-27b-whitepaper.pdf)
 [Model card results](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF#benchmarks)
 
-The deployment baseline uses the community PTQ1_0 MTP Lean file. The closest
+The Bonsai 2 arm of this benchmark uses the community PTQ1_0 MTP Lean file. The closest
 official 2.5 artifact matches the 27B size class, PTQ1_0 packing, and integrated
 MTP. PrismML publishes it as `-mtp` with its own draft head.
 The 2.5 GGUF is 64,839,904 bytes smaller than the deployed 2.0 MTP Lean file.

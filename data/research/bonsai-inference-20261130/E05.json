@@ -1,0 +1,537 @@
+{
+  "base_runtime_commit": "b7ccd9ecbd896de4cf5c10ed85e1d24c3ce9092c",
+  "variant_benchmark_commit": "ad53111ea19a1ce411a2dc817bb847e8ea641447",
+  "reference_reused": true,
+  "scope": "Isolated three-column nonfused PTQ1_0 MMVQ timing with real model weights and fixed synthetic Q8_1 activations. Serial CUDA graph latency per kernel; weighted cycle estimates use shape frequencies.",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "l2_bytes": 37748736,
+  "per_thread": {
+    "control_registers": 168,
+    "candidate_registers": 168,
+    "control_stack_bytes": 0,
+    "candidate_stack_bytes": 0
+  },
+  "raw_directory": "results/bonsai-inference-20261130/E05",
+  "raw_sha256": {
+    "plan.md": "d407439289848a0dd3c1b7806f676c362a4e7e82a8eb6e934986e0f725276e02",
+    "build.log": "bfc5c5d53728bf9e8e21ceb42a65e07f4c859d425ec01c8690c18247a3252edc",
+    "build.sha256": "3a2b1e2754430f91bbe10d4e71afd8aaec995ff6b394c7d1ff163e6075bdd9a4",
+    "environment.txt": "d7e81b3be2c83871268a26c64474c56fe32a254213176d666cd26742b08b4de6",
+    "forward.csv": "83d4bedb1e2a59e9ba352eaf830f097e088714ba25c1f7f5e9c7bed9186be0ff",
+    "reverse.csv": "0799b4a6fe6be00c276671d6064e48555f05c57b99c53d6d6e8f32d23f827e90",
+    "telemetry.csv": "82b95c0045164662e2a6ecf516e50a93bdd62f7f5a0cb101d23a2ae59ce5feca",
+    "forward.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "reverse.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "forward": {
+    "control_cycle_ms": 26.420680816499996,
+    "candidate_cycle_ms": 28.206495802000003,
+    "weighted_latency_ratio": 1.0675915582154396,
+    "optimistic_selective_cycle_ms": 26.411855936499997,
+    "shapes": {
+      "896x67": {
+        "tensor": "ffn_up_slice",
+        "k": 896,
+        "m": 67,
+        "calls_per_cycle": 0,
+        "weight_row_stride_blocks": 9,
+        "rows_per_cta": 16,
+        "weight_bytes": 16884,
+        "replicas": 1,
+        "output_values_verified": 201,
+        "pack_and_roundtrip_ms": 0.006,
+        "allocate_and_upload_both_arms_ms": 0.75
+      },
+      "5120x17408": {
+        "tensor": "blk.0.ffn_up.weight",
+        "k": 5120,
+        "m": 17408,
+        "calls_per_cycle": 128,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 19496960,
+        "replicas": 8,
+        "output_values_verified": 417792,
+        "pack_and_roundtrip_ms": 24.048,
+        "allocate_and_upload_both_arms_ms": 13.588,
+        "median_control_us": 82.41500199999999,
+        "median_candidate_us": 90.152333,
+        "sample_control_us_range": [
+          75.388834,
+          159.051498
+        ],
+        "sample_candidate_us_range": [
+          82.057501,
+          166.790505
+        ],
+        "paired_round_ratio_median": 1.0754023365791285,
+        "paired_round_ratio_range": [
+          0.9713006832837608,
+          1.1678370797224713
+        ]
+      },
+      "17408x5120": {
+        "tensor": "blk.0.ffn_down.weight",
+        "k": 17408,
+        "m": 5120,
+        "calls_per_cycle": 64,
+        "weight_row_stride_blocks": 136,
+        "rows_per_cta": 8,
+        "weight_bytes": 19496960,
+        "replicas": 8,
+        "output_values_verified": 122880,
+        "pack_and_roundtrip_ms": 12.875,
+        "allocate_and_upload_both_arms_ms": 31.189,
+        "median_control_us": 96.98225049999999,
+        "median_candidate_us": 99.182253,
+        "sample_control_us_range": [
+          88.585168,
+          229.965826
+        ],
+        "sample_candidate_us_range": [
+          89.468499,
+          221.940001
+        ],
+        "paired_round_ratio_median": 1.0069972736184933,
+        "paired_round_ratio_range": [
+          0.759519297413691,
+          1.0926039293049852
+        ]
+      },
+      "6144x5120": {
+        "tensor": "blk.0.ssm_out.weight",
+        "k": 6144,
+        "m": 5120,
+        "calls_per_cycle": 64,
+        "weight_row_stride_blocks": 48,
+        "rows_per_cta": 8,
+        "weight_bytes": 6881280,
+        "replicas": 22,
+        "output_values_verified": 337920,
+        "pack_and_roundtrip_ms": 4.286,
+        "allocate_and_upload_both_arms_ms": 7.0,
+        "median_control_us": 42.958211,
+        "median_candidate_us": 44.724394,
+        "sample_control_us_range": [
+          33.950546,
+          69.70321
+        ],
+        "sample_candidate_us_range": [
+          37.299091,
+          64.45418
+        ],
+        "paired_round_ratio_median": 1.0535115426538613,
+        "paired_round_ratio_range": [
+          0.9083741748327476,
+          1.1247868823637817
+        ]
+      },
+      "5120x6144": {
+        "tensor": "blk.0.attn_gate.weight",
+        "k": 5120,
+        "m": 6144,
+        "calls_per_cycle": 48,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 6881280,
+        "replicas": 22,
+        "output_values_verified": 405504,
+        "pack_and_roundtrip_ms": 1.53,
+        "allocate_and_upload_both_arms_ms": 7.73,
+        "median_control_us": 38.921031,
+        "median_candidate_us": 41.919212,
+        "sample_control_us_range": [
+          34.620787,
+          52.92218
+        ],
+        "sample_candidate_us_range": [
+          37.613334,
+          48.922969
+        ],
+        "paired_round_ratio_median": 1.0534981171829205,
+        "paired_round_ratio_range": [
+          0.9790749073754511,
+          1.1072771218898863
+        ]
+      },
+      "5120x10240": {
+        "tensor": "blk.0.attn_qkv.weight",
+        "k": 5120,
+        "m": 10240,
+        "calls_per_cycle": 48,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 11468800,
+        "replicas": 14,
+        "output_values_verified": 430080,
+        "pack_and_roundtrip_ms": 8.167,
+        "allocate_and_upload_both_arms_ms": 9.149,
+        "median_control_us": 53.990143,
+        "median_candidate_us": 58.188955,
+        "sample_control_us_range": [
+          49.199808,
+          68.962478
+        ],
+        "sample_candidate_us_range": [
+          52.876858,
+          70.071907
+        ],
+        "paired_round_ratio_median": 1.0760197575476547,
+        "paired_round_ratio_range": [
+          0.9417527837135382,
+          1.1462108259131416
+        ]
+      },
+      "5120x1024": {
+        "tensor": "blk.3.attn_k.weight",
+        "k": 5120,
+        "m": 1024,
+        "calls_per_cycle": 32,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 1146880,
+        "replicas": 132,
+        "output_values_verified": 405504,
+        "pack_and_roundtrip_ms": 0.297,
+        "allocate_and_upload_both_arms_ms": 7.559,
+        "median_control_us": 8.044934,
+        "median_candidate_us": 7.769156499999999,
+        "sample_control_us_range": [
+          7.570353,
+          8.413313
+        ],
+        "sample_candidate_us_range": [
+          7.235475,
+          8.339879
+        ],
+        "paired_round_ratio_median": 0.9670512460377712,
+        "paired_round_ratio_range": [
+          0.932586248012671,
+          0.9974965594222799
+        ]
+      },
+      "5120x12288": {
+        "tensor": "blk.3.attn_q.weight",
+        "k": 5120,
+        "m": 12288,
+        "calls_per_cycle": 16,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 13762560,
+        "replicas": 11,
+        "output_values_verified": 405504,
+        "pack_and_roundtrip_ms": 7.436,
+        "allocate_and_upload_both_arms_ms": 9.11,
+        "median_control_us": 68.3217555,
+        "median_candidate_us": 76.3150885,
+        "sample_control_us_range": [
+          62.0737,
+          78.765457
+        ],
+        "sample_candidate_us_range": [
+          69.469336,
+          89.747754
+        ],
+        "paired_round_ratio_median": 1.1227267742905995,
+        "paired_round_ratio_range": [
+          1.0758793939976383,
+          1.1707237068570875
+        ]
+      },
+      "5120x248320": {
+        "tensor": "output.weight",
+        "k": 5120,
+        "m": 248320,
+        "calls_per_cycle": 1,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 278118400,
+        "replicas": 1,
+        "output_values_verified": 744960,
+        "pack_and_roundtrip_ms": 319.903,
+        "allocate_and_upload_both_arms_ms": 89.022,
+        "median_control_us": 1105.0486965,
+        "median_candidate_us": 1182.1253299999998,
+        "sample_control_us_range": [
+          1040.995995,
+          1520.197392
+        ],
+        "sample_candidate_us_range": [
+          1109.579961,
+          1639.353275
+        ],
+        "paired_round_ratio_median": 1.0565706926011873,
+        "paired_round_ratio_range": [
+          0.9850059584536186,
+          1.1003991622922011
+        ]
+      }
+    }
+  },
+  "reverse": {
+    "control_cycle_ms": 28.192937112,
+    "candidate_cycle_ms": 29.975851098,
+    "weighted_latency_ratio": 1.0632397390494346,
+    "optimistic_selective_cycle_ms": 28.152412394,
+    "shapes": {
+      "896x67": {
+        "tensor": "ffn_up_slice",
+        "k": 896,
+        "m": 67,
+        "calls_per_cycle": 0,
+        "weight_row_stride_blocks": 9,
+        "rows_per_cta": 16,
+        "weight_bytes": 16884,
+        "replicas": 1,
+        "output_values_verified": 201,
+        "pack_and_roundtrip_ms": 0.006,
+        "allocate_and_upload_both_arms_ms": 0.158
+      },
+      "5120x248320": {
+        "tensor": "output.weight",
+        "k": 5120,
+        "m": 248320,
+        "calls_per_cycle": 1,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 278118400,
+        "replicas": 1,
+        "output_values_verified": 744960,
+        "pack_and_roundtrip_ms": 321.278,
+        "allocate_and_upload_both_arms_ms": 68.48,
+        "median_control_us": 1550.530672,
+        "median_candidate_us": 1525.0600180000001,
+        "sample_control_us_range": [
+          1332.49863,
+          3923.467954
+        ],
+        "sample_candidate_us_range": [
+          1323.174636,
+          4507.74924
+        ],
+        "paired_round_ratio_median": 1.000671040718887,
+        "paired_round_ratio_range": [
+          0.9405912524935794,
+          1.1045670409544999
+        ]
+      },
+      "5120x12288": {
+        "tensor": "blk.3.attn_q.weight",
+        "k": 5120,
+        "m": 12288,
+        "calls_per_cycle": 16,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 13762560,
+        "replicas": 11,
+        "output_values_verified": 405504,
+        "pack_and_roundtrip_ms": 8.322,
+        "allocate_and_upload_both_arms_ms": 9.266,
+        "median_control_us": 73.633938,
+        "median_candidate_us": 78.7019985,
+        "sample_control_us_range": [
+          64.230182,
+          95.854181
+        ],
+        "sample_candidate_us_range": [
+          70.117936,
+          110.119755
+        ],
+        "paired_round_ratio_median": 1.0617594438868676,
+        "paired_round_ratio_range": [
+          0.9821746204358307,
+          1.1523555472839653
+        ]
+      },
+      "5120x1024": {
+        "tensor": "blk.3.attn_k.weight",
+        "k": 5120,
+        "m": 1024,
+        "calls_per_cycle": 32,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 1146880,
+        "replicas": 132,
+        "output_values_verified": 405504,
+        "pack_and_roundtrip_ms": 0.199,
+        "allocate_and_upload_both_arms_ms": 5.924,
+        "median_control_us": 8.506409000000001,
+        "median_candidate_us": 8.0359695,
+        "sample_control_us_range": [
+          7.841535,
+          9.268182
+        ],
+        "sample_candidate_us_range": [
+          7.531273,
+          8.673758
+        ],
+        "paired_round_ratio_median": 0.9442601693151054,
+        "paired_round_ratio_range": [
+          0.9128057412905063,
+          0.9665137911660718
+        ]
+      },
+      "5120x10240": {
+        "tensor": "blk.0.attn_qkv.weight",
+        "k": 5120,
+        "m": 10240,
+        "calls_per_cycle": 48,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 11468800,
+        "replicas": 14,
+        "output_values_verified": 430080,
+        "pack_and_roundtrip_ms": 9.168,
+        "allocate_and_upload_both_arms_ms": 8.029,
+        "median_control_us": 62.084712,
+        "median_candidate_us": 67.746858,
+        "sample_control_us_range": [
+          54.02762,
+          71.356478
+        ],
+        "sample_candidate_us_range": [
+          60.993427,
+          76.955903
+        ],
+        "paired_round_ratio_median": 1.0942646698069955,
+        "paired_round_ratio_range": [
+          1.0152677549464102,
+          1.1548244283795794
+        ]
+      },
+      "5120x6144": {
+        "tensor": "blk.0.attn_gate.weight",
+        "k": 5120,
+        "m": 6144,
+        "calls_per_cycle": 48,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 6881280,
+        "replicas": 22,
+        "output_values_verified": 405504,
+        "pack_and_roundtrip_ms": 1.63,
+        "allocate_and_upload_both_arms_ms": 9.401,
+        "median_control_us": 36.873425499999996,
+        "median_candidate_us": 39.412363,
+        "sample_control_us_range": [
+          34.710971,
+          39.697214
+        ],
+        "sample_candidate_us_range": [
+          37.704789,
+          45.720606
+        ],
+        "paired_round_ratio_median": 1.0650417796652678,
+        "paired_round_ratio_range": [
+          1.029074097339421,
+          1.1568238624729783
+        ]
+      },
+      "6144x5120": {
+        "tensor": "blk.0.ssm_out.weight",
+        "k": 6144,
+        "m": 5120,
+        "calls_per_cycle": 64,
+        "weight_row_stride_blocks": 48,
+        "rows_per_cta": 8,
+        "weight_bytes": 6881280,
+        "replicas": 22,
+        "output_values_verified": 337920,
+        "pack_and_roundtrip_ms": 1.504,
+        "allocate_and_upload_both_arms_ms": 6.57,
+        "median_control_us": 33.7396355,
+        "median_candidate_us": 38.061122,
+        "sample_control_us_range": [
+          32.086365,
+          38.178848
+        ],
+        "sample_candidate_us_range": [
+          35.810969,
+          43.009213
+        ],
+        "paired_round_ratio_median": 1.131122477500714,
+        "paired_round_ratio_range": [
+          1.0553568484249713,
+          1.1848104557562815
+        ]
+      },
+      "17408x5120": {
+        "tensor": "blk.0.ffn_down.weight",
+        "k": 17408,
+        "m": 5120,
+        "calls_per_cycle": 64,
+        "weight_row_stride_blocks": 136,
+        "rows_per_cta": 8,
+        "weight_bytes": 19496960,
+        "replicas": 8,
+        "output_values_verified": 122880,
+        "pack_and_roundtrip_ms": 14.434,
+        "allocate_and_upload_both_arms_ms": 11.263,
+        "median_control_us": 94.072168,
+        "median_candidate_us": 94.8245875,
+        "sample_control_us_range": [
+          82.503165,
+          109.528671
+        ],
+        "sample_candidate_us_range": [
+          89.212666,
+          108.165334
+        ],
+        "paired_round_ratio_median": 1.0277273807091978,
+        "paired_round_ratio_range": [
+          0.9063252211159522,
+          1.1046888365577274
+        ]
+      },
+      "5120x17408": {
+        "tensor": "blk.0.ffn_up.weight",
+        "k": 5120,
+        "m": 17408,
+        "calls_per_cycle": 128,
+        "weight_row_stride_blocks": 40,
+        "rows_per_cta": 12,
+        "weight_bytes": 19496960,
+        "replicas": 8,
+        "output_values_verified": 417792,
+        "pack_and_roundtrip_ms": 13.837,
+        "allocate_and_upload_both_arms_ms": 12.914,
+        "median_control_us": 95.7977525,
+        "median_candidate_us": 103.7975005,
+        "sample_control_us_range": [
+          90.420663,
+          110.557834
+        ],
+        "sample_candidate_us_range": [
+          99.373331,
+          114.647835
+        ],
+        "paired_round_ratio_median": 1.0777856207745393,
+        "paired_round_ratio_range": [
+          1.0244649033252928,
+          1.1536206220158503
+        ]
+      }
+    }
+  },
+  "model_sha256": "1e33c571a5ce7a9a3e42474d66192923d5a6d77da7fb3a22986dc809522b5685",
+  "source_revision": "f13265492743209a0fbedc2a2781af3f5f0eab13",
+  "compiler_image": "docker.io/nvidia/cuda@sha256:4b9ed5fa8361736996499f64ecebf25d4ec37ff56e4d11323ccde10aa36e0c43",
+  "started_utc": "2026-12-01T04:08:41Z",
+  "measurement_interval_utc": [
+    "2026-12-01T04:15:22Z",
+    "2026-12-01T04:15:50Z"
+  ],
+  "peak_global_vram_mib": 1573,
+  "telemetry": {
+    "samples": 110,
+    "memory_clock_mhz_range": [
+      9001,
+      14001
+    ],
+    "temperature_c_range": [
+      50,
+      61
+    ]
+  },
+  "decision": "Reject variant. Retain the E00 production runtime."
+}

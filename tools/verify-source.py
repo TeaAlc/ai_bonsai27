@@ -11,9 +11,10 @@ from pathlib import Path
 from backend_profile import load, validate_source_patches
 
 
-def verify(root, name):
+def verify(root, name, required_patches_only=False):
     profile = load(name)
-    label = {"ada": "Ada", "blackwell": "Blackwell", "ada-reasoning": "Ada reasoning"}[name]
+    label = {"ada": "Ada", "blackwell": "Blackwell", "ada-reasoning": "Ada reasoning",
+             "bonsai-inference": "Bonsai-Inference"}[name]
     root = Path(root)
     module_path = Path(__file__).with_name('verify-backend.py')
     spec = importlib.util.spec_from_file_location('backend_inventory', module_path)
@@ -21,10 +22,13 @@ def verify(root, name):
     spec.loader.exec_module(module)
     manifest = module.verify(root)
     record = json.loads((root / 'build.json').read_text())
-    validate_source_patches(profile, record.get('source_patches', []))
+    source_patches = record.get('source_patches', [])
+    validate_source_patches(profile, source_patches)
+    if required_patches_only and [patch['name'] for patch in source_patches] != profile['required_source_patches']:
+        raise ValueError(f'Expected the exact {label} release patch series in order')
     if profile.get('required_source_patches') and record.get('profile') != name:
         raise ValueError('Experimental runtime profile is missing or mislabeled')
-    if any(patch['name'] == 'reasoning-controls' for patch in record.get('source_patches', [])):
+    if any(patch['name'] == 'reasoning-controls' for patch in source_patches):
         tests = record.get('reasoning_controls_tests', {})
         log = root / 'TESTS/reasoning-controls.log'
         expected_vocabulary = '63ed952ff338996cf0bdf24a7b10015124273f75c6dc9bb427356aa3f67ec62c'
@@ -62,7 +66,10 @@ def verify(root, name):
 
 if __name__ == '__main__':
     try:
-        print(verify(sys.argv[1], sys.argv[2]))
+        options = sys.argv[3:]
+        if options not in ([], ['--required-patches-only']):
+            raise ValueError('Usage: verify-source.py RUNTIME PROFILE [--required-patches-only]')
+        print(verify(sys.argv[1], sys.argv[2], bool(options)))
     except Exception as error:
         print(f'Error: {error}', file=sys.stderr)
         sys.exit(2)

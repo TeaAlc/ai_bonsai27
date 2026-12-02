@@ -12,22 +12,33 @@ source tools/backend-artifacts.sh
 ada_source=auto
 ada_profile=ada
 blackwell_source=auto
+blackwell_profile=blackwell
+published_only=false
 model_variant=ptq1_0
 for option in "$@"; do
     case "$option" in
         --ada-source) ada_source=true; ada_profile=ada ;;
         --ada-reasoning-source) ada_source=true; ada_profile=ada-reasoning ;;
         --blackwell-source) blackwell_source=true ;;
-        --published-only) ada_source=false; blackwell_source=false ;;
+        --bonsai-inference) blackwell_source=true; blackwell_profile=bonsai-inference ;;
+        --published-only) published_only=true ;;
         --pq2) model_variant=pq2_0 ;;
-        *) echo 'Usage: image_build.sh [--ada-source | --ada-reasoning-source] [--blackwell-source] [--published-only] [--pq2]' >&2; exit 2 ;;
+        *) echo 'Usage: image_build.sh [--ada-source | --ada-reasoning-source] [--blackwell-source | --bonsai-inference] [--published-only] [--pq2]' >&2; exit 2 ;;
     esac
 done
+if [[ "$published_only" == true ]]; then
+    ada_source=false
+    blackwell_source=false
+fi
+if [[ "$blackwell_profile" == bonsai-inference && ( "$published_only" == true || "$model_variant" != ptq1_0 ) ]]; then
+    echo 'Error: Bonsai-Inference requires the SM120 source runtime and PTQ1_0 model.' >&2
+    exit 2
+fi
 bonsai_step project-lock "Waiting for the checkout lock."
 lock_project
 # Resolve automatic inclusion only after preparation/build operations finish.
 # Recover a complete previous tree when an interrupted replacement left none.
-for backend in ada ada-reasoning blackwell; do
+for backend in ada ada-reasoning blackwell bonsai-inference; do
     source_dir="data/backends/$backend-source/runtime"
     if [[ ! -d "$source_dir" && -d "$source_dir.previous" ]]; then
         mv -- "$source_dir.previous" "$source_dir"
@@ -40,6 +51,11 @@ fi
 if [[ "$blackwell_source" == auto ]]; then
     blackwell_source=false
     [[ ! -d data/backends/blackwell-source/runtime ]] || blackwell_source=true
+fi
+experimental_sm120=false
+if [[ "$published_only" == false && "$blackwell_profile" == blackwell && "$model_variant" == ptq1_0
+      && -d data/backends/bonsai-inference-source/runtime ]]; then
+    experimental_sm120=true
 fi
 bonsai_step version "Calculating the image version with semrel."
 version=$(./tools/version.sh)
@@ -54,7 +70,7 @@ fi
 # The snapshot and one image-layer spool must fit together in TMPDIR. This
 # matters on WSL hosts where /tmp is a small RAM filesystem.
 bonsai_step temporary-space "Checking space for backend snapshots and image-layer temporary files."
-python3 -B - "$TMPDIR" "$ada_source" "$blackwell_source" "$ada_profile" <<'PYSPACE'
+python3 -B - "$TMPDIR" "$ada_source" "$blackwell_source" "$ada_profile" "$blackwell_profile" "$experimental_sm120" <<'PYSPACE'
 import sys
 from pathlib import Path
 import shutil
@@ -63,7 +79,9 @@ names = ['blackwell', 'ampere-ada']
 if sys.argv[2] == 'true':
     names.append(sys.argv[4] + '-source')
 if sys.argv[3] == 'true':
-    names.append('blackwell-source')
+    names.append(sys.argv[5] + '-source')
+if sys.argv[6] == 'true':
+    names.append('bonsai-inference-source')
 sizes = []
 for name in names:
     runtime = Path('data/backends') / name / 'runtime'
@@ -119,7 +137,7 @@ for backend in ada blackwell; do
     enabled=$ada_source
     [[ "$backend" != blackwell ]] || enabled=$blackwell_source
     if [[ "$enabled" == true ]]; then
-        selected_profile=$backend
+        selected_profile=$blackwell_profile
         [[ "$backend" != ada ]] || selected_profile=$ada_profile
         source_dir="data/backends/$selected_profile-source/runtime"
         [[ -f "$source_dir/SHA256SUMS" ]] \
@@ -130,18 +148,42 @@ for backend in ada blackwell; do
         python3 -B "$staging/tools/verify-source.py" "$destination" "$selected_profile"
     fi
 done
+# Keep the experimental runtime alongside the normal Blackwell runtime.
+experimental_path=data/backends/bonsai-inference-source/runtime
+mkdir -p "$staging/$experimental_path"
+experimental_image_args=()
+if [[ "$experimental_sm120" == true ]]; then
+    bonsai_log INFO 'Including experimental Bonsai-Inference P01.1 for SM120.'
+    cp -a --reflink=auto "$experimental_path/." "$staging/$experimental_path/"
+    python3 -B "$staging/tools/verify-source.py" "$staging/$experimental_path" bonsai-inference --required-patches-only
+    experimental_image_args+=(--label 'io.bonsai.backend.experimental.sm120=p01.1')
+fi
 # Resolve model pins from the same frozen sources that go into the image.
 BONSAI_MODEL_VARIANT=$model_variant source "$staging/data/models/download.sh"
 image_repository=localhost/bonsai2-27b
 [[ "$model_variant" != pq2_0 ]] || image_repository=localhost/bonsai2-27b-pq2-0
+receipt=results/last-build.json
+if [[ "$blackwell_profile" == bonsai-inference ]]; then
+    image_repository=localhost/bonsai-inference
+    receipt=results/last-bonsai-inference-build.json
+fi
 ada_image_profile=none
 [[ "$ada_source" != true ]] || ada_image_profile=$ada_profile
+blackwell_image_args=()
+if [[ "$blackwell_profile" == bonsai-inference ]]; then
+    blackwell_image_args+=(
+        --build-arg "BONSAI_BLACKWELL_PROFILE=$blackwell_profile"
+        --label "io.bonsai.backend.blackwell-profile=$blackwell_profile"
+    )
+fi
 image="$image_repository:$version"
 echo "Building $image from Git revision $revision (dirty=$dirty)"
 bonsai_step image-build "Building $image and latest (revision=$revision; dirty=$dirty)."
 podman build --tag "$image" --tag "$image_repository:latest" \
     --build-arg "BONSAI_MODEL_VARIANT=$model_variant" \
     --build-arg "BONSAI_MODEL_FILE=$MODEL_FILE" \
+    "${blackwell_image_args[@]}" \
+    "${experimental_image_args[@]}" \
     --label "io.bonsai.model.variant=$model_variant" \
     --label "io.bonsai.model.file=$MODEL_FILE" \
     --label "io.bonsai.model.revision=$MODEL_REVISION" \
@@ -158,5 +200,5 @@ image_id=$(python3 -B -c 'import json,sys; print(json.load(open(sys.argv[1]))[0]
 podman run --rm --entrypoint dpkg-query "$image_id" -W > "$staging/packages.txt"
 podman run --rm --entrypoint /opt/bonsai/image-env/bin/python "$image_id" -B -m pip freeze > "$staging/image-python-packages.txt"
 mkdir -p results
-python3 -B "$staging/tools/build-receipt.py" "$staging" "$version" "$revision" "$dirty" results/last-build.json
-printf 'Built %s and latest; receipt: results/last-build.json\n' "$image"
+python3 -B "$staging/tools/build-receipt.py" "$staging" "$version" "$revision" "$dirty" "$receipt"
+printf 'Built %s and latest; receipt: %s\n' "$image" "$receipt"
