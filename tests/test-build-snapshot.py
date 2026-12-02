@@ -54,6 +54,10 @@ import json, os, pathlib, subprocess, sys
 args=sys.argv[1:]
 if args[0]=='build':
     stage=pathlib.Path(args[-1])
+    assert stage.parent == pathlib.Path(os.environ['TMPDIR'])
+    if os.environ.get('FIXTURE_FALLBACK') == '1':
+        assert stage.parent == pathlib.Path.cwd() / 'results/build-tmp'
+        assert pathlib.Path(os.environ['BONSAI_PROJECT_LOCK']).parent == pathlib.Path('/tmp/bonsai27')
     assert (stage/'entrypoint.sh').read_text()=='original committed content\\n'
     labels={}
     for index,arg in enumerate(args):
@@ -83,8 +87,30 @@ elif args[0]=='run':print('fixture-package\\t1.0')
 else:sys.exit(2)
 ''');stub.chmod(0o755)
     env=dict(os.environ,PATH=str(binaries)+':'+os.environ['PATH'],TMPDIR=str(root/'tmp'),FIXTURE_IMAGE=str(root/'image.json'),PYTHONDONTWRITEBYTECODE='1')
-    result=subprocess.run([str(repo/'image_build.sh')],env=env,capture_output=True,text=True)
+    # Simulate a full default filesystem without depending on the host's free space.
+    (root/'sitecustomize.py').write_text("""import shutil
+from pathlib import Path
+
+real_disk_usage = shutil.disk_usage
+
+def disk_usage(path):
+    if Path(path) == Path('/tmp/bonsai27') or Path(path).name == 'full':
+        return real_disk_usage(path)._replace(free=0)
+    return real_disk_usage(path)
+
+shutil.disk_usage = disk_usage
+""")
+    low_space_env = dict(env, PYTHONPATH=str(root), TMPDIR=str(root/'full'))
+    result = subprocess.run([str(repo/'image_build.sh')], env=low_space_env, capture_output=True, text=True)
+    assert result.returncode == 1, result.stderr
+    assert f"{root/'full'} requires approximately" in result.stderr
+    assert not (repo/'results/build-tmp').exists()
+    low_space_env.pop('TMPDIR')
+    low_space_env['FIXTURE_FALLBACK'] = '1'
+    result=subprocess.run([str(repo/'image_build.sh')],env=low_space_env,capture_output=True,text=True)
     assert result.returncode==0,result.stderr
+    assert f"trying {repo/'results/build-tmp'}" in result.stderr
+    assert not list((repo/'results/build-tmp').glob('build.*'))
     receipt=json.loads((repo/'results/last-build.json').read_text())
     assert receipt['revision']==original and receipt['dirty'] is False
     assert git('rev-parse','HEAD')!=original
@@ -191,4 +217,4 @@ else:sys.exit(2)
     one=subprocess.Popen(command,env=env);two=subprocess.Popen(command,env=env)
     assert one.wait(timeout=10)==0 and two.wait(timeout=10)==0
     assert (root/'events').read_text().splitlines()==['start','end','start','end']
-print('Passed immutable committed snapshot, original revision receipt, and shared operation lock.')
+print('Passed temporary-space fallback, immutable committed snapshot, original revision receipt, and shared operation lock.')

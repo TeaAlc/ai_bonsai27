@@ -84,8 +84,9 @@ locking. `backend-artifacts.sh` pins archives and manifest identities;
 `verify-backend.py` rejects extra files, symlinks, and checksum mismatches.
 `build-receipt.py` writes `results/last-build.json` atomically after inspecting a
 successful build and collecting its installed package inventory. Receipts also bind consumed source-verification profiles/helpers and runtime
-configuration files by hash. Source snapshots
-and temporary backend copies live under `/tmp/bonsai27/` (or `TMPDIR`).
+configuration files by hash. The build uses `/tmp/bonsai27/` for snapshots
+and temporary backend copies, with a fallback to `results/build-tmp/` when
+space runs low. An explicit `TMPDIR` selects the build directory.
 
 `registry.py` validates that receipt, verifies the newly pushed version against
 its exact image ID and source labels, and promotes the exact manifest to `latest`.

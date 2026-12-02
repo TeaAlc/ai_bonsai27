@@ -4,7 +4,8 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/data/logging.sh"
 bonsai_init_logging build
 bonsai_step configuration "Reading options and validating prerequisites."
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
-export TMPDIR=${TMPDIR:-/tmp/bonsai27}
+requested_tmpdir=${TMPDIR:-}
+export TMPDIR=${requested_tmpdir:-/tmp/bonsai27}
 source tools/project.sh
 source tools/backend-artifacts.sh
 # Preserve prepared source runtimes by default. Explicit flags require them;
@@ -38,8 +39,8 @@ bonsai_step project-lock "Waiting for the checkout lock."
 lock_project
 # Resolve automatic inclusion only after preparation/build operations finish.
 # Recover a complete previous tree when an interrupted replacement left none.
-for backend in ada ada-reasoning blackwell bonsai-inference; do
-    source_dir="data/backends/$backend-source/runtime"
+for backend in ada-source ada-reasoning-source blackwell-source bonsai-inference-source blackwell ampere-ada; do
+    source_dir="data/backends/$backend/runtime"
     if [[ ! -d "$source_dir" && -d "$source_dir.previous" ]]; then
         mv -- "$source_dir.previous" "$source_dir"
     fi
@@ -68,30 +69,43 @@ if [[ -n ${BONSAI_RELEASE_REVISION:-} ]]; then
 fi
 
 # The snapshot and one image-layer spool must fit together in TMPDIR. This
-# matters on WSL hosts where /tmp is a small RAM filesystem.
+# matters on WSL hosts where /tmp is a small RAM filesystem. Keep the checkout
+# lock acquired above when the build's temporary files move to another filesystem.
 bonsai_step temporary-space "Checking space for backend snapshots and image-layer temporary files."
-python3 -B - "$TMPDIR" "$ada_source" "$blackwell_source" "$ada_profile" "$blackwell_profile" "$experimental_sm120" <<'PYSPACE'
+fallback_tmpdir=
+if [[ -z "$requested_tmpdir" ]]; then
+    fallback_tmpdir="$PWD/results/build-tmp"
+fi
+TMPDIR=$(python3 -B - "$TMPDIR" "$fallback_tmpdir" "$ada_source" "$blackwell_source" "$ada_profile" "$blackwell_profile" "$experimental_sm120" <<'PYSPACE'
 import sys
 from pathlib import Path
 import shutil
 
+tmpdir, fallback, ada, blackwell, ada_profile, blackwell_profile, experimental = sys.argv[1:]
 names = ['blackwell', 'ampere-ada']
-if sys.argv[2] == 'true':
-    names.append(sys.argv[4] + '-source')
-if sys.argv[3] == 'true':
-    names.append(sys.argv[5] + '-source')
-if sys.argv[6] == 'true':
+if ada == 'true':
+    names.append(ada_profile + '-source')
+if blackwell == 'true':
+    names.append(blackwell_profile + '-source')
+if experimental == 'true':
     names.append('bonsai-inference-source')
 sizes = []
 for name in names:
     runtime = Path('data/backends') / name / 'runtime'
     sizes.append(sum(path.stat().st_size for path in runtime.rglob('*') if path.is_file()))
 required = sum(sizes) + max(sizes, default=0) + 256 * 1024 * 1024
-available = shutil.disk_usage(sys.argv[1]).free
+available = shutil.disk_usage(tmpdir).free
+if available < required and fallback:
+    print(f'Temporary space: {tmpdir} has only {available / 2**30:.2f} GiB free; trying {fallback}.', file=sys.stderr)
+    Path(fallback).mkdir(parents=True, exist_ok=True)
+    tmpdir = fallback
+    available = shutil.disk_usage(tmpdir).free
 if available < required:
-    raise SystemExit(f'Error: TMPDIR requires approximately {required / 2**30:.2f} GiB free; only {available / 2**30:.2f} GiB available. Remove unused temporary build files or set TMPDIR to a larger filesystem.')
-print(f'Temporary space: {available / 2**30:.2f} GiB free; approximately {required / 2**30:.2f} GiB required.', file=sys.stderr)
+    raise SystemExit(f'Error: {tmpdir} requires approximately {required / 2**30:.2f} GiB free; only {available / 2**30:.2f} GiB available. Free up space or set TMPDIR to a larger filesystem.')
+print(f'Temporary space: {tmpdir} has {available / 2**30:.2f} GiB free; approximately {required / 2**30:.2f} GiB required.', file=sys.stderr)
+print(tmpdir)
 PYSPACE
+)
 
 # Build an immutable snapshot. Clean builds use committed files; development
 # builds overlay local files and are recorded as dirty, publishable with their dirty label.
@@ -119,9 +133,6 @@ fi
 bonsai_step backend-verification "Snapshotting and verifying both pinned backends."
 for backend in blackwell ampere-ada; do
     source_dir="data/backends/$backend/runtime"
-    if [[ ! -d "$source_dir" && -d "data/backends/$backend/runtime.previous" ]]; then
-        mv -- "data/backends/$backend/runtime.previous" "$source_dir"
-    fi
     [[ -d "$source_dir" ]] || { echo "Error: missing $backend; run prepare.sh." >&2; exit 2; }
     mkdir -p "$staging/data/backends/$backend"
     cp -a --reflink=auto "$source_dir" "$staging/data/backends/$backend/runtime"

@@ -14,6 +14,8 @@ The container provides local NVIDIA GPU inference with:
 Both models start by default. You can also run the LLM alone or just the image model.
 The model version is pinned in the container image. [Build this checkout](docs/building.md)
 to use its Bonsai 2.5 pins, or select a prebuilt image that packages them.
+If the default `/tmp/bonsai27` has too little space, `image_build.sh` uses
+`results/build-tmp` in the checkout. Set `TMPDIR` to choose another location.
 
 - [Requirements and NVIDIA setup](#requirements-and-nvidia-setup)
 - [Quick start with run.sh](#quick-start-with-runsh)
@@ -145,14 +147,14 @@ was an RTX 5070 Ti Laptop GPU on WSL2.
 ```bash
 mkdir -p "$PWD/results/bonsai-inference-build-tmp"
 TMPDIR="$PWD/results/bonsai-inference-build-tmp" ./tools/build-bonsai-inference-backend.sh
-TMPDIR="$PWD/results/bonsai-inference-build-tmp" ./image_build.sh
+./image_build.sh
 BONSAI_IMAGE_ENABLED=0 ./run.sh --experimental
 ```
 
 Run the build steps from a prepared checkout. The standard image build
 includes the prepared P01.1 runtime alongside the normal Blackwell runtime
 and records it in `results/last-build.json`. Use a disk-backed temporary
-directory for the native compilation and image snapshot. On SM120, an
+directory for the native compilation. On SM120, an
 experimental start requires an image containing P01.1 and the PTQ1_0 model
 variant. The option requires the LLM service to be enabled.
 

@@ -24,11 +24,11 @@ implicitly. See [release and publication procedures](releases.md),
 
 The build entry point is now `image_build.sh` (formerly `build.sh`). Local
 repository copies under `other_repo/` are excluded from Git and build snapshots.
-Preparation, build, release, tag, and push share a checkout lock. Temporary build
-files use `/tmp/bonsai27/`, or the standard `TMPDIR` override.
-Podman may spool complete multi-stage image layers there. On hosts with a small
-RAM-backed `/tmp`, select a disk-backed directory, for example
-`mkdir -p results/build-tmp && TMPDIR="$PWD/results/build-tmp" ./image_build.sh`.
+Preparation, build, release, tag, and push share a checkout lock. The image
+build checks free space for runtime snapshots and Podman's temporary image
+layers. It uses `/tmp/bonsai27/` by default and falls back to the ignored
+`results/build-tmp/` directory when the default is too small. An explicit
+`TMPDIR` requires sufficient free space at the chosen location.
 
 A separate packing stage replaces SHA256-identical backend libraries with
 relative links to a shared copy before copying runtimes into the final image.
@@ -147,10 +147,8 @@ A failed native Blackwell compilation retains its temporary directory and logs
 its path. Resume that exact pinned build with
 `./tools/build-blackwell-backend.sh --resume /tmp/bonsai27/blackwell-source.XXXXXX`.
 Successful preparation removes its temporary sources and objects. Both native
-builders snapshot their compiler scripts before a long build. Image creation
-checks `TMPDIR` space before copying runtime snapshots; a small `/tmp` RAM
-filesystem may require freeing temporary files or selecting a larger `TMPDIR`.
-The standard default remains `/tmp/bonsai27/`.
+builders snapshot their compiler scripts before a long build. Native compilation
+uses `/tmp/bonsai27/` by default or the directory selected by `TMPDIR`.
 
 ## Runtime architecture and validation
 
