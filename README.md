@@ -713,8 +713,8 @@ they do not establish a quality-preserving token saving on that task mix.
 ## License
 
 Project-owned material is available under the source-available
-[MIT + No Capture License (MITNC-1.1)](LICENSE), identified as
-`LicenseRef-MITNC-1.1`. The container image records this identifier in its OCI
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE), identified as
+`LicenseRef-MITNC-1.0`. The container image records this identifier in its OCI
 license label and includes the project license at `/opt/bonsai/LICENSE`.
 
 Bundled third-party software and downloaded models remain under their respective
