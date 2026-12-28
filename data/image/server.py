@@ -19,7 +19,8 @@ from settings import Settings
 settings = Settings.read()
 
 
-mcp = FastMCP('Bonsai Ternary Image 4B', host='0.0.0.0', port=settings.port,
+mcp = FastMCP('Bonsai' if settings.llm_enabled else 'Bonsai Ternary Image 4B',
+              host='0.0.0.0', port=settings.port,
               stateless_http=True, json_response=True)
 
 
@@ -51,12 +52,14 @@ def http_app():
 
     @asynccontextmanager
     async def lifespan(app):
-        artifacts()
+        if settings.enabled:
+            artifacts()
         try:
             async with original_lifespan(app) as state:
                 yield state
         finally:
-            _artifacts.close()
+            if settings.enabled:
+                _artifacts.close()
 
     app.router.lifespan_context = lifespan
     return app
@@ -65,7 +68,7 @@ def http_app():
 @mcp.custom_route('/images/{name}', methods=['GET'])
 async def download_image(request):
     name = request.path_params['name']
-    path = artifacts().get(name)
+    path = artifacts().get(name) if settings.enabled else None
     if path is None:
         return JSONResponse({'error': 'Image expired or not found'}, status_code=404,
                             headers={'Cache-Control': 'no-store'})
@@ -83,13 +86,11 @@ def rest(method, path, body=None):
         return response.json()
 
 
-@mcp.tool()
 def image_status() -> dict:
     """Return REST configuration, loading peak, supported formats and recommended sizes."""
     return rest('GET', '/v1/images/status')
 
 
-@mcp.tool()
 def generate_image(prompt: str, width: int | None = None, height: int | None = None,
                    steps: int | None = None, seed: int | None = None, output_format: Literal['png', 'jpeg', 'webp'] = 'png',
                    reference_images: Annotated[list[str] | None, Field(max_length=MAX_REFERENCE_IMAGES,
@@ -151,16 +152,42 @@ def generate_image(prompt: str, width: int | None = None, height: int | None = N
                 warning='Download immediately: image data is deleted within 15 minutes.')
 
 
+def chat_completion(messages: list[dict], reasoning_effort: Literal['low', 'medium', 'xhigh'] = 'medium',
+                    max_tokens: Annotated[int, Field(ge=1, le=4096)] = 4096,
+                    enable_thinking: bool = True) -> dict:
+    """Chat with the selected language model.
+
+    Pass OpenAI messages with role and content. For vision, use content parts
+    containing text and image_url with an inline PNG, JPEG or WebP data URL.
+    Returns the OpenAI completion, including reasoning and usage where available.
+    """
+    payload = {
+        'model': settings.llm_model, 'messages': messages,
+        'max_tokens': max_tokens,
+        'chat_template_kwargs': {'enable_thinking': enable_thinking},
+    }
+    if enable_thinking:
+        payload['reasoning_effort'] = reasoning_effort
+        payload['chat_template_kwargs']['reasoning_effort'] = reasoning_effort
+    return rest('POST', '/v1/chat/completions', payload)
+
+
+if settings.enabled:
+    mcp.add_tool(image_status)
+    mcp.add_tool(generate_image)
+if settings.llm_enabled:
+    mcp.add_tool(chat_completion)
+
+
 if __name__ == '__main__':
-    artifacts()
-    # Do not advertise MCP readiness before its single REST backend is ready.
-    for attempt in range(120):
-        try:
-            image_status()
-            break
-        except (httpx.HTTPError, ValueError):
-            time.sleep(1)
-    else:
-        raise SystemExit('Shared image REST service did not become ready')
+    if settings.enabled:
+        for attempt in range(120):
+            try:
+                image_status()
+                break
+            except (httpx.HTTPError, ValueError):
+                time.sleep(1)
+        else:
+            raise SystemExit('Shared image REST service did not become ready')
     from listen import serve
     serve(http_app(), settings.port, log_level=mcp.settings.log_level.lower())

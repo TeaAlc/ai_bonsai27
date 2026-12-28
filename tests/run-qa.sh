@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+model_dir=$(realpath -m -- "${BONSAI_MODEL_DIR:-$PWD/models}")
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
 # Each run owns its containers and output tree. The nondefault port verifies
 # that all API tests honor the same endpoint rather than silently using 8080.
@@ -11,7 +12,12 @@ export BONSAI_CONTAINER_NAME="$BONSAI_TEST_CONTAINER"
 export BONSAI_PORT=${BONSAI_PORT:-18080}
 export BONSAI_BASE_URL="http://127.0.0.1:$BONSAI_PORT"
 export BONSAI_CTX_SIZE=16384
-export BONSAI_MODEL_DIR=${BONSAI_MODEL_DIR:-"$PWD"}
+export BONSAI_MODEL_DIR="$model_dir"
+export BONSAI_IMAGE_ENABLED=0
+server_args=("$@")
+if [[ ${BONSAI_LLM_MODEL:-} != neutrino-2 ]]; then
+    server_args+=(--log-verbose)
+fi
 mkdir -p "$BONSAI_TEST_RUN_DIR"
 cleanup() {
     if podman container exists "$BONSAI_TEST_CONTAINER"; then
@@ -23,7 +29,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-./run.sh "$@" --log-verbose
+./run.sh "${server_args[@]}"
 python3 -B tests/test-api.py
 python3 -B tests/test-vision.py
 python3 -B tests/test-coding.py
@@ -38,7 +44,7 @@ cleanup
 suite_dir=$BONSAI_TEST_RUN_DIR
 export BONSAI_TEST_RUN_DIR="$suite_dir/context-8192"
 export BONSAI_CTX_SIZE=8192
-./run.sh "$@" --log-verbose
+./run.sh "${server_args[@]}"
 PYTHONPATH="$PWD/tests" python3 -B - <<'PY'
 from api_support import call, save, wait_ready, identity
 wait_ready()

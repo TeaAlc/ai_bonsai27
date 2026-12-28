@@ -5,7 +5,7 @@ sys.dont_write_bytecode = True
 import json
 import os
 import time
-from api_support import call, save, wait_ready, identity
+from api_support import llm_model, call, save, wait_ready, identity
 
 wait_ready()
 identity()
@@ -14,14 +14,14 @@ if context_size < 16384:
     raise ValueError('Long-context validation requires at least 16384 tokens')
 models = call('/v1/models')
 save('models', models)
-assert any(model['id'] == 'bonsai2-27b' for model in models['data'])
+assert any(model['id'] == llm_model() for model in models['data'])
 props = call('/props')
 save('props', props)
 assert props['default_generation_settings']['n_ctx'] == context_size, props
 
 started = time.monotonic()
 chat = call('/v1/chat/completions', {
-    'model': 'bonsai2-27b',
+    'model': llm_model(),
     'messages': [{'role': 'user', 'content': 'Reply with only the number: What is 19 + 23?'}],
     'temperature': 0, 'max_tokens': 256,
     'chat_template_kwargs': {'enable_thinking': False},
@@ -51,7 +51,7 @@ count = len(call('/tokenize', {'content': prompt, 'add_special': True})['tokens'
 assert 14900 <= count <= 15000, count
 started = time.monotonic()
 response = call('/v1/chat/completions', {
-    'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': prompt}],
+    'model': llm_model(), 'messages': [{'role': 'user', 'content': prompt}],
     'temperature': 0, 'max_tokens': 128, 'cache_prompt': False,
     'chat_template_kwargs': {'enable_thinking': False},
 })

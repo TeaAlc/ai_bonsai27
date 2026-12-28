@@ -137,9 +137,12 @@ echo 'Passed release race, explicit cache verification/repair, complete partial 
 # Exercise the host image workflow using the real shared helper and a tiny
 # isolated manifest. Only curl is mocked; no production pins are changed.
 fixture_repo="$work_dir/image-host"
-mkdir -p "$fixture_repo/data/models" "$fixture_repo/data/image" "$fixture_repo/models"
+mkdir -p "$fixture_repo/data/models" "$fixture_repo/data/image" "$fixture_repo/data/gpu" \
+    "$fixture_repo/data/neutrino" "$fixture_repo/models"
 cp "$repo_dir/download_models.sh" "$fixture_repo/"
-cp "$repo_dir/data/logging.sh" "$fixture_repo/data/"
+cp "$repo_dir/data/logging.sh" "$repo_dir/data/config.sh" "$fixture_repo/data/"
+cp "$repo_dir/data/gpu/settings.sh" "$fixture_repo/data/gpu/"
+cp "$repo_dir/data/neutrino/model.sh" "$fixture_repo/data/neutrino/"
 cp "$repo_dir/data/models/download.sh" "$fixture_repo/data/models/"
 cp "$repo_dir/data/image/model_cache.py" "$fixture_repo/data/image/"
 cp "$work_dir/existing/$MODEL_FILE" "$work_dir/existing/$VISION_FILE" "$fixture_repo/models/"
@@ -181,3 +184,18 @@ if (cd "$fixture_repo" && BONSAI_IMAGE_ENCODER=invalid ./download_models.sh); th
 if (cd "$fixture_repo" && BONSAI_IMAGE_ENABLED=0 BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh); then exit 1; fi
 [[ $(wc -l < "$fixture_calls") == $((calls_before + 10)) ]]
 echo 'Passed combined/image-only downloads, shared manifests, encoder selection, verification and repair.'
+
+# The prefetch selector reuses the four Neutrino artifacts independently of
+# the Bonsai and image files. Explicit verification still checks their pins.
+neutrino_cache="$fixture_repo/neutrino cache"
+mkdir "$neutrino_cache"
+for filename in Neutrino-2-ninferall-v4.ninfer Neutrino-2-LICENSE.md \
+    Neutrino-2-NOTICE Neutrino-2-LICENSE-APACHE-2.0.txt; do
+    printf fixture > "$neutrino_cache/$filename"
+done
+(cd "$fixture_repo" && BONSAI_MODEL_DIR='neutrino cache' BONSAI_LLM_MODEL=neutrino-2 \
+    BONSAI_IMAGE_ENABLED=0 ./download_models.sh)
+if (cd "$fixture_repo" && BONSAI_MODEL_DIR='neutrino cache' BONSAI_LLM_MODEL=neutrino-2 \
+    BONSAI_IMAGE_ENABLED=0 ./download_models.sh --verify); then exit 1; fi
+[[ $(wc -l < "$fixture_calls") == $((calls_before + 10)) ]]
+echo 'Passed Neutrino-2 cache selection and pin verification.'

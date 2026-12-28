@@ -2,7 +2,6 @@
 import sys
 sys.dont_write_bytecode = True
 import os
-from pathlib import Path
 import signal
 import subprocess
 import time
@@ -49,6 +48,7 @@ def main():
             if status or stopping:
                 return stopping or (status if status > 0 else 128 - status)
             children.remove(child)
+        if settings.mcp_enabled and not stopping:
             spawn([sys.executable, '-B', '/opt/bonsai/image/api.py'])
             spawn([sys.executable, '-B', '/opt/bonsai/image/server.py'])
         if settings.llm_enabled and not stopping:

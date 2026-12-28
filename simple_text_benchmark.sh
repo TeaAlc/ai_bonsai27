@@ -5,16 +5,20 @@ set -euo pipefail
 # Benchmarks always enable thinking at medium effort. The ~16k cumulative
 # usage target can be exceeded by complete reasoning; never truncate to fit it.
 if (( $# > 1 )); then
-    echo 'Usage: ./simple_text_benchmark.sh [hostname[:port]]' >&2
+    echo 'Usage: ./simple_text_benchmark.sh [hostname[:port] or [IPv6][:port]]' >&2
     exit 2
 fi
 if (( $# == 1 )); then
-    if [[ ! "$1" =~ ^([[:alnum:]_.-]+)(:([0-9]+))?$ ]]; then
-        echo 'Error: expected hostname or hostname:port.' >&2
+    if [[ "$1" =~ ^\[([[:xdigit:]:.]+)\](:([0-9]+))?$ ]]; then
+        hostname="[${BASH_REMATCH[1]}]"
+        port=${BASH_REMATCH[3]:-8080}
+    elif [[ "$1" =~ ^([[:alnum:]_.-]+)(:([0-9]+))?$ ]]; then
+        hostname=${BASH_REMATCH[1]}
+        port=${BASH_REMATCH[3]:-8080}
+    else
+        echo 'Error: expected hostname[:port] or [IPv6][:port].' >&2
         exit 2
     fi
-    hostname=${BASH_REMATCH[1]}
-    port=${BASH_REMATCH[3]:-8080}
     if (( ${#port} > 5 )) || (( 10#$port < 1 || 10#$port > 65535 )); then
         echo 'Error: port must be between 1 and 65535.' >&2
         exit 2

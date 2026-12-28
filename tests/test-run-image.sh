@@ -55,9 +55,20 @@ run_case 0 ''
 rg -q 'LLM: enabled\.' "$work/err"
 rg -q 'Image model: disabled\.' "$work/err"
 ! rg -q '^--publish=' "$RUN_TEST_TRACE"
+export BONSAI_LLM_MODEL=neutrino-2
+run_case 0 ''
+rg -q '^BONSAI_LLM_MODEL=neutrino-2$' "$RUN_TEST_TRACE"
+rg -q '^--publish=8081:8081$' "$RUN_TEST_TRACE"
+rg -q -F 'http://[::1]:8081/mcp' "$work/out"
+! rg -q ':/outputs:rw$' "$RUN_TEST_TRACE"
+export BONSAI_CTX_SIZE=131073
+run_case 2 ''
+! rg -q '^run$' "$RUN_TEST_TRACE"
+unset BONSAI_CTX_SIZE BONSAI_LLM_MODEL
 unset BONSAI_IMAGE_ENABLED
 
 # Default LAN access, explicit local-only binding, and a selected interface.
+run_case 0 ''
 rg -q '^8080:8080$' "$RUN_TEST_TRACE"
 export BONSAI_BIND_ADDRESS=127.0.0.1 BONSAI_PORT=18080
 run_case 0 ''

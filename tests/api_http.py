@@ -2,6 +2,7 @@
 import sys
 sys.dont_write_bytecode = True
 import http.client
+import os
 import socket
 import urllib.error
 import urllib.request
@@ -56,7 +57,7 @@ class HTTPSHandler(urllib.request.HTTPSHandler):
                             context=self._context)
 
 
-# These clients target a directly accessible llama-server, including LAN hosts.
+# These clients target a directly accessible API, including LAN hosts.
 # Ignore inherited HTTP(S)_PROXY settings; keep normal TLS verification enabled.
 _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
                                      HTTPHandler(), HTTPSHandler())
@@ -72,3 +73,33 @@ def urlopen(request, timeout):
             f'{error.reason}. Check server listening address, published port, '
             'firewall and network route; remote access requires a server port '
             'bound to a LAN address rather than localhost.') from None
+
+
+def api_root(url):
+    return url.rstrip('/').removesuffix('/v1')
+
+
+def select_llm(response):
+    models = {model['id'] for model in response['data']
+              if model['id'] != 'bonsai-image-4b'}
+    selected = os.environ.get('BONSAI_LLM_MODEL')
+    if selected:
+        if selected not in models:
+            raise ValueError(f'The API does not advertise requested model {selected!r}')
+        return selected
+    if len(models) != 1:
+        raise ValueError(f'Expected one language model, found {sorted(models)}. Set BONSAI_LLM_MODEL.')
+    return models.pop()
+
+
+def decode_timing(timings, use_native_rate):
+    tokens = timings.get('predicted_n')
+    milliseconds = timings.get('predicted_ms')
+    if not isinstance(tokens, (int, float)) or not isinstance(milliseconds, (int, float)):
+        return 0, 0
+    # Weight a backend's native decode rate by its measured duration. This
+    # respects engines that count the first output token in prompt latency.
+    rate = timings.get('predicted_per_second')
+    if use_native_rate and isinstance(rate, (int, float)) and rate >= 0:
+        tokens = rate * milliseconds / 1000
+    return tokens, milliseconds

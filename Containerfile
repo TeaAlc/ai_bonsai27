@@ -1,3 +1,13 @@
+# NInfer-all ships Linux binaries for Debian 13. Keep its userspace private
+# so the Bonsai and image Python runtimes retain their Ubuntu dependencies.
+FROM docker.io/library/debian:13-slim@sha256:110eb7328fd5fe79e6ffe98b9049db1d444f645f6978f5b3575aefdf998d4dea AS neutrino-runtime
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates curl libstdc++6 zlib1g zstd && rm -rf /var/lib/apt/lists/*
+COPY data/neutrino/runtime-archive.sh /tmp/runtime-archive.sh
+RUN bash /tmp/runtime-archive.sh
+COPY data/neutrino/install-runtime.sh /tmp/install-runtime.sh
+RUN bash /tmp/install-runtime.sh
+
 # Compile the standalone driver probe separately from the runtime.
 FROM docker.io/library/ubuntu:24.04@sha256:008173c23f95b170204355c12626cb5a965d779a7e1283b09e9cffbb1bf33ca3 AS gpu-probe-build
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/*
@@ -27,6 +37,8 @@ RUN python3 -B /tmp/deduplicate-runtime.py /packed/opt/bonsai
 
 FROM image-runtime-base
 COPY --from=backend-pack /packed/opt/bonsai/ /opt/bonsai/
+COPY --from=neutrino-runtime /runtime/ /opt/bonsai/neutrino-runtime/
+COPY data/neutrino/model.sh /opt/bonsai/neutrino-model.sh
 COPY data/config.sh /opt/bonsai/config.sh
 COPY data/logging.sh /opt/bonsai/logging.sh
 COPY entrypoint.sh /usr/local/bin/bonsai-server
@@ -41,7 +53,7 @@ ARG BONSAI_MODEL_VARIANT=ptq1_0
 ARG BONSAI_MODEL_FILE=Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf
 ARG BONSAI_BLACKWELL_PROFILE=blackwell
 ENV BONSAI_BLACKWELL_PROFILE=${BONSAI_BLACKWELL_PROFILE}
-ENV BONSAI_CTX_SIZE=32000 BONSAI_REASONING_EFFORT=medium BONSAI_MODEL_VARIANT=${BONSAI_MODEL_VARIANT} BONSAI_MODEL=/models/${BONSAI_MODEL_FILE} GGML_CUDA_BATCH_INVARIANT=1
+ENV BONSAI_LLM_MODEL=bonsai2-27b BONSAI_CTX_SIZE=32000 BONSAI_REASONING_EFFORT=medium BONSAI_MODEL_VARIANT=${BONSAI_MODEL_VARIANT} BONSAI_MODEL=/models/${BONSAI_MODEL_FILE} GGML_CUDA_BATCH_INVARIANT=1
 # Docker's NVIDIA runtime must inject CUDA compute libraries, not just NVML tools.
 ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 # Copies through Windows filesystems can lose executable permission bits.

@@ -7,7 +7,7 @@ import json
 import struct
 import time
 import zlib
-from api_support import call, save, RUN_DIR, identity
+from api_support import llm_model, call, save, RUN_DIR, identity
 
 
 def png_chunk(kind, content):
@@ -43,7 +43,7 @@ for name, expected in [('red-square', ('red', 'square')), ('blue-circle', ('blue
     png = image_fixture(name)
     (output / (name + '.png')).write_bytes(png)
     data = {
-        'model': 'bonsai2-27b',
+        'model': llm_model(),
         'messages': [{'role': 'user', 'content': [
             {'type': 'text', 'text': 'Identify the single colored shape in this image. Answer in English with just its color and shape.'},
             {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(png).decode()}},

@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from benchmark_evidence import option, runtime_settings
 
 # Keep archived Bonsai 2 evidence auditable after migrating the runtime pins.
 ARCHIVED_MODEL_SHA = {
@@ -38,18 +39,29 @@ def audit(directory):
     model_variant = identity.get('model_variant', 'ptq1_0')
     if model_variant != small.get('model_variant', 'ptq1_0'):
         raise ValueError('8k and 16k checks use different model variants')
-    if model_variant not in ('ptq1_0', 'pq2_0'):
-        raise ValueError('Unsupported model variant in test evidence')
+    model_id = identity.get('model_id', 'bonsai2-27b')
+    if model_id != small.get('model_id', 'bonsai2-27b'):
+        raise ValueError('8k and 16k checks use different models')
     # Use shared pins for the identified variant; never accept an arbitrary hash.
-    pins = Path(__file__).resolve().parents[1] / 'data/models/download.sh'
-    model_sha, vision_sha, vision_file = subprocess.check_output([
-        'bash', '-c', 'set -e; source "$1"; printf "%s\\n" "$MODEL_SHA" "$VISION_SHA" "$VISION_FILE"',
-        'qa-model-pins', str(pins),
-    ], env=dict(os.environ, BONSAI_MODEL_VARIANT=model_variant), text=True).splitlines()
+    data = Path(__file__).resolve().parents[1] / 'data'
     observed_hashes = [line.split()[0] for line in identity['model_hashes']]
-    if observed_hashes == [ARCHIVED_MODEL_SHA[model_variant], ARCHIVED_VISION_SHA]:
-        model_sha, vision_sha = observed_hashes
-        vision_file = 'Ternary-Bonsai-2-27B-mmproj-BF16.gguf'
+    if model_id == 'neutrino-2' and model_variant == 'ninfer-v4':
+        model_sha = subprocess.check_output([
+            'bash', '-ec', 'source "$1"; printf "%s" "$NEUTRINO_MODEL_SHA"',
+            'qa-model-pins', str(data / 'neutrino/model.sh'),
+        ], text=True)
+        expected_hashes = [model_sha]
+    elif model_id == 'bonsai2-27b' and model_variant in ARCHIVED_MODEL_SHA:
+        model_sha, vision_sha, vision_file = subprocess.check_output([
+            'bash', '-ec', 'source "$1"; printf "%s\\n" "$MODEL_SHA" "$VISION_SHA" "$VISION_FILE"',
+            'qa-model-pins', str(data / 'models/download.sh'),
+        ], env=dict(os.environ, BONSAI_MODEL_VARIANT=model_variant), text=True).splitlines()
+        if observed_hashes == [ARCHIVED_MODEL_SHA[model_variant], ARCHIVED_VISION_SHA]:
+            model_sha, vision_sha = observed_hashes
+            vision_file = 'Ternary-Bonsai-2-27B-mmproj-BF16.gguf'
+        expected_hashes = [model_sha, vision_sha]
+    else:
+        raise ValueError('Unsupported model variant in test evidence')
     image_pin_matches = all(record.get('model_pin_sha256') in (None, model_sha)
                             for record in (identity, small))
     if read('server-log')['sha256'] != hashlib.sha256(log_bytes).hexdigest():
@@ -65,25 +77,37 @@ def audit(directory):
                        ("adding speculative implementation 'draft-mtp'" in log and
                         'speculative decoding context initialized' in log))
     checks = {
-        'all_layers_cuda': 'offloaded 66/66 layers to GPU' in log,
-        'all_model_buffers_cuda': bool(re.search(r'CUDA0 model buffer size', log)) and not re.search(r'(?:CPU|CPU_Mapped|CUDA_Host)\s+model buffer size', log),
-        'flash_attention_main_and_mtp': log.count('flash_attn            = enabled') >= 2,
-        'q8_main_and_mtp': len(re.findall(r'K \(q8_0\).*V \(q8_0\)', log)) >= 2,
-        'mtp_n2': 'n_max=2,' in log and mtp_initialized,
-        'gpu_draft': 'devices=[CUDA0]' in log,
-        'no_cuda_init_error': 'failed to initialize CUDA' not in log,
         'context_16k': identity['context'] == 16384 and read('props')['default_generation_settings']['n_ctx'] == 16384,
         'context_env_8k': small['context'] == 8192 and props8['default_generation_settings']['n_ctx'] == 8192,
-        'pinned_models': image_pin_matches and observed_hashes == [model_sha, vision_sha],
-        'api_model': any(item['id'] == 'bonsai2-27b' for item in models['data']),
+        'pinned_models': image_pin_matches and observed_hashes == expected_hashes,
+        'api_model': any(item['id'] == model_id for item in models['data']),
         'api_chat': chat['choices'][0]['message']['content'].strip() == '42',
         'api_long_context': read('api-test-summary')['long_context_pass'] and read('context-16k')['usage']['prompt_tokens'] >= 14900,
-        'vision_cpu_backend': 'CLIP using CPU backend' in log,
-        'vision_bf16_projector': vision_file in log,
         'vision_api_pass': len(vision) == 2 and all(item['passed'] for item in vision),
-        'mtp_api_drafting': any(item.get('timings', {}).get('draft_n', 0) > 0 and 0 <= item['timings'].get('draft_n_accepted', -1) <= item['timings']['draft_n'] for item in coding),
         'coding_all_pass': len(coding) == 3 and all(item['passed'] for item in coding),
     }
+    draft_check = 'eagle3_api_drafting' if model_id == 'neutrino-2' else 'mtp_api_drafting'
+    checks[draft_check] = any(timing.get('draft_n', 0) > 0
+                              and 0 <= timing.get('draft_n_accepted', -1) <= timing['draft_n']
+                              for item in coding if (timing := item.get('timings')))
+    if model_id == 'neutrino-2':
+        checks['ninfer_launch_settings'] = all(
+            Path(record['backend']).name == 'ninfer-serve' and '--vision' in record['argv']
+            and all(option(record['argv'], flag) == value
+                    for flag, value in runtime_settings(model_id, record['context']).items())
+            for record in (identity, small))
+    else:
+        checks.update({
+            'all_layers_cuda': 'offloaded 66/66 layers to GPU' in log,
+            'all_model_buffers_cuda': bool(re.search(r'CUDA0 model buffer size', log)) and not re.search(r'(?:CPU|CPU_Mapped|CUDA_Host)\s+model buffer size', log),
+            'flash_attention_main_and_mtp': log.count('flash_attn            = enabled') >= 2,
+            'q8_main_and_mtp': len(re.findall(r'K \(q8_0\).*V \(q8_0\)', log)) >= 2,
+            'mtp_n2': 'n_max=2,' in log and mtp_initialized,
+            'gpu_draft': 'devices=[CUDA0]' in log,
+            'no_cuda_init_error': 'failed to initialize CUDA' not in log,
+            'vision_cpu_backend': 'CLIP using CPU backend' in log,
+            'vision_bf16_projector': vision_file in log,
+        })
     (root / 'qa-summary.json').write_text(json.dumps(checks, indent=2) + '\n')
     if not all(checks.values()): raise AssertionError(checks)
     return checks

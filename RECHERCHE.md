@@ -1,5 +1,48 @@
 # Bonsai 2 research and measurement index
 
+## Neutrino-2 runtime selection
+
+Fermion Research's Neutrino-2 uses the Inkling 2 Mini architecture with
+Fermion's mixed 1–5-bit packed weights. Fermion's platform documentation
+lists text support for its runtime. Packed Neutrino-2 GGUF requires changes to
+llama.cpp. The third-party CUDA fork adds those changes and EAGLE-3 support.
+Its published tests cover text generation. The project selects NInfer-all
+for the combined Neutrino-2 vision and EAGLE-3 path and uses the existing
+llama-server for Bonsai 2.5.
+[Fermion platform notes](https://www.fermionresearch.com/docs/platform-notes/) ·
+[Packed GGUF requirements](https://huggingface.co/hirokidesuyo/Neutrino-2-GGUF#requirements--read-first) ·
+[CUDA llama.cpp fork](https://github.com/hirokidesuyo/neutrino2-cuda) ·
+[NInfer-all Neutrino-2 guide](https://iamwavecut.github.io/ninfer-all/docs/neutrino2.html)
+
+The container pins NInfer-all release `2026-12-28.5`, commit
+`3ff0b839e9cf239cfc7b0393176707b3b4e05ebf`, and the WaveCut bundle at
+`1961f0f291f4e2779f9689bb942ba7a5bc39d533`. The conversion carries the
+original packed text weights and Fermion EAGLE-3 head with the Q8_0
+Inkling 2 Mini vision tower. The selected engine keeps text weights,
+draft state and active int8 K/V on CUDA0. Vision uses a host-memory
+overlay with GPU execution. The runtime defaults to two draft tokens and
+a 32,000-token context. It uses compiled device routes to avoid synthetic
+GPU calibration during container startup. The upstream guide reports
+measurements on its own hardware.
+[Pinned runtime release](https://github.com/iamwavecut/ninfer-all/releases/tag/2026-12-28.5) ·
+[Pinned bundle and notices](https://huggingface.co/WaveCut/Neutrino-2-NInfer-all/tree/1961f0f291f4e2779f9689bb942ba7a5bc39d533)
+
+Powered by Neutrino, Fermion Research.
+
+### Local runtime check
+
+On 2026-12-28, a single LLM-only container passed a short smoke test on WSL2
+with an RTX 5070 Ti Laptop GPU and 4,096 context tokens. The REST API
+responded over IPv4 loopback, IPv6 loopback and the non-loopback WSL address. Model
+discovery, template rendering, tokenization, text completion and inline PNG
+vision all passed. EAGLE-3 accepted 32 of 36 proposed tokens on the text probe.
+MCP chat passed with thinking disabled and with medium reasoning enabled.
+Local responses, server logs and resource samples are in `results/neutrino-smoke/`.
+The 32,000-token benchmark and native Linux execution remain unverified for
+Neutrino-2 on this project.
+
+## Bonsai runtime research
+
 The [LLM inference reference protocol v1](docs/research/llm-engine-reference-v1.md)
 pins the Bonsai 2 engine-comparison workload and defines native prefill and
 decode rates, streaming latency, cache checks, and context and API gates.

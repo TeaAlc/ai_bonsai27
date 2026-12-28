@@ -167,8 +167,9 @@ def forwarded_headers(headers):
 def create_app(settings, service_factory=ImageService, transport=None):
     @asynccontextmanager
     async def lifespan(app):
-        app.state.service = await anyio.to_thread.run_sync(lambda: service_factory(settings))
-        app.state.image_lock = anyio.Lock()
+        if settings.enabled:
+            app.state.service = await anyio.to_thread.run_sync(lambda: service_factory(settings))
+            app.state.image_lock = anyio.Lock()
         async with httpx.AsyncClient(timeout=httpx.Timeout(settings.request_timeout, connect=5),
                                      trust_env=False, transport=transport) as client:
             app.state.client = client
@@ -302,8 +303,9 @@ def create_app(settings, service_factory=ImageService, transport=None):
                 items = upstream.json()['data']
             except (httpx.HTTPError, ValueError, KeyError):
                 return error('LLM backend is not ready', 503, code='backend_unavailable')
-        return JSONResponse({'object': 'list', 'data': [*items,
-            {'id': MODEL_ID, 'object': 'model', 'created': 0, 'owned_by': 'prism-ml'}]})
+        if settings.enabled:
+            items.append({'id': MODEL_ID, 'object': 'model', 'created': 0, 'owned_by': 'prism-ml'})
+        return JSONResponse({'object': 'list', 'data': items})
 
     async def proxy(request):
         if request.url.path.startswith('/v1/images'):
@@ -359,12 +361,14 @@ def create_app(settings, service_factory=ImageService, transport=None):
             response.headers.update(exc.headers)
         return response
 
-    return Starlette(lifespan=lifespan, exception_handlers={HTTPException: http_error}, routes=[
+    image_routes = [
         Route('/v1/images/generations', generations, methods=['POST']),
         Route('/v1/images/edits', edits, methods=['POST']),
         Route('/v1/images/status', status),
         Route('/v1/images/{identity}.{extension}', image_file, name='image_file'),
-        Route('/v1/models', models),
+    ] if settings.enabled else []
+    return Starlette(lifespan=lifespan, exception_handlers={HTTPException: http_error}, routes=[
+        *image_routes, Route('/v1/models', models),
         Route('/{path:path}', proxy, methods=['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD']),
     ])
 

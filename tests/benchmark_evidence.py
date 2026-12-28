@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
+from api_http import decode_timing
 
 SCHEMA = 1
 
@@ -33,29 +34,73 @@ def engine(*args):
     return subprocess.check_output(['podman', *args])
 
 
+def server_process(name):
+    pids = ['1']
+    for pid in pids:
+        command = engine('exec', name, 'cat', f'/proc/{pid}/cmdline')
+        argv = command.decode().rstrip('\0').split('\0')
+        if '--model' in argv and '--mmproj' in argv:
+            return pid, argv, None, command
+        if '--model-id' in argv and 'neutrino-2' in argv:
+            executable = next(arg for arg in argv if Path(arg).name == 'ninfer-serve')
+            return pid, argv, executable, command
+        pids.extend(engine('exec', name, 'cat', f'/proc/{pid}/task/{pid}/children').decode().split())
+    raise ValueError('Could not identify the language model server process')
+
+
+def option(argv, flag):
+    index = argv.index(flag) + 1 if flag in argv else len(argv)
+    return argv[index] if index < len(argv) else None
+
+
+def runtime_settings(model, context):
+    if model == 'neutrino-2':
+        return {'--max-context': str(context), '--model-id': model,
+                '--device': '0', '--expert-residency': 'device', '--device-profile': 'off',
+                '--kv-capacity': str(context), '--kv-dtype': 'int8',
+                '--vision-residency': 'overlay', '--spec': 'eagle3', '--draft-tokens': '2'}
+    return {'--ctx-size': str(context), '--flash-attn': 'on', '--cache-type-k': 'q8_0',
+            '--cache-type-v': 'q8_0', '--override-tensor': '.*=CUDA0'}
+
+
 def capture(root, name, base, suite, repetition):
     root = Path(root)
     container = json.loads(engine('inspect', name))[0]
     image = json.loads(engine('image', 'inspect', container['Image']))[0]
     with urllib.request.urlopen(base + '/props', timeout=10) as response:
         props = json.load(response)
+    pid, argv, backend, command = server_process(name)
+    executable = engine('exec', name, 'readlink', f'/proc/{pid}/exe').decode().strip()
     identity = {
         'schema_version': SCHEMA, 'suite_id': suite, 'run_id': root.name,
         'repetition': int(repetition), 'captured_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
         'image_id': 'sha256:' + container['Image'].removeprefix('sha256:'), 'container_id': container['Id'],
         'image_labels': image.get('Labels') or image.get('Config', {}).get('Labels'),
         'container': container, 'props': props,
-        'executable': engine('exec', name, 'readlink', '/proc/1/exe').decode().strip(),
-        'argv': engine('exec', name, 'cat', '/proc/1/cmdline').decode().strip('\0').split('\0'),
-        'evidence_scope': 'identified-container',
+        'executable': backend or executable, 'process_executable': executable,
+        'argv': argv, 'model_id': option(argv, '--model-id') or 'bonsai2-27b',
+        'evidence_scope': 'identified-container', 'warmup_required': True,
     }
     # Hash model files in the container: this also works with custom mounts.
     # No CUDA libraries or credentials are copied into evidence.
-    args = identity['argv']
+    root.joinpath('process-arguments.bin').write_bytes(command)
+    root.joinpath(f'executable-{repetition}.txt').write_text(identity['executable'] + '\n')
     models = {}
+    if backend:
+        filename = next(arg for arg in argv if arg.endswith('.ninfer'))
+        models['bundle'] = {'path': filename, 'sha256': engine('exec', name, 'sha256sum', filename).decode().split()[0]}
+        identity['backend_sha256'] = engine('exec', name, 'sha256sum', backend).decode().split()[0]
+        mappings = engine('exec', name, 'cat', f'/proc/{pid}/maps').decode().splitlines()
+        binaries = {line.split()[-1] for line in mappings if line.endswith('/libninfer-runtime.so')}
+        if len(binaries) != 1:
+            raise ValueError('Could not identify the loaded NInfer-all CUDA runtime')
+        binary = binaries.pop()
+        identity['cuda_runtime'] = {
+            'path': binary, 'sha256': engine('exec', name, 'sha256sum', binary).decode().split()[0],
+        }
     for flag in ('--model', '--mmproj', '--spec-draft-model'):
-        if flag in args:
-            filename = args[args.index(flag) + 1]
+        filename = option(argv, flag)
+        if filename:
             models[flag] = {'path': filename, 'sha256': engine('exec', name, 'sha256sum', filename).decode().split()[0]}
     identity['models'] = models
     identity['compute_capability'] = engine('exec', name, 'bash', '-c', 'source /opt/bonsai/detect-gpu.sh; query_cuda_capability').decode().strip()
@@ -170,18 +215,34 @@ def audit(root):
     if not report['thinking_enabled'] or report['reasoning_effort'] != 'medium':
         raise ValueError('Wrong reasoning policy')
     argv = identity['argv']
-    for flag, value in (('--ctx-size', str(report['context_size'])), ('--flash-attn', 'on'),
-                        ('--cache-type-k', 'q8_0'), ('--cache-type-v', 'q8_0')):
-        if flag not in argv or argv[argv.index(flag) + 1] != value:
+    model_id = identity.get('model_id', 'bonsai2-27b')
+    if report.get('model', model_id) != model_id:
+        raise ValueError('API model does not match the identified process')
+    for flag, value in runtime_settings(model_id, report['context_size']).items():
+        if option(argv, flag) != value:
             raise ValueError('Wrong effective runtime setting: ' + flag)
-    if '--override-tensor' not in argv or argv[argv.index('--override-tensor') + 1] != '.*=CUDA0':
-        raise ValueError('Language weights are not forced onto CUDA0')
-    if '--no-mmproj-offload' not in argv:
-        raise ValueError('Vision is not configured for CPU')
+    vision_flag = '--vision' if model_id == 'neutrino-2' else '--no-mmproj-offload'
+    if vision_flag not in argv:
+        raise ValueError('Wrong vision configuration: ' + vision_flag)
     stamp = datetime.datetime.fromisoformat(report['recorded_at'])
     captured = datetime.datetime.fromisoformat(identity['captured_at'])
     if not captured <= stamp or (stamp - captured).total_seconds() > 1200:
         raise ValueError('Stale benchmark timestamps')
+    if identity.get('warmup_required'):
+        if 'warmup.json' not in index['files']:
+            raise ValueError('Missing excluded warmup')
+        warmup = json.loads((root / 'warmup.json').read_text())
+        if (warmup['status'] != 'completed' or warmup['completed_exchanges'] != 10
+                or warmup['model'] != model_id or warmup['context_size'] != report['context_size']
+                or not warmup['thinking_enabled'] or warmup['reasoning_effort'] != 'medium'
+                or warmup['messages'][0] == report['messages'][0]
+                or datetime.datetime.fromisoformat(warmup['recorded_at']) > captured
+                or captured > datetime.datetime.fromisoformat(report['started_at'])):
+            raise ValueError('Warmup does not match the measured configuration and timing')
+        for turn in range(1, 11):
+            for kind in ('requests', 'responses'):
+                if f'warmup/{kind}/turn-{turn:02d}.json' not in index['files']:
+                    raise ValueError('Missing checksummed warmup request or response')
     inputs = outputs = cached = thinking = decode_tokens = decode_ms = 0
     cache_known = thinking_known = timings_known = True
     for row in report['exchanges']:
@@ -216,16 +277,19 @@ def audit(root):
         request_path = f'benchmark/requests/turn-{turn:02d}.json'
         if request_path in index['files']:
             request = json.loads((root / request_path).read_text())
+            if ('model_id' in identity or 'model' in request) and request.get('model') != model_id:
+                raise ValueError('Request model mismatch')
             if request['messages'] != report['messages'][:2 * turn - 1]:
                 raise ValueError('Request/history mismatch')
             if request['reasoning_effort'] != 'medium' or request['chat_template_kwargs'] != {'enable_thinking': True, 'reasoning_effort': 'medium'}:
                 raise ValueError('Request reasoning mismatch')
         else:
             raise ValueError('Missing actual request evidence')
-        timing = response.get('timings') or {}
-        n, ms = timing.get('predicted_n'), timing.get('predicted_ms')
-        timings_known &= isinstance(n, (float, int)) and isinstance(ms, (float, int)) and n > 0 and ms > 0
-        decode_tokens += n or 0; decode_ms += ms or 0
+        tokens, milliseconds = decode_timing(response.get('timings') or {},
+                                             use_native_rate=report.get('native_decode_timings') is True)
+        timings_known &= tokens > 0 and milliseconds > 0
+        decode_tokens += tokens
+        decode_ms += milliseconds
     expected = {'prompt_tokens': inputs, 'completion_tokens': outputs, 'total_tokens': inputs + outputs,
                 'cached_prompt_tokens': cached if cache_known else None,
                 'reasoning_tokens': thinking if thinking_known else None,

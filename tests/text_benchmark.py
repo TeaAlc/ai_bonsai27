@@ -11,15 +11,14 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
-from api_http import urlopen
+from api_http import api_root, decode_timing, select_llm, urlopen
 
 TARGET = 16000
 TURNS = 10
 MAX_OUTPUT = 4096
 OUTPUT_RESERVE = 512
-base = os.environ['BONSAI_BASE_URL'].rstrip('/')
-if base.endswith('/v1'):
-    base = base[:-3]
+base = api_root(os.environ['BONSAI_BASE_URL'])
+model = None
 result_path = Path(os.environ['BONSAI_BENCHMARK_RESULT'])
 messages = []
 records = []
@@ -70,6 +69,7 @@ def prompt_tokens(candidate):
     # Render the same template/options as chat, then use the actual tokenizer.
     rendered = call('/apply-template', {
         'messages': candidate,
+        'reasoning_effort': 'medium',
         'chat_template_kwargs': {'enable_thinking': True, 'reasoning_effort': 'medium'},
     })['prompt']
     return len(call('/tokenize', {
@@ -153,13 +153,11 @@ def reasoning_metrics(response, reasoning):
 def summary(elapsed):
     input_tokens = sum(row['prompt_tokens'] for row in records)
     output_tokens = sum(row['completion_tokens'] for row in records)
-    # llama-server timings separate decoding from prompt processing and HTTP.
-    decode_ms = sum(row['timings'].get('predicted_ms', 0) for row in records)
-    decode_tokens = sum(row['timings'].get('predicted_n', 0) for row in records)
-    has_decode_timings = bool(records) and all(
-        row['timings'].get('predicted_ms', 0) > 0
-        and row['timings'].get('predicted_n', 0) > 0 for row in records
-    )
+    # Server timings separate decoding from prompt processing and HTTP.
+    decode = [decode_timing(row['timings'], use_native_rate=True) for row in records]
+    decode_tokens = sum(tokens for tokens, _ in decode)
+    decode_ms = sum(ms for _, ms in decode)
+    has_decode_timings = bool(decode) and all(tokens > 0 and ms > 0 for tokens, ms in decode)
     cache_exchanges = sum(row['cached_prompt_tokens'] is not None for row in records)
     complete_cache_metrics = bool(records) and cache_exchanges == len(records)
     cached_tokens = sum(row['cached_prompt_tokens'] or 0 for row in records)
@@ -168,7 +166,7 @@ def summary(elapsed):
         'schema_version': 1, 'status': run_status, 'error': run_error,
         'evidence_scope': 'API-only', 'started_at': started_at,
         'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(),
-        'base_url': base, 'model': 'bonsai2-27b',
+        'base_url': base, 'model': model,
         'message_count': len(messages), 'completed_exchanges': len(records),
         'target_tokens': TARGET, 'prompt_tokens': input_tokens,
         'completion_tokens': output_tokens, 'total_tokens': total,
@@ -191,6 +189,7 @@ def summary(elapsed):
         'cache_hit_rate_definition': '100 * sum(cached prompt tokens) / sum(all prompt tokens), including the first request.',
         'wall_seconds': round(elapsed, 3),
         'output_tokens_per_wall_second': round(output_tokens / elapsed, 2) if elapsed else None,
+        'native_decode_timings': True,
         'decode_tokens_per_second': round(decode_tokens / (decode_ms / 1000), 2)
         if has_decode_timings and decode_ms else None,
         'exchanges': records, 'messages': messages,
@@ -207,7 +206,7 @@ def atomic_report(report):
 
 
 def main():
-    global run_status, run_error, started_at, deadline
+    global run_status, run_error, started_at, deadline, model
     # Reserve a unique output directory before sending requests. Never replace
     # another conversation's response files, including an interrupted run.
     result_path.parent.mkdir(parents=True, exist_ok=True)
@@ -220,11 +219,14 @@ def main():
     context = None
     try:
         call('/health')
+        model = select_llm(call('/v1/models'))
         props = call('/props')
         context = props['default_generation_settings']['n_ctx']
         print(f'Endpoint: {base}; context: {context}; target: {TARGET} cumulative tokens; '
               f'thinking: enabled; reasoning: medium; completion cap: {MAX_OUTPUT}.', flush=True)
         for turn, question in enumerate(questions, 1):
+            if turn == 1 and os.environ.get('BONSAI_BENCHMARK_WARMUP') == '1':
+                question = 'Rehearsal for a planning workshop.\n' + question
             remaining_turns = TURNS - turn + 1
             consumed = sum(row['prompt_tokens'] + row['completion_tokens'] for row in records)
             remaining = TARGET - consumed
@@ -241,7 +243,7 @@ def main():
                 raise RuntimeError(f'Exchange {turn} needs {estimate + MAX_OUTPUT} context tokens; available: {context}')
             request_started = time.monotonic()
             response = call('/v1/chat/completions', {
-                'model': 'bonsai2-27b', 'messages': candidate,
+                'model': model, 'messages': candidate,
                 'temperature': 0, 'max_tokens': MAX_OUTPUT, 'cache_prompt': True,
                 'reasoning_effort': 'medium',
                 'chat_template_kwargs': {'enable_thinking': True, 'reasoning_effort': 'medium'},

@@ -27,6 +27,7 @@ def integer(name, default, minimum, maximum):
 class Settings:
     enabled: bool
     llm_enabled: bool
+    llm_model: str
     engine: str
     profile: str
     encoder: str
@@ -47,6 +48,10 @@ class Settings:
     model_dir: Path
     save_outputs: bool
     output_dir: Path
+
+    @property
+    def mcp_enabled(self):
+        return self.enabled or (self.llm_enabled and self.llm_model == 'neutrino-2')
 
     @classmethod
     def read(cls):
@@ -81,7 +86,8 @@ class Settings:
             raise ValueError('Enable at least one of image generation or LLM')
         port = integer('MCP_PORT', 8081, 1, 65535)
         llm_port = integer('LLM_PORT', 8082, 1, 65535)
-        if enabled and (port == 8080 or llm_port in (8080, port)):
+        llm_model = os.environ.get('BONSAI_LLM_MODEL') or 'bonsai2-27b'
+        if (enabled or (llm and llm_model == 'neutrino-2')) and (port == 8080 or llm_port in (8080, port)):
             raise ValueError('Image MCP, internal LLM and public API ports must differ')
         output_dir = Path(os.environ.get('BONSAI_IMAGE_OUTPUT_DIR') or '/outputs')
         model_dir = Path(os.environ.get('BONSAI_IMAGE_MODEL_DIR') or '/models')
@@ -92,7 +98,7 @@ class Settings:
                 or cache.is_relative_to(output)):
             raise ValueError('Image outputs must use an absolute path outside the model cache')
         return cls(
-            enabled=enabled, llm_enabled=llm, engine=engine, profile=profile, encoder=encoder,
+            enabled=enabled, llm_enabled=llm, llm_model=llm_model, engine=engine, profile=profile, encoder=encoder,
             width=width, height=height, steps=integer('STEPS', 4, 1, 8),
             seed=integer('SEED', 42, 0, 2**32 - 1),
             max_sequence_length=integer('MAX_SEQUENCE_LENGTH', 256 if encoder == 'small-cpu' else 512,

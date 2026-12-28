@@ -9,6 +9,7 @@ gpu_device=
 wsl_driver_mount=
 image_output_mount=
 image_mcp_binding=
+mcp_enabled=0
 
 prepare_model_cache() {
     # The writable cache holds downloaded models across container restarts.
@@ -39,8 +40,11 @@ validate_startup_settings() {
     BONSAI_CTX_SIZE=$((10#$BONSAI_CTX_SIZE))
     BONSAI_PORT=$((10#${BONSAI_PORT:-8080}))
     BONSAI_IMAGE_MCP_PORT=$((10#${BONSAI_IMAGE_MCP_PORT:-8081}))
-    if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]] && (( BONSAI_PORT == BONSAI_IMAGE_MCP_PORT )); then
-        bonsai_log ERROR 'API and image MCP host ports must differ.'
+    if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 || ( ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 && ${BONSAI_LLM_MODEL:-} == neutrino-2 ) ]]; then
+        mcp_enabled=1
+    fi
+    if [[ "$mcp_enabled" == 1 ]] && (( BONSAI_PORT == BONSAI_IMAGE_MCP_PORT )); then
+        bonsai_log ERROR 'API and MCP host ports must differ.'
         exit 2
     fi
 }
@@ -96,8 +100,10 @@ configure_service_arguments() {
     local output_dir container_output_dir
     # Empty optional mounts/bindings mean that Podman receives no such option.
     # Actual CUDA detection runs in the container before model downloads.
+    if [[ "$mcp_enabled" == 1 ]]; then
+        image_mcp_binding="$host_publish_prefix$BONSAI_IMAGE_MCP_PORT:$BONSAI_IMAGE_MCP_PORT"
+    fi
     if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]]; then
-        validate_decimal BONSAI_IMAGE_MCP_PORT "${BONSAI_IMAGE_MCP_PORT:-8081}" 1 65535
         output_dir=${BONSAI_IMAGE_HOST_OUTPUT_DIR:-"$caller_dir/outputs"}
         [[ "$output_dir" == /* ]] || output_dir="$caller_dir/$output_dir"
         mkdir -p -- "$output_dir"
@@ -107,7 +113,6 @@ configure_service_arguments() {
             bonsai_log ERROR 'BONSAI_IMAGE_OUTPUT_DIR must be an absolute path outside /models.'
             exit 2
         fi
-        image_mcp_binding="$host_publish_prefix$BONSAI_IMAGE_MCP_PORT:$BONSAI_IMAGE_MCP_PORT"
         image_output_mount="$output_dir:$container_output_dir:rw"
     fi
 }
@@ -146,6 +151,7 @@ start_container() {
         --publish "$host_publish_prefix$BONSAI_PORT:8080" \
         -v "$BONSAI_MODEL_DIR:/models:rw" \
         -e "BONSAI_CTX_SIZE=$BONSAI_CTX_SIZE" \
+        -e "BONSAI_LLM_MODEL=${BONSAI_LLM_MODEL:-$BONSAI_DEFAULT_LLM_MODEL}" \
         -e "BONSAI_GPU_BACKEND=${BONSAI_GPU_BACKEND:-}" \
         -e "BONSAI_REASONING_EFFORT=$BONSAI_REASONING_EFFORT" \
         -e "BONSAI_DOWNLOAD_WAIT_SECONDS=${BONSAI_DOWNLOAD_WAIT_SECONDS:-600}" \
@@ -177,7 +183,7 @@ start_container() {
         "$BONSAI_IMAGE" \
         "$@"
 
-    python3 -B tools/network.py urls "$BONSAI_BIND_ADDRESS" "$BONSAI_PORT" "${BONSAI_IMAGE_ENABLED:-1}" "$BONSAI_IMAGE_MCP_PORT"
+    python3 -B tools/network.py urls "$BONSAI_BIND_ADDRESS" "$BONSAI_PORT" "$mcp_enabled" "$BONSAI_IMAGE_MCP_PORT"
     bonsai_log INFO "Container created. Follow startup with: podman logs -f ${BONSAI_CONTAINER_NAME:-bonsai2-27b}"
 }
 
@@ -191,7 +197,8 @@ Usage: ./run.sh [--experimental] [server arguments...]
                   Ampere and Ada use their standard server.
   -h, --help      Show this help and exit.
 
-Run ./run.sh without options to start the standard server. The container's
+Set BONSAI_LLM_MODEL=neutrino-2 to select Neutrino-2.
+Run ./run.sh without options to start the standard Bonsai server. The container's
 startup log reports the selected mode and engine.
 EOF
         return

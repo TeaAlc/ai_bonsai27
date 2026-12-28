@@ -12,7 +12,8 @@ variables are listed separately below and forwarded by the script.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `BONSAI_MODEL_DIR` | Caller’s `./models` | Host directory mounted read/write at `/models`; created if missing |
-| `BONSAI_CTX_SIZE` | `32000` | Context window in tokens; integer 512–262144 (VRAM permitting) |
+| `BONSAI_LLM_MODEL` | `bonsai2-27b` | `bonsai2-27b` for llama-server or `neutrino-2` for NInfer-all |
+| `BONSAI_CTX_SIZE` | `32000` | Context window in tokens, 512–262144 for Bonsai and 512–131072 for Neutrino-2 |
 | `BONSAI_REASONING_EFFORT` | `medium` | Reasoning effort: `low`, `medium`, or `xhigh` |
 | `BONSAI_PORT` | `8080` | Available host TCP port, 1–65535 |
 | `BONSAI_BIND_ADDRESS` | `all` | All IPv4/IPv6 interfaces; explicit IPv4/IPv6 address selects a host binding (`127.0.0.1` or `::1` for local-only access) |
@@ -22,16 +23,16 @@ variables are listed separately below and forwarded by the script.
 | `BONSAI_DOWNLOAD_WAIT_SECONDS` | `600` | Shared-cache lock wait, integer 1–86400 seconds |
 | `BONSAI_DOWNLOAD_TIMEOUT` | `3600` | Per-attempt HTTP limit, integer 1–86400 seconds |
 
-`BONSAI_CTX_SIZE` must be a decimal integer from 512 to 262144. Leading zeros are normalized and oversized integers are rejected before arithmetic. Larger contexts need more VRAM. `BONSAI_REASONING_EFFORT` accepts `medium` (project default), `xhigh` (model default), and `low` for compatibility. Bonsai 2.5 officially supports `medium` and `xhigh`. When given `low`, it behaves close to `xhigh`. Startup rejects `high`. The earlier 128K Ada startup check used Bonsai 2. [Official Bonsai 2.5 model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/28a7093cc25bc151cc2b284c5570f12ce343fdcf/README.md)
+`BONSAI_CTX_SIZE` must be a decimal integer within the selected model’s range. Leading zeros are normalized and oversized integers are rejected before arithmetic. Larger contexts need more VRAM. `BONSAI_REASONING_EFFORT` accepts `medium` (project default), `xhigh` (model default), and `low` for compatibility. Bonsai 2.5 officially supports `medium` and `xhigh`. When given `low`, it behaves close to `xhigh`. Startup rejects `high`. The earlier 128K Ada startup check used Bonsai 2. [Official Bonsai 2.5 model card](https://huggingface.co/prism-ml/Ternary-Bonsai-2.5-27B-GGUF/blob/28a7093cc25bc151cc2b284c5570f12ce343fdcf/README.md)
 
-Optional positional arguments passed to `run.sh` are forwarded to `llama-server`, for example `./run.sh --log-verbose`. Additional server flags can override the defaults, so preserve the GPU-only language-model and CPU vision settings. `BONSAI_BASE_URL` configures request scripts; it does not change the container binding. `BONSAI_GPU_BACKEND` is forwarded when supplied and validated against the detected device; `BONSAI_MODEL` and `BONSAI_MMPROJ` are container entrypoint settings and are not forwarded from the host environment by `run.sh`. For status and logs, use `podman ps` and `podman logs -f bonsai2-27b`.
+Optional positional arguments passed to `run.sh` are forwarded to the selected inference server. For example, `./run.sh --log-verbose` applies to llama-server. Additional server flags can override the defaults, so preserve the GPU-only language-model and CPU vision settings. `BONSAI_BASE_URL` configures request scripts; it does not change the container binding. `BONSAI_GPU_BACKEND` is forwarded when supplied and validated against the detected device; `BONSAI_MODEL` and `BONSAI_MMPROJ` are container entrypoint settings and are not forwarded from the host environment by `run.sh`. For status and logs, use `podman ps` and `podman logs -f bonsai2-27b`.
 
 ### Container-only settings and client settings
 
 | Variable | Default | Scope / purpose |
 | --- | --- | --- |
 | `BONSAI_MODEL` | `/models/Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf` | Container LLM path |
-| `BONSAI_MODEL_VARIANT` | `ptq1_0`; `pq2_0` in the optional PQ2 image | Pinned download profile baked into the image; also selects host `download_models.sh` / `prepare.sh` artifacts |
+| `BONSAI_MODEL_VARIANT` | `ptq1_0`; `pq2_0` in the optional PQ2 image | Bonsai GGUF download profile baked into the image; also selects host `download_models.sh` / `prepare.sh` artifacts |
 | `BONSAI_MMPROJ` | `/models/Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf` | Container vision-projector path |
 | `NVIDIA_DRIVER_CAPABILITIES` | `compute,utility` | NVIDIA runtime; keep CUDA compute enabled |
 | `GGML_CUDA_BATCH_INVARIANT` | `1` | Container CUDA batch invariance |
@@ -57,7 +58,7 @@ Internal supervisor variables are not forwarded from the host.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `BONSAI_IMAGE_ENABLED` | `1` | Load/serve the image service when `1` |
-| `BONSAI_IMAGE_LLM_ENABLED` | `1` | Run the existing LLM when `1`; `0` enables image-only development |
+| `BONSAI_IMAGE_LLM_ENABLED` | `1` | Run the selected LLM when `1`; `0` enables image-only development |
 | `BONSAI_IMAGE_ENGINE` | `host-cache-hidden` for staged/native; otherwise `reference-v1` | Selected optimization; `host-cache` retains unused encoder logits for comparison |
 | `BONSAI_IMAGE_PROFILE` | `staged` | `baseline`: all resident, full decode; default staged/native: persistent VAE, alternating encoder/transformer, encoder prefetched after decode; `reference-v1` preserves fully separated residency |
 | `BONSAI_IMAGE_ENCODER` | `native` | Native HQQ Qwen3-4B, or `small-cpu` with Qwen3-0.6B + adapter |
@@ -71,7 +72,7 @@ Internal supervisor variables are not forwarded from the host.
 | `BONSAI_IMAGE_CPU_THREADS` | `4` | PyTorch CPU threads, 1–128 |
 | `BONSAI_IMAGE_CUDA_BUDGET_MB` | `3500` staged / `0` baseline | CUDA allocator cap in decimal MB; 0 disables the cap |
 | `BONSAI_IMAGE_MCP_PORT` | `8081` | MCP host/container port; must differ from public API and internal LLM ports |
-| `BONSAI_IMAGE_LLM_PORT` | `8082` | Internal loopback llama-server port when the gateway is enabled; not published |
+| `BONSAI_IMAGE_LLM_PORT` | `8082` | Internal loopback LLM server port when the gateway is enabled; not published |
 | `BONSAI_IMAGE_REQUEST_TIMEOUT` | `600` | MCP/LLM upstream HTTP timeout in seconds, 1–86400 |
 | `BONSAI_IMAGE_DOWNLOAD_WAIT_SECONDS` | `600` | Owned directory-lock wait limit, 1–86400 seconds |
 | `BONSAI_IMAGE_DOWNLOAD_TIMEOUT` | `3600` | Per-artifact transfer deadline, 1–86400 seconds |

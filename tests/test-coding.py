@@ -7,7 +7,7 @@ sys.dont_write_bytecode = True
 import json
 import re
 import time
-from api_support import call, save, RUN_DIR, identity
+from api_support import llm_model, call, save, RUN_DIR, identity
 from coding_runner import run_generated
 identity()
 out = RUN_DIR / 'coding'
@@ -42,7 +42,7 @@ assert balanced_brackets('()[]{}')''')]
 summary = []
 for name, task, assertions in cases:
     data = {
-        'model': 'bonsai2-27b',
+        'model': llm_model(),
         'messages': [
             {'role': 'system', 'content': 'Return only executable Python code, no explanations. Use only the Python standard library. Do not include tests or input/output calls.'},
             {'role': 'user', 'content': task},

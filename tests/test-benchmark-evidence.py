@@ -70,6 +70,17 @@ class EvidenceTests(unittest.TestCase):
     def test_valid(self):
         self.assertEqual(module.audit(self.root)['status'], 'passed')
 
+    def test_native_decode_rates_are_weighted_by_decode_time(self):
+        for turn in range(1, 11):
+            name = f'benchmark/responses/turn-{turn:02d}.json'
+            response = json.loads((self.root / name).read_text())
+            response['timings']['predicted_per_second'] = 47.5
+            self.write(name, response)
+        self.report.update(native_decode_timings=True, decode_tokens_per_second=47.5)
+        self.write('benchmark.json', self.report)
+        module.finalize(self.root, 'completed', 0)
+        self.assertEqual(module.audit(self.root)['status'], 'passed')
+
     def test_tampered_raw_artifacts(self):
         for name in ('server.log', 'gpu.csv', 'benchmark/responses/turn-01.json'):
             path = self.root / name

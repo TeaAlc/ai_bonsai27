@@ -10,6 +10,8 @@ data/*
 !data/image
 !data/image/**
 !data/models/download.sh
+!data/neutrino
+!data/neutrino/*.sh
 !data/gpu
 !data/gpu/detect.sh
 !data/gpu/compute-capability.c

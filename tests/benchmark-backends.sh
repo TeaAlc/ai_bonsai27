@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Each repetition gets a new server and empty prompt cache.
 set -euo pipefail
-model_dir=$(realpath -m -- "${BONSAI_MODEL_DIR:-$PWD}")
+model_dir=$(realpath -m -- "${BONSAI_MODEL_DIR:-$PWD/models}")
 project_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd -- "$project_dir"
 source data/logging.sh
@@ -17,6 +17,7 @@ validate_decimal BONSAI_PORT "$port" 1 65535
 port=$((10#$port))
 export BONSAI_CTX_SIZE=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
 export BONSAI_REASONING_EFFORT=medium
+export BONSAI_IMAGE_ENABLED=0
 validate_bonsai_settings
 mkdir -p /tmp/bonsai27
 work=$(mktemp -d /tmp/bonsai27/backend-benchmark.XXXXXX)
@@ -37,6 +38,10 @@ if (( $# >= 3 )); then shift 3; else shift 2; fi
 # Replacing the strategy prevents accidentally appending DFlash alongside MTP.
 draft_model=${BONSAI_EXPERIMENT_DRAFT_MODEL:-}
 if [[ -n "$draft_model" ]]; then
+    if [[ ${BONSAI_LLM_MODEL:-} == neutrino-2 ]]; then
+        bonsai_log ERROR 'The DFlash override is specific to Bonsai.'
+        exit 2
+    fi
     draft_model=$(realpath -- "$draft_model")
     [[ -r "$draft_model" && -s "$draft_model" ]] || { echo 'Error: draft model must be a readable nonempty file.' >&2; exit 2; }
     draft_pdl=${BONSAI_EXPERIMENT_PDL:-1}
@@ -162,6 +167,7 @@ PYMETA
             -v "$draft_model:/draft/model.gguf:ro" \
             -v "$work/entrypoint.sh:/experiment-entrypoint.sh:ro" \
             -e "BONSAI_CTX_SIZE=$BONSAI_CTX_SIZE" -e BONSAI_REASONING_EFFORT=medium \
+            -e BONSAI_IMAGE_ENABLED=0 \
             -e "BONSAI_GPU_BACKEND=${BONSAI_GPU_BACKEND:-}" \
             -e "GGML_CUDA_PDL=$draft_pdl" \
             --entrypoint bash "$image" /experiment-entrypoint.sh "$@"
@@ -191,16 +197,16 @@ for attempt in range(180):
 else:
     raise SystemExit('Readiness timeout')
 PY
-    podman exec "$name" readlink /proc/1/exe > "$root/executable-$repeat.txt"
     podman inspect "$name" > "$root/container-$repeat.json"
+    bonsai_step warmup "Running an excluded ten-exchange warmup."
+    run_worker timeout --signal=INT --kill-after=10s 600s env BONSAI_BENCHMARK_WARMUP=1 BONSAI_BENCHMARK_RESULT="$root/warmup.json" bash "${BONSAI_BENCHMARK_CLIENT:-$project_dir/simple_text_benchmark.sh}" "127.0.0.1:$port"
     if [[ -n "$nvidia_smi" ]]; then
         "$nvidia_smi" -i 0 --query-gpu=name,memory.used,utilization.gpu,power.draw,temperature.gpu --format=csv > "$root/gpu-start.csv"
     fi
-    podman exec "$name" cat /proc/1/cmdline > "$root/process-arguments.bin"
     bonsai_step identity "Capturing image, process and model identities."
     run_worker timeout --signal=TERM --kill-after=10s 180s python3 -B tests/benchmark_evidence.py capture "$root" "$name" "http://127.0.0.1:$port" "$suite_id" "$repeat"
     bonsai_step conversation "Running ten exchanges with medium reasoning."
-    run_worker timeout --signal=INT --kill-after=10s 600s env BONSAI_BENCHMARK_RESULT="$root/benchmark.json" bash "${BONSAI_BENCHMARK_CLIENT:-$project_dir/simple_text_benchmark.sh}" "127.0.0.1:$port"
+    run_worker timeout --signal=INT --kill-after=10s 600s env BONSAI_BENCHMARK_WARMUP=0 BONSAI_BENCHMARK_RESULT="$root/benchmark.json" bash "${BONSAI_BENCHMARK_CLIENT:-$project_dir/simple_text_benchmark.sh}" "127.0.0.1:$port"
     stop_monitor
     python3 -B tests/summarize-gpu-memory.py "$root/benchmark.json" \
             "$root/gpu.csv" "$root/gpu-memory.json" UTC

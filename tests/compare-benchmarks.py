@@ -7,7 +7,7 @@ import csv
 import json
 import statistics
 from pathlib import Path
-from benchmark_evidence import audit, atomic_json
+from benchmark_evidence import audit, atomic_json, option
 
 
 def compare(root):
@@ -18,6 +18,7 @@ def compare(root):
     containers = set()
     for variant in ('baseline', 'candidate'):
         rows = []
+        model_id = None
         for repetition in range(1, 4):
             run = root / f'{variant}-{repetition}' / 'run-1'
             verified = audit(run)
@@ -30,8 +31,15 @@ def compare(root):
                 raise ValueError('Container reused across comparisons')
             containers.add(identity['container_id'])
             argv = identity['argv']
-            if '--spec-type' not in argv or argv[argv.index('--spec-type') + 1] != 'draft-mtp' or argv[argv.index('--spec-draft-n-max') + 1] != '2':
-                raise ValueError('Comparison requires MTP depth 2')
+            current_model = identity.get('model_id', 'bonsai2-27b')
+            if model_id and model_id != current_model:
+                raise ValueError('Each comparison group must use the same model throughout')
+            model_id = current_model
+            draft_flag, depth_flag, strategy = (
+                ('--spec', '--draft-tokens', 'eagle3') if model_id == 'neutrino-2'
+                else ('--spec-type', '--spec-draft-n-max', 'draft-mtp'))
+            if option(argv, draft_flag) != strategy or option(argv, depth_flag) != '2':
+                raise ValueError(f'Comparison for {model_id} requires {strategy} depth 2')
             idle_path = run / 'gpu-idle.csv'
             idle = {}
             if idle_path.exists():
@@ -52,7 +60,7 @@ def compare(root):
                          'thinking_tokens_are_estimated': report['reasoning_tokens_are_estimated'],
                          'idle_gpu': idle, 'evidence': str(run.relative_to(root))})
             order.append((report['recorded_at'], variant, repetition))
-        groups[variant] = {'runs': rows}
+        groups[variant] = {'model': model_id, 'runs': rows}
         for key in ('decode_tokens_per_second', 'wall_seconds', 'peak_used_mib', 'reasoning_tokens'):
             values = [row[key] for row in rows]
             groups[variant][key] = {'mean': statistics.mean(values), 'sample_sd': statistics.stdev(values)} if all(v is not None for v in values) else None
@@ -65,7 +73,7 @@ def compare(root):
         raise ValueError('Comparison was not alternated as planned')
     for repetition in range(1, 4):
         for baseline, candidate in zip(requests['baseline', repetition], requests['candidate', repetition]):
-            for key in ('model', 'temperature', 'max_tokens', 'cache_prompt', 'reasoning_effort', 'chat_template_kwargs'):
+            for key in ('temperature', 'max_tokens', 'cache_prompt', 'reasoning_effort', 'chat_template_kwargs'):
                 if baseline.get(key) != candidate.get(key):
                     raise ValueError('Effective request options differ: ' + key)
     baseline_speed = groups['baseline']['decode_tokens_per_second']['mean']

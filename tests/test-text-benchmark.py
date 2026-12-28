@@ -50,6 +50,8 @@ class BenchmarkTests(unittest.TestCase):
             def do_GET(self):
                 if self.path == '/health':
                     self.reply({'status': 'ok'})
+                elif self.path == '/v1/models':
+                    self.reply({'data': [{'id': 'bonsai-image-4b'}, {'id': 'neutrino-2'}]})
                 elif self.path == '/props':
                     self.reply({'default_generation_settings': {'n_ctx': fixture.context}})
                 else:
@@ -82,7 +84,8 @@ class BenchmarkTests(unittest.TestCase):
                         'choices': [{'message': {'content': answer,
                                                  'reasoning_content': '' if fixture.missing_reasoning else 'Plan carefully.'},
                                      'finish_reason': 'length' if fixture.truncated else 'stop'}],
-                        'timings': {'predicted_n': output_tokens, 'predicted_ms': output_tokens * 20},
+                        'timings': {'predicted_n': output_tokens, 'predicted_ms': (output_tokens - 1) * 20,
+                                    'predicted_per_second': 50},
                     }
                     if fixture.api_reasoning_counter:
                         result['usage']['completion_tokens_details'] = {'reasoning_tokens': 2}
@@ -111,6 +114,7 @@ class BenchmarkTests(unittest.TestCase):
         environment = dict(os.environ, http_proxy='http://127.0.0.1:1', HTTP_PROXY='http://127.0.0.1:1',
                            no_proxy='', NO_PROXY='', BONSAI_BASE_URL=f'http://127.0.0.1:{self.server.server_port}{base_suffix}',
                            BONSAI_BENCHMARK_RESULT=str(result_path))
+        environment.pop('BONSAI_LLM_MODEL', None)
         args = ['bash', str(PROJECT / 'simple_text_benchmark.sh')]
         if argument is not None:
             args.append(argument)
@@ -122,6 +126,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertEqual(report['message_count'], 20)
         self.assertEqual(report['completed_exchanges'], 10)
+        self.assertEqual(report['model'], 'neutrino-2')
         self.assertTrue(report['within_5_percent'])
         self.assertEqual(report['reasoning_tokens'], 20)
         self.assertTrue(report['reasoning_tokens_are_estimated'])
@@ -129,6 +134,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(report['decode_tokens_per_second'], 50)
         self.assertEqual(len(self.requests), 10)
         for index, payload in enumerate(self.requests):
+            self.assertEqual(payload['model'], report['model'])
             self.assertEqual(len(payload['messages']), index * 2 + 1)
             self.assertEqual(payload['messages'], report['messages'][:index * 2 + 1])
             self.assertEqual(payload['max_tokens'], 4096)

@@ -275,6 +275,62 @@ class ImageAPI(unittest.TestCase):
         self.assertEqual(self.client.post('/v1/chat/completions', json={}).status_code, 503)
         self.assertEqual(self.client.post('/v1/images/edits', json={}).status_code, 400)
 
+    def test_neutrino_only_exposes_rest_and_mcp_without_loading_image_service(self):
+        import importlib.util
+
+        model = {'id': 'neutrino-2', 'object': 'model'}
+        completion = {'model': 'neutrino-2', 'choices': [{'message': {'content': 'One owl.'}}]}
+        expected_messages = [{'role': 'user', 'content': [
+            {'type': 'text', 'text': 'What is in this image?'},
+            {'type': 'image_url', 'image_url': {'url': 'data:image/png;base64,' + base64.b64encode(PNG).decode()}},
+        ]}]
+        requests = []
+
+        async def upstream(request):
+            if request.url.path == '/v1/models':
+                return httpx.Response(200, json={'data': [model]})
+            self.assertEqual(request.url.path, '/v1/chat/completions')
+            body = json.loads(await request.aread())
+            self.assertEqual(body['model'], model['id'])
+            self.assertEqual(body['messages'], expected_messages)
+            requests.append(body)
+            return httpx.Response(200, stream=RawStream([json.dumps(completion).encode()]),
+                                  headers={'content-type': 'application/json'})
+
+        with patch.dict(os.environ, {'BONSAI_IMAGE_ENABLED': '0', 'BONSAI_IMAGE_LLM_ENABLED': '1',
+                                     'BONSAI_LLM_MODEL': model['id']}):
+            spec = importlib.util.spec_from_file_location('neutrino_mcp_fixture', Path(sys.path[0]) / 'server.py')
+            mcp_server = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mcp_server)
+        app = create_app(mcp_server.settings, lambda _: self.fail('Loaded image service'), httpx.MockTransport(upstream))
+        with TestClient(app) as api, TestClient(mcp_server.http_app()) as mcp:
+            self.assertEqual(api.get('/v1/models').json()['data'], [model])
+            self.assertEqual(api.get('/v1/images/status').status_code, 404)
+
+            def post_rest(method, path, body):
+                response = api.request(method, path, json=body)
+                response.raise_for_status()
+                return response.json()
+
+            def rpc(method, params):
+                response = mcp.post('/mcp', headers={'Accept': 'application/json, text/event-stream'},
+                                    json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params})
+                self.assertEqual(response.status_code, 200, response.text)
+                return response.json()['result']
+
+            with patch.object(mcp_server, 'rest', post_rest):
+                self.assertEqual([tool['name'] for tool in rpc('tools/list', {})['tools']], ['chat_completion'])
+                for thinking in (False, True):
+                    result = rpc('tools/call', {'name': 'chat_completion', 'arguments': {
+                        'messages': expected_messages, 'enable_thinking': thinking, 'max_tokens': 64,
+                    }})
+                    self.assertFalse(result.get('isError'), result)
+                    self.assertEqual(json.loads(result['content'][0]['text']), completion)
+        self.assertNotIn('reasoning_effort', requests[0])
+        self.assertEqual(requests[0]['chat_template_kwargs'], {'enable_thinking': False})
+        self.assertEqual(requests[1]['reasoning_effort'], 'medium')
+        self.assertEqual(requests[1]['chat_template_kwargs'], {'enable_thinking': True, 'reasoning_effort': 'medium'})
+
     def test_image_service_persistence_is_explicit(self):
         from types import SimpleNamespace
         service = ImageService.__new__(ImageService)

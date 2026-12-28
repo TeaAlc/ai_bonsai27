@@ -11,6 +11,7 @@ case "${1:-}" in
     --repair) mode=repair; shift ;;
     --help|-h)
         echo 'Usage: BONSAI_MODEL_DIR=/path/to/models ./download_models.sh [--verify|--repair]'
+        echo 'BONSAI_LLM_MODEL=bonsai2-27b (default) or neutrino-2 selects the LLM.'
         echo 'BONSAI_MODEL_VARIANT=ptq1_0 (default) or pq2_0 selects the pinned model.'
         echo 'Default cache: ./models in the caller directory.'
         echo 'Both LLM/vision and image artifacts are selected by default.'
@@ -30,16 +31,24 @@ model_dir=${BONSAI_MODEL_DIR:-"$PWD/models"}
 mkdir -p -- "$model_dir"
 model_dir=$(cd -- "$model_dir" && pwd)
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+source "$script_dir/data/gpu/settings.sh"
+validate_llm_model
 source "$script_dir/data/models/download.sh"
 # Validate image selection before starting any downloads.
 if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]]; then
     image_artifacts=$(python3 -B "$script_dir/data/image/model_cache.py" "${BONSAI_IMAGE_ENCODER:-native}")
 fi
 if [[ ${BONSAI_IMAGE_LLM_ENABLED:-1} == 1 ]]; then
-    bonsai_step language-model "Preparing $model_dir/$MODEL_FILE (mode=$mode)."
-    download_missing_model "$MODEL_REPO/$MODEL_FILE" "$model_dir/$MODEL_FILE" "$MODEL_SHA" "$mode"
-    bonsai_step vision-model "Preparing $model_dir/$VISION_FILE (mode=$mode)."
-    download_missing_model "$VISION_REPO/$VISION_FILE" "$model_dir/$VISION_FILE" "$VISION_SHA" "$mode"
+    if [[ ${BONSAI_LLM_MODEL:-$BONSAI_DEFAULT_LLM_MODEL} == neutrino-2 ]]; then
+        source "$script_dir/data/neutrino/model.sh"
+        bonsai_step language-model "Preparing Neutrino-2 with Inkling vision and EAGLE-3 draft (mode=$mode)."
+        download_neutrino_model "$model_dir" "$mode"
+    else
+        bonsai_step language-model "Preparing $model_dir/$MODEL_FILE (mode=$mode)."
+        download_missing_model "$MODEL_REPO/$MODEL_FILE" "$model_dir/$MODEL_FILE" "$MODEL_SHA" "$mode"
+        bonsai_step vision-model "Preparing $model_dir/$VISION_FILE (mode=$mode)."
+        download_missing_model "$VISION_REPO/$VISION_FILE" "$model_dir/$VISION_FILE" "$VISION_SHA" "$mode"
+    fi
 fi
 if [[ ${BONSAI_IMAGE_ENABLED:-1} == 1 ]]; then
     bonsai_step image-models "Preparing image weights, encoder, VAE, tokenizers and licenses (mode=$mode)."

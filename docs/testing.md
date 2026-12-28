@@ -15,7 +15,7 @@ parameters, output files and memory-counter limitations.
 
 ## Text conversation benchmark
 
-Both example clients connect directly, ignoring inherited HTTP(S) proxy variables. Connection errors list failures for every resolved IPv4/IPv6 address. For a remote hostname, the server must publish port 8080 on its LAN interface and the firewall must allow access. The project’s `run.sh` publishes on `0.0.0.0` by default. Use the server’s LAN hostname/address in clients, not `0.0.0.0`. A refused IPv4 connection followed by unreachable IPv6 addresses indicates server/network configuration, not an invalid hostname argument.
+Both example clients connect directly, ignoring inherited HTTP(S) proxy variables. Connection errors list failures for every resolved IPv4/IPv6 address. For a remote hostname, the server must publish port 8080 on its LAN interface and the firewall must allow access. The project’s `run.sh` publishes on all IPv4 and IPv6 interfaces by default. Use the server’s LAN hostname/address in clients, not `0.0.0.0`. A refused IPv4 connection followed by unreachable IPv6 addresses indicates server/network configuration, not an invalid hostname argument.
 
 With a running server, run `simple_text_benchmark.sh`:
 
@@ -27,11 +27,22 @@ With a running server, run `simple_text_benchmark.sh`:
 
 It simulates **20 messages: 10 user prompts and 10 assistant answers**, retaining
 all previous user prompts and final answers in each request. The conversation
-develops a community library plan. It uses `/v1/chat/completions` with model
-`bonsai2-27b`, temperature zero, **thinking enabled**, explicit **`medium`**
+develops a community library plan. For both Bonsai and Neutrino-2 the client
+discovers the model through `/v1/models` and sends the same workload to
+`/v1/chat/completions` at temperature zero, with **thinking enabled**, explicit **`medium`**
 reasoning, prompt caching, and up to **4,096 output tokens per answer**, including
 reasoning. It verifies nonempty `reasoning_content`, a final answer, and normal
 completion for every exchange. Python 3 is the only client dependency.
+
+For an identified benchmark run, the same driver starts a fresh container
+per repetition, records an excluded ten-exchange warmup, then runs the
+measured conversation and the quality probes. Set the model selector in
+the environment to test Neutrino-2. The benchmark uses LLM-only containers.
+
+```bash
+tests/benchmark-backends.sh bonsai localhost/bonsai2-27b:latest 1
+BONSAI_LLM_MODEL=neutrino-2 tests/benchmark-backends.sh neutrino localhost/bonsai2-27b:latest 1
+```
 
 The target is approximately **16,000 cumulative input + output tokens**, measured
 from the API's `usage` fields across the ten requests. Repeated history counts
@@ -51,10 +62,11 @@ request needs more room, and check VRAM capacity first. A cumulative total above
 
 The terminal shows every answer and each request's usage, followed by an
 indented summary. `decode_tokens_per_second` uses the server's generation
-timings, when available, including reasoning and final-answer tokens;
-`output_tokens_per_wall_second` includes HTTP,
+timings, including reasoning and final-answer tokens. The aggregate weights
+native decode rates by decode duration so it preserves each engine's accounting
+for the first generated token. `output_tokens_per_wall_second` includes HTTP,
 template/tokenizer requests, and prompt processing. Missing decode timings
-produce `null`, rather than an estimated generation speed.
+produce `null`.
 
 Thinking-token counts are reported per exchange and in the JSON summary as
 `reasoning_tokens`. The script prefers the API's

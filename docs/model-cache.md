@@ -14,24 +14,18 @@ BONSAI_MODEL_DIR="$HOME/bonsai-models" ./download_models.sh --verify
 BONSAI_MODEL_DIR="$HOME/bonsai-models" ./download_models.sh --repair
 ```
 
-By default, `download_models.sh` prepares both services using the shared pinned
-metadata. LLM/vision artifacts are:
-
-- `Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf`
-- `Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf`
-
-After upgrading from Bonsai 2, the new filenames can coexist with the old
-cache. The official Bonsai 2 and 2.5 BF16 projectors share the same SHA256.
-
-Image artifacts include the ternary transformer, selected text encoder, VAE,
-tokenizers, configuration and licenses from `data/image/models.json`, using the
-same flat filenames as container startup. Native encoding is the default;
-`BONSAI_IMAGE_ENCODER=small-cpu` selects the small encoder and adapter instead.
+By default, `download_models.sh` prepares Bonsai 2.5 and image generation.
+Set `BONSAI_LLM_MODEL=neutrino-2` to select the Neutrino-2 bundle with its
+integrated vision encoder and EAGLE-3 head. The [README cache
+inventory](../README.md#files-downloaded-per-model) lists every selected
+filename, including the image encoder profiles and license files. Bonsai 2
+and Bonsai 2.5 BF16 projectors share the same SHA256.
 
 ```bash
-./download_models.sh                                  # Both services, ./models
-BONSAI_IMAGE_ENABLED=0 ./download_models.sh             # LLM/vision only
-BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh         # Image artifacts only
+./download_models.sh                                                    # Bonsai and image generation
+BONSAI_IMAGE_ENABLED=0 ./download_models.sh                               # Bonsai LLM and vision
+BONSAI_LLM_MODEL=neutrino-2 BONSAI_IMAGE_ENABLED=0 ./download_models.sh    # Neutrino-2 LLM, vision and draft
+BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh                           # Image generation only
 BONSAI_IMAGE_LLM_ENABLED=0 ./download_models.sh --verify
 ```
 

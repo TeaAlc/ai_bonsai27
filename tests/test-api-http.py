@@ -22,6 +22,10 @@ class TransportTests(unittest.TestCase):
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
+            def do_GET(self):
+                self.send_response(200 if self.path == '/v1/models' else 404)
+                self.end_headers()
+                self.wfile.write(b'{"data":[{"id":"bonsai2-27b"}]}')
             def do_POST(self):
                 self.rfile.read(int(self.headers['Content-Length']))
                 self.send_response(200)
@@ -101,6 +105,10 @@ class TransportTests(unittest.TestCase):
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *args):
                 pass
+            def do_GET(self):
+                self.send_response(200 if self.path == '/v1/models' else 404)
+                self.end_headers()
+                self.wfile.write(b'{"data":[{"id":"neutrino-2"}]}')
             def do_POST(self):
                 captured.append(json.loads(self.rfile.read(int(self.headers['Content-Length']))))
                 self.send_response(200)
@@ -117,6 +125,7 @@ class TransportTests(unittest.TestCase):
             self.assertEqual(process.returncode, 0, process.stderr)
             self.assertIn('\n  "choices"', process.stdout)
             self.assertEqual(json.loads(process.stdout)['choices'][0]['message']['content'], 'Unicorns')
+            self.assertEqual(captured[0]['model'], 'neutrino-2')
             self.assertTrue(captured[0]['messages'][0]['content'][1]['image_url']['url'].startswith('data:image/png;base64,'))
         finally:
             server.shutdown()

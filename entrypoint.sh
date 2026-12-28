@@ -7,6 +7,8 @@ bonsai_step configuration "Validating container settings."
 # Read container settings. run.sh supplies these values through environment
 # variables; defaults also allow the image to be started directly with Podman.
 source /opt/bonsai/config.sh
+source /opt/bonsai/settings.sh
+llm_model=${BONSAI_LLM_MODEL:-$BONSAI_DEFAULT_LLM_MODEL}
 # Consume the container option before forwarding arguments to the server.
 # Carry the selection through the image supervisor to its LLM child.
 if [[ ${1:-} == --experimental ]]; then
@@ -18,11 +20,16 @@ case "${BONSAI_EXPERIMENTAL:-0}:${BONSAI_IMAGE_LLM_ENABLED:-1}" in
     1:0) bonsai_log ERROR '--experimental requires the LLM service.'; exit 2 ;;
     *) bonsai_log ERROR 'Invalid experimental LLM configuration.'; exit 2 ;;
 esac
+validate_bonsai_settings
 # The image supervisor also supports image-only operation, without
 # preparing or downloading any LLM weights. Preserve the ordinary LLM exec path.
 if [[ ${BONSAI_IMAGE_SUPERVISED:-0} != 1 ]]; then
     case "${BONSAI_IMAGE_ENABLED:-1}:${BONSAI_IMAGE_LLM_ENABLED:-1}" in
-        0:1) ;;
+        0:1)
+            if [[ "$llm_model" == neutrino-2 ]]; then
+                exec /opt/bonsai/image-env/bin/python -B /opt/bonsai/image/launcher.py "$@"
+            fi
+            ;;
         0:0|0:*) bonsai_log ERROR 'Invalid image/LLM enable flags.'; exit 2 ;;
         1:0|1:1)
             /opt/bonsai/image-env/bin/python -B /opt/bonsai/image/settings.py
@@ -40,20 +47,24 @@ fi
 ctx_size=${BONSAI_CTX_SIZE:-$BONSAI_DEFAULT_CTX_SIZE}
 reasoning_effort=${BONSAI_REASONING_EFFORT:-$BONSAI_DEFAULT_REASONING_EFFORT}
 source /opt/bonsai/download-models.sh
-model=${BONSAI_MODEL:-/models/$MODEL_FILE}
-vision_projector=${BONSAI_MMPROJ:-/models/$VISION_FILE}
+if [[ "$llm_model" == neutrino-2 ]]; then
+    source /opt/bonsai/neutrino-model.sh
+    model="/models/$NEUTRINO_MODEL_FILE"
+    model_paths=("$model")
+else
+    model=${BONSAI_MODEL:-/models/$MODEL_FILE}
+    vision_projector=${BONSAI_MMPROJ:-/models/$VISION_FILE}
+    model_paths=("$model" "$vision_projector")
+fi
 source /opt/bonsai/detect-gpu.sh
 
-# Validate input before driver initialization or downloading large artifacts.
-source /opt/bonsai/settings.sh
-validate_bonsai_settings
 ctx_size=$((10#$ctx_size))
 fail() { bonsai_log ERROR "$*"; exit 2; }
 bonsai_log INFO "Context=$ctx_size; reasoning=$reasoning_effort; requested backend=${BONSAI_GPU_BACKEND:-auto}."
 
 # Check cache paths before GPU initialization, without starting any transfer.
 bonsai_step model-cache "Checking model paths and write access for missing files."
-for artifact_path in "$model" "$vision_projector"; do
+for artifact_path in "${model_paths[@]}"; do
     if [[ -s "$artifact_path" && -r "$artifact_path" ]]; then
         bonsai_log INFO "Reusable cache file: $artifact_path"
         continue
@@ -83,6 +94,69 @@ fi
 bonsai_log INFO "Selected GPU backend: $gpu_backend"
 if ! cuda_capability=$(query_cuda_capability); then
     fail 'CUDA driver/GPU access is unavailable. Docker requires --gpus all and NVIDIA_DRIVER_CAPABILITIES=compute,utility; Podman requires NVIDIA CDI or the WSL /dev/dxg and /usr/lib/wsl mounts. No models were downloaded.'
+fi
+
+# Forward signals while a pinned cache worker is active.
+download_pid=''
+stop_download() {
+    local status=$1
+    bonsai_log WARN "Stop requested during model preparation; cancelling the downloader (exit=$status)."
+    if [[ -n "$download_pid" ]]; then
+        kill -TERM "$download_pid" 2>/dev/null || true
+        wait "$download_pid" 2>/dev/null || true
+    fi
+    exit "$status"
+}
+prepare_model() {
+    local label=$1
+    shift
+    "$@" &
+    download_pid=$!
+    if wait "$download_pid"; then
+        bonsai_log INFO "$label ready."
+    else
+        local download_status=$?
+        fail "$label preparation failed (exit=$download_status). Partial files remain resumable."
+    fi
+    download_pid=''
+}
+
+if [[ "$llm_model" == neutrino-2 ]]; then
+    runtime=/opt/bonsai/neutrino-runtime
+    loader="$runtime/ld-linux-x86-64.so.2"
+    server="$runtime/ninfer-serve"
+    libraries="$runtime/lib:/usr/lib/wsl/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64"
+    # Check the distribution before downloading. Its launcher selects the
+    # CUDA runtime using the detected GPU and the host driver's version.
+    bonsai_step runtime-dependencies 'Checking NInfer-all and its CUDA runtimes.'
+    "$loader" --library-path "$libraries" --list "$server"
+    for cuda_major in 12 13; do
+        "$loader" --library-path "$libraries" --list "$runtime/backends/cuda$cuda_major/libninfer-runtime.so"
+    done
+    "$loader" --library-path "$libraries" "$server" --version
+
+    trap 'stop_download 143' TERM
+    trap 'stop_download 130' INT
+    bonsai_step models 'Preparing Neutrino-2 with the Inkling vision tower and Fermion EAGLE-3 head.'
+    prepare_model Neutrino-2 download_neutrino_model /models
+    trap - TERM INT
+
+    # Keep text, drafting and active KV on CUDA0. The Inkling vision tower
+    # uses pinned host memory and streams blocks to CUDA for image encoding.
+    # Use compiled routes so cold starts do not run synthetic GPU calibration.
+    neutrino_args=(
+        "$model" --model-id neutrino-2
+        --device 0 --expert-residency device --device-profile off
+        --max-context "$ctx_size" --kv-capacity "$ctx_size" --kv-dtype int8
+        --max-concurrency 1 --host-cache-mib 0
+        --spec eagle3 --draft-tokens 2
+        --vision --vision-residency overlay
+        --default-reasoning-effort "$reasoning_effort"
+        --host "${BONSAI_IMAGE_INTERNAL_LLM_HOST:-127.0.0.1}"
+        --port "${BONSAI_IMAGE_INTERNAL_LLM_PORT:-8082}"
+    )
+    bonsai_step server 'Starting NInfer-all. Powered by Neutrino, Fermion Research.'
+    exec "$loader" --library-path "$libraries" "$server" "${neutrino_args[@]}" "$@"
 fi
 
 # Use one library search path for preflight and the server. CUDA driver files
@@ -135,37 +209,12 @@ if [[ "$runtime_dependencies" == *'not found'* ]]; then
     fail 'Selected backend has unresolved shared libraries.'
 fi
 
-# Populate the writable model mount before loading the server. Reuse cached
-# files; missing files are downloaded from pinned revisions and SHA256-checked.
-# While downloading, PID 1 forwards stop signals and waits for child cleanup.
-download_pid=''
-stop_download() {
-    local status=$1
-    bonsai_log WARN "Stop requested during model preparation; cancelling the downloader (exit=$status)."
-    if [[ -n "$download_pid" ]]; then
-        kill -TERM "$download_pid" 2>/dev/null || true
-        wait "$download_pid" 2>/dev/null || true
-    fi
-    exit "$status"
-}
+# Reuse readable cache entries and verify missing downloads before loading.
 trap 'stop_download 143' TERM
 trap 'stop_download 130' INT
-bonsai_step models "Preparing pinned language and BF16 vision models; existing readable files are reused."
-for artifact in model vision; do
-    if [[ "$artifact" == model ]]; then
-        download_missing_model "$MODEL_REPO/$MODEL_FILE" "$model" "$MODEL_SHA" &
-    else
-        download_missing_model "$VISION_REPO/$VISION_FILE" "$vision_projector" "$VISION_SHA" &
-    fi
-    download_pid=$!
-    if wait "$download_pid"; then
-        bonsai_log INFO "$artifact model ready."
-    else
-        download_status=$?
-        fail "$artifact model preparation failed (exit=$download_status). Partial files remain resumable."
-    fi
-    download_pid=''
-done
+bonsai_step models 'Preparing pinned language and BF16 vision models; existing readable files are reused.'
+prepare_model 'Language model' download_missing_model "$MODEL_REPO/$MODEL_FILE" "$model" "$MODEL_SHA"
+prepare_model 'Vision model' download_missing_model "$VISION_REPO/$VISION_FILE" "$vision_projector" "$VISION_SHA"
 trap - TERM INT
 
 # Keep the BF16 vision encoder/projector on CPU and in system RAM.

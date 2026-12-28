@@ -13,7 +13,8 @@ from pathlib import Path
 PROJECT=Path(__file__).resolve().parents[1]
 with tempfile.TemporaryDirectory(dir='/tmp/bonsai27',prefix='snapshot-test.') as directory:
     root=Path(directory);repo=root/'repo';repo.mkdir()
-    for name in ('data/logging.sh','image_build.sh','tools/project.sh','tools/backend-artifacts.sh','tools/verify-backend.py','tools/verify-ada-source.py','tools/verify-blackwell-source.py','tools/verify-source.py','tools/backend_profile.py','tools/backend-profiles.json','tools/build-receipt.py','tools/semrel/artifacts.sh','data/models/download.sh'):
+    for name in ('data/logging.sh','image_build.sh','tools/project.sh','tools/backend-artifacts.sh','tools/verify-backend.py','tools/verify-ada-source.py','tools/verify-blackwell-source.py','tools/verify-source.py','tools/backend_profile.py','tools/backend-profiles.json','tools/build-receipt.py','tools/semrel/artifacts.sh','data/models/download.sh',
+                 'data/neutrino/model.sh','data/neutrino/runtime-archive.sh','data/neutrino/install-runtime.sh'):
         destination=repo/name;destination.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(PROJECT/name,destination)
     (repo/'tools/version.sh').write_text('#!/bin/sh\necho 1.0.0\n');(repo/'tools/version.sh').chmod(0o755)
     (repo/'Containerfile').write_text('FROM fixture\n')
@@ -74,6 +75,8 @@ if args[0]=='build':
     model_file='Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf' if variant=='pq2_0' else 'Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf'
     assert [args[i+1] for i,arg in enumerate(args) if arg=='--build-arg']==['BONSAI_MODEL_VARIANT='+variant,'BONSAI_MODEL_FILE='+model_file]
     assert labels['io.bonsai.model.file']==model_file
+    assert labels['io.bonsai.neutrino.file']=='Neutrino-2-ninferall-v4.ninfer'
+    assert len(labels['io.bonsai.neutrino.sha256'])==64
     pathlib.Path(os.environ['FIXTURE_IMAGE']).write_text(json.dumps([{'Id':'a'*64,'Config':{'Labels':labels}}]))
     original_profile=(stage/'tools/backend-profiles.json').read_bytes()
     pathlib.Path('tools/backend-profiles.json').write_text('{}')

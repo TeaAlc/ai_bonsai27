@@ -1,24 +1,27 @@
 ![Unicorns in a fairyland landscape](assets/fairyland-unicorns-1080p.png)
 
-# Bonsai 2.5 27B: run locally with Podman
+# Bonsai 2.5 27B and Neutrino-2 on Podman
 
 The container provides local NVIDIA GPU inference with:
 
-- **Text chat and reasoning:** Bonsai 2.5 27B through an OpenAI-compatible API,
+- **Text chat and reasoning:** Bonsai 2.5 27B or Neutrino-2 through an OpenAI-compatible API,
   including streamed responses.
 - **Image understanding:** send images to the LLM through the same chat API.
 - **Image generation (enabled by default):** Ternary Bonsai Image 4B through an
   OpenAI-compatible image REST API and MCP, with PNG/JPEG/WebP output and up to
   two reference images.
 
-Both models start by default. You can also run the LLM alone or just the image model.
-The model version is pinned in the container image. [Build this checkout](docs/building.md)
-to use its Bonsai 2.5 pins, or select a prebuilt image that packages them.
+Bonsai 2.5 27B and the image generation service start by default. Select one
+LLM per container, and enable image generation independently. [Build this
+checkout](docs/building.md) or use a prebuilt image that packages its runtimes
+and download pins.
 If the default `/tmp/bonsai27` has too little space, `image_build.sh` uses
 `results/build-tmp` in the checkout. Set `TMPDIR` to choose another location.
 
 - [Requirements and NVIDIA setup](#requirements-and-nvidia-setup)
 - [Quick start with run.sh](#quick-start-with-runsh)
+- [Select Neutrino-2](#select-neutrino-2)
+- [Files downloaded per model](#files-downloaded-per-model)
 - [Select the services](#select-the-services)
 - [Important startup variables](#important-startup-variables)
 - [Test the running container](#test-the-running-container)
@@ -66,7 +69,7 @@ The default 32,000-token setup was runtime-tested on an RTX 5070 Ti Laptop GPU
 with 12 GB VRAM. A warmed concurrent text benchmark and 1024×1024 image test
 reached 12.40 GB device-wide peak (11.54 GiB), including background GPU usage;
 this leaves very little headroom on this host. See the
-[combined VRAM measurement](docs/research/image-performance.md#concurrent-llmimage-vram-measurement-2026-10-23). The LLM's vision encoder runs on CPU and uses system RAM.
+[combined VRAM measurement](docs/research/image-performance.md#concurrent-llmimage-vram-measurement-2026-10-23). Bonsai 2.5's BF16 vision encoder runs on CPU and uses system RAM.
 See [host setup and diagnostics](docs/host-setup.md) or
 [Podman Desktop/direct-engine setup](docs/desktop.md) for detailed requirements.
 
@@ -93,17 +96,12 @@ First startup automatically downloads missing **model weights** into
 models. Allow time and Internet access for this first run. Later starts reuse
 the persistent cache:
 
-| Selected mode | Models downloaded if missing |
-| --- | --- |
-| LLM-only | Bonsai 2.5 27B and its vision projector |
-| LLM + image generation (default) | LLM/vision files plus the image model, text encoder and VAE |
-| Image-only | Image model, text encoder and VAE; no LLM files |
+Run `./download_models.sh` to prefetch the same files without starting a
+container. It follows the same model, service and image encoder selections.
+See the [complete file lists](#files-downloaded-per-model) and
+[cache verification and repair](docs/model-cache.md). The container checks
+CUDA access before downloading. Keep the model directory when recreating it.
 
-No manual model download is required. To prefetch models without starting the
-container, run `./download_models.sh`. By default it prepares LLM, vision, image
-model, text encoder, VAE, tokenizers and licenses in `./models`. The same service
-flags select LLM-only or image-only downloads; see [model cache](docs/model-cache.md).
-Actual CUDA access is checked before automatic container model downloads. Keep the model directory when recreating the container.
 Ctrl+C stops following logs and leaves the container running. Once ready:
 
 ```bash
@@ -232,8 +230,103 @@ such as `./simple_request.sh '[2001:db8::10]:8080'`. Request clients prefer IPv4
 and retain IPv6 fallback; explicit IPv6 URLs exercise IPv6 directly.
 For diagnostics, test both `curl --noproxy '*' -4 http://localhost:8080/health`
 and `curl --noproxy '*' -6 http://localhost:8080/health`, then the server's LAN address.
-Both models are enabled by default. Other defaults are 32,000 context tokens,
-medium reasoning, MTP depth 2, Flash Attention and q8_0 main/draft KV caches.
+The LLM and image generation are enabled by default. Bonsai 2.5 uses 32,000
+context tokens, medium reasoning, MTP depth 2, Flash Attention and q8_0
+main/draft KV caches.
+
+## Select Neutrino-2
+
+Select Neutrino-2, based on Inkling 2 Mini, with `BONSAI_LLM_MODEL=neutrino-2`.
+These examples run only the language and image-understanding model. The first
+command is optional because startup fetches the same missing files.
+
+```bash
+BONSAI_LLM_MODEL=neutrino-2 BONSAI_IMAGE_ENABLED=0 ./download_models.sh
+BONSAI_LLM_MODEL=neutrino-2 BONSAI_IMAGE_ENABLED=0 ./run.sh
+```
+
+For a short local check with a smaller KV cache, also set `BONSAI_CTX_SIZE=4096`.
+
+Use model ID `neutrino-2` at `http://localhost:8080/v1`. The MCP endpoint
+`http://localhost:8081/mcp` offers `chat_completion` for text and inline
+PNG, JPEG or WebP images. It takes OpenAI-style `messages`, optional
+`reasoning_effort`, `enable_thinking` and `max_tokens`. Add image generation by
+leaving `BONSAI_IMAGE_ENABLED` at its default.
+
+The container serves Neutrino-2 through pinned NInfer-all with the original
+Fermion EAGLE-3 head, two draft tokens, int8 K/V, and 32,000 context tokens
+by default. The Q8_0 Inkling vision weights are kept in host memory and
+evaluated on the GPU. Bonsai 2.5 continues to use its bundled llama-server.
+[Neutrino-2 CUDA runtime and vision](https://iamwavecut.github.io/ninfer-all/docs/neutrino2.html)
+
+Neutrino-2 is distributed under the Fermion Community License 1.1. Review
+its terms for attribution, redistribution and commercial use. The required
+attribution is “Powered by Neutrino, Fermion Research”.
+[Pinned model license](https://huggingface.co/WaveCut/Neutrino-2-NInfer-all/blob/1961f0f291f4e2779f9689bb942ba7a5bc39d533/LICENSE.md)
+
+## Files downloaded per model
+
+The names below are the exact flat filenames in `BONSAI_MODEL_DIR`, which
+defaults to `./models`. Each enabled service downloads only its selected
+files. The container image supplies the inference runtimes.
+
+### Bonsai 2.5 27B
+
+| Component | Cache file |
+| --- | --- |
+| Language model, tokenizer and integrated MTP drafter (default) | `Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf` |
+| Language model, tokenizer and integrated MTP drafter (optional PQ2_0 image, in place of PTQ1_0) | `Ternary-Bonsai-2.5-27B-PQ2_0-mtp.gguf` |
+| BF16 vision encoder and projector (both variants) | `Ternary-Bonsai-2.5-27B-mmproj-BF16.gguf` |
+
+### Neutrino-2
+
+| Component | Cache file |
+| --- | --- |
+| Language model and tokenizer, Inkling 2 Mini Q8_0 vision encoder/projector, and Fermion EAGLE-3 drafter in one bundle (5.92 GB) | `Neutrino-2-ninferall-v4.ninfer` |
+| Fermion Community License | `Neutrino-2-LICENSE.md` |
+| Attribution notice | `Neutrino-2-NOTICE` |
+| Apache 2.0 license included with the bundle | `Neutrino-2-LICENSE-APACHE-2.0.txt` |
+
+### Ternary Bonsai Image 4B
+
+Both encoder profiles download these shared transformer, VAE and license files.
+
+- `Bonsai-Image-4B-native--LICENSE`
+- `Bonsai-Image-4B-native--NOTICE.md`
+- `Bonsai-Image-4B-native--transformer-gemlite-int2--config.json`
+- `Bonsai-Image-4B-native--transformer-gemlite-int2--gemlite_autotune.json`
+- `Bonsai-Image-4B-native--transformer-gemlite-int2--quantization_config.json`
+- `Bonsai-Image-4B-native--transformer-gemlite-int2--state_dict.pt`
+- `Bonsai-Image-4B-native--vae--config.json`
+- `Bonsai-Image-4B-native--vae--diffusion_pytorch_model.safetensors`
+
+The default `BONSAI_IMAGE_ENCODER=native` also downloads Qwen3-4B HQQ encoder
+weights, configuration, chat template and tokenizer files.
+
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--config.json`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--qmodel.pt`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--added_tokens.json`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--chat_template.jinja`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--merges.txt`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--special_tokens_map.json`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--tokenizer.json`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--tokenizer_config.json`
+- `Bonsai-Image-4B-native--text_encoder-hqq-4bit--tokenizer--vocab.json`
+
+Set `BONSAI_IMAGE_ENCODER=small-cpu` to use the Qwen3-0.6B CPU encoder and
+adapter. This profile downloads these files plus the shared files above.
+
+- `Bonsai-Image-4B-adapter--LICENSE`
+- `Bonsai-Image-4B-adapter--README.md`
+- `Bonsai-Image-4B-adapter--adapter_v14_bal.safetensors`
+- `Bonsai-Image-4B-adapter--src--adapter_lib.py`
+- `Bonsai-Image-4B-small--LICENSE`
+- `Bonsai-Image-4B-small--config.json`
+- `Bonsai-Image-4B-small--merges.txt`
+- `Bonsai-Image-4B-small--model.safetensors`
+- `Bonsai-Image-4B-small--tokenizer.json`
+- `Bonsai-Image-4B-small--tokenizer_config.json`
+- `Bonsai-Image-4B-small--vocab.json`
 
 ## Select the services
 
@@ -297,9 +390,10 @@ explicitly with its fallback. Empty image settings use the container defaults;
 | `BONSAI_CONTAINER_NAME` | `bonsai2-27b` | Container name |
 | `BONSAI_PORT` | `8080` | Published REST/LLM API port |
 | `BONSAI_BIND_ADDRESS` | `all` | All IPv4/IPv6 interfaces; an explicit IPv4/IPv6 address restricts the host binding |
-| `BONSAI_CTX_SIZE` | `32000` | LLM context tokens, 512–262144; larger contexts need more VRAM |
+| `BONSAI_LLM_MODEL` | `bonsai2-27b` | Select `bonsai2-27b` or `neutrino-2` |
+| `BONSAI_CTX_SIZE` | `32000` | Context tokens, 512–262144 for Bonsai or 512–131072 for Neutrino-2 |
 | `BONSAI_REASONING_EFFORT` | `medium` | `low`, `medium` or `xhigh`; `high` is invalid |
-| `BONSAI_IMAGE_ENABLED` | `1` | Image REST and MCP enabled; `0` selects LLM-only operation |
+| `BONSAI_IMAGE_ENABLED` | `1` | Image generation enabled; `0` selects LLM-only operation |
 | `BONSAI_IMAGE_LLM_ENABLED` | `1` | `0` selects image-only operation when images are enabled |
 | `BONSAI_IMAGE_MCP_PORT` | `8081` | Published MCP port; keep distinct from API and internal LLM port 8082 |
 | `BONSAI_IMAGE_WIDTH`, `BONSAI_IMAGE_HEIGHT` | `512` | Default generated image dimensions |
@@ -329,7 +423,7 @@ curl --fail http://localhost:8080/v1/chat/completions \
   -d '{"model":"bonsai2-27b","messages":[{"role":"user","content":"What is 19 + 23?"}],"max_tokens":128,"chat_template_kwargs":{"enable_thinking":false}}'
 ```
 
-This short smoke test disables thinking. For normal reasoning requests allow
+For Neutrino-2, use `"model":"neutrino-2"` in the same request. This short smoke test disables thinking. For normal reasoning requests allow
 more completion tokens. Test vision with `./simple_request.sh`; it sends the
 included image and prints JSON, without generating an image.
 The shared gateway (enabled by default) accepts PNG, JPEG and WebP inputs for
@@ -338,8 +432,8 @@ converted to PNG on CPU before forwarding to the VLM. Dimensions and decoded
 RGBA pixels, including full and partial transparency, are preserved without
 resizing or background compositing; EXIF orientation is applied. No client
 changes are required. PNG/JPEG inputs and streamed responses retain their
-existing behavior. Direct LLM-only mode bypasses this gateway and still requires
-PNG/JPEG. This is separate from image-generation REST/MCP output and reference
+existing behavior. Direct Bonsai LLM-only mode serves PNG/JPEG. Neutrino-2 keeps the shared
+gateway and MCP active in LLM-only mode. This is separate from image-generation REST/MCP output and reference
 codecs. See the measured checks in `RECHERCHE.md`.
 
 For image generation:
@@ -349,8 +443,8 @@ curl --fail http://localhost:8080/v1/images/status
 ./simple_image_request.sh
 ```
 
-The image script saves its response and image under `./outputs`. To exercise
-repeated requests and collect warmed timing samples:
+The image script saves its response and image under `./outputs`. Use the same
+text benchmark for either LLM. It discovers the model through `/v1/models`.
 
 ```bash
 ./simple_text_benchmark.sh       # LLM: ten exchanges; can take several minutes
@@ -358,10 +452,10 @@ repeated requests and collect warmed timing samples:
 ```
 
 Run only scripts for enabled services. For a different API port or host, prefix
-the client command with `BONSAI_BASE_URL=http://HOST:PORT`. Image/script details
-are in the [image guide](docs/image-generation.md); text benchmark behavior and
-reports are in [testing](docs/testing.md). More text/vision request examples are
-in [API examples](docs/api-examples.md).
+the client command with `BONSAI_BASE_URL=http://HOST:PORT`. The testing guide
+also covers the fresh-container benchmark with excluded warmups and
+checksum-bound evidence. [Testing](docs/testing.md) ·
+[Image guide](docs/image-generation.md) · [API examples](docs/api-examples.md)
 
 The [Bonsai 2.5 coding comparison](docs/research/bonsai-25-coding-20261130.md)
 records the pinned PTQ1_0 MTP candidate, the ten paired Python tasks, and the

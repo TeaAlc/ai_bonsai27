@@ -188,6 +188,7 @@ if [[ "$blackwell_profile" == bonsai-inference ]]; then
     )
 fi
 image="$image_repository:$version"
+source "$staging/data/neutrino/model.sh"
 echo "Building $image from Git revision $revision (dirty=$dirty)"
 bonsai_step image-build "Building $image and latest (revision=$revision; dirty=$dirty)."
 podman build --tag "$image" --tag "$image_repository:latest" \
@@ -199,6 +200,9 @@ podman build --tag "$image" --tag "$image_repository:latest" \
     --label "io.bonsai.model.file=$MODEL_FILE" \
     --label "io.bonsai.model.revision=$MODEL_REVISION" \
     --label "io.bonsai.model.sha256=$MODEL_SHA" \
+    --label "io.bonsai.neutrino.file=$NEUTRINO_MODEL_FILE" \
+    --label "io.bonsai.neutrino.revision=$NEUTRINO_MODEL_REVISION" \
+    --label "io.bonsai.neutrino.sha256=$NEUTRINO_MODEL_SHA" \
     --label "org.opencontainers.image.version=$version" \
     --label "org.opencontainers.image.revision=$revision" \
     --label "io.bonsai.git.dirty=$dirty" \

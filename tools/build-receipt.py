@@ -79,6 +79,13 @@ record = {'schema': 1, 'image_id': 'sha256:' + image['Id'].removeprefix('sha256:
               for name in ('entrypoint.sh', 'data/config.sh', 'data/logging.sh', 'data/models/download.sh',
                            'data/gpu/settings.sh', 'data/gpu/detect.sh', 'data/gpu/check-runtime.sh',
                            'data/gpu/compute-capability.c', 'tools/deduplicate-runtime.py') if (root / name).is_file()}}
+neutrino_pin = root / 'data/neutrino/model.sh'
+if neutrino_pin.is_file():
+    record['neutrino_model'] = {field: labels['io.bonsai.neutrino.' + field]
+                                for field in ('file', 'revision', 'sha256')}
+    record['neutrino_model']['pins'] = neutrino_pin.read_text()
+    record['neutrino_runtime_archive'] = (root / 'data/neutrino/runtime-archive.sh').read_text()
+    record['neutrino_runtime_install'] = (root / 'data/neutrino/install-runtime.sh').read_text()
 path = Path(destination)
 temporary = path.with_suffix('.tmp')
 temporary.write_text(json.dumps(record, indent=2) + '\n')

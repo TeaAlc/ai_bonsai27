@@ -7,7 +7,7 @@ This is a regression probe, not a general model-quality benchmark.
 import sys
 sys.dont_write_bytecode = True
 import json
-from api_support import call, identity, save
+from api_support import llm_model, call, identity, save
 
 identity()
 cases = [
@@ -23,7 +23,7 @@ cases = [
 summary = []
 for name, messages, expected, thinking in cases:
     response = call('/v1/chat/completions', {
-        'model': 'bonsai2-27b', 'messages': messages, 'temperature': 0, 'seed': 42,
+        'model': llm_model(), 'messages': messages, 'temperature': 0, 'seed': 42,
         'max_tokens': 4096 if thinking else 256, 'cache_prompt': False,
         'reasoning_effort': 'medium', 'chat_template_kwargs': {'enable_thinking': thinking},
     })
@@ -42,7 +42,7 @@ for name, messages, expected, thinking in cases:
     print(json.dumps(item), flush=True)
 
 response = call('/v1/chat/completions', {
-    'model': 'bonsai2-27b', 'messages': [{'role': 'user', 'content': 'Use lookup_inventory to look up SKU B-17.'}],
+    'model': llm_model(), 'messages': [{'role': 'user', 'content': 'Use lookup_inventory to look up SKU B-17.'}],
     'tools': [{'type': 'function', 'function': {'name': 'lookup_inventory',
         'description': 'Look up the inventory for a SKU.', 'parameters': {
             'type': 'object', 'properties': {'sku': {'type': 'string'}}, 'required': ['sku']}}}],

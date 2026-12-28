@@ -14,7 +14,7 @@ def binding(value):
     return f'[{address}]:' if address.version == 6 else f'{address}:'
 
 
-def urls(value, api_port, images_enabled, mcp_port):
+def urls(value, api_port, mcp_enabled, mcp_port):
     addresses = []
     if value == 'all' or ipaddress.ip_address(value).is_unspecified:
         versions = (4, 6) if value == 'all' else (ipaddress.ip_address(value).version,)
@@ -35,8 +35,8 @@ def urls(value, api_port, images_enabled, mcp_port):
     print('Published endpoints (available after service startup):')
     for label, port, path in [('OpenAI-compatible API', api_port, '/v1'),
                               ('MCP', mcp_port, '/mcp')]:
-        if label == 'MCP' and images_enabled != '1':
-            print('  MCP: disabled (image service disabled)')
+        if label == 'MCP' and mcp_enabled != '1':
+            print('  MCP: disabled')
             continue
         print(f'  {label} (port {port}):')
         for address in dict.fromkeys(addresses):
