@@ -709,3 +709,14 @@ The experimental profile has now passed identified text, vision and coding API
 checks on the RTX4070 Ti Super VM. Its synthetic reference comparisons are
 recorded in the [termination-suite report](docs/research/synthetic-reasoning-60.md);
 they do not establish a quality-preserving token saving on that task mix.
+
+## License
+
+Project-owned material is available under the source-available
+[MIT + No Capture License (MITNC-1.1)](LICENSE), identified as
+`LicenseRef-MITNC-1.1`. The container image records this identifier in its OCI
+license label and includes the project license at `/opt/bonsai/LICENSE`.
+
+Bundled third-party software and downloaded models remain under their respective
+licenses. Copies distributed under the previous MIT license retain the terms
+supplied with those copies.

@@ -61,5 +61,7 @@ ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
 RUN find /opt/bonsai -type f -path "*/bin/*" -exec chmod 0755 {} +
 # Builds have no GPU driver mount. Every other runtime dependency must resolve.
 RUN bash /opt/bonsai/check-runtime.sh --allow-missing-driver
+COPY LICENSE /opt/bonsai/LICENSE
+LABEL org.opencontainers.image.licenses="LicenseRef-MITNC-1.1"
 EXPOSE 8080 8081
 ENTRYPOINT ["/usr/local/bin/bonsai-server"]

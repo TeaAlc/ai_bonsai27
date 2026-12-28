@@ -1,5 +1,6 @@
 *
 !Containerfile
+!LICENSE
 !entrypoint.sh
 !data
 data/*
