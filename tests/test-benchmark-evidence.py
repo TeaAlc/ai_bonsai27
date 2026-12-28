@@ -81,6 +81,24 @@ class EvidenceTests(unittest.TestCase):
         module.finalize(self.root, 'completed', 0)
         self.assertEqual(module.audit(self.root)['status'], 'passed')
 
+    def test_prefill_is_checked_per_exchange_and_weighted_by_time(self):
+        for turn, row in enumerate(self.report['exchanges'], 1):
+            name = f'benchmark/responses/turn-{turn:02d}.json'
+            response = json.loads((self.root / name).read_text())
+            response['timings'].update(prompt_n=50, prompt_ms=25 * turn)
+            self.write(name, response)
+            row.update(prefill_tokens=50, prefill_ms=25 * turn,
+                       prefill_tokens_per_second=round(2000 / turn, 2))
+        self.report.update(prefill_tokens=500, prefill_ms=1375, prefill_tokens_per_second=363.64)
+        self.write('benchmark.json', self.report)
+        module.finalize(self.root, 'completed', 0)
+        self.assertEqual(module.audit(self.root)['prefill_tokens_per_second'], 363.64)
+        self.report['exchanges'][0]['prefill_tokens'] = 51
+        self.write('benchmark.json', self.report)
+        module.finalize(self.root, 'completed', 0)
+        with self.assertRaisesRegex(ValueError, 'Per-exchange prefill mismatch'):
+            module.audit(self.root)
+
     def test_tampered_raw_artifacts(self):
         for name in ('server.log', 'gpu.csv', 'benchmark/responses/turn-01.json'):
             path = self.root / name

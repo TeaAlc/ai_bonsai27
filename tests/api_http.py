@@ -103,3 +103,21 @@ def decode_timing(timings, use_native_rate):
     if use_native_rate and isinstance(rate, (int, float)) and rate >= 0:
         tokens = rate * milliseconds / 1000
     return tokens, milliseconds
+
+
+def prefill_metrics(timings):
+    tokens = timings.get('prompt_n')
+    milliseconds = timings.get('prompt_ms')
+    if type(tokens) is not int or tokens < 0 or type(milliseconds) not in (int, float) or milliseconds < 0:
+        return {'prefill_tokens': None, 'prefill_ms': None, 'prefill_tokens_per_second': None}
+    return {'prefill_tokens': tokens, 'prefill_ms': milliseconds,
+            'prefill_tokens_per_second': round(1000 * tokens / milliseconds, 2) if milliseconds > 0 else None}
+
+
+def total_prefill_metrics(timings):
+    samples = [prefill_metrics(timing) for timing in timings]
+    known = samples and all(sample['prefill_tokens'] is not None for sample in samples)
+    if not known:
+        return prefill_metrics({})
+    return prefill_metrics({'prompt_n': sum(sample['prefill_tokens'] for sample in samples),
+                            'prompt_ms': sum(sample['prefill_ms'] for sample in samples)})

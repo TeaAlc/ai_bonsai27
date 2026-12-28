@@ -90,7 +90,8 @@ class BenchmarkTests(unittest.TestCase):
                     if fixture.api_reasoning_counter:
                         result['usage']['completion_tokens_details'] = {'reasoning_tokens': 2}
                     if fixture.cache_mode == 'timings':
-                        result['timings'].update(cache_n=cached, prompt_n=prompt_tokens - cached)
+                        processed = prompt_tokens - cached
+                        result['timings'].update(cache_n=cached, prompt_n=processed, prompt_ms=2 * processed)
                     elif fixture.cache_mode == 'usage':
                         result['usage']['prompt_tokens_details'] = {'cached_tokens': cached}
                     elif fixture.cache_mode == 'zero':
@@ -132,6 +133,9 @@ class BenchmarkTests(unittest.TestCase):
         self.assertTrue(report['reasoning_tokens_are_estimated'])
         self.assertEqual(report['total_tokens'], report['prompt_tokens'] + report['completion_tokens'])
         self.assertEqual(report['decode_tokens_per_second'], 50)
+        self.assertEqual(report['prefill_tokens_per_second'], 500)
+        self.assertEqual(report['prefill_tokens'], report['processed_prompt_tokens'])
+        self.assertEqual(report['exchanges'][1]['prefill_tokens_per_second'], 500)
         self.assertEqual(len(self.requests), 10)
         for index, payload in enumerate(self.requests):
             self.assertEqual(payload['model'], report['model'])
@@ -208,6 +212,7 @@ class BenchmarkTests(unittest.TestCase):
         process, report = self.invoke()
         self.assertEqual(process.returncode, 0, process.stderr)
         self.assertGreater(report['cache_hit_rate_percent'], 0)
+        self.assertIsNone(report['prefill_tokens_per_second'])
         self.assertEqual(report['exchanges'][1]['cache_metrics_source'],
                          'usage.prompt_tokens_details.cached_tokens')
 

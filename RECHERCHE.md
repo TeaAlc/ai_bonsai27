@@ -38,8 +38,25 @@ discovery, template rendering, tokenization, text completion and inline PNG
 vision all passed. EAGLE-3 accepted 32 of 36 proposed tokens on the text probe.
 MCP chat passed with thinking disabled and with medium reasoning enabled.
 Local responses, server logs and resource samples are in `results/neutrino-smoke/`.
-The 32,000-token benchmark and native Linux execution remain unverified for
-Neutrino-2 on this project.
+Native Linux execution remains unverified for Neutrino-2 on this project.
+
+### Warmed 32,000-token conversation
+
+On the same WSL2 host, the LLM-only container completed ten excluded warmup
+exchanges and ten measured exchanges at 32,000 context tokens and medium
+reasoning. The measured conversation used 15,769 cumulative API tokens. The
+longest request was 2,195 prompt tokens. Neutrino-2 processed 2,204 uncached
+prompt tokens in 2.544 seconds of server prefill time, or 866.23 tokens/s.
+Server decode was 102.68 tokens/s and end-to-end throughput was 96.55
+completion tokens/s over 53.55 seconds. The prompt cache hit rate was 79.21%.
+Global GPU memory peaked at 9,279 MiB during the measured conversation. The
+GPU reported 22% utilization before startup.
+
+The separate quality suite passed eight of nine probes. The quoted-instruction
+probe required an exact one-word response and received a longer refusal, so
+the overall run failed its quality gate. The completed conversation and raw
+timings are retained in
+`results/backend-benchmarks/20261228T113336Z-neutrino-32k-57795/run-1/`.
 
 ## Bonsai runtime research
 

@@ -61,8 +61,8 @@ def compare(root):
                          'idle_gpu': idle, 'evidence': str(run.relative_to(root))})
             order.append((report['recorded_at'], variant, repetition))
         groups[variant] = {'model': model_id, 'runs': rows}
-        for key in ('decode_tokens_per_second', 'wall_seconds', 'peak_used_mib', 'reasoning_tokens'):
-            values = [row[key] for row in rows]
+        for key in ('prefill_tokens_per_second', 'decode_tokens_per_second', 'wall_seconds', 'peak_used_mib', 'reasoning_tokens'):
+            values = [row.get(key) for row in rows]
             groups[variant][key] = {'mean': statistics.mean(values), 'sample_sd': statistics.stdev(values)} if all(v is not None for v in values) else None
         inputs = sum(row['prompt_tokens'] for row in rows)
         hits = [row['cached_prompt_tokens'] for row in rows]

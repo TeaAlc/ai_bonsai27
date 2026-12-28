@@ -11,7 +11,7 @@ import tempfile
 import urllib.error
 import urllib.request
 from pathlib import Path
-from api_http import api_root, decode_timing, select_llm, urlopen
+from api_http import api_root, decode_timing, prefill_metrics, select_llm, total_prefill_metrics, urlopen
 
 TARGET = 16000
 TURNS = 10
@@ -190,6 +190,7 @@ def summary(elapsed):
         'wall_seconds': round(elapsed, 3),
         'output_tokens_per_wall_second': round(output_tokens / elapsed, 2) if elapsed else None,
         'native_decode_timings': True,
+        **total_prefill_metrics(row['timings'] for row in records),
         'decode_tokens_per_second': round(decode_tokens / (decode_ms / 1000), 2)
         if has_decode_timings and decode_ms else None,
         'exchanges': records, 'messages': messages,
@@ -268,14 +269,16 @@ def main():
             messages[:] = candidate + [{'role': 'assistant', 'content': assistant}]
             cache = cache_metrics(response)
             thinking = reasoning_metrics(response, reasoning)
+            timings = response.get('timings') or {}
+            prefill = prefill_metrics(timings)
             records.append({
                 'reasoning_characters': len(reasoning),
                 'exchange': turn, 'prompt_tokens': usage['prompt_tokens'],
                 'completion_tokens': usage['completion_tokens'],
                 'estimated_prompt_tokens': estimate, 'wall_seconds': round(seconds, 3),
                 'finish_reason': response['choices'][0].get('finish_reason'),
-                'timings': response.get('timings') or {},
-                **cache, **thinking,
+                'timings': timings,
+                **cache, **thinking, **prefill,
             })
             # Color only message labels, using the same terminal policy as statistics.
             use_color = sys.stdout.isatty() and 'NO_COLOR' not in os.environ
@@ -301,9 +304,11 @@ def main():
                 cache_display = (f"{cache['cached_prompt_tokens']} cached + "
                                  f"{cache['processed_prompt_tokens']} processed; "
                                  f"hit rate {cache['cache_hit_rate_percent']:.2f}%")
+            prefill_rate = prefill['prefill_tokens_per_second']
+            prefill_display = 'unknown' if prefill_rate is None else f'{prefill_rate:.2f} tok/s'
             metrics = (f"Tokens: {usage['prompt_tokens']} in | {output_display} out "
                        f"(+{reasoning_display} reasoning) | "
-                       f"Cache: {cache_display} | {seconds:.2f}s")
+                       f"Cache: {cache_display} | Prefill: {prefill_display} | {seconds:.2f}s")
             # Highlight terminal output; keep redirected logs free of ANSI escapes.
             if use_color:
                 metrics = f'\033[1;36m{metrics}\033[0m'

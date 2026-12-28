@@ -22,11 +22,14 @@ cases = [
 ]
 summary = []
 for name, messages, expected, thinking in cases:
-    response = call('/v1/chat/completions', {
+    payload = {
         'model': llm_model(), 'messages': messages, 'temperature': 0, 'seed': 42,
         'max_tokens': 4096 if thinking else 256, 'cache_prompt': False,
-        'reasoning_effort': 'medium', 'chat_template_kwargs': {'enable_thinking': thinking},
-    })
+        'chat_template_kwargs': {'enable_thinking': thinking},
+    }
+    if thinking:
+        payload['reasoning_effort'] = 'medium'
+    response = call('/v1/chat/completions', payload)
     save('quality/' + name, response)
     choice = response['choices'][0]
     actual = choice['message']['content'].strip()

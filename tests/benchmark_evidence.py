@@ -11,7 +11,7 @@ import subprocess
 import tempfile
 import urllib.request
 from pathlib import Path
-from api_http import decode_timing
+from api_http import decode_timing, prefill_metrics, total_prefill_metrics
 
 SCHEMA = 1
 
@@ -245,6 +245,7 @@ def audit(root):
                     raise ValueError('Missing checksummed warmup request or response')
     inputs = outputs = cached = thinking = decode_tokens = decode_ms = 0
     cache_known = thinking_known = timings_known = True
+    response_timings = []
     for row in report['exchanges']:
         turn = row['exchange']
         response_path = f'benchmark/responses/turn-{turn:02d}.json'
@@ -285,7 +286,12 @@ def audit(root):
                 raise ValueError('Request reasoning mismatch')
         else:
             raise ValueError('Missing actual request evidence')
-        tokens, milliseconds = decode_timing(response.get('timings') or {},
+        timings = response.get('timings') or {}
+        response_timings.append(timings)
+        if 'prefill_tokens' in report and any(not close_number(row[key], value)
+                                               for key, value in prefill_metrics(timings).items()):
+            raise ValueError('Per-exchange prefill mismatch')
+        tokens, milliseconds = decode_timing(timings,
                                              use_native_rate=report.get('native_decode_timings') is True)
         timings_known &= tokens > 0 and milliseconds > 0
         decode_tokens += tokens
@@ -296,6 +302,8 @@ def audit(root):
                 'cache_hit_rate_percent': round(100 * cached / inputs, 2) if cache_known else None,
                 'decode_tokens_per_second': round(decode_tokens / (decode_ms / 1000), 2) if timings_known else None,
                 'output_tokens_per_wall_second': round(outputs / report['wall_seconds'], 2)}
+    if 'prefill_tokens' in report:
+        expected.update(total_prefill_metrics(response_timings))
     for key, value in expected.items():
         if not close_number(report[key], value):
             raise ValueError('Aggregate mismatch: ' + key)

@@ -55,6 +55,11 @@ a total outside ±5% prints a warning and sets `within_5_percent=false`. Actual
 usage is preserved. Failed inference, missing reasoning, empty answers, or
 truncation still fail the benchmark and preserve partial evidence.
 
+Each exchange and the full report include server-reported prefill tokens,
+milliseconds and tokens per second. The aggregate divides the sum of server
+prefill tokens by the sum of server prefill times. Cache hits are reported
+separately. Missing prefill counters leave the corresponding rate unknown.
+
 The standard is exactly **32,000 context tokens** in the image, `run.sh`,
 and backend benchmarks. Increase it only when the individual
 request needs more room, and check VRAM capacity first. A cumulative total above
